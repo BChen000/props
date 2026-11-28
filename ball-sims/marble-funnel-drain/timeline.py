@@ -87,12 +87,36 @@ class Episode:
         rest = [int(b) for b in o[:-3] if dr[b] >= 0]
         cand = [b for b in rest if S.FOURTH_OUT_AT - 0.5 < dr[b] < S.FOURTH_OUT_AT + 0.5] or rest
         fourth = min(cand, key=lambda b: abs(dr[b] - S.FOURTH_OUT_AT))
-        self.picks = [int(o[-1]), int(o[-2]), int(o[-3]), fourth][:len(S.PLACES)]
+        picks = [int(o[-1]), int(o[-2]), int(o[-3]), fourth]
+        for t_out in getattr(S, "MORE_OUT_AT", []):   # 5th, 6th, ... place: the marble draining closest to t_out
+            cand = [b for b in rest if b not in picks]
+            picks.append(min(cand, key=lambda b: abs(dr[b] - t_out)))
+        self.picks = picks[:len(S.PLACES)]
         self.btype = np.zeros(self.N, np.int64)
         self.bcol = np.zeros((self.N, 3), np.float64)
         for k, b in enumerate(self.picks):
             self.btype[b] = k + 1
             self.bcol[b] = S.PALETTE[S.PLACES[k]]
+        if getattr(S, "TEAM_COLOURS", False):
+            self.colour_teams(dr)
+
+    def colour_teams(self, dr):
+        """Gives every other marble a team colour, equal teams. A colour only goes to marbles that drain before
+        that colour's place marble, so the place marble is its team's last one: 4th place's colour is out when
+        it drops, and the winner's colour is the last one left."""
+        rng = np.random.default_rng(S.TEAM_SEED)
+        k = len(self.picks)
+        per = self.N // k
+        left = set(range(self.N)) - set(self.picks)
+        for place in reversed(range(k)):
+            pick = self.picks[place]
+            cand = sorted(b for b in left if 0 <= dr[b] < dr[pick])
+            n = len(left) if place == 0 else min(per - 1, len(cand))
+            chosen = [int(b) for b in rng.choice(cand, size=n, replace=False)] if place else sorted(left)
+            for b in chosen:
+                self.btype[b] = place + 1
+                self.bcol[b] = S.PALETTE[S.PLACES[place]]
+            left -= set(chosen)
 
     def places(self):
         dr = self.d['drain_t']

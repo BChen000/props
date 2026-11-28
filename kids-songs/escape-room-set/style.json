@@ -1,0 +1,317 @@
+{
+ "prop": "escape-room-set",
+ "for": "../shorts-studio (3D rooms + outlined cartoon characters)",
+ "episode": "The Last Hour (../the-last-hour) uses 12 of the 14 rooms; dash and rearview are spare",
+ "render": {
+  "engine": "Cycles (CPU), bpy 5.3.0",
+  "size": [
+   1080,
+   1920
+  ],
+  "samples": 14,
+  "denoise": true,
+  "bounces": {
+   "max": 4,
+   "diffuse": 2,
+   "glossy": 2
+  },
+  "view": "AgX, look AgX - Punchy",
+  "world": [
+   0.02,
+   0.02,
+   0.04
+  ],
+  "full_size_s_per_room_2_cores": 77
+ },
+ "palette": {
+  "parlour_wall": [
+   0.36,
+   0.08,
+   0.12
+  ],
+  "trim_gold_metal": [
+   0.95,
+   0.68,
+   0.2
+  ],
+  "floor_checker": [
+   [
+    0.4,
+    0.2,
+    0.1
+   ],
+   [
+    0.26,
+    0.12,
+    0.06
+   ]
+  ],
+  "rug_checker": [
+   [
+    0.35,
+    0.06,
+    0.4
+   ],
+   [
+    0.18,
+    0.04,
+    0.22
+   ]
+  ],
+  "warm_key": [
+   1,
+   0.6,
+   0.35
+  ],
+  "red_key": [
+   1,
+   0.08,
+   0.06
+  ],
+  "neon_pink": [
+   1,
+   0.12,
+   0.35
+  ],
+  "neon_blue": [
+   0.2,
+   0.7,
+   1
+  ],
+  "lipstick": [
+   0.8,
+   0.0,
+   0.05
+  ]
+ },
+ "mirror_rects": {
+  "mirror": "hand-tuned 0.305-0.68 x 0.32-0.66 (computed bounding box 0.295-0.701 x 0.316-0.665)",
+  "rearview": "computed bounding box 0.229-0.785 x 0.448-0.550"
+ },
+ "rooms": {
+  "lobby": {
+   "scene": "lobby()",
+   "camera": [
+    -0.5,
+    -3.6,
+    1.5
+   ],
+   "target": [
+    0.3,
+    3.0,
+    2.0
+   ],
+   "lens_mm": 20,
+   "roll_deg": -4,
+   "shows": "the neon lobby: \"THE LAST HOUR / ESCAPE ROOM\" in pink and blue, three posters, a gold-topped counter"
+  },
+  "speaker": {
+   "scene": "room()",
+   "camera": [
+    -0.5,
+    -1.5,
+    1.4
+   ],
+   "target": [
+    3.3,
+    3.2,
+    3.8
+   ],
+   "lens_mm": 18,
+   "roll_deg": 6,
+   "shows": "the parlour's ceiling corner with the speaker and its red LED, warm light, clock at 60:00"
+  },
+  "wall": {
+   "scene": "room()",
+   "camera": [
+    -2.2,
+    1.0,
+    1.6
+   ],
+   "target": [
+    -2.6,
+    3.4,
+    1.5
+   ],
+   "lens_mm": 22,
+   "roll_deg": 3,
+   "shows": "the bookshelf wall, close"
+  },
+  "table": {
+   "scene": "table_close()",
+   "camera": [
+    0.0,
+    -2.2,
+    2.6
+   ],
+   "target": [
+    0.0,
+    0.2,
+    0.0
+   ],
+   "lens_mm": 22,
+   "roll_deg": -5,
+   "shows": "a candlelit tabletop close-up, a separate scene, under overlays"
+  },
+  "wide": {
+   "scene": "room()",
+   "camera": [
+    1.8,
+    -3.4,
+    1.5
+   ],
+   "target": [
+    -0.3,
+    3.0,
+    1.6
+   ],
+   "lens_mm": 18,
+   "roll_deg": -5,
+   "shows": "the whole parlour, warm light"
+  },
+  "redwide": {
+   "scene": "room(red=True)",
+   "camera": [
+    -1.6,
+    -3.4,
+    1.4
+   ],
+   "target": [
+    0.4,
+    3.0,
+    1.8
+   ],
+   "lens_mm": 18,
+   "roll_deg": 5,
+   "shows": "the parlour from the other side, red light, clock at 10:00"
+  },
+  "mirror_text": {
+   "scene": "room(red=True, mirror_text=True)",
+   "camera": [
+    0.0,
+    0.2,
+    1.9
+   ],
+   "target": [
+    0.0,
+    3.4,
+    2.0
+   ],
+   "lens_mm": 22,
+   "roll_deg": -2,
+   "shows": "the mirror straight on, red, with \"ONE OF YOU / DOESN'T BELONG / HERE\" written in glowing lipstick"
+  },
+  "mirror": {
+   "scene": "room(red=True)",
+   "camera": [
+    0.2,
+    0.0,
+    1.6
+   ],
+   "target": [
+    0.0,
+    3.4,
+    1.9
+   ],
+   "lens_mm": 20,
+   "roll_deg": 3,
+   "shows": "the blank mirror, red; reflections go in mirror.json"
+  },
+  "corner": {
+   "scene": "room(red=True)",
+   "camera": [
+    0.0,
+    -2.0,
+    1.3
+   ],
+   "target": [
+    3.4,
+    3.4,
+    1.6
+   ],
+   "lens_mm": 18,
+   "roll_deg": -6,
+   "shows": "the red corner with the speaker and the chest"
+  },
+  "door": {
+   "scene": "room(door_open=True)",
+   "camera": [
+    1.6,
+    1.2,
+    1.4
+   ],
+   "target": [
+    -3.5,
+    -1.2,
+    1.3
+   ],
+   "lens_mm": 18,
+   "roll_deg": 4,
+   "shows": "the door swung open onto bright light, warm"
+  },
+  "reddoor": {
+   "scene": "room(red=True)",
+   "camera": [
+    1.8,
+    1.4,
+    1.5
+   ],
+   "target": [
+    -3.5,
+    -1.2,
+    1.4
+   ],
+   "lens_mm": 18,
+   "roll_deg": -4,
+   "shows": "the shut door, red"
+  },
+  "parking": {
+   "scene": "parking()",
+   "camera": [
+    -3.2,
+    -6.5,
+    1.4
+   ],
+   "target": [
+    0.0,
+    2.0,
+    1.3
+   ],
+   "lens_mm": 22,
+   "roll_deg": -3,
+   "shows": "a night parking lot: \"THE LAST HOUR\" on the building, a blue car under a street lamp, stars"
+  },
+  "dash": {
+   "scene": "car_interior()",
+   "camera": [
+    0.0,
+    -0.7,
+    1.45
+   ],
+   "target": [
+    0.0,
+    1.6,
+    1.25
+   ],
+   "lens_mm": 18,
+   "roll_deg": 0,
+   "shows": "inside the car, the dashboard and windshield from behind the front seats"
+  },
+  "rearview": {
+   "scene": "car_interior()",
+   "camera": [
+    0.05,
+    0.55,
+    1.6
+   ],
+   "target": [
+    0.0,
+    1.41,
+    1.78
+   ],
+   "lens_mm": 22,
+   "roll_deg": -4,
+   "shows": "inside the car, close on the rearview mirror (rearview.json)"
+  }
+ }
+}

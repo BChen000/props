@@ -33,17 +33,28 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
     | `xylophone-song-template` | marble xylophone (Twinkle, 40 marbles) | `python3 make_video.py twinkle` | ~20 min first, ~10 min per song |
     | `cloth-faces` | 1 Face vs 1,000,000 Faces Blanket | `HERO=duck ./make_video.sh` (`--bpy`) | ~2.5 h |
     | `glass-shatter` | 1 KG vs 1,000 KG ball smashing glass | `./make_video.sh` (`--bpy`) | ~2 h |
-    | `marble-song-battle` | Naughty or Nice? marble song battle | `./make_video.sh` (Blender 4.0) | ~1 h 50 min |
-    | `marble-stairs-song` | 3D rainbow staircase (Twinkle, Jingle Bells, Joy to the World + 4 more; 16:9 with `MARBLE_CAM=wide`) | `python3 make_video.py twinkle` | ~8.5 min first, ~5.5 min per song |
+    | `marble-song-battle` | Naughty or Nice? marble song battle; Fire or Ice?: `EPISODE=fire-or-ice` | `./make_video.sh` (Blender 4.0) | ~1 h 50 min |
+    | `marble-stairs-song` | 3D rainbow staircase (Twinkle, Jingle Bells, Mary Had a Little Lamb, Old MacDonald, Frère Jacques, Joy to the World, Silent Night; the long-form's arrangements: Deck the Halls, We Wish You a Merry Christmas and three `-longform` keys); 16:9 with `MARBLE_CAM=wide` | `python3 make_video.py twinkle` | ~8.5 min first, ~5.5 min per song |
     | `marble-spiral-round` | 3D spiral round (Row Row Row Your Boat) | `python3 make_video.py row-row-row` | ~7 min first, ~3.5 min after |
-    | `marble-twin-stairs` | 3D twin staircases (Ode to Joy + 5 more; 16:9 with `MARBLE_CAM=wide`) | `python3 make_video.py ode-to-joy` | ~6.5 min first, ~4 min after |
-    | `marble-funnel-drain` | Last Marble Left WINS (480 chrome marbles drain into a hole; glossy 3D, zooms, loop) | `python3 make_video.py` | ~19 min |
+    | `marble-twin-stairs` | 3D twin staircases (Ode to Joy; Canon in D as a real canon, back stairs one phrase behind; London Bridge, Für Elise, Happy Birthday, Good King Wenceslas, Frère Jacques); studio colour per song (`hue`); 16:9 with `MARBLE_CAM=wide` | `python3 make_video.py ode-to-joy` | ~6.5 min first, ~4 min after |
+    | `marble-funnel-drain` | Last Marble Left WINS (480 chrome marbles drain into a hole; glossy 3D, zooms, loop); episode 2: `EPISODE=ep2`, all marbles in team colours: `EPISODE=ep2-teams`; episode 3 (purple/orange/pink/cyan teams): `EPISODE=ep3`; episode 4, eight teams of 60: `EPISODE=ep4` (`MORE_OUT_AT`); new races: `pick_race.py` | `python3 make_video.py` | ~19 min |
+    | `marble-run-picture` | Wooden marble run that ends in a picture (130 marbles wind down carved blocks and push into a gold, white and red heart on a felt mat); new colours: `EPISODE`; a gift box coloured by region (red box, gold ribbon and bow): `EPISODE=present` | `python3 make_video.py` | ~22 min first, ~16 min after |
+    | `marble-hide-seek` | Marble Hide and Seek (a googly-eyed seeker finds five of six hiders; the one at the tower wins); who hides where: `HIDE_AT` in an `EPISODE` | `python3 make_video.py` | ~8 min first, ~3 min after |
+    | `marble-spin-dish` | Last One Spinning Wins (8 marbles in a wooden dish, pegs light up, the hole glows, slow-mo close-up of the last drop); new races: `sim.py --search`, then `SEED` | `python3 make_video.py` | ~4.5 min first, ~1.5 min after |
+    | `marble-balance` | 30 Glass vs 10 Steel balance (glass shelf vs steel zigzag, the lead changes 7 times, the 10th steel ball tips it); new matchups: `EPISODE` + `schedule.py` | `python3 make_video.py` | ~30 min first, ~3.5 min after |
+    | `marble-peg-board` | Which Bin Wins? (72 marbles bounce through 44 brass pegs into 7 bins, live counts, crown; real physics picks the winner); new races: `sim.py --search` | `python3 make_video.py` | ~25 min, measured while other renders shared the cores; half-size stills in under a minute |
+    | `marble-hourglass` | Which Color Falls Last? (144 marbles in six colours pour through a wooden hourglass, counters tick down, colours go OUT, the last colour up top wins); new races: `sim.py --search`, then `SEED` | `python3 make_video.py` | ~36 min, measured while a Blender render shared the cores; half-size stills in under a minute |
     | `longform-compilation` | full-screen 16:9 long-form "Guess the Marble Song": 14 songs re-rendered at 16:9 + 7 reframed Shorts as 20 game rounds and a bonus | `python3 build.py --render-wide` | ~1.5 h of 16:9 renders, then ~25 min |
   - YouTube copy: titles short and easy for young kids, built on suspense or what's unique; descriptions are a one-line premise, a "Pick your … in the comments" line with coloured circles, `Made with …` and a few hashtags; thumbnails have no text unless GJ asks (his best Shorts had none).
 - **`kids-songs/`: Story Time with Kenji** (formerly Rabbit Rhymes, now for adults). Short stories with a sinister twist, in the style of Zack D. Films: vertical 1080×1920 at 30 fps, flat 2D drawings in skia-python, a calm American narrator with one caption per spoken line, and a slow organ melody underneath.
   - Start from `storytime-kit`, `storytime-narrator` and `storytime-music`.
   - Complete video templates: `the-locksmith` and `the-hero`. Copy one for a new episode and run `python build.py`: 5–6 min from scratch on a 2-core cloud session (about 2.5 min to speak the lines, then 2–3 min of picture).
-- **`shared/`**: tools for any channel. `narration-check` checks a voice-over against its script and lists phrase timings for cutting.
+  - **3D episodes** (low-poly, flat-shaded): `dead-internet-theory` is the complete template (a faceless hooded man in a fedora, an evidence-board room, a phone farm, a 3D chart, a night city). The character is `hooded-man`; the renderer is `shared/lowpoly-gl`, about 1 s a frame at 1080×1920 on 2 cores, where Blender 5.3's EEVEE and Cycles took 41–44 s on a simpler test scene. A 67 s episode renders in about 31 min. Same narrator, music engine and captions as the 2D episodes.
+    - Two more complete templates: `area-51` (a desert airbase at dusk and night, a saucer hangar, a gate with a crowd; it ends with a beam-up) and `birds-arent-real` (a daytime street with crowds holding placards, pigeons, a car and a billboard; it ends with a robot pigeon on his hat). Their set pieces are in `lowpoly-sets`.
+  - **3D rooms + cartoon characters** (merged from matthewL687/shorts-studio-kenji): pre-rendered Blender rooms with flat, outlined "big head" characters on top, 1–3 word captions timed to each word, and a piano bed. The pipeline is `shorts-studio`, and the rooms are in `escape-room-set` and `wax-museum-set`.
+    - Complete templates: `the-last-hour` and `the-wax-museum`. Copy one and run `python build.py`: under 3 min from scratch on 2 cores, because the rooms are reused. A new room takes about 1.5 min to render (`./setup.sh kids-songs --bpy`).
+    - The voice is the fp32 Kokoro model at speed 1.04, one take per shot, so it sounds slightly different from `storytime-narrator`.
+- **`shared/`**: tools for any channel. `narration-check` checks a voice-over against its script and lists phrase timings for cutting. `lowpoly-gl` renders flat-shaded low-poly 3D scenes on a CPU in about 1 s a 1080×1920 frame.
 
 ## Prop index
 Generated by `python update_index.py` from each README; don't edit this list by hand.
@@ -64,7 +75,7 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `wildlore-narrator`: The Wildlore documentary voice: an older British male narrator, unhurried and warm, made offline with Kokoro v1.0 (ONNX).
 - `wildlore-title`: The Wildlore Shorts thumbnail title, drawn over any 1080×1920 still.
 
-### ball-sims/ (43)
+### ball-sims/ (49)
 - `ability-battle-template`: POWER BALLS game template
 - `ability-fighters`: POWER BALLS fighters and ability visuals
 - `ability-sfx`: POWER BALLS sound set (synthesized)
@@ -84,12 +95,18 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `glossy-ball`: The ball character: a glossy sphere with a white rim, a soft drop shadow and a specular highlight.
 - `impact-fx`: particles, rings, damage numbers, shake and flash
 - `longform-compilation`: One command turns Marble Pop's music templates and vertical Shorts into a full-screen 16:9 long-form "Guess the Marble Song" game video.
+- `marble-balance`: One command for a "30 GLASS vs 10 STEEL — WHICH SIDE WINS?" balance Short: red glass marbles roll in along a shelf on the left, steel balls come down a wooden zigzag on the right, both drop …
 - `marble-counter`: The pop-in round counter from the 40 marbles video: "×1", "×2", "×3", "×4", then a rainbow "×40!" in the top-left corner.
 - `marble-drop-sim`: Rigid-body physics for marbles dropped onto xylophone-ramp.
 - `marble-funnel-drain`: The complete code behind the Marble Pop Short "Last Marble Left WINS 🕳️ Pick Your Color" (Nov 2026; 30.8 s, 924 frames, 1080×1920, 30 fps), a glossy 3D marble drain rendered on the CPU with …
+- `marble-hide-seek`: One command for a 3D marble hide-and-seek Short: six marbles race off to hide around a wooden playground on a green felt mat while a white seeker with big googly eyes counts down against a …
+- `marble-hourglass`: One command for a "Which color falls last?" Short: 144 glossy marbles in six colours fill the top half of a tall wooden hourglass in rainbow patches, a red pin slides out of the neck after …
+- `marble-peg-board`: One command for a peg-board challenge Short where viewers pick the bin that gets the most marbles: 72 glossy marbles drop one by one from a hopper at the top of an upright maple board …
 - `marble-plate-compositor`: A fast renderer for glossy and metal marbles on a Blender set.
 - `marble-raytrace-kit`: The rendering and sound engine of the 3D marble music Shorts: C path tracers render the set once, and numpy paints the marbles onto it frame by frame, with no Blender and no GPU.
+- `marble-run-picture`: One command for a wooden marble run Short that ends in a picture: 130 glossy marbles roll off a rail, wind down a staircase of carved wooden blocks (U-turns, a wave piece, a meander and …
 - `marble-song-battle`: Blender marble-music Shorts in the "X or Y?" song-battle format (modeled on the viral "Backrooms or Dreamcore?" marble videos).
+- `marble-spin-dish`: One command for a "Last One Spinning Wins" Short: eight marbles spin around a turned wooden dish, bounce off the rim, three walnut pegs and each other, slow down and spiral in, and drop …
 - `marble-spiral-round`: One command for a spiral marble music Short: marbles roll down a rainbow helix around a pole, and each colored segment plays its own note as a marble rolls onto it.
 - `marble-stairs-song`: One command for a rainbow-staircase marble music Short, in the "Satisfying 3D Sims" format.
 - `marble-twin-stairs`: One command for a twin-staircase marble music Short: two rainbow staircases of 16 tiles side by side.
@@ -109,14 +126,25 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `xylophone-ramp`: The 3D set from the marble xylophone Shorts: a 22-bar aluminum glockenspiel ramp on red felt and wooden rails, a black stand, a coiled seagrass basket that catches the marbles, a gray …
 - `xylophone-song-template`: One command for a whole marble-xylophone Short.
 
-### kids-songs/ (5)
+### kids-songs/ (15)
+- `area-51`: The complete code behind "Area 51 Was Real… The Aliens Weren't" (Story Time with Kenji, Nov 2026; 65.99 s, 1,979 frames, 1080×1920, 30 fps).
+- `birds-arent-real`: The complete code behind "Birds Aren't Real… Supposedly" (Story Time with Kenji, Nov 2026; 55.5 s, 1,665 frames, 1080×1920, 30 fps).
+- `dead-internet-theory`: The complete code behind "The Internet Died in 2016… and Nobody Noticed" (Story Time with Kenji, Nov 2026; 67.38 s, 2,021 frames, 1080×1920, 30 fps).
+- `escape-room-set`: The 14 Blender rooms of The Last Hour, pre-rendered at 1080×1920 for ../shorts-studio.
+- `hooded-man`: The low-poly hooded man from The Dead Internet Theory: a faceless faceted mannequin head, a grey fedora with a dark band, a black hoodie with the hood down around his neck and two …
+- `lowpoly-sets`: Reusable low-poly set pieces for the 3D Story Time with Kenji episodes, built with numpy and ../../shared/lowpoly-gl/meshkit.py and rendered with ../../shared/lowpoly-gl.
+- `shorts-studio`: The pipeline behind the 3D-rooms Story Time with Kenji Shorts: Blender rooms rendered once, outlined cartoon characters on top, a Kokoro narrator with word-timed captions and a piano bed.
 - `storytime-kit`: The flat 2D look of the Story Time with Kenji Shorts, drawn with skia-python at 1080×1920 and 30 fps.
 - `storytime-music`: The Story Time with Kenji soundtrack, synthesized with numpy and scipy from no samples.
 - `storytime-narrator`: The Story Time with Kenji voice: a calm American male narrator made offline with Kokoro v1.0 (int8 ONNX), using the voice am_michael at speed 1.0.
 - `the-hero`: The complete code behind The Hero (Story Time with Kenji, Nov 2026; 81.93 s, 2458 frames, 1080×1920, 30 fps).
+- `the-last-hour`: The complete code behind The Last Hour (Story Time with Kenji, 3D rooms; 89.13 s, 2,674 frames, 1080×1920, 30 fps), built with ../shorts-studio in the rooms of ../escape-room-set.
 - `the-locksmith`: The complete code behind The Locksmith (Story Time with Kenji, Nov 2026; 77.73 s, 2332 frames, 1080×1920, 30 fps).
+- `the-wax-museum`: The complete code behind The Wax Museum (Story Time with Kenji, 3D rooms; 86.97 s, 2,609 frames, 1080×1920, 30 fps), built with ../shorts-studio in the rooms of ../wax-museum-set.
+- `wax-museum-set`: The 9 Blender rooms of The Wax Museum, pre-rendered at 1080×1920 for ../shorts-studio.
 
-### shared/ (1)
+### shared/ (2)
+- `lowpoly-gl`: A small OpenGL 3.3 renderer for flat-shaded low-poly 3D scenes that runs headless on a CPU (moderngl over EGL, on Mesa's llvmpipe), at about 1 s a frame for 1080×1920 including the post …
 - `narration-check`: Checks a narration track against its script with offline speech recognition, and finds where every phrase falls so you can cut picture to the words.
 <!-- index:end -->
 
@@ -159,6 +187,7 @@ Generated by `python update_index.py` from each README; don't edit this list by 
   - look at stills of the busiest frames before a full render
   - queue shots and render them one at a time
 - **Long renders:** run them in the background and poll them in the same turn; background jobs stop a few minutes after a turn ends. Most Blender props skip finished frames, so a stopped render resumes. Tell GJ the expected time before starting.
+- **Low-poly 3D without Blender's renderers:** model with bpy (or numpy), render with `shared/lowpoly-gl` (moderngl over EGL). On a 2-core session it's about 0.5 s of render and 0.4 s of post per 1080×1920 frame.
 - **Use a GPU when there is one:** if GJ's Mac is linked to the chat (Claude desktop app, + -> Add folder) or he runs Claude Code on it, render there; it's far faster than the cloud CPU.
 - **Two Dragons stack:** `./setup.sh animal-docs --bpy` adds Blender 5.3 as a Python module. Animated dragon frames take 5–13 s each, and painted-backdrop compositing 0.2–1.7 s a frame.
 - **Wildlore assets:** `./setup.sh animal-docs` downloads the HDRIs, textures and bee model into `/home/claude/assets` in a few seconds. That's 56 MB, fetched from their original GitHub repos and pinned and hash-checked by `animal-docs/wildlore-blender-kit/get_assets.py`. No asset pack from GJ is needed.

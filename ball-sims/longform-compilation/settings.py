@@ -78,7 +78,7 @@ ITEMS = [
          ts=0.9, te=31.067, speed=[(8.0, 14.0, 1.4)], colors=["red", "blue"], sub="No switching!", end_t=29.4,
          bed="battle"),
     dict(key="london", src=("wide", "marble-twin-stairs", "london-bridge"), kind="song", title="London Bridge"),
-    dict(key="mary", src=("wide", "marble-stairs-song", "mary-lamb"), kind="song", title="Mary Had a Little Lamb"),
+    dict(key="mary", src=("wide", "marble-stairs-song", "mary-lamb-longform"), kind="song", title="Mary Had a Little Lamb"),
     dict(key="run_heart", src=("short", "*marble_run_short.mp4"), kind="run", frame=dict(split=(240, 840)),
          ts=0.0, te=22.4, prompt="WHAT WILL THE MARBLES MAKE?", reveal=19.5, answer="A HEART!", answer_icon="heart",
          bed="outro"),
@@ -96,7 +96,7 @@ ITEMS = [
          ts=0.0, f0=0.0, te=11.9, title="Twinkle Twinkle Little Star", label="SPEED ROUND!", countdown=3,
          halfway=("HALFWAY THERE!", "Stay for the secret bonus song!"),   # re-hook near the middle of the video
          extra="...on a xylophone!"),
-    dict(key="oldmac", src=("wide", "marble-stairs-song", "old-macdonald"), kind="song", title="Old MacDonald Had a Farm"),
+    dict(key="oldmac", src=("wide", "marble-stairs-song", "old-macdonald-longform"), kind="song", title="Old MacDonald Had a Farm"),
     dict(key="run_rainbow", src=("short", "*marble_run_rainbow.mp4"), kind="run", frame=dict(split=(300, 840)),
          ts=0.5, te=23.4, prompt="WHICH COLOR GOES LAST?", reveal=19.5, answer="PURPLE!", answer_color="purple",
          bed="outro"),
@@ -118,7 +118,7 @@ ITEMS = [
     dict(key="ode", src=("wide", "marble-twin-stairs", "ode-to-joy"), kind="song", title="Ode to Joy"),
     dict(key="run_christmas", src=("short", "*marble_run_christmas.mp4"), kind="run", frame=dict(split=(300, 840)),
          ts=0.5, te=20.8, prompt="RED, GREEN OR WHITE?", colors=["red", "green", "white"], bed="outro"),
-    dict(key="bonus", src=("wide", "marble-stairs-song", "joy-to-the-world"), kind="bonus", title="Joy to the World"),
+    dict(key="bonus", src=("wide", "marble-stairs-song", "joy-to-the-world-longform"), kind="bonus", title="Joy to the World"),
 ]
 
 THUMB_BUILD = os.environ.get("THUMB_BUILD", "build_thumb")  # BUILD_DIR of the templates' widethumb renders

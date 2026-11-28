@@ -1,0 +1,192 @@
+{
+ "prop": "the-wax-museum",
+ "title": "The Wax Museum",
+ "series": "Story Time with Kenji (3D rooms)",
+ "source": "matthewL687/shorts-studio-kenji examples/story42.py, layout42.py, spec42.txt, overlays42.py",
+ "hook": [
+  "The wax figures kept moving...",
+  "and every week there was a new one"
+ ],
+ "narration_s": 86.954,
+ "video_s": 86.967,
+ "video_frames": 2609,
+ "shots": [
+  {
+   "key": "museum",
+   "room": "gallery",
+   "move": "push",
+   "s": 8.066,
+   "frames": 242,
+   "captions": 8
+  },
+  {
+   "key": "king",
+   "room": "pedestals",
+   "move": "push_slow",
+   "s": 6.234,
+   "frames": 187,
+   "captions": 6
+  },
+  {
+   "key": "queen",
+   "room": "pairs",
+   "move": "pan_r",
+   "s": 6.238,
+   "frames": 187,
+   "captions": 7
+  },
+  {
+   "key": "newfig",
+   "room": "pedestals",
+   "move": "push",
+   "s": 7.504,
+   "frames": 225,
+   "captions": 8
+  },
+  {
+   "key": "figures",
+   "room": "pairs",
+   "move": "pan_l",
+   "s": 4.068,
+   "frames": 122,
+   "captions": 5
+  },
+  {
+   "key": "news",
+   "room": "booth",
+   "move": "push",
+   "s": 6.524,
+   "frames": 196,
+   "captions": 8,
+   "overlay": "news"
+  },
+  {
+   "key": "curator",
+   "room": "office",
+   "move": "push",
+   "s": 6.105,
+   "frames": 183,
+   "captions": 8,
+   "capy": 520
+  },
+  {
+   "key": "smile",
+   "room": "office",
+   "move": "push_slow",
+   "s": 3.549,
+   "frames": 107,
+   "captions": 6,
+   "capy": 520
+  },
+  {
+   "key": "footsteps",
+   "room": "dark",
+   "move": "shake",
+   "s": 4.562,
+   "frames": 136,
+   "captions": 6,
+   "gain": 1.9
+  },
+  {
+   "key": "turned",
+   "room": "pairs",
+   "move": "push",
+   "s": 5.229,
+   "frames": 157,
+   "captions": 6,
+   "gain": 0.75
+  },
+  {
+   "key": "backroom",
+   "room": "workshop",
+   "move": "push",
+   "s": 5.553,
+   "frames": 167,
+   "captions": 5
+  },
+  {
+   "key": "hisface",
+   "room": "workshop",
+   "move": "push_slow",
+   "s": 3.522,
+   "frames": 106,
+   "captions": 4,
+   "dim": 0.6,
+   "overlay": "hisface",
+   "capy": 420
+  },
+  {
+   "key": "legs",
+   "room": "dark",
+   "move": "push_fast",
+   "s": 4.715,
+   "frames": 141,
+   "captions": 6,
+   "gain": 1.9
+  },
+  {
+   "key": "hands",
+   "room": "dark",
+   "move": "shake",
+   "s": 3.88,
+   "frames": 116,
+   "captions": 5,
+   "gain": 1.4,
+   "dim": 0.8,
+   "overlay": "hands",
+   "capy": 420
+  },
+  {
+   "key": "morning",
+   "room": "entrance",
+   "move": "pan_r",
+   "s": 6.465,
+   "frames": 194,
+   "captions": 6
+  },
+  {
+   "key": "ending",
+   "room": "entrance",
+   "move": "push_slow",
+   "s": 4.739,
+   "frames": 143,
+   "captions": 5,
+   "dim": 0.85,
+   "capy": 470
+  }
+ ],
+ "captions": 99,
+ "rooms": "../wax-museum-set",
+ "cast": {
+  "leo_neutral": "leo neutral hold flash",
+  "leo_fear": "leo fear hold flash",
+  "leo_fear_plain": "leo fear shrug",
+  "leo_down": "leo neutral down",
+  "curator_smile": "curator smile down",
+  "curator_neutral": "curator neutral down",
+  "king_wax": "king blank down wax",
+  "king_wax_turn": "king blank shrug wax",
+  "queen_wax": "queen blank down wax",
+  "queen_hand": "queen blank point wax",
+  "hiker_wax": "hiker blank down wax",
+  "driver_wax": "driver blank down wax",
+  "girl_wax": "girl blank hold wax phone",
+  "leo_wax": "leo fear hold wax flash",
+  "leo_wax_blank": "leo blank down wax",
+  "king_stare": "king grin down wax",
+  "queen_stare": "queen grin down wax",
+  "hiker_stare": "hiker grin down wax"
+ },
+ "overlays": [
+  "hands",
+  "hisface",
+  "news"
+ ],
+ "music": {
+  "mood": "sinister",
+  "chords": "Dm C#m Bb Am, 1 s a beat"
+ },
+ "voice": "Kokoro v1.0 fp32, am_michael, speed 1.04, one take per shot + 0.32 s",
+ "format": "1080x1920, 30 fps, H.264 crf 18 + AAC 192k (96 kHz mono), loudnorm -14 (measured about -16 LUFS)",
+ "build_s_2_cores": 155
+}
