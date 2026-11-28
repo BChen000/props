@@ -1,0 +1,18 @@
+leo_neutral leo neutral hold flash
+leo_fear leo fear hold flash
+leo_fear_plain leo fear shrug
+leo_down leo neutral down
+curator_smile curator smile down
+curator_neutral curator neutral down
+king_wax king blank down wax
+king_wax_turn king blank shrug wax
+queen_wax queen blank down wax
+queen_hand queen blank point wax
+hiker_wax hiker blank down wax
+driver_wax driver blank down wax
+girl_wax girl blank hold wax phone
+leo_wax leo fear hold wax flash
+leo_wax_blank leo blank down wax
+king_stare king grin down wax
+queen_stare queen grin down wax
+hiker_stare hiker grin down wax
