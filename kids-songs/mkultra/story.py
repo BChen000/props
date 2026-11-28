@@ -1,0 +1,32 @@
+"""MKUltra: the script. Lines are (scene, caption) or (scene, caption, what the narrator says)."""
+TITLE = 'The CIA Really Did This'
+STORY = {
+    'name': 'mkultra',
+    'hook': ("The CIA secretly drugged Americans...", "and that's not a theory"),
+    'lines': [
+        ('hook', "The CIA secretly drugged Americans.", "The C.I.A. secretly drugged Americans."),
+        ('hook', "That's not a theory."),
+        ('hook', "It's in the Senate record."),
+        ('name', "It was called MKUltra.", "It was called M.K. Ultra."),
+        ('start', "Starting in 1953,", "Starting in nineteen fifty-three,"),
+        ('start', "the CIA tested mind-control drugs,", "the C.I.A. tested mind-control drugs,"),
+        ('lsd', "especially LSD,", "especially L.S.D.,"),
+        ('lsd', "on people who didn't know."),
+        ('drinks', "Some were dosed in their drinks."),
+        ('drinks', "Some in secret safe houses."),
+        ('unis', "Over 30 universities and institutions", "Over thirty universities and institutions"),
+        ('unis', "were part of it."),
+        ('olson', "One Army scientist was secretly dosed."),
+        ('olson', "Days later, he fell to his death"),
+        ('olson', "from a New York hotel window."),
+        ('burn', "In 1973, the CIA director", "In nineteen seventy-three, the C.I.A. director"),
+        ('burn', "ordered the files destroyed."),
+        ('found', "But in 1977,", "But in nineteen seventy-seven,"),
+        ('found', "thousands of misfiled papers turned up."),
+        ('senate', "The Senate held hearings."),
+        ('senate', "The CIA said it all ended in 1973.", "The C.I.A. said it all ended in nineteen seventy-three."),
+        ('end', "So relax."),
+        ('end', "That was a long time ago."),
+        ('end', "Enjoy your coffee."),
+    ],
+}
