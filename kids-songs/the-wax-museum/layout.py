@@ -1,0 +1,18 @@
+L = {
+ "museum":    dict(bg="gallery", chars=[("king_wax", 90, 1170, 520, 0), ("queen_wax", 990, 1170, 520, 1), ("leo_neutral", 540, 1980, 950, 0)], move="push"),
+ "king":      dict(bg="pedestals", chars=[("queen_wax", 380, 1010, 520, 0), ("king_wax_turn", 800, 1180, 1000, 1)], move="push_slow"),
+ "queen":     dict(bg="pairs", chars=[("king_wax", 600, 1030, 620, 1), ("queen_hand", 260, 1190, 900, 0)], move="pan_r"),
+ "newfig":    dict(bg="pedestals", chars=[("queen_wax", 380, 1010, 520, 0), ("hiker_wax", 800, 1180, 1000, 0)], move="push"),
+ "figures":   dict(bg="pairs", chars=[("hiker_wax", 820, 990, 500, 1), ("driver_wax", 600, 1030, 620, 1), ("girl_wax", 210, 1190, 900, 0)], move="pan_l"),
+ "news":      dict(bg="booth", chars=[("leo_fear", 860, 2150, 950, 1)], overlay="news", move="push"),
+ "curator":   dict(bg="office", chars=[("curator_neutral", 600, 1600, 760, 1), ("leo_down", 170, 2150, 1050, 0)], move="push", capy=520),
+ "smile":     dict(bg="office", chars=[("curator_smile", 540, 2450, 1750, 0)], move="push_slow", capy=520),
+ "footsteps": dict(bg="dark", gain=1.9, chars=[("leo_fear", 540, 2000, 1000, 0)], move="shake"),
+ "turned":    dict(bg="pairs", gain=.75, chars=[("hiker_stare", 820, 990, 500, 0), ("king_stare", 600, 1030, 620, 0), ("queen_stare", 220, 1190, 900, 0)], move="push"),
+ "backroom":  dict(bg="workshop", chars=[("leo_wax_blank", 530, 1140, 860, 0, 90)], move="push"),
+ "hisface":   dict(bg="workshop", dim=.6, chars=[], overlay="hisface", move="push_slow", capy=420),
+ "legs":      dict(bg="dark", gain=1.9, chars=[("leo_fear_plain", 540, 2050, 1050, 0)], move="push_fast"),
+ "hands":     dict(bg="dark", gain=1.4, dim=.8, chars=[], overlay="hands", move="shake", capy=420),
+ "morning":   dict(bg="entrance", chars=[("leo_wax", 790, 1150, 700, 1), ("curator_smile", 330, 2000, 950, 0)], move="pan_r"),
+ "ending":    dict(bg="entrance", dim=.85, chars=[("leo_wax", 560, 2250, 1700, 1)], move="push_slow", capy=470),
+}
