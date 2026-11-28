@@ -1,0 +1,40 @@
+{
+  "prop": "channel-art",
+  "channel": "Sticks & Stories (stickman-stories/), name not yet confirmed",
+  "name": "Sticks & Stories",
+  "tagline": "every story has a twist...",
+  "colors": {
+    "yellow": "#F4C542",
+    "cream": "#F7F1E6",
+    "ink": "#1E1915",
+    "room_gradient": [
+      "#2A201B",
+      "#120E0C"
+    ],
+    "lamp": "#FFD9A0"
+  },
+  "avatar_px": 800,
+  "banner_px": [
+    2560,
+    1440
+  ],
+  "banner_safe_area_xywh": [
+    507,
+    508,
+    1546,
+    423
+  ],
+  "banner_desktop_strip_xywh": [
+    0,
+    508,
+    2560,
+    423
+  ],
+  "figures": {
+    "avatar": "boy in a yellow hoodie reading an open book under a hanging lamp, \"...\" bubble",
+    "banner_left": "boy reading on a stack of three books under a lamp cone",
+    "banner_right": "old man with a cane beside a parrot on a perch, under a lamp cone",
+    "banner_centre": "waving schoolgirl (left of the name) and a dog (right of it)"
+  },
+  "fonts": "DejaVu Sans Bold (name 150 px, tagline 62 px)"
+}

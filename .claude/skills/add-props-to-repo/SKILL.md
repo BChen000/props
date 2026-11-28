@@ -17,6 +17,7 @@ The repo holds reusable building blocks, so future animations are faster and mat
 - **Layout:** `<channel>/<prop-name>/`, lowercase with dashes. Channels are:
   - `ball-sims` (Marble Pop)
   - `kids-songs` (Rabbit Rhymes / Story Time with Kenji)
+  - `stickman-stories` (Sticks & Stories: stickman stories and the ball-head format)
   - `animal-docs` (Wildlore)
   - `shared`
 - **Each prop folder holds:**

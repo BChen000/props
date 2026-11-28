@@ -13,6 +13,8 @@
 #   ./setup.sh kids-songs               Story Time with Kenji: skia, Kokoro, numpy/scipy audio, DejaVu fonts,
 #                                       the int8 Kokoro narrator model (~120 MB), moderngl + OpenCV and the display
 #                                       fonts for the 3D episodes (lowpoly-gl), ffmpeg check; --bpy adds bpy 5.3
+#   ./setup.sh stickman-stories         Sticks & Stories: everything kids-songs needs (both of its looks build on the
+#                                       Story Time pipeline), plus the Whisper speech checker (~375 MB)
 #   ./setup.sh all                      every channel
 #   ./setup.sh <channel> --check        only report what's missing, install nothing
 #
@@ -34,7 +36,7 @@ done
 PY="${PYTHON:-python3}"
 MISSING=()
 
-usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; }
 
 has_mod() { "$PY" -c "import $1" >/dev/null 2>&1; }
 
@@ -141,11 +143,23 @@ kids_songs() {
   tool ffmpeg "apt-get install -y ffmpeg / brew install ffmpeg"
 }
 
+stickman_extra() {
+  echo "== stickman-stories (Sticks & Stories): the kids-songs pipeline above, plus the speech check"
+  echo "-- Python packages"
+  pkgs sherpa-onnx:sherpa_onnx
+  echo "-- narration checker model (Whisper small.en int8, shared/narration-check)"
+  if [ -n "${WHISPER_DIR:-}" ] && [ -f "$WHISPER_DIR/small.en-encoder.int8.onnx" ]; then echo "  ok       $WHISPER_DIR"
+  elif [ -f shared/narration-check/models/whisper-small.en/small.en-encoder.int8.onnx ]; then echo "  ok       shared/narration-check/models"
+  elif [ "$NO_MODELS" = 1 ]; then echo "  skipped (--no-models)"
+  else run shared/narration-check/get_models.py; fi
+}
+
 case "$CH" in
   animal-docs) animal_docs ;;
   ball-sims) ball_sims ;;
   kids-songs) kids_songs ;;
-  all) animal_docs; ball_sims; kids_songs ;;
+  stickman-stories) kids_songs; stickman_extra ;;
+  all) animal_docs; ball_sims; kids_songs; stickman_extra ;;
   -h|--help|"") usage; exit 0 ;;
   *) echo "unknown channel '$CH'"; usage; exit 2 ;;
 esac

@@ -8,7 +8,7 @@ The flat 2D look of the Story Time with Kenji Shorts, drawn with skia-python at 
 
 ![preview](preview.png)
 
-**Used in:** The Locksmith and The Hero (Story Time with Kenji, Nov 2026).
+**Used in:** The Locksmith and The Hero (Story Time with Kenji, Nov 2026), and the Sticks & Stories episodes in `../../stickman-stories` (the title-bar layout was added for Couldn't Read).
 - **Videos:** I rebuilt both from this repo (`../the-locksmith`, `../the-hero`). Every scene's H.264 stream had the same checksum as in the delivered videos. The one exception is the scene in The Hero that this repo fixes (see Gotchas).
 - **Fonts:** with the fonts from `get_fonts.py`, 39 test frames per episode came out pixel-identical to frames drawn with Ubuntu's DejaVu package, which the videos used.
 
@@ -55,6 +55,11 @@ render(tl, SCENES, 'out/scenes')                       # out/scenes/s00.mp4 ... 
   - **Face:** `expr` sets the expression, and `look` turns the eyes, from −1 to 1.
   - **Other options:** `back=True` turns the figure around, `rot` tilts it, and `wet=True` adds drips.
 - **Seating someone on a couch:** draw `couch(..., part='back')`, then `person(x, couch_y - 100, ..., mode='sit', legs=False)`, then `couch(..., part='front')`.
+- **Title-bar layout:** set `tl['layout'] = 'bar'` for the layout of the "312" reference Shorts.
+  - Black bars cover the top and bottom 250 px, and the hook stays in the top bar for the whole video.
+  - Captions sit low (centred at y = 1458, or a scene's `bar_cap_y`), and the dip at each cut only darkens the picture between the bars.
+  - The default (`'card'`, or no key) is unchanged: the hook card for 3.7 s and each scene's `cap_y`.
+  - `tl['text'] = False` leaves out the captions and the hook (in the bar layout the empty bars stay). The Sticks & Stories episodes draw their text-free thumbnails with `layout='card', text=False`.
 - **Joining and sound:** `concat_and_mux(scenes_dir, wav, mp4)` joins the scene files with `-c copy` and adds the audio as AAC 192k without re-encoding the picture.
 - **New episode:** copy `../the-locksmith` and replace its `story.py` and `scenes.py`. Its `build.py` does narration, music, picture and mux in one command.
 
