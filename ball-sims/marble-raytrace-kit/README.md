@@ -62,6 +62,7 @@ python3 get_fonts.py      # Montserrat into fonts/ (./setup.sh ball-sims runs it
 ## Gotchas
 - The compositor needs the G-buffer at exactly 2× the output size (2160×3840 for 1080×1920).
 - **Landscape:** `MARBLE_RES=1920x1080` sets `look.W, H` for every scene module (default 1080x1920). Each music template has a `MARBLE_CAM=wide` camera framed for it, used for the 16:9 long-form. The round title and watermark stay centred.
+- Both tracers take the frame aspect from the scene's `res` line, so landscape scenes work (`../marble-spiral-loop` renders 1920×1080). Before Nov 2026 they assumed 9:16 for the background glow and vignette; portrait G-buffers are byte-identical to before. The long-form's 16:9 template renders (`../longform-compilation`) were traced before this change, so tracing them again gives a slightly different background glow and vignette.
 - The render cache is keyed on the scene file (and the mesh, via `deps`), not on the tracer binary. After editing a `.c` file, delete `build/*_scene.sha` to re-render.
 - A `crop` matches the full render only where the scene inside the window is the same. With moving parts, pixels outside the window whose ambient rays would have hit the parts keep the level pose's light; the difference is a little noise, so blend the window's edge into the full render (see `../marble-balance/balance_comp.py`).
 - `compositor` is configured per process with one scene (`configure()` sets module globals). Render a second camera, like the staircase thumbnail, in its own process.
