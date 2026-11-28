@@ -13,8 +13,9 @@
 #   ./setup.sh kids-songs               Story Time with Kenji: skia, Kokoro, numpy/scipy audio, DejaVu fonts,
 #                                       the int8 Kokoro narrator model (~120 MB), moderngl + OpenCV and the display
 #                                       fonts for the 3D episodes (lowpoly-gl), ffmpeg check; --bpy adds bpy 5.3
-#   ./setup.sh stickman-stories         Sticks & Stories: everything kids-songs needs (both of its looks build on the
-#                                       Story Time pipeline), plus the Whisper speech checker (~375 MB)
+#   ./setup.sh stickman-stories         Sticks & Stories: everything kids-songs needs (all three looks build on the
+#                                       Story Time pipeline), plus the Whisper speech checker (~375 MB) and the
+#                                       Montserrat caption font of the 3D ball-head look
 #   ./setup.sh all                      every channel
 #   ./setup.sh <channel> --check        only report what's missing, install nothing
 #
@@ -152,6 +153,8 @@ stickman_extra() {
   elif [ -f shared/narration-check/models/whisper-small.en/small.en-encoder.int8.onnx ]; then echo "  ok       shared/narration-check/models"
   elif [ "$NO_MODELS" = 1 ]; then echo "  skipped (--no-models)"
   else run shared/narration-check/get_models.py; fi
+  echo "-- fonts (Montserrat, the 3D ball-head captions: stickman-stories/ballhead-3d)"
+  run stickman-stories/ballhead-3d/get_fonts.py
 }
 
 case "$CH" in

@@ -2,6 +2,8 @@
 
 The 3D-looking ball-head people, props, sets, word captions, music and renderer of the ball-head Shorts, drawn with skia-python at 1080×1920 and 30 fps, with no Blender and no GPU.
 
+**For new episodes use `../ballhead-3d`:** the references turned out to be real 3D. GJ asked for the style to be perfected (Nov 28, 2026), and `ballhead-3d` matches them frame by frame. This 2D kit stays for quick drafts: it renders about 10 times faster.
+
 The look copies two reference Shorts GJ sent (Nov 2026), a business story and a railroad history explainer, without their people, brands or logos:
 - **People:** big white sphere heads with a toon outline and simple ink faces; a bean-shaped body in one plain outfit; thin black stick arms and legs with ball hands and feet.
 - **Hats and heads:** bowler, flat cap (striped or plain), top hat, crown, labelled hard hat or cap, beanie; an angry head turns purple and steams.
