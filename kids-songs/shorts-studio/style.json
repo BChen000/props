@@ -1,0 +1,82 @@
+{
+  "prop": "shorts-studio",
+  "look": "3D rooms + outlined cartoon characters: pre-rendered Blender Cycles rooms with flat, outlined 'big head' characters composited on top, short word-timed captions",
+  "source": "github.com/matthewL687/shorts-studio-kenji @ 1b7008d, merged Nov 28 2026",
+  "format": {
+    "size": [1080, 1920],
+    "fps": 30,
+    "video": "H.264 (libx264 veryfast, crf 18, yuv420p), one file per shot, joined with the concat demuxer",
+    "audio": "voice + music mixed with amix (no normalize), loudnorm I=-14, AAC 192k; the mix ends with the narration"
+  },
+  "voice": {
+    "engine": "Kokoro v1.0 fp32 ONNX (kokoro-onnx 0.6.1), 24 kHz",
+    "voice": "am_michael",
+    "speed": 1.04,
+    "lang": "en-us",
+    "one_take_per_shot": true,
+    "trim": "below 0.008 absolute, 20 ms kept before and 60 ms after",
+    "gap_after_shot_s": 0.32,
+    "word_timing": "sherpa-onnx Zipformer (en, 2023-06-26, int8 encoder/joiner) on the take resampled to 16 kHz, aligned to the script with difflib; missed words interpolated",
+    "word_lead_s": 0.05
+  },
+  "captions": {
+    "max_words": 3,
+    "max_chars": 17,
+    "split_at": ". , ? ! ;",
+    "font": "DejaVu Sans Bold 80 px, white, 9 px black outline, centred",
+    "y": 1120,
+    "wrap_over_px": 960,
+    "two_lines": "balanced split, 96 px apart"
+  },
+  "hook_card": {
+    "lines": "story.TITLE: white DejaVu Sans Bold 62 px at y 170, yellow (255, 210, 60) 44 px at y 245",
+    "card": "rounded (r 30) rgba(10, 10, 14, 215) from y 110 to 290, 80 px wider than the longer line",
+    "on_s": [0, 3.1],
+    "fade_out_s": [3.1, 3.6]
+  },
+  "camera": {
+    "room_overscan": 1.22,
+    "room_pan_factor": 0.8,
+    "character_parallax": 1.35,
+    "ease": "smoothstep",
+    "moves": {
+      "push": "zoom 1.04 -> 1.12",
+      "push_slow": "zoom 1.04 -> 1.09",
+      "push_fast": "zoom 1.04 -> 1.20",
+      "pan_l": "dx +40 -> -40 at zoom 1.08",
+      "pan_r": "dx -40 -> +40 at zoom 1.08",
+      "tilt_up": "dy -50 -> +50 at zoom 1.08",
+      "shake": "zoom 1.07 -> 1.10, dx 9 sin(61t), dy 7 sin(47t), roll 0.4 sin(13t) degrees",
+      "whip": "dx 120 (1-e)^3, roll 1.5 (1-e)^3 degrees, zoom 1.06"
+    },
+    "overlay": "pushes in 4 % over the shot, moves half as much as the room"
+  },
+  "characters": {
+    "sprite": "600x1000 transparent PNG, feet at (300, 980), drawn as SVG and screenshotted by headless Chrome",
+    "outline": "#141414, 10 px (6-7 px on eyes and mouth)",
+    "head": "circle r 195 with ears, pink blush, big white eyes with a highlight",
+    "expressions": ["neutral", "smile", "fear", "stern", "grin", "blank"],
+    "poses": ["down", "point", "up", "hold", "shrug"],
+    "props": ["phone", "flash"],
+    "wax": "every colour's HLS lightness +0.18 (at most 0.92) and saturation x0.45, plus white highlights",
+    "idle_bob": "up to 10 px, |sin(3.2 t + 1.3 k)|; names containing wax or stare don't bob",
+    "reflection": "drawn inside the room's mirror rectangle at 0.72 brightness, 18 % red tint (90, 20, 30), 92 % opacity"
+  },
+  "music": {
+    "moods": {
+      "sinister": "Dm C#m Bb Am, 1 s a beat",
+      "tense": "Am Ab F E, 0.75 s a beat",
+      "wholesome": "C G Am F, 0.7 s a beat"
+    },
+    "notes": "root an octave down every 4 beats (0.10), arpeggio root-3rd-5th-3rd an octave up every beat (0.05); sine + 0.3 2nd + 0.1 3rd harmonic, 1.6/s decay",
+    "swell": "up to 1.6x from 72 % to 87 % of the length",
+    "fades_s": [1.5, 2.0],
+    "peak": 0.25
+  },
+  "rooms": {
+    "renderer": "Blender Cycles on the CPU via bpy, 14 samples, denoised, 4 bounces",
+    "view": "AgX, look 'AgX - Punchy'",
+    "size": [1080, 1920],
+    "time_each_min": 2
+  }
+}

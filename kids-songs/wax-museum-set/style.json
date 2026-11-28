@@ -1,0 +1,217 @@
+{
+ "prop": "wax-museum-set",
+ "for": "../shorts-studio (3D rooms + outlined cartoon characters)",
+ "episode": "The Wax Museum (../the-wax-museum) uses 8 of the 9 rooms; door is spare",
+ "render": {
+  "engine": "Cycles (CPU), bpy 5.3.0",
+  "size": [
+   1080,
+   1920
+  ],
+  "samples": 14,
+  "denoise": true,
+  "bounces": {
+   "max": 4,
+   "diffuse": 2,
+   "glossy": 2
+  },
+  "view": "AgX, look AgX - Punchy",
+  "world": [
+   0.02,
+   0.02,
+   0.04
+  ],
+  "full_size_s_per_room_2_cores": 94
+ },
+ "gallery_lighting": {
+  "night": "six 220 W spots on the pedestals, a warm chandelier, a blue fill from the front",
+  "dark": "spots off, the chandelier dimmed, a faint blue light and fill",
+  "door": "six 120 W spots, a dim violet chandelier light and fill, a red light by the back door",
+  "morning": "six 120 W spots and a bright warm chandelier and fill (in build_set.py, but no room uses it)"
+ },
+ "palette": {
+  "gallery_wall": [
+   0.08,
+   0.2,
+   0.16
+  ],
+  "floor_checker": [
+   [
+    0.6,
+    0.58,
+    0.55
+   ],
+   [
+    0.12,
+    0.1,
+    0.1
+   ]
+  ],
+  "trim_gold_metal": [
+   0.95,
+   0.7,
+   0.25
+  ],
+  "velvet": [
+   0.5,
+   0.02,
+   0.05
+  ],
+  "pedestal": [
+   0.85,
+   0.82,
+   0.78
+  ],
+  "wax_heads": [
+   0.92,
+   0.85,
+   0.75
+  ]
+ },
+ "rooms": {
+  "gallery": {
+   "scene": "gallery(\"night\")",
+   "camera": [
+    0.0,
+    -3.0,
+    1.7
+   ],
+   "target": [
+    0.0,
+    8.0,
+    1.4
+   ],
+   "lens_mm": 18,
+   "roll_deg": 0,
+   "shows": "down the green gallery at night: spotlit wax pedestals behind velvet ropes, gold-framed paintings, a chandelier, the back door at the end"
+  },
+  "pedestals": {
+   "scene": "gallery(\"night\")",
+   "camera": [
+    -0.6,
+    -0.6,
+    1.8
+   ],
+   "target": [
+    2.2,
+    3.0,
+    1.2
+   ],
+   "lens_mm": 20,
+   "roll_deg": 5,
+   "shows": "across to the right-hand pedestals, night"
+  },
+  "pairs": {
+   "scene": "gallery(\"night\")",
+   "camera": [
+    0.5,
+    -0.5,
+    1.6
+   ],
+   "target": [
+    -2.2,
+    3.6,
+    1.2
+   ],
+   "lens_mm": 20,
+   "roll_deg": -4,
+   "shows": "across to the left-hand pedestals in a row, night"
+  },
+  "dark": {
+   "scene": "gallery(\"dark\")",
+   "camera": [
+    0.8,
+    -2.4,
+    1.6
+   ],
+   "target": [
+    -0.6,
+    8.0,
+    1.3
+   ],
+   "lens_mm": 18,
+   "roll_deg": -6,
+   "shows": "down the gallery with the spotlights off, a dim blue chandelier glow"
+  },
+  "door": {
+   "scene": "gallery(\"door\")",
+   "camera": [
+    0.0,
+    1.0,
+    1.5
+   ],
+   "target": [
+    0.0,
+    11.4,
+    1.4
+   ],
+   "lens_mm": 20,
+   "roll_deg": 3,
+   "shows": "the back door at the end of the gallery, lit red"
+  },
+  "office": {
+   "scene": "office()",
+   "camera": [
+    0.0,
+    -2.4,
+    1.6
+   ],
+   "target": [
+    0.0,
+    2.4,
+    1.2
+   ],
+   "lens_mm": 20,
+   "roll_deg": -3,
+   "shows": "the curator's office: a desk with a green lamp, shelves of wax heads"
+  },
+  "booth": {
+   "scene": "booth()",
+   "camera": [
+    -0.6,
+    -1.2,
+    1.6
+   ],
+   "target": [
+    0.6,
+    2.2,
+    1.9
+   ],
+   "lens_mm": 20,
+   "roll_deg": 4,
+   "shows": "the guard booth: a desk, six green monitors and a red TV"
+  },
+  "workshop": {
+   "scene": "workshop()",
+   "camera": [
+    0.6,
+    -2.0,
+    2.2
+   ],
+   "target": [
+    0.0,
+    1.6,
+    0.8
+   ],
+   "lens_mm": 20,
+   "roll_deg": -5,
+   "shows": "the back-room workshop: a long table under a hanging lamp, shelves of wax heads"
+  },
+  "entrance": {
+   "scene": "entrance()",
+   "camera": [
+    -1.6,
+    -2.6,
+    1.5
+   ],
+   "target": [
+    0.8,
+    2.6,
+    1.5
+   ],
+   "lens_mm": 18,
+   "roll_deg": 3,
+   "shows": "the entrance in daylight: open doors onto white light, \"MUSEUM OF WAX\", one pedestal"
+  }
+ }
+}
