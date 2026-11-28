@@ -12,8 +12,15 @@ rounds   marbles per round (the "1 MARBLE" ... "8 MARBLES" titles)
 offsets  per round, the beat each marble leaves the chute, counted from the round's first marble. Rounds follow
          each other with no gap, so the song needs sum(last offset + 8) beats; make_video.py checks this.
 chords   one chord name per beat (keys of VOICING)
+optional:
+hue           turns the studio (floor, sky, background, stand) around the colour wheel by this many degrees, so
+              a video doesn't look like the others; the rainbow tiles keep their colours. 0 = the shipped blue-gray.
+              100 rose pink (sat 0.9), -95 sage green (sat 0.7), 40 with bright 0.35 a dark indigo night
+sat, bright   scale the studio's colourfulness and brightness after the turn (1 = as turned)
+marble_shift  starts the marble colours at this index of timeline.MARBLE_SRGB (0 = the white first marble)
 """
 
+G4, A4 = 67, 69
 C5, D5, E5, F5, G5, A5 = 72, 74, 76, 77, 79, 81
 C6, E6, G6, C7 = 84, 88, 91, 96
 
@@ -47,8 +54,137 @@ def _jingle():
     return p1 + p2 + p1 + p4, ch1 + ch2 + ch1 + ch4
 
 
+def _mary():
+    a = [E5, D5, C5, D5, E5, E5, E5, -E5]
+    b = [D5, D5, D5, -D5, E5, G5, G5, -G5]
+    a2 = [E5, D5, C5, D5, E5, E5, E5, E5]
+    end = [D5, D5, E5, D5, C5, -C5, 0, 0]
+    ca = ["C"] * 8
+    cb = ["G"] * 4 + ["C"] * 4
+    cend = ["G7", "G7", "C", "G7"] + ["C"] * 4
+    return (a + b + a2 + end) * 2, (ca + cb + ca + cend) * 2
+
+
+def _macdonald():
+    farm = [C5, C5, C5, G4, A4, A4, G4, -G4]
+    eio = [E5, E5, D5, D5, C5, -C5, 0, 0]
+    pickup = eio[:7] + [G4]
+    run = [G4, C5, E5, G5, C6, E6, G6, C7]
+    cf = ["C"] * 4 + ["F", "F", "C", "C"]
+    ce = ["C", "C", "G7", "G7"] + ["C"] * 4
+    return farm + pickup + farm + eio + farm + eio + run, (cf + ce) * 3 + ["C"] * len(run)
+
+
+def _frere():
+    a = [C5, D5, E5, C5]
+    b = [E5, F5, G5, -G5]
+    c = [G5, A5, G5, F5, E5, C5]
+    d = [C5, G4, C5, -C5]
+    ca, cb = ["C"] * 4, ["C", "G7", "C", "C"]
+    cc, cd = ["C", "F", "C", "G7", "C", "C"], ["C", "G", "C", "C"]
+    mel = a + a + b + b + c + c + d + d + c + c + d + d
+    return mel, ca + ca + cb + cb + cc + cc + cd + cd + cc + cc + cd + cd
+
+
+def _joy():
+    B5 = 83
+    joy = [C6, B5, A5, G5, F5, E5, D5, C5]
+    king = [G5, A5, A5, B5, B5, C6, -C6, -C6]
+    room = [C6, C6, B5, A5, G5, G5, F5, E5]
+    sing1 = [E5, E5, E5, E5, E5, F5, G5, -G5]
+    sing2 = [D5, D5, D5, D5, D5, E5, F5, -F5]
+    end = [C5, C6, A5, G5, F5, E5, F5, E5, D5, C5, -C5, -C5]
+    cj = ["C", "G", "F", "C", "F", "C", "G", "C"]
+    ck = ["C", "F", "F", "G", "G", "C", "C", "C"]
+    cr = ["C", "C", "G", "F", "C", "C", "G7", "C"]
+    cs1 = ["C"] * 5 + ["G7", "C", "C"]
+    cs2 = ["G"] * 5 + ["C", "G7", "G7"]
+    ce = ["C", "C", "F", "C", "F", "C", "G7", "C", "G7", "C", "C", "C"]
+    return joy + king + room + room + sing1 + sing2 + end, cj + ck + cr + cr + cs1 + cs2 + ce
+
+
+def _silent():
+    B5, D6, F6 = 83, 86, 89
+    night = [G5, A5, G5, E5, -E5, -E5]
+    calm = [D6, -D6, D6, B5, -B5, -B5]
+    bright = [C6, -C6, C6, G5, -G5, -G5]
+    round_ = [A5, -A5, A5, C6, B5, A5]
+    sleep = [D6, -D6, D6, F6, D6, B5]
+    peace = [C6, -C6, -C6, E6, -E6, -E6]
+    sleep2 = [C6, G5, E5, G5, F5, D5]
+    end = [C5, -C5, -C5, -C5, -C5, -C5]
+    mel = night + night + calm + bright + round_ + night + round_ + night + sleep + peace + sleep2 + end
+    c = lambda name: [name] * 6
+    ch = (c("C") + c("C") + c("G7") + c("C") + c("F") + c("C") + c("F") + c("C") + c("G7") + c("C")
+          + ["C"] * 3 + ["G7"] * 3 + c("C"))
+    return mel, ch
+
+
+# The arrangements below were written for the 16:9 rounds of ../longform-compilation. The -longform keys keep
+# them apart from the posted Shorts' versions of the same tunes above, so both rebuild as they were.
+B4, FS5, B5 = 71, 78, 83
+
+
+def _joy_longform():
+    B5 = 83
+    p1 = [C6, B5, A5, G5, F5, E5, D5, C5, -C5]
+    p2 = [G5, A5, A5, B5, B5, C6, -C6]
+    p3 = [C6, C6, B5, A5, G5, G5, F5, E5, -E5]
+    p5 = [E5, E5, E5, E5, E5, F5, G5, -G5]
+    p6 = [F5, E5, D5, D5, D5, E5, F5, -F5]
+    p7 = [E5, D5, C5, C6, A5, G5, F5, E5, F5, E5, D5, C5, -C5, -C5]
+    c1 = ["C", "C", "F", "C", "F", "C", "G7", "C", "C"]
+    c2 = ["C", "F", "F", "G", "G", "C", "C"]
+    c3 = ["C", "C", "G", "F", "C", "C", "G7", "C", "C"]
+    c5 = ["C", "C", "C", "C", "C", "G7", "C", "C"]
+    c6 = ["G7", "C", "G", "G", "G", "C", "G7", "G7"]
+    c7 = ["C", "G", "C", "C", "F", "C", "F", "C", "F", "C", "G7", "C", "C", "C"]
+    return p1 + p2 + p3 + p3 + p5 + p6 + p7, c1 + c2 + c3 + c3 + c5 + c6 + c7
+
+
+def _mary_longform():
+    v = [E5, D5, C5, D5, E5, E5, E5, -E5, D5, D5, D5, -D5, E5, G5, G5, -G5,
+         E5, D5, C5, D5, E5, E5, E5, E5, D5, D5, E5, D5, C5, -C5, -C5, 0]
+    c = ["C"] * 8 + ["G7"] * 4 + ["C"] * 4 + ["C"] * 8 + ["G7"] * 4 + ["C"] * 4
+    return v + v, c + c
+
+
+def _oldmac_longform():
+    l1 = [C5, C5, C5, G4, A4, A4, G4, -G4, E5, E5, D5, D5, C5, -C5, -C5, G4]
+    l2 = [C5, C5, C5, G4, A4, A4, G4, -G4, E5, E5, D5, D5, C5, -C5, -C5, 0]
+    c = ["C"] * 4 + ["F", "F", "C", "C"] + ["C", "C", "G7", "G7"] + ["C"] * 4
+    return l1 + l2 + l1 + l2, c * 4
+
+
+def _deck():
+    a = [G5, F5, E5, D5, C5, D5, E5, C5, D5, E5, F5, D5, E5, D5, C5, B4, C5, -C5]
+    b = [D5, E5, F5, D5, E5, F5, G5, D5, E5, FS5, G5, A5, B5, C6, B5, A5, G5, -G5]
+    ca = ["C", "C", "C", "G7", "C", "G7", "C", "C", "G7", "C", "F", "G7", "C", "G7", "C", "G", "C", "C"]
+    cb = ["G7", "C", "G7", "G7", "C", "G7", "C", "G7", "C", "G", "G", "F", "G", "C", "G", "F", "G", "G"]
+    return a + a + b + a, ca + ca + cb + ca
+
+
+def _merry():
+    v = [G4, C5, C5, D5, C5, B4, A4, A4, A4, D5, D5, E5, D5, C5, B4, G4,
+         G4, E5, E5, F5, E5, D5, C5, A4, G4, G4, A4, D5, B4, C5, -C5, 0]
+    c = ["G7", "C", "C", "C", "C", "C", "F", "F", "F", "G", "G", "G", "G", "G", "G", "G",
+         "G7", "C", "C", "C", "C", "C", "F", "F", "C", "C", "F", "G7", "G7", "C", "C", "C"]
+    return v + v, c + c
+
+
 _tw_mel, _tw_ch = _twinkle()
+_sn_mel, _sn_ch = _silent()
 _jb_mel, _jb_ch = _jingle()
+_ml_mel, _ml_ch = _mary()
+_om_mel, _om_ch = _macdonald()
+_fj_mel, _fj_ch = _frere()
+_jw_mel, _jw_ch = _joy()
+
+_joylf_mel, _joylf_ch = _joy_longform()
+_marylf_mel, _marylf_ch = _mary_longform()
+_omlf_mel, _omlf_ch = _oldmac_longform()
+_deck_mel, _deck_ch = _deck()
+_merry_mel, _merry_ch = _merry()
 
 SONGS = {
     "twinkle": dict(
@@ -68,6 +204,113 @@ SONGS = {
         offsets=[[0], [0, 3], [0, 2, 4], [0, 2, 3, 5, 7], [0, 1, 2, 4, 5, 7, 8, 10]],
         melody=_jb_mel,
         chords=_jb_ch,
+    ),
+    "mary-lamb": dict(
+        name="Mary Had a Little Lamb",
+        file="Marble_Staircase_Mary_Had_a_Little_Lamb",
+        bpm=112.5,
+        hue=100.0,
+        sat=0.9,
+        marble_shift=1,
+        rounds=[1, 2, 3, 5, 8],
+        offsets=[[0], [0, 3], [0, 3, 6], [0, 2, 4, 6, 8], [0, 1, 2, 3, 4, 5, 6, 7]],
+        melody=_ml_mel,
+        chords=_ml_ch,
+    ),
+    "old-macdonald": dict(
+        name="Old MacDonald Had a Farm",
+        file="Marble_Staircase_Old_MacDonald",
+        bpm=120.0,
+        hue=-95.0,
+        sat=0.7,
+        marble_shift=5,
+        rounds=[1, 2, 3, 5, 8],
+        offsets=[[0], [0, 1], [0, 2, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5, 6, 7]],
+        melody=_om_mel,
+        chords=_om_ch,
+    ),
+    "frere-jacques": dict(
+        name="Frère Jacques (Are You Sleeping)",
+        file="Marble_Staircase_Frere_Jacques",
+        bpm=112.5,
+        hue=40.0,
+        bright=0.35,
+        marble_shift=7,
+        rounds=[1, 2, 3, 5, 8],
+        offsets=[[0], [0, 2], [0, 1, 2], [0, 1, 2, 4, 5], [0, 1, 2, 3, 4, 5, 6, 7]],
+        melody=_fj_mel,
+        chords=_fj_ch,
+    ),
+    "joy-to-the-world": dict(
+        name="Joy to the World",
+        file="Marble_Staircase_Joy_to_the_World",
+        bpm=112.5,
+        hue=130.0,
+        sat=1.7,
+        bright=0.45,
+        marble_shift=4,
+        rounds=[1, 2, 3, 5, 8],
+        offsets=[[0], [0, 3], [0, 2, 4], [0, 1, 3, 4, 6], [0, 1, 2, 3, 4, 5, 6, 7]],
+        melody=_jw_mel,
+        chords=_jw_ch,
+    ),
+    "silent-night": dict(
+        name="Silent Night",
+        file="Marble_Staircase_Silent_Night",
+        bpm=150.0,
+        hue=172.0,
+        sat=1.4,
+        bright=0.42,
+        marble_shift=11,
+        rounds=[1, 2, 3, 5, 8],
+        offsets=[[0], [0, 6], [0, 4, 8], [0, 2, 5, 8, 11], [0, 1, 2, 3, 4, 5, 6, 7]],
+        melody=_sn_mel,
+        chords=_sn_ch,
+    ),
+    "mary-lamb-longform": dict(
+        name="Mary Had a Little Lamb",
+        file="Marble_Staircase_Mary_Had_a_Little_Lamb",
+        bpm=112.5,
+        rounds=[1, 2, 3, 5, 8],
+        offsets=[[0], [0, 3], [0, 2, 4], [0, 2, 3, 5, 7], [0, 1, 2, 4, 5, 7, 8, 10]],
+        melody=_marylf_mel,
+        chords=_marylf_ch,
+    ),
+    "old-macdonald-longform": dict(
+        name="Old MacDonald Had a Farm",
+        file="Marble_Staircase_Old_MacDonald",
+        bpm=112.5,
+        rounds=[1, 2, 3, 5, 8],
+        offsets=[[0], [0, 3], [0, 2, 4], [0, 2, 3, 5, 7], [0, 1, 2, 4, 5, 7, 8, 10]],
+        melody=_omlf_mel,
+        chords=_omlf_ch,
+    ),
+    "joy-to-the-world-longform": dict(
+        name="Joy to the World",
+        file="Marble_Staircase_Joy_to_the_World",
+        bpm=112.5,
+        rounds=[1, 2, 3, 5, 8],
+        offsets=[[0], [0, 3], [0, 2, 4], [0, 2, 3, 5, 7], [0, 1, 2, 4, 5, 7, 8, 10]],
+        melody=_joylf_mel,
+        chords=_joylf_ch,
+    ),
+    "deck-the-halls": dict(
+        name="Deck the Halls",
+        file="Marble_Staircase_Deck_the_Halls",
+        bpm=112.5,
+        rounds=[1, 2, 3, 5, 8],
+        offsets=[[0], [0, 4], [0, 3, 6], [0, 2, 4, 6, 8], [0, 2, 3, 5, 7, 9, 11, 14]],
+        melody=_deck_mel,
+        chords=_deck_ch,
+    ),
+    "merry-christmas": dict(
+        name="We Wish You a Merry Christmas",
+        file="Marble_Staircase_We_Wish_You_a_Merry_Christmas",
+        bpm=112.5,
+        rounds=[1, 2, 3, 5, 8],
+        offsets=[[0], [0, 3], [0, 2, 4], [0, 2, 3, 5, 7], [0, 1, 2, 4, 5, 7, 8, 10]],
+        melody=_merry_mel,
+        chords=_merry_ch,
     ),
 }
 
