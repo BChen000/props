@@ -1,0 +1,184 @@
+{
+  "prop": "couldnt-read",
+  "title": "Couldn't Read",
+  "channel": "Sticks & Stories (stickman-stories/)",
+  "made": "Nov 2026",
+  "layout": "bar",
+  "hook": [
+    "He couldn't read at 14...",
+    "then he wrote a bestseller"
+  ],
+  "timeline_s": 85.319,
+  "video_frames": 2559,
+  "lines": 28,
+  "scenes": [
+    "class",
+    "page",
+    "fake",
+    "laugh",
+    "backrow",
+    "kitchen",
+    "library",
+    "door",
+    "ask",
+    "letters",
+    "comics",
+    "hallway",
+    "night",
+    "stack",
+    "writing",
+    "bookstore",
+    "reading",
+    "dedication"
+  ],
+  "voice": "storytime-narrator: Kokoro am_michael, speed 1.0",
+  "music": {
+    "preset": {
+      "chord": 3.0,
+      "step": 0.75,
+      "prog": [
+        [
+          36,
+          48,
+          [
+            64,
+            67,
+            72,
+            67
+          ]
+        ],
+        [
+          31,
+          43,
+          [
+            62,
+            67,
+            71,
+            67
+          ]
+        ],
+        [
+          33,
+          45,
+          [
+            64,
+            69,
+            72,
+            69
+          ]
+        ],
+        [
+          29,
+          41,
+          [
+            65,
+            69,
+            72,
+            69
+          ]
+        ],
+        [
+          36,
+          48,
+          [
+            64,
+            67,
+            72,
+            67
+          ]
+        ],
+        [
+          31,
+          43,
+          [
+            62,
+            67,
+            71,
+            67
+          ]
+        ],
+        [
+          29,
+          41,
+          [
+            65,
+            69,
+            72,
+            69
+          ]
+        ],
+        [
+          31,
+          43,
+          [
+            62,
+            67,
+            71,
+            null
+          ]
+        ]
+      ]
+    },
+    "music_db": -4.0
+  },
+  "sfx_cues": [
+    [
+      "laugh",
+      0,
+      2.5,
+      "whoosh",
+      0.25
+    ],
+    [
+      "kitchen",
+      1,
+      1.75,
+      "whoosh",
+      0.16
+    ],
+    [
+      "library",
+      1,
+      0.0,
+      "boom",
+      0.45
+    ],
+    [
+      "door",
+      0,
+      2.7,
+      "click",
+      0.6
+    ],
+    [
+      "hallway",
+      1,
+      0.0,
+      "whoosh",
+      0.4
+    ],
+    [
+      "bookstore",
+      0,
+      0.2,
+      "boom",
+      0.5
+    ],
+    [
+      "bookstore",
+      1,
+      0.15,
+      "click",
+      0.5
+    ],
+    [
+      "dedication",
+      1,
+      0.0,
+      "boom",
+      0.8
+    ]
+  ],
+  "thumb_t": 28.8,
+  "thumb_cam": null
+}

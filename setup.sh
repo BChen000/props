@@ -18,6 +18,8 @@
 #   ./setup.sh cartoon-shorts           the cartoon Shorts engine (shared/cartoon-shorts, shared/stickman-style): the
 #                                       kids-songs set above, sherpa-onnx, Poppins + Caveat Brush + Bangers fonts,
 #                                       the Whisper checker model (~375 MB) for check_lines.py
+#   ./setup.sh stickman-stories         Sticks & Stories: everything kids-songs needs (both of its looks build on the
+#                                       Story Time pipeline), plus the Whisper speech checker (~375 MB)
 #   ./setup.sh all                      every channel
 #   ./setup.sh <channel> --check        only report what's missing, install nothing
 #
@@ -180,12 +182,24 @@ cartoon_shorts() {
   else run shared/narration-check/get_models.py; fi
 }
 
+stickman_extra() {
+  echo "== stickman-stories (Sticks & Stories): the kids-songs pipeline above, plus the speech check"
+  echo "-- Python packages"
+  pkgs sherpa-onnx:sherpa_onnx
+  echo "-- narration checker model (Whisper small.en int8, shared/narration-check)"
+  if [ -n "${WHISPER_DIR:-}" ] && [ -f "$WHISPER_DIR/small.en-encoder.int8.onnx" ]; then echo "  ok       $WHISPER_DIR"
+  elif [ -f shared/narration-check/models/whisper-small.en/small.en-encoder.int8.onnx ]; then echo "  ok       shared/narration-check/models"
+  elif [ "$NO_MODELS" = 1 ]; then echo "  skipped (--no-models)"
+  else run shared/narration-check/get_models.py; fi
+}
+
 case "$CH" in
   animal-docs) animal_docs ;;
   ball-sims) ball_sims ;;
   kids-songs) kids_songs ;;
+  stickman-stories) kids_songs; stickman_extra ;;
   cartoon-shorts) cartoon_shorts ;;
-  all) animal_docs; ball_sims; cartoon_shorts ;;
+  all) animal_docs; ball_sims; cartoon_shorts ;;   # cartoon_shorts runs kids_songs and covers stickman_extra
   -h|--help|"") usage; exit 0 ;;
   *) echo "unknown channel '$CH'"; usage; exit 2 ;;
 esac

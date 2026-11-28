@@ -1,0 +1,127 @@
+{
+  "prop": "stick-kit",
+  "channel": "Sticks & Stories (stickman-stories/), name not yet confirmed",
+  "built_on": "../../kids-songs/storytime-kit (canvas, text, captions, renderer)",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "person": {
+    "height_px": "about 660 x scale, feet at (x, y)",
+    "head_radius": 72,
+    "head_centre_y": -598,
+    "torso_xywh": [
+      -68,
+      -520,
+      136,
+      278
+    ],
+    "shoulder": [
+      -55,
+      -498
+    ],
+    "hip_y": -246,
+    "arm": {
+      "width": 32,
+      "length": 250,
+      "hand_radius": 16
+    },
+    "legs": {
+      "width": 13,
+      "offset_x": 20,
+      "look": "thin sticks in the trouser colour, small black oval shoes"
+    },
+    "face": "dot eyes with a white glint, short dark brows, small mouth, blush (no outline on the head)",
+    "hair": [
+      "short",
+      "bob",
+      "long",
+      "bun",
+      "grey",
+      "bald",
+      "buzz"
+    ],
+    "expressions": [
+      "neutral",
+      "smile",
+      "grin",
+      "sad",
+      "worried",
+      "angry",
+      "shock",
+      "smug",
+      "cry",
+      "sleep",
+      "talk",
+      "<expr>_talk"
+    ],
+    "look_keys": [
+      "skin",
+      "hair",
+      "hair_col",
+      "top",
+      "pants",
+      "shoe",
+      "suit",
+      "bow",
+      "skirt",
+      "dress",
+      "hood",
+      "cardigan",
+      "apron",
+      "patch",
+      "badge",
+      "glasses",
+      "beard",
+      "beard_col",
+      "beard_a",
+      "mustache",
+      "blush",
+      "cane",
+      "sleeve",
+      "legs"
+    ]
+  },
+  "skin": {
+    "peach": "#F4D2B2",
+    "light": "#F6D9BE",
+    "tan": "#DDA67C",
+    "brown": "#A9714B",
+    "dark": "#6E4630"
+  },
+  "ink": "#231B17",
+  "shoe": "#18171B",
+  "blush": "#F09A8E",
+  "animals": [
+    "dog (golden, standing or sitting, wagging)",
+    "parrot (gray with a red tail, beak opens with talk)"
+  ],
+  "light": [
+    "cone (lamp light cone and floor pool)",
+    "hanging_lamp",
+    "window (with optional rays)",
+    "blurred (background blur layer)"
+  ],
+  "sets": [
+    "room",
+    "desk",
+    "chalkboard",
+    "bookshelf",
+    "lockers",
+    "armchair + armchair_front",
+    "rain",
+    "calendar",
+    "note",
+    "door",
+    "clock",
+    "school_desk",
+    "student"
+  ],
+  "props": [
+    "held_book (open or closed, title, upside down)",
+    "bubble (speech or thought)",
+    "sweat"
+  ],
+  "look": "flat shapes with soft gradients, no outlines on people, warm lamp light, window light, heavy vignette, blurred backgrounds"
+}

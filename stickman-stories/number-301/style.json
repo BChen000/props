@@ -1,0 +1,187 @@
+{
+  "prop": "number-301",
+  "title": "Number 301",
+  "channel": "Sticks & Stories (stickman-stories/)",
+  "made": "Nov 2026",
+  "layout": "card",
+  "hook": [
+    "He scammed 300 grandparents...",
+    "number 301 was his own grandma"
+  ],
+  "timeline_s": 81.644,
+  "video_frames": 2449,
+  "lines": 52,
+  "scenes": [
+    "door1",
+    "floor",
+    "script",
+    "pitch",
+    "story",
+    "top",
+    "tally",
+    "night",
+    "rose",
+    "froze",
+    "send",
+    "hangup",
+    "balance",
+    "savings",
+    "drive",
+    "hug",
+    "quit",
+    "jobs",
+    "mailbox",
+    "photo",
+    "drawer",
+    "note"
+  ],
+  "voice": "storytime-narrator: Kokoro am_michael, speed 1.0",
+  "music": {
+    "preset": {
+      "chord": 3.0,
+      "step": 0.75,
+      "prog": [
+        [
+          33,
+          45,
+          [
+            69,
+            72,
+            76,
+            72
+          ]
+        ],
+        [
+          29,
+          41,
+          [
+            69,
+            72,
+            77,
+            72
+          ]
+        ],
+        [
+          36,
+          48,
+          [
+            67,
+            72,
+            76,
+            72
+          ]
+        ],
+        [
+          28,
+          40,
+          [
+            68,
+            71,
+            76,
+            71
+          ]
+        ],
+        [
+          33,
+          45,
+          [
+            69,
+            72,
+            76,
+            72
+          ]
+        ],
+        [
+          29,
+          41,
+          [
+            69,
+            72,
+            77,
+            72
+          ]
+        ],
+        [
+          38,
+          50,
+          [
+            69,
+            74,
+            77,
+            74
+          ]
+        ],
+        [
+          28,
+          40,
+          [
+            68,
+            71,
+            76,
+            null
+          ]
+        ]
+      ]
+    },
+    "music_db": -3.5
+  },
+  "sfx_cues": [
+    [
+      "rose",
+      2,
+      -0.1,
+      "boom",
+      0.6
+    ],
+    [
+      "froze",
+      0,
+      0.0,
+      "whoosh",
+      0.4
+    ],
+    [
+      "hangup",
+      0,
+      0.05,
+      "click",
+      0.8
+    ],
+    [
+      "balance",
+      1,
+      0.0,
+      "boom",
+      0.5
+    ],
+    [
+      "mailbox",
+      2,
+      0.7,
+      "click",
+      0.5
+    ],
+    [
+      "drawer",
+      2,
+      0.0,
+      "boom",
+      0.6
+    ],
+    [
+      "note",
+      2,
+      0.0,
+      "boom",
+      0.9
+    ]
+  ],
+  "thumb_t": 33.6,
+  "thumb_cam": [
+    1.12,
+    600,
+    1180,
+    540,
+    1000
+  ]
+}
