@@ -25,6 +25,10 @@ So that they don't look like the shipped videos or like each other, each new son
 
 `silent-night` (*Silent Night*, Nov 28 2026) is the first song in 6/8: one beat per eighth note at 150 bpm (a dotted quarter of 50), 72 beats, 31.43 s, 943 frames. The dotted rhythms are evened out to eighths (G A G E), and long notes are holds, so they sparkle an octave up. To fit 72 beats, round 4 spreads its five marbles over offsets 0, 2, 5, 8 and 11. The look is a candlelight-gold studio (`hue` 172, `sat` 1.4, `bright` 0.42) with a royal-blue first marble (`marble_shift` 11). Verified on a 2-core cloud session: `check_song.py silent-night` passes all 72 beats, stills 120, 520, 800 and 900 were looked at before the full render, the full build took about 5 minutes after the stills run (which had traced the main camera's set for the new look), the mp4 measures −13.0 LUFS, and the automatic thumbnail is frame 793.
 
+**Long-form arrangements** (Nov 2026): the 16:9 rounds of `../longform-compilation` used their own arrangements of three tunes that also have posted Shorts above, so those keep `-longform` keys: `mary-lamb-longform`, `old-macdonald-longform` and `joy-to-the-world-longform`, next to `deck-the-halls` and `merry-christmas`. All five were written from the public-domain tunes, one note per beat, not pitch-tracked from recordings. They were rendered under their old keys (`mary-lamb`, `old-macdonald`, `joy-to-the-world`) before the two branches were merged; the key only names the build folder.
+- `joy-to-the-world-longform`: the never-posted bonus round of the long-form. It reuses Jingle Bells' rounds and entry offsets with a 64-beat melody whose first round is the hymn's falling scale, one note per tile as the first marble rolls down. Rendered with `WATERMARK="" python3 make_video.py joy-to-the-world --no-thumb`: 1128 frames, 37.6 s, music −11.1 LUFS gained to −13; stills 300 and 850 were checked by eye.
+- **16:9 versions** for the full-screen long-form: `twinkle`, `mary-lamb-longform`, `old-macdonald-longform`, `jingle-bells`, `deck-the-halls`, `merry-christmas` and `joy-to-the-world-longform`, rendered with `MARBLE_RES=1920x1080 MARBLE_CAM=wide BUILD_DIR=build_wide WATERMARK=""`. Each came out 1920×1080 with its video and audio streams the same length (968 to 1256 frames), and the rounds were checked by eye in the long-form's segments. From a fresh clone, `--stills 300` of the long-form Mary at 16:9 gave the same scene hash and a byte-identical timeline, and the still matches frame 300 of the render to 42.2 dB PSNR (H.264 noise). The close 16:9 thumbnail camera (`widethumb`) made the long-form's staircase thumbnail.
+
 ## Files
 | file | what |
 |---|---|
@@ -32,7 +36,7 @@ So that they don't look like the shipped videos or like each other, each new son
 | `songs.py` | the songs: melody (one note per beat), chords, rounds and when each marble leaves the chute, plus an optional look (studio colour, marble colour order) |
 | `check_song.py` | checks a song's soundtrack against `songs.py` beat by beat (melody, holds, rests, bass and chord tones), without listening |
 | `preview_look.py` | a 540×960 preview of a studio colour (`hue`, `sat`, `bright`) without marbles, in a few seconds |
-| `scene.py` | the set: 8 tiles, pillars, chute with feeder tube, tray; hop physics from the BPM; main and thumbnail cameras |
+| `scene.py` | the set: 8 tiles, pillars, chute with feeder tube, tray; hop physics from the BPM; main and thumbnail cameras, plus 16:9 `wide` and `widethumb` |
 | `timeline.py` | exact hops (a parabola per beat) + tray physics at 1/1200 s; hits, impacts, round titles, finale |
 | `music.py` | hits → melody, bass, chord tones and sparkles; tray clacks; finale chord and sparkle run |
 | `style.json` | every value: videos, set, cameras, colors, physics, music rules, text |
@@ -48,6 +52,9 @@ python3 check_song.py mary-lamb            # every beat's voices vs songs.py (~4
 python3 preview_look.py 100 0.9            # or a song name: its studio colour -> build/look_previews/*.png
 python3 make_video.py twinkle --stills 300,650,900    # PNG stills only, to check a change
 python3 make_video.py twinkle --thumb-only --thumb-title --thumb-frame 769
+# 16:9 (also: old-macdonald-longform, deck-the-halls, merry-christmas, joy-to-the-world-longform)
+MARBLE_RES=1920x1080 MARBLE_CAM=wide BUILD_DIR=build_wide WATERMARK= python3 make_video.py mary-lamb-longform --no-thumb
+MARBLE_RES=1920x1080 MARBLE_CAM=wide BUILD_DIR=build_thumb python3 make_video.py jingle-bells --thumb-only  # close camera
 ```
 On a 2-core cloud session, *Jingle Bells* takes 5.4 minutes once the static sets are cached, nearly all of it rendering frames. The first run adds about 3 minutes to path-trace the set and the thumbnail camera's set; both are cached afterwards. `SPLIT=even WATERMARK="Fun House 67"` rebuilds the uploads exactly. By default the frames are split by estimated cost, which keeps both workers busy, and the watermark says Marble Pop.
 
@@ -68,6 +75,7 @@ On a 2-core cloud session, *Jingle Bells* takes 5.4 minutes once the static sets
 - **`MARBLE_BPM`** (default: the song's `bpm`) changes the hop physics: gravity is solved so each hop lasts exactly one beat. The hop's shape doesn't depend on the tempo, so the chute stays where it is and a new tempo reuses the cached static set (checked: 90, 112.5 and 120 bpm write the same scene file).
 - **Same last round, same thumbnail.** In every song but `jingle-bells`, the last round is 8 marbles on consecutive beats (offsets 0–7). Its busiest beat, and so the automatic thumbnail, has a marble on every lit tile. Without its own `hue` and `marble_shift`, a song's thumbnail looks like Twinkle's except for the tray. To show a different moment, pass `--thumb-frame`.
 - **The thumbnail camera** (`MARBLE_CAM=thumb`, closer, from more to the side) has its own static set in `build/thumb_g_*`. `make_video.py` runs it in a second process.
+- **16:9:** `MARBLE_RES=1920x1080` (read by `../marble-raytrace-kit/look.py`) with `MARBLE_CAM=wide` frames the whole set for landscape, and the thumbnail step then uses the closer `widethumb` camera. `WIDE_FOVY`, `WIDE_AZ`, `WIDE_EL`, `WIDE_DIST` and `WIDE_TARGET` override either one. Give each camera its own `BUILD_DIR`: the set is cached per folder by scene hash, so a different camera in the same folder re-renders it (about 6 minutes at 16:9).
 - Marble colors cycle after 19 marbles. The tray is sized for the 19 marbles of the shipped videos, so many more will crowd it.
 - **Each look renders its own static sets.** A song with a new `hue`/`sat`/`bright` path-traces the set again for both cameras (about 1.5 min each, cached per look as `build/g_hue…` and `build/thumb_g_hue…`).
 - Don't commit `build/`: it holds the G-buffers (about 450 MB per camera and look), the WAVs and the mp4s.
