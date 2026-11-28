@@ -1,0 +1,191 @@
+{
+ "prop": "the-last-hour",
+ "title": "The Last Hour",
+ "series": "Story Time with Kenji (3D rooms)",
+ "source": "matthewL687/shorts-studio-kenji examples/story41.py, layout41.py, spec41.txt, overlays41.py",
+ "hook": [
+  "Four walked in...",
+  "but five were inside the escape room"
+ ],
+ "narration_s": 89.147,
+ "video_s": 89.133,
+ "video_frames": 2674,
+ "shots": [
+  {
+   "key": "lobby",
+   "room": "lobby",
+   "move": "push",
+   "s": 7.727,
+   "frames": 232,
+   "captions": 8
+  },
+  {
+   "key": "speaker",
+   "room": "speaker",
+   "move": "tilt_up",
+   "s": 5.465,
+   "frames": 164,
+   "captions": 7
+  },
+  {
+   "key": "clue1",
+   "room": "wall",
+   "move": "push",
+   "s": 6.102,
+   "frames": 183,
+   "captions": 6,
+   "overlay": "clue1"
+  },
+  {
+   "key": "clue2",
+   "room": "table",
+   "move": "pan_r",
+   "s": 5.607,
+   "frames": 168,
+   "captions": 6,
+   "overlay": "clue2"
+  },
+  {
+   "key": "clue3",
+   "room": "table",
+   "move": "pan_l",
+   "s": 5.807,
+   "frames": 174,
+   "captions": 7,
+   "overlay": "clue3"
+  },
+  {
+   "key": "accuse",
+   "room": "wide",
+   "move": "pan_r",
+   "s": 5.767,
+   "frames": 173,
+   "captions": 7
+  },
+  {
+   "key": "red",
+   "room": "redwide",
+   "move": "shake",
+   "s": 6.476,
+   "frames": 195,
+   "captions": 7
+  },
+  {
+   "key": "mirror",
+   "room": "mirror_text",
+   "move": "push",
+   "s": 5.688,
+   "frames": 170,
+   "captions": 6
+  },
+  {
+   "key": "count",
+   "room": "mirror",
+   "move": "push",
+   "s": 4.781,
+   "frames": 144,
+   "captions": 8,
+   "capy": 1560
+  },
+  {
+   "key": "fifth",
+   "room": "mirror",
+   "move": "push_fast",
+   "s": 4.202,
+   "frames": 126,
+   "captions": 5,
+   "capy": 460
+  },
+  {
+   "key": "spin",
+   "room": "corner",
+   "move": "whip",
+   "s": 2.573,
+   "frames": 77,
+   "captions": 2
+  },
+  {
+   "key": "door",
+   "room": "door",
+   "move": "push",
+   "s": 5.98,
+   "frames": 179,
+   "captions": 6
+  },
+  {
+   "key": "car",
+   "room": "parking",
+   "move": "pan_l",
+   "s": 6.57,
+   "frames": 197,
+   "captions": 9
+  },
+  {
+   "key": "text",
+   "room": "parking",
+   "move": "push",
+   "s": 5.344,
+   "frames": 161,
+   "captions": 7,
+   "overlay": "text",
+   "dim": 0.45,
+   "capy": 1720
+  },
+  {
+   "key": "rearview",
+   "room": "parking",
+   "move": "push_slow",
+   "s": 4.803,
+   "frames": 144,
+   "captions": 5,
+   "overlay": "rearview",
+   "dim": 0.55,
+   "capy": 1500
+  },
+  {
+   "key": "ending",
+   "room": "reddoor",
+   "move": "shake",
+   "s": 6.255,
+   "frames": 187,
+   "captions": 7
+  }
+ ],
+ "captions": 103,
+ "rooms": "../escape-room-set",
+ "cast": {
+  "kate_smile": "kate smile down",
+  "ryan_smile": "ryan smile down",
+  "lena_smile": "lena smile down",
+  "josh_smile": "josh smile shrug",
+  "kate_neutral": "kate neutral down",
+  "ryan_neutral": "ryan neutral down",
+  "lena_neutral": "lena neutral down",
+  "josh_neutral": "josh neutral down",
+  "kate_fear": "kate fear down",
+  "ryan_fear": "ryan fear shrug",
+  "lena_fear": "lena fear down",
+  "josh_fear": "josh fear shrug",
+  "kate_stern": "kate stern down",
+  "ryan_point": "ryan stern point",
+  "lena_stern": "lena stern down",
+  "josh_up": "josh fear up",
+  "josh_grin": "josh grin down",
+  "fifth_grin": "fifth grin down",
+  "kate_phone": "kate fear hold phone"
+ },
+ "overlays": [
+  "clue1",
+  "clue2",
+  "clue3",
+  "rearview",
+  "text"
+ ],
+ "music": {
+  "mood": "sinister",
+  "chords": "Dm C#m Bb Am, 1 s a beat"
+ },
+ "voice": "Kokoro v1.0 fp32, am_michael, speed 1.04, one take per shot + 0.32 s",
+ "format": "1080x1920, 30 fps, H.264 crf 18 + AAC 192k (96 kHz mono), loudnorm -14 (measured about -16 LUFS)",
+ "build_s_2_cores": 164
+}
