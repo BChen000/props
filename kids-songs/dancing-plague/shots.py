@@ -223,8 +223,24 @@ def s_theory(t, x, gt):
     return shot_board_lines(t, x, gt, ['n_curse', 'n_bread'], dist_=0.55)
 
 
+TRUTH_LIFT = {'p_vitus': -0.06}         # aim lower so the Saint Vitus card's title sits above the caption
+
+
 def s_truth(t, x, gt):
-    return shot_board_lines(t, x, gt, ['p_famine', 'p_famine', 'p_vitus'], dist_=1.15)
+    """shot_board_lines, with the camera aimed lower on the cards in TRUTH_LIFT."""
+    names, dist_, move = ['p_famine', 'p_famine', 'p_vitus'], 1.15, 0.45
+    pt = lambda n: board_point(n) + np.array([0.0, 0.0, TRUTH_LIFT.get(n, 0.0)])
+    i = 0
+    for k in range(1, len(names)):
+        if t >= x.T[min(k, len(x.T) - 1)] - 0.15:
+            i = k
+    t0 = (x.T[min(i, len(x.T) - 1)] - 0.15) if i > 0 else 0.0
+    f = eio((t - t0) / move) if i > 0 else 1.0
+    tgt = pt(names[max(i - 1, 0)]) + (pt(names[i]) - pt(names[max(i - 1, 0)])) * f
+    hold = (t - t0) / max(x.dur, 0.1)
+    eye = tgt + np.array([-0.06 + 0.12 * hold, -dist_ + 0.12 * hold, 0.04])
+    c = cam(eye, tgt, 32, t, 0.0025)
+    return room_frame(t, gt, c, [(0, dict(head=(0, 14, 0)))], dict(dof=5, focus=dist(c, tgt), exposure=1.15))
 
 
 SH_DANCERS = [(-3.0, 18.0), (-1.0, 16.5), (1.2, 17.5), (3.0, 16.0), (-2.0, 14.5), (0.4, 14.0), (2.2, 13.6), (-0.6, 19.4)]
