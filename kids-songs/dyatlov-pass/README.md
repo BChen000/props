@@ -11,6 +11,7 @@ The complete code behind "9 Hikers Cut Their Way Out of Their Tent…" (Story Ti
 **Used in:** 9 Hikers Cut Their Way Out of Their Tent…, Story Time with Kenji, Nov 2026 (delivered as `dyatlov_pass.mp4`).
 - **Render time:** 25.9 min for the 1,941 frames, as two parallel halves (`render --part 0/2` and `1/2`) on a 2-core cloud session that was also building other episodes, then about 2 min for the final encode (131 MB at CRF 21, -14.6 LUFS integrated).
 - **Verified from this folder:** the delivered video was built here, end to end: `build_all.py` (78 mesh parts, 86,444 triangles, 16 textures), `make_video.py narrate`, `make_audio.py`, `make_video.py render` (all 12 scenes), `final`, `preview` and `thumb.py`.
+- **From a fresh clone of the branch:** after `./setup.sh kids-songs` (which fetched the fonts and the Kokoro model; bpy was already installed): `build_all.py` gave identical meshes and textures; `make_audio.py`, with the delivered narration copied in, gave a byte-identical mix; `render cedar` gave a scene file byte-identical to the delivered `s04.mp4`.
 
 ## Files
 - `story.py`: the 32 caption lines, as (scene, caption[, spoken text]).
