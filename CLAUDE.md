@@ -7,7 +7,7 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
 
 ## Working from this repo
 1. **Find props:** pick the props for your channel from the index below.
-2. **Set up once per session:** run `./setup.sh <channel>` (or `./setup.sh cartoon-shorts` for `shared/cartoon-shorts`, `./setup.sh stickman-stories` for Sticks & Stories). It installs the Python packages, downloads fonts, models and (for Wildlore) the asset pack, and checks Blender and ffmpeg. Use `--check` to only report.
+2. **Set up once per session:** run `./setup.sh <channel>` (or `./setup.sh cartoon-shorts` for `shared/cartoon-shorts`, `./setup.sh stickman-stories` for Sticks & Stories, `./setup.sh 3d-models` for `shared/3d-models`). It installs the Python packages, downloads fonts, models and (for Wildlore) the asset pack, and checks Blender and ffmpeg. Use `--check` to only report.
    - Installs don't survive a long pause in a session, so rerun it after one.
 3. **Build:** make the new video in its own work folder, importing props by path. If one video needs a prop changed, copy the prop there and keep the repo version general.
 4. **Give back:** when the video is done, add any new reusable piece as a prop (skill: `add-props-to-repo`), then run `python update_index.py` and open a PR.
@@ -48,12 +48,14 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
     | `marble-olympics` | Marble Olympics: 500-sub long-form special, 1920×1080 (5 events from the templates above, standings, champion) | `python3 make_special.py` | ~25 min from a fresh clone (16 of them for the 500-marble final), ~4 min after |
   - Livestreams (16:9, streamed from GJ's Mac): `marble-spiral-loop` (a 24 s music-box loop and a bell mix), `marble-live-streams` (three streams built from finished Shorts, plus `streams.sh`, which runs all three at once and stops them at 11 h) and `marble-stairs-loops` (endless staircase loops whose marbles play public-domain medleys, plus a table-driven `streams.sh`).
     - Most live views come from the Shorts feed, which shows only the middle 9:16 strip of the stream: keep that strip a clean, full scene and put panels outside it.
+  - 3D models for new sets: `shared/3d-models` has a wooden marble-run kit as .glb files. Its rails, curves, spirals, a loop, a funnel and carved blocks snap together with `assemble()` and `blocks()`. It also has marbles in the team colours and game pieces (pegs, bins, a bell, a seesaw, a finish arch, the rainbow stairs). `blender_import.py` loads them into Blender, and `models3d.adapters.write_meshtrace` hands them to `marble-raytrace-kit`'s path tracer.
   - YouTube copy: titles short and easy for young kids, built on suspense or what's unique; descriptions are a one-line premise, a "Pick your … in the comments" line with coloured circles, `Made with …` and a few hashtags; thumbnails have no text unless GJ asks (his best Shorts had none).
 - **`kids-songs/`: Story Time with Kenji** (formerly Rabbit Rhymes, now for adults). Short stories with a sinister twist, in the style of Zack D. Films: vertical 1080×1920 at 30 fps, flat 2D drawings in skia-python, a calm American narrator with one caption per spoken line, and a slow organ melody underneath.
   - Start from `storytime-kit`, `storytime-narrator` and `storytime-music`.
   - Complete video templates: `the-locksmith` and `the-hero`. Copy one for a new episode and run `python build.py`: 5–6 min from scratch on a 2-core cloud session (about 2.5 min to speak the lines, then 2–3 min of picture).
   - **3D episodes** (low-poly, flat-shaded): `dead-internet-theory` is the complete template (a faceless hooded man in a fedora, an evidence-board room, a phone farm, a 3D chart, a night city). The character is `hooded-man`; the renderer is `shared/lowpoly-gl`, about 1 s a frame at 1080×1920 on 2 cores, where Blender 5.3's EEVEE and Cycles took 41–44 s on a simpler test scene. A 67 s episode renders in about 31 min. Same narrator, music engine and captions as the 2D episodes.
     - Two more complete templates: `area-51` (a desert airbase at dusk and night, a saucer hangar, a gate with a crowd; it ends with a beam-up) and `birds-arent-real` (a daytime street with crowds holding placards, pigeons, a car and a billboard; it ends with a robot pigeon on his hat). Their set pieces are in `lowpoly-sets`.
+    - More set pieces: `shared/3d-models` has a detective's office (desk, banker's lamp, typewriter, evidence board, blinds, door, crime-scene tape, chalk outline…), a street, a home and nature. `models3d.adapters.lowpoly_parts(model, smooth=False)` puts them in `lowpoly-gl` with flat-shaded faces (finer than the episodes' low-poly sets).
   - **3D rooms + cartoon characters** (merged from matthewL687/shorts-studio-kenji): pre-rendered Blender rooms with flat, outlined "big head" characters on top, 1–3 word captions timed to each word, and a piano bed. The pipeline is `shorts-studio`, and the rooms are in `escape-room-set` and `wax-museum-set`.
     - Complete templates: `the-last-hour` and `the-wax-museum`. Copy one and run `python build.py`: under 3 min from scratch on 2 cores, because the rooms are reused. A new room takes about 1.5 min to render (`./setup.sh kids-songs --bpy`).
     - The voice is the fp32 Kokoro model at speed 1.04, one take per shot, so it sounds slightly different from `storytime-narrator`.
@@ -76,6 +78,7 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
   - `shared/stickman-style` is the bare black stick figure on a painted island ("What if you were stranded on a tiny island?").
   - Setup: `./setup.sh cartoon-shorts`. Skill: `cartoon-short`.
 - **`shared/`**: tools for any channel. `narration-check` checks a voice-over against its script and lists phrase timings for cutting. `lowpoly-gl` renders flat-shaded low-poly 3D scenes on a CPU in about 1 s a 1080×1920 frame.
+  - `3d-models`: 119 procedural 3D models (marble-run kit and Marble Pop game pieces, detective's office, street, home, nature, rewards) as .glb files for Blender, with adapters for lowpoly-gl and the marble path tracer. They're in metres, Z up, with movable parts and named anchors; `MODELS.md` lists every model and `./setup.sh 3d-models` installs what they need.
 
 ## Prop index
 Generated by `python update_index.py` from each README; don't edit this list by hand.
@@ -169,7 +172,8 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `the-wax-museum`: The complete code behind The Wax Museum (Story Time with Kenji, 3D rooms; 86.97 s, 2,609 frames, 1080×1920, 30 fps), built with ../shorts-studio in the rooms of ../wax-museum-set.
 - `wax-museum-set`: The 9 Blender rooms of The Wax Museum, pre-rendered at 1080×1920 for ../shorts-studio.
 
-### shared/ (4)
+### shared/ (5)
+- `3d-models`: 119 procedural 3D models as .glb files that Blender imports directly: a wooden marble-run kit and Marble Pop game pieces, a detective's office, a street, a home, nature and rewards.
 - `cartoon-shorts`: One engine for narrated, captioned vertical cartoon Shorts (1080×1920, 30 fps) in seven looks: the motivational white bean and stick figure, and five cartoon looks with six props each.
 - `lowpoly-gl`: A small OpenGL 3.3 renderer for flat-shaded low-poly 3D scenes that runs headless on a CPU (moderngl over EGL, on Mesa's llvmpipe), at about 1 s a frame for 1080×1920 including the post …
 - `narration-check`: Checks a narration track against its script with offline speech recognition, and finds where every phrase falls so you can cut picture to the words.
