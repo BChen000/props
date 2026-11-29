@@ -39,6 +39,11 @@ The physics really decides the order the marbles drain in. Every marble is ident
 - Without `MORE_OUT_AT`, episode 1's `--info` (places, marbles and times) is the same as before this change.
 - To make it reproducible, the race ships in `assets/drain_seed26.npz`.
 
+**Episode 5, Red vs Green** (`EPISODE=ep5`, Nov 28 2026, delivered as `last_color_left_wins_ep5.mp4`; 31.9 s, 957 frames, −14.0 LUFS) is a two-team duel for Christmas: `PLACES` has just two colours, so `TEAM_COLOURS` splits all 480 marbles into 240 red and 240 green, and the runner-up's colour is out when its last marble drops. The race is seed 44, the best of `pick_race.py races 31-62` for a crowd: the last three marbles drain at 23.16, 24.49 and 26.13 s, with 20 marbles left at 17 s and 10 when the camera reaches the hole. `pick_race.py teams 1-40` chose `TEAM_SEED` 2: 10/10 at 17 s, 5/5 when the camera reaches the hole, and the last nine marbles alternate R R G R G R G R G, so the finale is a one-on-one at the hole. Red's last marble drops at 28.09 s (video) and green wins at 30.43 s.
+- The camera keys and speed points are computed in `episodes/ep5.py` from the race's last drains (`_T3`, `_T1`), the same way episodes 1 and 3 were timed by hand: the camera reaches the hole 2.91 s before the third-last drop and holds until 0.21 s after the last.
+- Verified on a 2-core cloud session: stills 0, 280, 470, 700, 860 and 915 were looked at before the full render, which took 17.7 minutes. The soundtrack is quieter than episode 1's, so the episode sets `VOLUME_DB` to −1.8 dB; the delivered file was re-muxed at that level with `make_video.py`'s own mux command and measures −14.0 LUFS.
+- `EPISODE=ep5 python3 sim.py --compare` re-simulates seed 44 identical to the shipped `assets/drain_seed44.npz`.
+
 ## Files
 | file | what |
 |---|---|
@@ -58,6 +63,8 @@ The physics really decides the order the marbles drain in. Every marble is ident
 | `assets/drain_seed26.npz` | the recorded race for seed 26, used by episode 4 |
 | `episodes/olympics500.py` | the Marble Olympics Grand Final (`EPISODE=olympics500`): 500 marbles, seed 12, blue wins |
 | `assets/drain500_seed12.npz` | the recorded 500-marble race for seed 12, used by the Olympics final (7.0 MB) |
+| `episodes/ep5.py` | episode 5 (`EPISODE=ep5`): seed 44 as Red vs Green, two teams of 240, green wins; camera timing computed from the race |
+| `assets/drain_seed44.npz` | the recorded race for seed 44, used by episode 5 |
 | `pick_race.py` | ranks seeds for a new race (`races 1-40`) and team colourings for an episode (`teams 1-40`) |
 | `style.json` | every value plus the episode facts (frames, places, out times), camera moves and the YouTube copy |
 | `preview.png` | six moments: opening close-up, overview, low close-up, push-in, finale, last two |
@@ -71,6 +78,7 @@ python3 make_video.py           # -> build/marble_funnel_drain.mp4 + build/thumb
 EPISODE=ep2 python3 make_video.py   # episode 2 -> build/last_marble_wins_ep2.mp4 (use BUILD_DIR to keep both thumbnails)
 EPISODE=ep3 python3 make_video.py   # episode 3 -> build/last_marble_wins_ep3.mp4
 EPISODE=ep4 python3 make_video.py   # episode 4, eight teams -> build/last_color_left_wins_ep4.mp4
+EPISODE=ep5 python3 make_video.py   # episode 5, Red vs Green -> build/last_color_left_wins_ep5.mp4
 python3 pick_race.py races 1-40     # simulate and rank races for a new episode
 EPISODE=ep3 python3 pick_race.py teams 1-40   # rank team colourings of an episode's race
 ```

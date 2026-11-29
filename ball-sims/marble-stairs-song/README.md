@@ -29,6 +29,8 @@ So that they don't look like the shipped videos or like each other, each new son
 - `joy-to-the-world-longform`: the never-posted bonus round of the long-form. It reuses Jingle Bells' rounds and entry offsets with a 64-beat melody whose first round is the hymn's falling scale, one note per tile as the first marble rolls down. Rendered with `WATERMARK="" python3 make_video.py joy-to-the-world --no-thumb`: 1128 frames, 37.6 s, music −11.1 LUFS gained to −13; stills 300 and 850 were checked by eye.
 - **16:9 versions** for the full-screen long-form: `twinkle`, `mary-lamb-longform`, `old-macdonald-longform`, `jingle-bells`, `deck-the-halls`, `merry-christmas` and `joy-to-the-world-longform`, rendered with `MARBLE_RES=1920x1080 MARBLE_CAM=wide BUILD_DIR=build_wide WATERMARK=""`. Each came out 1920×1080 with its video and audio streams the same length (968 to 1256 frames), and the rounds were checked by eye in the long-form's segments. From a fresh clone, `--stills 300` of the long-form Mary at 16:9 gave the same scene hash and a byte-identical timeline, and the still matches frame 300 of the render to 42.2 dB PSNR (H.264 noise). The close 16:9 thumbnail camera (`widethumb`) made the long-form's staircase thumbnail.
 
+`this-old-man` (*This Old Man*, Nov 28 2026) is the first song with one beat per eighth note in 4/4, because its "knick-knack paddywhack" bars move in eighths: quarter notes are a strike plus a hold, half notes a strike plus three holds, at 168 bpm (a quarter note of 84), 72 beats, 28.07 s, 842 frames. The verse is followed by an 8-beat coda that climbs from G5 to a high C. The rounds spread their marbles over offsets 0/5, 0/4/8 and 0/3/6/9/12 so the early rounds don't look like the other songs. The look is an apricot studio (`hue` 150, `sat` 1.2) with a cyan first marble (`marble_shift` 8). Verified on a 2-core cloud session: `check_song.py this-old-man` passes all 72 beats, stills 60, 300, 560 and 760 were looked at before the full render, the full build took 6.5 minutes after the stills run (which had traced the main camera's set for the new look; the thumbnail camera's set is included), the mp4 measures −13.0 LUFS, and the automatic thumbnail is frame 708.
+
 ## Files
 | file | what |
 |---|---|
@@ -47,7 +49,7 @@ So that they don't look like the shipped videos or like each other, each new son
 ./setup.sh ball-sims                       # or: pip install numpy scipy pillow && python3 ../marble-raytrace-kit/get_fonts.py
 python3 make_video.py twinkle              # -> build/twinkle/Marble_Staircase_Twinkle.mp4 + thumbnail.png
 python3 make_video.py jingle-bells         # -> build/jingle-bells/Marble_Staircase_Jingle_Bells.mp4 + thumbnail.png
-python3 make_video.py mary-lamb            # also: old-macdonald, frere-jacques, joy-to-the-world, silent-night
+python3 make_video.py mary-lamb            # also: old-macdonald, frere-jacques, joy-to-the-world, silent-night, this-old-man
 python3 check_song.py mary-lamb            # every beat's voices vs songs.py (~4 s a song)
 python3 preview_look.py 100 0.9            # or a song name: its studio colour -> build/look_previews/*.png
 python3 make_video.py twinkle --stills 300,650,900    # PNG stills only, to check a change
