@@ -50,6 +50,7 @@ python3 make_video.py final && python3 make_video.py preview && python3 thumb.py
 - **Empty backgrounds:** a scene with no sky dome shows the env's `bg` colour (black by default); set it to the fog colour.
 - **Effects with a length** are called as `fn(dur=…)`, because several take `seed` first.
 - **The room's own mug** sits inside the CRT; an episode that shows coffee adds its own (see `../mkultra`).
+- **Captions cover the lower third** (`cap_y` 1380 to 1520): a title along a card's bottom edge can end up under the caption. Check with `stills`, then aim lower on that card (`TRUTH_LIFT` in `../dancing-plague/shots.py`).
 - **Two renders at once** keep both cores busy: `render --part 0/2` and `--part 1/2` take 0.6 to 1.3 s a frame each, depending on the set.
 
 ## What it can't do
