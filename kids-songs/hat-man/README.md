@@ -2,7 +2,7 @@
 
 The complete code behind "Strangers Keep Seeing the Same Man…" (Story Time with Kenji, Nov 2026; 54.42 s, 1,632 frames, 1080×1920, 30 fps). It's a 3D low-poly conspiracy Short, one of ten built on `../conspiracy-kit` in the format of `../dead-internet-theory` and `../area-51`.
 - **Story:** the faceless hooded man in the fedora explains the Hat Man of sleep paralysis in his evidence-board room. It cuts to a dark bedroom with a moonlit window over the headboard, the sleeper's view of a figure in a fedora standing in the corner, the 8% statistic on a clipping, a CRT sleep chart, the dream seen from the bed, the names card (the Old Hag, kanashibari, the Hat Man) and the sightings online.
-- **Twist ending:** after "Just go back to sleep." he steps into the sleeper's room and leans in over the camera, faceless, under the hat.
+- **Twist ending:** after "Just go back to sleep." the camera is the sleeper again, and the figure in the corner is him: he steps to the bedside and leans in over the camera.
 - **3D throughout:** rendered with `../../shared/lowpoly-gl` on a CPU. The room, the room shots, the engine, the effects and the ship, tree and sky builders come from `../conspiracy-kit`; the man is `../hooded-man`.
 - **The channel's sound and text:** the voice is `../storytime-narrator` (am_michael), the music is `../storytime-music` in C minor, and the captions come from `../storytime-kit`.
 

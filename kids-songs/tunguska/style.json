@@ -1,0 +1,141 @@
+{
+  "title": "Something Exploded Over Siberia… and Left No Crater",
+  "length_s": 65.567,
+  "frames": 1967,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30,
+  "lines": 29,
+  "scenes": [
+    {
+      "scene": "hook",
+      "start": 0.0,
+      "end": 8.15,
+      "lines": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "scene": "sky",
+      "start": 8.15,
+      "end": 14.59,
+      "lines": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "scene": "blast",
+      "start": 14.59,
+      "end": 16.69,
+      "lines": [
+        6,
+        7
+      ]
+    },
+    {
+      "scene": "aerial",
+      "start": 16.69,
+      "end": 20.92,
+      "lines": [
+        8,
+        9
+      ]
+    },
+    {
+      "scene": "glow",
+      "start": 20.92,
+      "end": 26.91,
+      "lines": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "scene": "kulik",
+      "start": 26.91,
+      "end": 35.23,
+      "lines": [
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "scene": "theory",
+      "start": 35.23,
+      "end": 39.62,
+      "lines": [
+        16,
+        17,
+        18
+      ]
+    },
+    {
+      "scene": "truth",
+      "start": 39.62,
+      "end": 46.17,
+      "lines": [
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "scene": "chel",
+      "start": 46.17,
+      "end": 54.69,
+      "lines": [
+        22,
+        23,
+        24,
+        25
+      ]
+    },
+    {
+      "scene": "end",
+      "start": 54.69,
+      "end": 65.58,
+      "lines": [
+        26,
+        27,
+        28
+      ]
+    }
+  ],
+  "tail_extra_s": 2.8,
+  "music": {
+    "preset": "bb-minor",
+    "key": "B-flat minor",
+    "music_db": -4.0
+  },
+  "narrator": {
+    "voice": "am_michael",
+    "speed": 1.0
+  },
+  "captions": "one per spoken line (../storytime-kit)",
+  "thumbnail": {
+    "pick": "a",
+    "text": false
+  },
+  "render": {
+    "seconds": 1463,
+    "parts": 2,
+    "mb": 127,
+    "lufs": -14.6,
+    "crf": 21
+  },
+  "sources": [
+    {
+      "title": "Tunguska event (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Tunguska_event"
+    }
+  ],
+  "checked": "2026-11-28"
+}

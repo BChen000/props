@@ -171,8 +171,8 @@ def flat_lights(focus, sh=26.0):
 
 def s_aerial(t, x, gt):
     a = math.radians(-20 + 25 * eio(t / x.dur))
-    h = 620 - 120 * eio(t / x.dur)
-    eye = FL + np.array([260 * math.sin(a), -260 * math.cos(a), h])
+    h = 300 - 70 * eio(t / x.dur)
+    eye = FL + np.array([330 * math.sin(a), -330 * math.cos(a), h])
     c = cam(eye, FL + np.array([0.0, 60.0, 0.0]), 44, t, 0.5)
     c['far'] = 8000
     return dict(items=flat_items(), cam=c, lights=flat_lights(FL, 120.0), env=FLAT_ENV, adds=[],
@@ -201,7 +201,7 @@ def s_kulik(t, x, gt):
     rise = ease((t - x.T[1] + 0.3) / 2.2)
     kp = fp(-160.0, -40.0)
     KM = T(kp) @ R3(euler(0, 0, math.radians(-75)))
-    eye = lerp(fp(-150.0, -62.0, 2.0), FL + np.array([-420.0, -380.0, 420.0]), rise)
+    eye = lerp(fp(-150.0, -62.0, 5.0), FL + np.array([-420.0, -380.0, 420.0]), rise)
     tgt = lerp(kp + np.array([-20.0, 10.0, 1.0]), FL + np.array([0.0, 0.0, 0.0]), ease((t - x.T[1] + 0.2) / 1.6))
     if t > x.T[2] - 0.15:
         u = ease((t - x.T[2] + 0.15) / 1.0)

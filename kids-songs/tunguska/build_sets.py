@@ -79,8 +79,8 @@ def fallen_forest():
     trunks, cols = [], []
     proto = KS.fallen_trunk(30.0, 0.8, 1, stubs=0, sides=5)
     nf = KS.nfaces(proto)
-    for k in range(3000):
-        r = 80 + 1250 * math.sqrt(g.random())
+    for k in range(8500):                 # dense near the middle, where the aerial and the expedition shots look
+        r = 70 + 900 * math.sqrt(g.random()) if k < 7000 else 970 + 380 * math.sqrt(g.random())
         a = g.uniform(0, 2 * math.pi)
         x, y = r * math.cos(a), r * math.sin(a)
         yaw = a + g.normal(0, 0.06)
