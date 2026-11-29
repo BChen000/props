@@ -37,6 +37,7 @@ KIDS = [Person(outfit='tee', top='#E8873A', bottom='#3A3A44', hat='beanie', hat_
                face=dict(blush=True), seed=15),
         Person(outfit='sweater', top='#E86AA0', hair='bob', hair_col='#8A5A34', build='kid', face=dict(blush=True),
                seed=16)]
+YOU_CROWNED = Person(dict(YOU.L, label=None))  # once the crown is on, it covers the cap's YOU
 YOU_AT = (0.0, 0.72)
 KEV_AT = (0.0, 10.4)
 STAND = T(0, 0.2, Z)
@@ -333,12 +334,13 @@ def king(lib, t, x, st):
     land = x.C[1] if len(x.C) > 1 else 0.6
     k, since = shot([0, land - 0.3], t)
     items = our_stand(lib, cups=0, crates=6, jar_fill=1.0)
-    pi, a = YOU.pose(lib, at=YOU_AT, z=Z, t=t, expr='starry' if t > land else 'happy', arms=('cheer', 'cheer'),
+    u = min(1.0, max(0.0, (t - land + 0.3) / 0.3))
+    who = YOU_CROWNED if u > 0.9 else YOU
+    pi, a = who.pose(lib, at=YOU_AT, z=Z, t=t, expr='starry' if t > land else 'happy', arms=('cheer', 'cheer'),
                      look=(0, 0.15), scale=1.12)
     items += pi
-    u = min(1.0, max(0.0, (t - land + 0.3) / 0.3))
     top = a['top']
-    cz = top[2] - 0.035 + (1 - eout(u)) * 1.0
+    cz = top[2] + 0.03 + (1 - eout(u)) * 1.0           # lands on the cap
     items += P.crown(lib, chain(T(top[0], top[1], cz - 0.2), Rz(t * 0.5 * (1 - u))), s=1.0)
     for i, kd in enumerate(KIDS[:4]):
         p = [(-0.62, -0.85), (0.66, -0.8), (-1.15, -0.45), (1.2, -0.4)][i]

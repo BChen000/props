@@ -88,17 +88,19 @@ class Lib:
     def sky(self, kind):
         return self.tex('sky', kind=kind)
 
-    def face(self, expr, style=None, mouth=None, blink=False):
+    def face(self, expr, style=None, mouth=None, blink=False, gaze=None):
         st = tuple(sorted((style or {}).items()))
-        k = f'face:{expr}:{st}:{mouth}:{int(bool(blink))}'
+        g = (0.0, 0.0) if gaze is None else (round(float(gaze[0]), 2), round(float(gaze[1]), 2))
+        k = f'face:{expr}:{st}:{mouth}:{int(bool(blink))}:{g}'
         if not self.r.texture(k):
-            self.r.texture(k, faces.face_tex(expr, dict(st), mouth, blink), repeat=False)
+            self.r.texture(k, faces.face_tex(expr, dict(st), mouth, blink, look=g), repeat=False)
         return k
 
     def hair(self, style, colr, shine=None):
         k = f'hair:{style}:{colr}:{shine}'
         if not self.r.texture(k):
-            self.r.texture(k, faces.hair_tex(style, colr, shine=shine), repeat=True)
+            # no anisotropic filtering: on llvmpipe it leaves a dotted seam down the back of the head
+            self.r.texture(k, faces.hair_tex(style, colr, shine=shine), repeat=True, aniso=1.0)
         return k
 
     def outfit(self, kind, top, bottom, trim, extra):

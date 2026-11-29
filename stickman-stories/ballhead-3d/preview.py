@@ -33,8 +33,8 @@ CAST = [   # the reference Shorts' recurring types, in our own colours
     (dict(outfit='suit', top='#1E2A4A', bottom='#1E2A4A', trim='#C8343A', hair='sides', hair_col='#8A8A90',
           seed=8), 'joy', ('down', 'down')),
 ]
-FACES = ['bored', 'smug', 'neutral', 'grin', 'wide_grin', 'happy', 'joy', 'angry', 'mad', 'furious', 'shock',
-         'nervous', 'sad', 'laughcry', 'cool', 'sleep']
+FACES = ['neutral', 'bored', 'smug', 'suspicious', 'angry', 'sad', 'grin', 'worried', 'happy', 'joy', 'shock',
+         'mad', 'nervous', 'laughcry', 'cool', 'starry']
 
 
 def main(out=os.path.join(HERE, 'preview.png')):

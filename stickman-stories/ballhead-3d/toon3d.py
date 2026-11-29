@@ -128,7 +128,11 @@ void main(){
     alb = srgb2lin(skin);
     if (hair_on > 0.5){
       float az = atan(p.x, -p.y); float pol = acos(clamp(p.z, -1.0, 1.0));
-      vec4 hr = texture(hairT, vec2(az/6.28318 + 0.5, 1.0 - pol/3.14159));
+      // explicit gradients, taking the seam-free one, so there's no mip seam down the back of the head
+      float ua = az/6.28318 + 0.5; float ub = fract(ua + 0.5); float hv = 1.0 - pol/3.14159;
+      float ax = dFdx(ua), ay = dFdy(ua), bx = dFdx(ub), by = dFdy(ub);
+      vec2 gx = vec2(abs(ax) <= abs(bx) ? ax : bx, dFdx(hv)), gy = vec2(abs(ay) <= abs(by) ? ay : by, dFdy(hv));
+      vec4 hr = textureGrad(hairT, vec2(ua, hv), gx, gy);
       alb = mix(alb, srgb2lin(hr.rgb), hr.a);
     }
     if (face_on > 0.5 && p.y < 0.2){
@@ -416,7 +420,7 @@ class Renderer:
             self.meshes[name] = Mesh(self, m)
         return name
 
-    def texture(self, name, img=None, repeat=True, mip=True, nearest=False):
+    def texture(self, name, img=None, repeat=True, mip=True, nearest=False, aniso=8.0):
         if img is None:
             return name in self.textures
         img = np.ascontiguousarray(np.asarray(img)[::-1])
@@ -432,7 +436,7 @@ class Renderer:
             t.build_mipmaps()
             t.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
             try:
-                t.anisotropy = 8.0
+                t.anisotropy = float(aniso)
             except Exception:
                 pass
         if name in self.textures:

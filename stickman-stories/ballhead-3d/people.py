@@ -1,13 +1,14 @@
 """people: the 3D ball-head people of the reference Shorts, as toon3d render items.
 
-A Person is a white sphere head (ink face decal + painted hair), a bean-shaped body wearing a painted outfit, thin
-ink-black rubber-hose arms and legs, ball hands, little foot stubs, and an optional 3D hat. Every part gets the
-inverted-hull ink outline. Measured on the references: the head is ~40% of the height, the body is narrower than the
-head, the limbs are about a twentieth of the head across.
+A Person is a white oval head (10% wider than tall, faces.HEAD_SHAPE; ink face decal + painted hair), a bean-shaped
+body wearing a painted outfit, thin ink-black rubber-hose arms and legs, ball hands, little foot stubs, and an optional
+3D hat. Every part gets the inverted-hull ink outline. Measured on the references: the head is ~40% of the height, the
+body is narrower than the head, the limbs are about a twentieth of the head across.
 
   p = Person(look)                     look: dict, see LOOK_KEYS below
   items, anchors = p.pose(lib, at=(x, y), yaw=0, t=0, expr='neutral', arms=('down', 'down'), legs='stand',
-                          walk=None, sit=None, look=(0, 0), talk=False, lean=0, scale=1, fx=())
+                          walk=None, sit=None, look=(0, 0), talk=False, lean=0, scale=1, fx=(), gaze=None)
+    look turns the head (x: yaw, y: nod); gaze (x, y in -1..1) slides the pupils under the lid lines.
     items: toon3d items (mesh, matrix, material); anchors: world points 'head', 'top', 'hand_l', 'hand_r', 'hip',
     'chest', 'mouth', 'face', so props can be held and puffs placed.
   arms (screen-left, screen-right for a person facing the camera): 'down', 'hip', 'wave', 'point', 'point_up', 'up',
@@ -95,9 +96,11 @@ def hat_mesh(kind, col='#2A2A30', trim=None):
                           n=56)
         crown = geo.xform(crown, chain(T(0, 0.04, 0), S(1.02, 1.08, 1.0)))
         out.append((crown, c, dict(tex=('stripes', dict(a=c, b=trim or '#EEF2F6', n=18)), spec=0.1)))
-        out.append((geo.lathe([(0.9, 0.8), (0.93, 0.74), (0.9, 0.64), (0.86, 0.66)], n=56), outfits.dk(c, 0.75), {}))
-        out.append((geo.xform(geo.ellipsoid(0.62, 0.42, 0.05), chain(T(0, -0.78, 0.68), Rx(-0.25))),
-                    outfits.dk(c, 0.7), {}))
+        out.append((geo.lathe([(0.9, 0.8), (0.93, 0.74), (0.9, 0.64), (0.86, 0.66)], n=56), outfits.dk(c, 0.85),
+                    dict(tex=('stripes', dict(a=outfits.dk(c, 0.85), b=outfits.lt(c, 0.3), n=36)))))
+        # the visor slopes down at the front, so its striped top shows (GJ's crop)
+        out.append((geo.xform(geo.ellipsoid(0.62, 0.42, 0.05), chain(T(0, -0.76, 0.7), Rx(0.2))), outfits.lt(c, 0.15),
+                    dict(tex=('stripes', dict(a=outfits.lt(c, 0.1), b=outfits.lt(c, 0.55), n=24)))))
         out.append((geo.xform(geo.sphere(0.07, 12, 8), T(0, 0.02, 1.22)), c, {}))
     elif kind == 'tophat':
         out.append((geo.cylinder(0.62, 1.05, 40, z0=0.68, r2=0.66), c, dict(spec=0.3)))
@@ -243,7 +246,8 @@ class Person:
 
     def pose(self, lib, at=(0.0, 0.0), yaw=0.0, t=0.0, expr='neutral', arms=('down', 'down'), legs='stand',
              walk=None, sit=None, look=(0.0, 0.0), talk=False, lean=0.0, scale=1.0, fx=(), z=0.0, squash=0.0,
-             head_tilt=0.0, blink=True, alpha=1.0, face_style=None, mouth=None, roll=0.0, ink=True, slot=''):
+             head_tilt=0.0, blink=True, alpha=1.0, face_style=None, mouth=None, roll=0.0, ink=True, slot='',
+             gaze=None):
         L, B = self.L, self.B
         body_key, okey, hkey = self._assets(lib)
         items = []
@@ -277,7 +281,9 @@ class Person:
             return (BM @ np.array([x, y, zz, 1.0]))[:3]
         # ---- head
         mad = 'mad' in fx or expr == 'mad'
-        HM = BM @ chain(T(0, 0, h + hr * 0.55), Rz(look[0] * 0.75), Rx(-look[1] * 0.5), Ry(head_tilt), S(hr))
+        # the head sits a little forward so the chin stays in front of the body, as on the references
+        HM = BM @ chain(T(0, -hr * 0.1, h + hr * 0.55), Rz(look[0] * 0.75), Rx(-look[1] * 0.5), Ry(head_tilt),
+                        S(hr), S(*faces.HEAD_SHAPE))
         bl = False
         if blink and expr not in ('sleep', 'happy', 'joy', 'laugh', 'laughcry', 'cry', 'dead', 'cool', 'hypno'):
             bl = (t + self.seed * 1.37) % 3.7 < 0.12
@@ -288,13 +294,13 @@ class Person:
         fst = dict(L.get('face', {}))
         if face_style:
             fst.update(face_style)
-        fkey = lib.face(expr, fst, mo, bl)
+        fkey = lib.face(expr, fst, mo, bl, gaze)
         skin = PURPLE if mad else L.get('skin', SKIN)
         items.append(('head', HM, dict(head=dict(face=fkey, hair=hkey, skin=_rgb(skin)), ink=inkw, edges=1.0,
                                        oid=oid0 + 1, spec=0.0, alpha=alpha, ramp=HEAD_RAMP, sh_amt=0.45)))
         anchors['head'] = (HM @ np.array([0, 0, 0, 1.0]))[:3]
         anchors['top'] = (HM @ np.array([0, 0, 1.0, 1.0]))[:3]
-        anchors['mouth'] = (HM @ np.array([0, -0.97, -0.25, 1.0]))[:3]
+        anchors['mouth'] = (HM @ np.array([0, -0.91, -0.4, 1.0]))[:3]
         anchors['face'] = (HM @ np.array([0, -1.0, 0.0, 1.0]))[:3]
         anchors['chest'] = bp(0, -B['r'] * B['sy'], h * 0.55)
         anchors['hip'] = bp(0, 0, 0.05)

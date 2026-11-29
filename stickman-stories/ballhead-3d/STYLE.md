@@ -6,14 +6,16 @@ I measured this frame by frame from 8 screen recordings GJ sent on Nov 28, 2026 
 - **Proportions:** the head is about 38% of the height.
   - **Sizes in kit units:** head 0.5 m across, body about 0.45 m tall, legs about 0.4 m. The body is 0.55 to 1.0 times as wide as the head (thin clerks to big guards).
   - **Limbs:** arms and legs are about a twentieth of the head across. The hands are black balls about twice as thick as the arm. The feet are short forward stubs, or simple shoes on some characters.
-- **The head:** a white sphere (`#F7F6F3`) with soft grey shading towards the edge and no shine. Its outline is a thick warm near-black, about 2.5% of the head across. It never goes dark, even in shade: the kit lets heads take only 45% of a shadow.
-- **The face:** flat ink, like a sticker on the sphere, so it foreshortens as the head turns.
-  - **Placement:** eyes sit a fifth of the radius above the centre, half a radius apart. The mouth sits a quarter of the radius below the centre. Every stroke is the same ink.
+- **The head:** a white oval (`#F7F6F3`), not a ball: about 10% wider than tall (552 × 502 px on GJ's crop of the railroad engineer, Nov 28). It sits a little forward on the body, so the round chin stays in front of the collar. Soft grey shading towards the edge and no shine. Its outline is a thick warm near-black, about 2.5% of the head across. It never goes dark, even in shade: the kit lets heads take only 45% of a shadow.
+- **The face:** flat ink, like a sticker on the head, so it foreshortens as the head turns. Measured on GJ's crop, in head half-widths from the centre of the head; every stroke is the same ink:
+  - **Eyes:** 0.27 either side of the middle. Each is a thick, slightly arched lid line (0.4 long, 0.056 thick, round ends) with a dark U-shaped pupil hanging from it (0.2 wide, 0.16 deep). The lid lines sit 0.095 above the centre.
+  - **Brows:** thick mounds 0.21 above the lids: flat underneath, arched on top, 0.38 long and up to 0.08 thick, blunt at the outer end and tapering inwards.
+  - **Mouth:** a small dark lens 0.23 wide, 0.365 below the centre.
   - **Default looks:**
-    - half-lidded eyes (a flat lid line over a black half-oval): the knowing, unimpressed narrator look, the one used most
-    - black oval dots: neutral and talking
+    - the lid line with the U pupil and the lens mouth: the deadpan, knowing look, the one used most. A shorter U is a heavier lid (bored, unimpressed); tilted lids with the inner ends down are anger, inner ends up sadness; the pupils slide sideways for smug and suspicious looks.
+    - big black oval dots: blank
   - **Reactions:**
-    - wide white-ringed eyes with small pupils: surprise and nervousness
+    - big white-ringed eyes (0.4 across) with dot pupils: surprise, excitement and nervousness
     - closed `^ ^` arcs: joy, often with a grid of teeth
     - slanted brows joining the lids: anger
     - purple head with white steam puffs: rage
@@ -22,7 +24,7 @@ I measured this frame by frame from 8 screen recordings GJ sent on Nov 28, 2026 
     - blue tears: laughing or crying
     - spiral eyes: hypnotised
   - **Extras:** walrus or chevron mustaches, a painted beard on the lower face, aviator sunglasses with a sunset gradient, a black sunglasses bar ("cool"), round glasses, blush on kids.
-- **Hair** is painted on the sphere, not modelled.
+- **Hair** is painted on the head, not modelled.
   - **Shape:** a brown, black or grey cap with a jagged edge and an ink border, showing mostly at the back and sides under the hat.
   - **Variants:** office workers have a side part with a white shine stripe; old men have grey sides and a bald top.
   - **3D hair:** only for an onion tuft or a bun.

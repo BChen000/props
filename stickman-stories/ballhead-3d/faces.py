@@ -6,9 +6,10 @@ the head faces the camera, and foreshortens naturally as it turns (toon3d projec
 hair_tex(style, colour) -> RGBA uint8 (1024 x 512), an equirectangular map: x = angle round the head (centre = the
 face), y = from the crown (top row) to under the chin (bottom row).
 
-The feature sizes, spacing and line weights were measured on the reference Shorts (Nov 2026): eyes sit about a
-quarter of the radius above the centre and half a radius apart; the mouth sits a fifth of the radius below the centre;
-every stroke is the same warm near-black ink as the outline.
+The head is an oval (HEAD_SHAPE: 10% wider than tall, measured on GJ's crop of the railroad engineer, Nov 28 2026),
+and the face is drawn in head-width units, then stretched to the texture so it lands undistorted on the oval.
+The eyes are the references' default: a thick lid line with a dark circle hanging under it, a thick arched brow
+above, and a small lens-shaped mouth. Every stroke is the same warm near-black ink as the outline.
 """
 import math
 
@@ -23,45 +24,60 @@ WHITE = '#FFFFFF'
 TONGUE = '#E2606E'
 TEAR = '#5BB8F0'
 BLUSH = '#F4A0A8'
-EYE_X = 0.26                 # eye centres, in head radii from the middle
-EYE_Y = -0.20                # (negative is up)
-MOUTH_Y = 0.24
-BROW_Y = -0.47
-LW = 0.066                   # main ink stroke, in head radii
+HEAD_SHAPE = (1.0, 0.95, 0.91)   # the head's half-width, depth and height, in head radii (an oval, not a ball)
+# The face, in head half-widths from the centre of the head (y down), measured on GJ's crop (half-width 276 px):
+EYE_X = 0.27                 # eye centres
+EYE_Y = -0.095               # the lid lines sit a little above the middle of the head
+MOUTH_Y = 0.365
+BROW_Y = -0.305              # the flat bottom edge of the brows
+LW = 0.058                   # main ink stroke
+LID_HALF = 0.172             # the lid line: half its length (without the round ends), thickness and arch
+LID_W = 0.056
+LID_ARCH = 0.012
+PUPIL_RX = 0.098             # the pupil hangs from the lid like a U: half its width, and its depth below the lid
+PUPIL_DEPTH = 0.157
+BROW_HALF = 0.188            # the brows are thick mounds: flat underneath, arched on top, blunt outer ends
+BROW_T = 0.08
 
-# expression = (eyes, brows, mouth). Brows: (tilt, lift) in head radii / degrees; None hides them.
+# expression = (eyes, brows, mouth, options). Brows: (tilt degrees, lift in head radii), None hides them.
+# 'line' eyes are the references' default: a thick lid line with a dark half-circle pupil hanging under it.
+# options: tilt (the lid line, + for angry: inner ends down, - for sad), open (0 heavy-lidded .. 1 wide open),
+# gaze (x, y) where the pupils look (-1..1), pr (pupil size).
 EXPR = {
-    'neutral': ('dots', (0, 0), 'flat'),
-    'bored': ('lids', (0, -0.04), 'small'),
-    'smug': ('lids', (-8, 0.02), 'smirk'),
-    'smile': ('dots', (0, 0), 'smile'),
-    'grin': ('dots', (-4, 0.02), 'grin'),
-    'wide_grin': ('wide', (-6, 0.05), 'grin'),
-    'smug_grin': ('lids', (-8, 0.02), 'grin'),
-    'happy': ('arcs', (0, 0.03), 'open_smile'),
-    'joy': ('arcs', (0, 0.03), 'teeth_grid'),
-    'laugh': ('arcs', (-6, 0.04), 'laugh'),
-    'angry': ('lids_angry', (18, -0.05), 'frown'),
-    'mad': ('lids_angry', (24, -0.06), 'teeth_grid'),
-    'furious': ('angry_glow', (26, -0.07), 'teeth_grid'),
-    'determined': ('lids', (12, -0.04), 'set'),
-    'shock': ('wide', (-10, 0.08), 'o'),
-    'wide': ('wide', (0, 0.05), 'flat'),
-    'nervous': ('wide', (-14, 0.05), 'teeth_grid_small'),
-    'scared': ('wide', (-18, 0.07), 'wavy'),
-    'sad': ('dots', (-16, 0.02), 'frown'),
-    'worried': ('dots', (-16, 0.03), 'wavy'),
-    'cry': ('closed_down', (-16, 0.02), 'wail'),
-    'laughcry': ('arcs', (-12, 0.04), 'laugh'),
-    'talk': ('dots', (0, 0.01), 'talk'),
-    'cool': ('shades', (0, 0.02), 'smirk'),
-    'starry': ('stars', (-6, 0.05), 'grin'),
-    'sleep': ('closed', (0, -0.02), 'small'),
-    'unimpressed': ('lids_low', (0, -0.06), 'flat'),
-    'evil': ('lids', (16, -0.03), 'evil_grin'),
-    'hypno': ('spirals', None, 'flat'),
-    'dead': ('x', None, 'flat'),
-    'blank': ('dots', None, 'none'),
+    'neutral': ('line', (0, 0), 'lens', dict(open=1.0)),
+    'bored': ('line', (0, -0.02), 'lens', dict(open=0.6, gaze=(0.45, 0))),
+    'unimpressed': ('line', (0, -0.04), 'flat', dict(open=0.5, gaze=(0.5, 0))),
+    'smug': ('line', (-8, 0.02), 'smirk', dict(open=0.55, tilt=-4, gaze=(0.6, 0))),
+    'smile': ('line', (-4, 0.02), 'smile', dict(open=1.0)),
+    'grin': ('line', (-4, 0.02), 'grin', dict(open=0.95)),
+    'smug_grin': ('line', (-6, 0.02), 'grin', dict(open=0.55, tilt=-4, gaze=(0.6, 0))),
+    'wide_grin': ('wide', (-6, 0.05), 'grin', {}),
+    'happy': ('arcs', (0, 0.03), 'open_smile', {}),
+    'joy': ('arcs', (0, 0.03), 'teeth_grid', {}),
+    'laugh': ('arcs', (-6, 0.04), 'laugh', {}),
+    'angry': ('line', (22, -0.06), 'frown', dict(open=0.85, tilt=14)),
+    'mad': ('line', (28, -0.07), 'teeth_grid', dict(open=0.9, tilt=18)),
+    'furious': ('angry_glow', (26, -0.07), 'teeth_grid', {}),
+    'determined': ('line', (14, -0.05), 'set', dict(open=0.8, tilt=8)),
+    'evil': ('line', (20, -0.04), 'evil_grin', dict(open=0.6, tilt=12, gaze=(0.4, 0))),
+    'sad': ('line', (-20, 0.03), 'frown', dict(open=0.9, tilt=-12, gaze=(0, 0.5))),
+    'worried': ('line', (-20, 0.05), 'wavy', dict(open=1.0, tilt=-10, pr=0.9)),
+    'talk': ('line', (0, 0.01), 'talk', dict(open=1.0)),
+    'suspicious': ('line', (12, -0.04), 'flat', dict(open=0.5, tilt=6, gaze=(0.85, 0))),
+    'side_eye': ('line', (0, -0.01), 'lens', dict(open=0.75, gaze=(1.0, 0))),
+    'shock': ('wide', (-10, 0.1), 'o', {}),
+    'wide': ('wide', (0, 0.06), 'flat', {}),
+    'nervous': ('wide', (-14, 0.06), 'teeth_grid_small', {}),
+    'scared': ('wide', (-18, 0.08), 'wavy', {}),
+    'cry': ('closed_down', (-16, 0.02), 'wail', {}),
+    'laughcry': ('arcs', (-12, 0.04), 'laugh', {}),
+    'cool': ('shades', (0, 0.02), 'smirk', {}),
+    'starry': ('stars', (-6, 0.05), 'grin', {}),
+    'sleep': ('closed', (0, -0.02), 'small', {}),
+    'hypno': ('spirals', None, 'flat', {}),
+    'dead': ('x', None, 'flat', {}),
+    'dots': ('dots', (0, 0), 'flat', {}),
+    'blank': ('dots', None, 'none', {}),
 }
 MOUTHS_TALK = ('talk', 'o', 'open_smile', 'small')   # lip flap cycle used by people.talk()
 
@@ -114,14 +130,47 @@ def _path(pts, close=False):
 
 
 # ---------------------------------------------------------------- eyes
-def _eyes(c, kind, look=(0.0, 0.0), sep=EYE_X, ey=EYE_Y, size=1.0):
+def _line_eye(c, cx, cy, s, tilt=0.0, open_=1.0, gaze=(0.0, 0.0), pr=1.0, size=1.0):
+    """The references' eye: a thick, slightly arched lid line with a dark U-shaped pupil hanging under it.
+    tilt (degrees) > 0 drops the inner end (angry), < 0 lifts it (sad); open_ 0..1 is how far the pupil hangs, from
+    a sliver to the full U of the references; gaze (x, y in -1..1) slides the pupil along the lid and stretches it."""
+    hl = LID_HALF * size
+    w = LID_W * size
+    rx = PUPIL_RX * size * pr
+    dep = PUPIL_DEPTH * size * pr * (0.35 + 0.65 * max(0.0, min(1.0, open_))) * (1.0 + 0.25 * gaze[1])
+    px = max(-1.0, min(1.0, gaze[0])) * (hl - rx * 1.1)
+    c.save()
+    c.translate(X(cx), Y(cy))
+    c.rotate(-s * tilt)
+    c.scale(R, R)                      # local units: head half-widths, the lid line along y = 0
+    lid = skia.Path()
+    lid.moveTo(-hl, 0.0)
+    lid.quadTo(0.0, -2 * LID_ARCH * size, hl, 0.0)
+    c.save()
+    below = skia.Path()
+    below.addRect(skia.Rect.MakeLTRB(-1.0, 0.0, 1.0, 1.0))
+    c.clipPath(below, doAntiAlias=True)
+    top = w * 0.5 - 0.004
+    c.drawOval(skia.Rect.MakeLTRB(px - rx, top - dep, px + rx, top + dep), _p(None, fill=INK))
+    c.restore()
+    c.drawPath(lid, _p(None, stroke=INK, w=w))
+    c.restore()
+
+
+def _eyes(c, kind, look=(0.0, 0.0), sep=EYE_X, ey=EYE_Y, size=1.0, opts=None):
     ink = _p(None, fill=INK)
     lw = LW * R
     lx, ly = look
+    o = dict(opts or {})
     for s in (-1, 1):
         cx, cy = s * sep, ey
+        if kind == 'line':
+            g = o.get('gaze', (0.0, 0.0))
+            gaze = (max(-1.0, min(1.0, g[0] + lx)), max(-1.0, min(1.0, g[1] + ly)))
+            _line_eye(c, cx, cy, s, o.get('tilt', 0.0), o.get('open', 0.5), gaze, o.get('pr', 1.0), size)
+            continue
         if kind == 'dots':
-            _oval(c, cx + lx * 0.03, cy + ly * 0.03, 0.078 * size, 0.104 * size, ink)
+            _oval(c, cx + lx * 0.03, cy + 0.04 + ly * 0.03, 0.1 * size, 0.13 * size, ink)
         elif kind in ('lids', 'lids_low', 'lids_angry'):
             # half-lidded: a filled half oval under a flat lid line (the signature "bored" look)
             drop = {'lids': 0.0, 'lids_low': 0.03, 'lids_angry': 0.0}[kind]
@@ -154,22 +203,24 @@ def _eyes(c, kind, look=(0.0, 0.0), sep=EYE_X, ey=EYE_Y, size=1.0):
             c.drawLine(X(cx - 0.11), Y(cy - 0.08 if s < 0 else cy - 0.03), X(cx + 0.11),
                        Y(cy - 0.03 if s < 0 else cy - 0.08), _p(None, stroke=INK, w=lw))
         elif kind == 'arcs':
-            pth = _path([(cx - 0.1, cy + 0.04), (cx, cy - 0.09, cx + 0.1, cy + 0.04)])
-            c.drawPath(pth, _p(None, stroke=INK, w=lw * 1.05))
+            pth = _path([(cx - 0.15, cy + 0.06), (cx, cy - 0.1, cx + 0.15, cy + 0.06)])
+            c.drawPath(pth, _p(None, stroke=INK, w=LID_W * R * 1.05))
         elif kind == 'closed':
-            c.drawLine(X(cx - 0.08), Y(cy + 0.01), X(cx + 0.08), Y(cy + 0.01), _p(None, stroke=INK, w=lw))
+            c.drawLine(X(cx - LID_HALF), Y(cy + 0.02), X(cx + LID_HALF), Y(cy + 0.02),
+                       _p(None, stroke=INK, w=LID_W * R))
         elif kind == 'closed_down':
-            pth = _path([(cx - 0.085, cy - 0.01), (cx, cy + 0.07, cx + 0.085, cy - 0.01)])
+            pth = _path([(cx - 0.13, cy), (cx, cy + 0.1, cx + 0.13, cy)])
             c.drawPath(pth, _p(None, stroke=INK, w=lw * 1.05))
-        elif kind == 'wide':
-            rr = 0.16 * size
+        elif kind == 'wide':            # big round eyes with a dot (the references' surprised and excited look)
+            rr = 0.2 * size
+            cy = cy + 0.02
             _oval(c, cx, cy, rr, rr, _p(fill=WHITE))
-            _oval(c, cx, cy, rr, rr, _p(None, stroke=INK, w=lw * 1.1))
-            _oval(c, cx + lx * 0.05, cy + ly * 0.05, 0.07 * size, 0.07 * size, ink)
+            _oval(c, cx, cy, rr, rr, _p(None, stroke=INK, w=lw * 1.05))
+            _oval(c, cx + lx * 0.07, cy + ly * 0.07, 0.075 * size, 0.075 * size, ink)
         elif kind == 'shades':
             pass
         elif kind == 'stars':
-            _star(c, cx, cy, 0.11, '#FFD23A')
+            _star(c, cx, cy + 0.02, 0.15, '#FFD23A')
         elif kind == 'spirals':
             rr = 0.13
             _oval(c, cx, cy, rr, rr, _p(fill=WHITE))
@@ -202,15 +253,15 @@ def _star(c, cx, cy, r, colr):
 
 def _shades(c, ey, style='bar', lens='#141418'):
     """Black sunglasses: one rounded bar across both eyes, with a thin white glint (the 'cool' face)."""
-    rr = skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(X(-0.48), Y(ey - 0.1), X(0.48), Y(ey + 0.1)), 0.09 * R, 0.09 * R)
+    rr = skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(X(-0.53), Y(ey - 0.09), X(0.53), Y(ey + 0.15)), 0.1 * R, 0.1 * R)
     c.drawRRect(rr, _p(fill=lens))
-    c.drawLine(X(-0.36), Y(ey - 0.045), X(-0.16), Y(ey - 0.045), _p(None, stroke='#FFFFFF', w=0.022 * R))
+    c.drawLine(X(-0.4), Y(ey - 0.025), X(-0.18), Y(ey - 0.025), _p(None, stroke='#FFFFFF', w=0.024 * R))
 
 
 def aviators(c, ey=EYE_Y, colr=('#F2A33A', '#2E5CC8')):
     """Mirrored aviator sunglasses with a sunset gradient and a white glint (the prison guard)."""
     for s in (-1, 1):
-        cx = s * 0.25
+        cx = s * EYE_X
         pth = skia.Path()
         pth.moveTo(X(cx - 0.2), Y(ey - 0.1))
         pth.lineTo(X(cx + 0.2), Y(ey - 0.1))
@@ -229,23 +280,46 @@ def aviators(c, ey=EYE_Y, colr=('#F2A33A', '#2E5CC8')):
 
 def round_glasses(c, ey=EYE_Y, colr=INK):
     for s in (-1, 1):
-        _oval(c, s * EYE_X, ey, 0.15, 0.15, _p(None, stroke=colr, w=0.03 * R))
-    c.drawLine(X(-0.12), Y(ey - 0.02), X(0.12), Y(ey - 0.02), _p(None, stroke=colr, w=0.03 * R))
+        _oval(c, s * EYE_X, ey + 0.05, 0.2, 0.2, _p(None, stroke=colr, w=0.032 * R))
+    c.drawLine(X(-0.07), Y(ey + 0.02), X(0.07), Y(ey + 0.02), _p(None, stroke=colr, w=0.032 * R))
 
 
 # ---------------------------------------------------------------- brows
+def _brow_path(hl, t):
+    """One brow with its inner end at +x: a flat underside and an arched top, blunt at the outer end and tapering
+    towards the inner end (as on the references). Units: head half-widths, y down, the underside along y = 0."""
+    n = 48
+    us = [-1 + 2 * k / n for k in range(n + 1)]
+    pts_top, pts_bot = [], []
+    for u in us:
+        th = t * math.sqrt(max(0.0, 1 - u * u)) * (1 - 0.3 * u)
+        base = 0.008 * (u + 1)
+        pts_bot.append((u * hl, base))
+        pts_top.append((u * hl, base - th))
+    pth = skia.Path()
+    pth.moveTo(*pts_bot[0])
+    for q in pts_bot[1:]:
+        pth.lineTo(*q)
+    for q in reversed(pts_top):
+        pth.lineTo(*q)
+    pth.close()
+    return pth
+
+
 def _brows(c, br, ey=EYE_Y, sep=EYE_X, thick=1.0):
+    """br = (tilt degrees, lift): tilt > 0 drops the inner ends (angry), < 0 lifts them (sad); lift raises them."""
     if br is None:
         return
     tilt, lift = br
-    w = LW * R * 1.15 * thick
     for s in (-1, 1):
         cx, cy = s * sep, BROW_Y - lift + (ey - EYE_Y)
-        a = math.radians(tilt) * s
-        hw = 0.11
-        dx, dy = hw * math.cos(a), hw * math.sin(a)
-        pth = _path([(cx - dx, cy - dy + 0.012), (cx, cy - 0.022, cx + dx, cy + dy + 0.012)])
-        c.drawPath(pth, _p(None, stroke=INK, w=w))
+        c.save()
+        c.translate(X(cx), Y(cy))
+        c.rotate(-s * tilt)
+        c.scale(-s * R, R)                 # mirror so the inner end points to the middle of the face
+        c.translate(0.028, 0.0)            # brows sit a little towards the middle of the face
+        c.drawPath(_brow_path(BROW_HALF, BROW_T * thick), _p(None, fill=INK))
+        c.restore()
 
 
 # ---------------------------------------------------------------- mouths
@@ -254,7 +328,14 @@ def _mouth(c, kind, my=MOUTH_Y, wide=1.0):
     lw = LW * R
     if kind == 'none':
         return
-    if kind == 'flat':
+    if kind == 'lens':
+        pth = skia.Path()
+        pth.moveTo(X(-0.114 * wide), Y(my))
+        pth.quadTo(X(0), Y(my - 0.08), X(0.114 * wide), Y(my))
+        pth.quadTo(X(0), Y(my + 0.086), X(-0.114 * wide), Y(my))
+        pth.close()
+        c.drawPath(pth, ink)
+    elif kind == 'flat':
         c.drawLine(X(-0.09 * wide), Y(my), X(0.09 * wide), Y(my), _p(None, stroke=INK, w=lw))
     elif kind == 'small':
         c.drawLine(X(-0.05), Y(my), X(0.05), Y(my), _p(None, stroke=INK, w=lw))
@@ -354,11 +435,11 @@ def _mustache(c, kind, my=MOUTH_Y, colr=INK):
 def _beard(c, colr):
     """A full beard on the lower face, under the mouth (the fort commander)."""
     pth = skia.Path()
-    pth.moveTo(X(-0.62), Y(0.15))
-    pth.quadTo(X(-0.6), Y(0.95), X(0), Y(1.02))
-    pth.quadTo(X(0.6), Y(0.95), X(0.62), Y(0.15))
-    pth.quadTo(X(0.3), Y(0.55), X(0), Y(0.5))
-    pth.quadTo(X(-0.3), Y(0.55), X(-0.62), Y(0.15))
+    pth.moveTo(X(-0.64), Y(0.2))
+    pth.quadTo(X(-0.62), Y(0.88), X(0), Y(0.95))
+    pth.quadTo(X(0.62), Y(0.88), X(0.64), Y(0.2))
+    pth.quadTo(X(0.3), Y(0.6), X(0), Y(0.55))
+    pth.quadTo(X(-0.3), Y(0.6), X(-0.64), Y(0.2))
     pth.close()
     c.drawPath(pth, _p(fill=colr))
     c.drawPath(pth, _p(None, stroke=INK, w=LW * R * 0.5))
@@ -366,9 +447,12 @@ def _beard(c, colr):
 
 def face_tex(expr='neutral', style=None, mouth=None, blink=False, look=(0.0, 0.0)):
     """The face decal for one expression. style: dict(mustache, mustache_col, beard, glasses, aviators, blush,
-    brow_thick, eye_size, tears, sweat). mouth overrides the expression's mouth (lip flap); blink closes the eyes."""
+    brow_thick, eye_size, tears, sweat). mouth overrides the expression's mouth (lip flap); blink closes the eyes;
+    look (x, y in -1..1) slides the pupils of 'line' eyes (added to the expression's own gaze)."""
     st = dict(style or {})
-    eyes, brows, mo = EXPR.get(expr, EXPR['neutral'])
+    spec = EXPR.get(expr, EXPR['neutral'])
+    eyes, brows, mo = spec[:3]
+    opts = dict(spec[3]) if len(spec) > 3 else {}
     if mouth:
         mo = mouth
     if blink and eyes not in ('shades', 'stars', 'spirals', 'x', 'closed', 'arcs', 'closed_down'):
@@ -377,13 +461,16 @@ def face_tex(expr='neutral', style=None, mouth=None, blink=False, look=(0.0, 0.0
     surf = skia.Surface(arr)
     c = surf.getCanvas()
     c.clear(skia.Color(0, 0, 0, 0))
+    c.translate(R, R)
+    c.scale(1.0 / HEAD_SHAPE[0], 1.0 / HEAD_SHAPE[2])
+    c.translate(-R, -R)
     if st.get('beard'):
         _beard(c, st.get('beard_col', '#6A4428'))
     if st.get('blush'):
         for s in (-1, 1):
-            _oval(c, s * 0.42, 0.08, 0.1, 0.055, _p(fill=BLUSH + 'B0' if False else BLUSH))
+            _oval(c, s * 0.47, 0.14, 0.1, 0.055, _p(fill=BLUSH))
     if not st.get('aviators'):
-        _eyes(c, eyes, look=look, size=st.get('eye_size', 1.0))
+        _eyes(c, eyes, look=look, size=st.get('eye_size', 1.0), opts=opts)
     if eyes not in ('shades',):
         _brows(c, brows, thick=st.get('brow_thick', 1.0))
     if st.get('glasses') == 'round':

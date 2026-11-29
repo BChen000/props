@@ -6,8 +6,8 @@ You're nine and run the best lemonade stand on Maple Street, until Kevin opens a
 
 ![preview](preview.png)
 
-**Used in:** the 3D ball-head demo delivered to GJ (Nov 28, 2026), rendered with `python build.py` on a 2-core cloud session: 19 min with the lines already spoken (about 1.1 s a frame), plus 2.6 min to redo two scenes with `--only 8,15`. `preview.png` is one frame from the middle of each of the 16 scenes.
-- **Checked from a fresh clone** of the branch: `python build.py --frames 6.6,33.5` spoke all 16 lines from scratch in under a minute. The narration and `timeline.json` were byte-identical to the delivered build's, and both frames were byte-identical to the same frames rendered in the working copy. The full 19-minute build wasn't repeated there.
+**Used in:** the 3D ball-head demo delivered to GJ (Nov 28, 2026), rendered with `python build.py` on a 2-core cloud session: 19 min with the lines already spoken (about 1.1 s a frame), plus 2.6 min to redo two scenes with `--only 8,15`. It was re-rendered the same day with the oval heads and line-over-U eyes (18.7 min with the lines already spoken). `preview.png` is one frame from the middle of each of the 16 scenes.
+- **Checked from a fresh clone** of the branch, again after the re-render: `python build.py --frames 6.6,33.5` spoke all 16 lines from scratch in about a minute. The narration and `timeline.json` were byte-identical to the delivered build's, and both frames were byte-identical to the same frames rendered in the working copy. The full 19-minute build wasn't repeated there.
 
 ## Files
 - `story.py`: the 16 lines, the voice (Kokoro `am_puck` at 0.82, about 200 words a minute), the music level and the sound cues. It's a copy of `../lemon-king/story.py`.
@@ -36,6 +36,7 @@ python3 build.py                                 # out/lemon_king.mp4 and out/th
 - **Camera distance:** keep it at 2 m or more for medium shots, and aim the camera at the head, not the chest. The first draft cropped heads in half the scenes.
 - **Kids behind counters:** the stall's counter is 0.52 m. Kids behind it are posed at `scale=1.12` so they show from the chest up.
 - **Blocked shots:** the near houses sit at y = -14, so the lawn in front of the stand (y > -7) is clear. Keep cameras out of the fences, posts and lamp poles: an over-the-shoulder shot from behind the stand has to pass between its posts.
+- **The crown covers the cap's label:** once the crown lands in the last scene, the scene swaps `YOU` for `YOU_CROWNED`, the same look without the label, so the word doesn't peek out under the crown.
 - **`--only` counts scenes in screen order from 0:** you 0, stand 1, line 2, kevin 3, neon 4, empty 5, think 6, piggy 7, store 8, out 9, soldout 10, buy 11, price 12, summer 13, kid 14, king 15.
 
 ## What it can't do
