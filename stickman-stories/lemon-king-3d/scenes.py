@@ -19,6 +19,7 @@ import sets3d  # noqa: E402
 from episode3d import dolly, shake, shot, ease, eout  # noqa: E402
 from geo import T, Rx, Rz, chain  # noqa: E402
 from people import Person  # noqa: E402
+from stage import attach  # noqa: E402
 
 Z = 0.12                                         # the sidewalk top
 YOU = Person(outfit='tee', top='#F2C230', bottom='#3A4A8A', hat='cap', hat_col='#4E9A4E', label='YOU', hair='short',
@@ -102,7 +103,7 @@ def kevin_stand(lib, neon=0.0, cups=3, empty=False):
 def you(lib, t, x, st):
     items, a = YOU.pose(lib, at=(0.0, -0.4), z=Z, t=t, expr='grin', arms=('hold', 'wave'), look=(0.12, 0.08),
                         scale=1.05)
-    items += P.cup(lib, T(*(a['hand_l'] + np.array([0.0, -0.02, -0.08]))), s=1.1)
+    items += attach(P.cup(lib, T(*(a['hand_l'] + np.array([0.0, -0.02, -0.08]))), s=1.1), a)
     items += our_stand(lib)
     cam = push(t, 1.4, (0.0, -0.4, 0.92), 2.1, 1.75, 0.28, 0.2, 0.05, 0.04, fov=42)
     return dict(items=items, cam=shake(cam, t), post=dict(dof=5.0))
@@ -215,7 +216,7 @@ def piggy_(lib, t, x, st):
                      arms=('down', arm), scale=1.12)
     items += pi
     hp = a['hand_r']
-    items += P.hammer(lib, chain(T(*hp), Rx(-0.5 - 1.2 * swing), T(0, 0, -0.05)))
+    items += attach(P.hammer(lib, chain(T(*hp), Rx(-0.5 - 1.2 * swing), T(0, 0, -0.05))), a)
     cam = push(t, 1.3, (-0.15, 1.15, 0.78), 2.3, 2.0, 0.3, 0.25, 0.16, 0.14, fov=42)
     if br > 0:
         cam = shake(cam, t, 0.02 * max(0.0, 1 - br))
@@ -276,8 +277,8 @@ def buy(lib, t, x, st):
     kp = (-0.42, -0.5)
     ki, b = KEVIN.pose(lib, at=kp, z=Z, t=t, yaw=yaw_to(kp, YOU_AT), expr='sad', arms=('reach', 'down'), scale=1.12)
     items += pi + ki
-    items += P.lemon(lib, T(*(a['hand_r'] + np.array([0, 0, 0.03]))), s=1.2)
-    items += P.coins(lib, T(*(b['hand_l'] + np.array([0, 0, 0.0]))), n=3, spread=0.05)
+    items += attach(P.lemon(lib, T(*(a['hand_r'] + np.array([0, 0, 0.03]))), s=1.2), a)
+    items += attach(P.coins(lib, T(*(b['hand_l'] + np.array([0, 0, 0.0]))), n=3, spread=0.05), b)
     if k == 0:
         cam = push(since, 1.2, (-0.35, 0.05, 0.98), 2.9, 2.6, 0.5, 0.44, 0.12, 0.1, fov=46)
     else:
@@ -310,8 +311,8 @@ def summer(lib, t, x, st):
         ki, b = kid.pose(lib, at=p, z=Z if (p[1] < 1.6 or p[1] > 8.2) else 0.0, t=t, yaw=yaw_to(p0, dest),
                          expr='happy', legs='walk', walk=t * 8 + i, arms=('hold', 'hold'))
         items += ki
-        items += P.crate(lib, T(*(0.5 * (b['hand_l'] + b['hand_r']) + np.array([0, 0, -0.12]))), w=0.3, d=0.22,
-                         h=0.16, lemons=6, seed=60 + i)
+        items += attach(P.crate(lib, T(*(0.5 * (b['hand_l'] + b['hand_r']) + np.array([0, 0, -0.12]))), w=0.3,
+                                d=0.22, h=0.16, lemons=6, seed=60 + i), b)
     pi, a = YOU.pose(lib, at=YOU_AT, z=Z, t=t, expr='grin', arms=('cheer', 'cheer'), scale=1.12)
     items += pi
     if k == 0:
@@ -341,7 +342,7 @@ def king(lib, t, x, st):
     items += pi
     top = a['top']
     cz = top[2] + 0.03 + (1 - eout(u)) * 1.0           # lands on the cap
-    items += P.crown(lib, chain(T(top[0], top[1], cz - 0.2), Rz(t * 0.5 * (1 - u))), s=1.0)
+    items += attach(P.crown(lib, chain(T(top[0], top[1], cz - 0.2), Rz(t * 0.5 * (1 - u))), s=1.0), a)
     for i, kd in enumerate(KIDS[:4]):
         p = [(-0.62, -0.85), (0.66, -0.8), (-1.15, -0.45), (1.2, -0.4)][i]
         ki, _ = kd.pose(lib, at=p, z=Z, t=t + i * 0.3, yaw=yaw_to(p, YOU_AT) * 0.6, expr='happy',

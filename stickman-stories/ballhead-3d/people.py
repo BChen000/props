@@ -5,6 +5,10 @@ body wearing a painted outfit, thin ink-black rubber-hose arms and legs, ball ha
 3D hat. Every part gets the inverted-hull ink outline. Measured on the references: the head is ~40% of the height, the
 body is narrower than the head, the limbs are about a twentieth of the head across.
 
+  Each pose is a cut-out (the references' method): stage.shoot draws it flat and stands it in the set as a card.
+  Props a person holds or wears go in with stage.attach(prop_items, anchors); look=dict(cutout=False) keeps a
+  person in real 3D.
+
   p = Person(look)                     look: dict, see LOOK_KEYS below
   items, anchors = p.pose(lib, at=(x, y), yaw=0, t=0, expr='neutral', arms=('down', 'down'), legs='stand',
                           walk=None, sit=None, look=(0, 0), talk=False, lean=0, scale=1, fx=(), gaze=None)
@@ -365,7 +369,7 @@ class Person:
                 parts.append(geo.paint(sm, _rgb(L['shoes'])))
         limbs = geo.merge(*[geo.paint(p, _rgb(LIMB_COL)) if p['col'][0, 0] == 1.0 and p['col'][0, 1] == 1.0 else p
                             for p in parts])
-        lk = lib.dynamic(f'limbs:{self.key}:{slot}', limbs)
+        lk = lib.dynamic(lib.limb_key() if hasattr(lib, 'limb_key') else f'limbs:{self.key}:{slot}', limbs)
         items.append((lk, np.eye(4), dict(edges=1.0, oid=oid0 + 5, spec=0.12, shin=30, alpha=alpha, ink=0.0)))
         if L.get('gloves'):
             gm = lib.mesh('glove', lambda: geo.sphere(1.0, 16, 12))
@@ -396,6 +400,11 @@ class Person:
         if 'glow' in fx:
             sprites.append(('glow', anchors['head'], hr * s * 4, 0.5))
         anchors['sprites'] = sprites
+        # ---- a cut-out: stage.shoot draws everything tagged with this cut flat and stands it in the set as one card
+        if L.get('cutout', True):
+            cut = dict(foot=(x0, y0, z), scale=s, sit=sit is not None or legs == 'sit')
+            items = [(m, M, dict(mat, cut=cut)) for m, M, mat in items]
+            anchors['cut'] = cut
         return items, anchors
 
     # ---------------------------------------------------- arm and leg targets (body space, metres; -Y is forward)

@@ -10,6 +10,12 @@ What it draws, per frame:
   5. alpha sprites (puffs, sweat, decals), multiply blobs (contact shadows) and additive glows
   6. a screen-space ink pass: lines on silhouettes and creases of everything flagged edges=1
 It returns float RGBA: linear colour in RGB and view depth in metres in A, for post3d.finish().
+
+Cut-outs (the references' method, Nov 30 2026): people are drawn flat, each in its own level orthographic pass into an
+atlas (a fixed upper-left "studio" light, ink, no shadows, no fog), then stood in the scene as screen-facing cards at
+one depth each. Cards hide what's behind them, get hidden by what's in front, take the scene's light as a tint and fog,
+cast no shadows and draw no screen-space edges. Their pixels come back with a negative depth, so post3d can keep
+them sharper than the set.
 """
 import math
 
@@ -22,6 +28,7 @@ SHADOW = 2048
 MAXP = 4                     # lamps (point lights) per frame
 INK = (0.075, 0.062, 0.058)  # the outline / face ink: a warm near-black, as in the references
 EDGE_PX = 1.6                # screen-space ink line width at 1080 px wide (scaled with the frame width)
+ATLAS = 2560                 # cut-out atlas size (px, square)
 
 
 # ---------------------------------------------------------------- matrices
@@ -89,7 +96,7 @@ uniform float recv; uniform float edges; uniform float oid; uniform float gloss_
 uniform int kind; uniform sampler2D faceT; uniform sampler2D hairT; uniform vec3 skin; uniform float face_k;
 uniform vec2 face_off; uniform float hair_on; uniform float face_on;
 uniform vec3 fog_col; uniform float fog_d; uniform float fog_start; uniform float fog_max;
-uniform float alpha_mul; uniform vec2 mramp; uniform float sh_amt;
+uniform float alpha_mul; uniform vec2 mramp; uniform float sh_amt; uniform float cut_mode;
 in vec3 v_w; in vec3 v_n; in vec2 v_uv; in vec3 v_c; in vec3 v_l;
 layout(location=0) out vec4 o_col;
 layout(location=1) out vec4 o_nrm;
@@ -171,6 +178,7 @@ void main(){
       col = mix(col, fcol*lum*1.25, fa_);
     }
   }
+  if (cut_mode > 0.5){ o_col = vec4(col*alpha_mul, alpha_mul); o_nrm = vec4(0.0); return; }
   float vd = -(V*vec4(v_w, 1.0)).z;
   float f = clamp((1.0 - exp(-fog_d*max(vd - fog_start, 0.0))), 0.0, fog_max);
   col = mix(col, fog_col, f);
@@ -184,14 +192,14 @@ void main(){
 OVS = """
 #version 330
 uniform mat4 M; uniform mat4 VP; uniform mat3 NM; uniform vec3 cam; uniform float ink_w; uniform float ink_px;
-uniform float ink_max; uniform float px_k;
+uniform float ink_max; uniform float px_k; uniform float ortho_pw;
 in vec3 in_pos; in vec3 in_nrm;
 out float v_vd; uniform mat4 V;
 void main(){
   vec4 w = M*vec4(in_pos, 1.0);
   vec3 n = normalize(NM*in_nrm);
   float dist = length(cam - w.xyz);
-  float pw = px_k*dist;                          // metres per pixel at this distance
+  float pw = ortho_pw > 0.0 ? ortho_pw : px_k*dist;   // metres per pixel at this distance
   float wd = clamp(ink_w, ink_px*pw, ink_max*pw);
   w.xyz += n*wd;
   v_vd = -(V*w).z;
@@ -201,10 +209,12 @@ void main(){
 OFS = """
 #version 330
 uniform vec3 ink_col; uniform vec3 fog_col; uniform float fog_d; uniform float fog_start; uniform float fog_max;
+uniform float cut_mode;
 in float v_vd;
 layout(location=0) out vec4 o_col;
 layout(location=1) out vec4 o_nrm;
 void main(){
+  if (cut_mode > 0.5){ o_col = vec4(pow(ink_col, vec3(2.2)), 1.0); o_nrm = vec4(0.0); return; }
   float f = clamp((1.0 - exp(-fog_d*max(v_vd - fog_start, 0.0))), 0.0, fog_max);
   o_col = vec4(mix(pow(ink_col, vec3(2.2)), fog_col, f), v_vd);
   o_nrm = vec4(0.5, 0.5, 1.0, 0.0);
@@ -273,6 +283,38 @@ void main(){
 }
 """
 
+# cut-out cards: corners in view space, the atlas texture, the scene's light as a tint, fog by the card's depth
+CVS = """
+#version 400
+uniform mat4 P; uniform vec3 c0; uniform vec3 cx; uniform vec3 cy; uniform vec4 uvr;
+in vec2 in_p;
+out vec2 v_uv; out float v_vd;
+void main(){
+  vec3 vp = c0 + cx*in_p.x + cy*in_p.y;
+  v_uv = mix(uvr.xy, uvr.zw, in_p); v_vd = -vp.z;
+  gl_Position = P*vec4(vp, 1.0);
+}
+"""
+CFS = """
+#version 400
+uniform sampler2D cutT; uniform vec3 light;
+uniform vec3 fog_col; uniform float fog_d; uniform float fog_start; uniform float fog_max;
+in vec2 v_uv; in float v_vd;
+layout(location=0) out vec4 o_col;
+layout(location=1) out vec4 o_nrm;
+void main(){
+  vec4 c = texture(cutT, v_uv);
+  float dz = fract(dot(gl_FragCoord.xy, vec2(0.7548777, 0.5698403)));
+  int n = int(clamp(floor(c.a*4.0 + dz), 0.0, 4.0));
+  if (n == 0) discard;
+  gl_SampleMask[0] = (1 << n) - 1;
+  vec3 col = c.rgb/max(c.a, 1e-3)*light;
+  float f = clamp((1.0 - exp(-fog_d*max(v_vd - fog_start, 0.0))), 0.0, fog_max);
+  o_col = vec4(mix(col, fog_col, f), v_vd);
+  o_nrm = vec4(0.0);
+}
+"""
+
 # screen-space ink on silhouettes, creases and object boundaries of everything flagged edges=1
 EVS = KVS
 EFS = """
@@ -302,7 +344,8 @@ void main(){
     }
   }
   float fade = clamp(1.0 - (c.a - 40.0)/80.0, 0.0, 1.0);
-  o = vec4(mix(c.rgb, pow(ink_col, vec3(2.2)), e*edge_amt*fade), c.a);
+  float card = (n.b < 0.25 && n.a < 0.01) ? -1.0 : 1.0;      // cut-out cards write a zero normal
+  o = vec4(mix(c.rgb, pow(ink_col, vec3(2.2)), e*edge_amt*fade), c.a*card);
 }
 """
 
@@ -373,6 +416,10 @@ class Renderer:
         self.kprog = c.program(vertex_shader=KVS, fragment_shader=KFS)
         self.aprog = c.program(vertex_shader=AVS, fragment_shader=AFS)
         self.eprog = c.program(vertex_shader=EVS, fragment_shader=EFS)
+        self.cprog = c.program(vertex_shader=CVS, fragment_shader=CFS)
+        self.quadvbo = c.buffer(np.array([0, 0, 1, 0, 0, 1, 1, 1], 'f4').tobytes())
+        self.cvao = c.vertex_array(self.cprog, [(self.quadvbo, '2f', 'in_p')])
+        self._atlas = None
         self.rb_c = c.renderbuffer((w, h), 4, samples=msaa, dtype='f2')
         self.rb_n = c.renderbuffer((w, h), 4, samples=msaa, dtype='f1')
         self.rb_d = c.depth_renderbuffer((w, h), samples=msaa)
@@ -408,6 +455,7 @@ class Renderer:
         _set(self.aprog, 'tex', 0)
         _set(self.eprog, 'colT', 0)
         _set(self.eprog, 'nrmT', 1)
+        _set(self.cprog, 'cutT', 0)
 
     # -------------------------------------------------------- assets
     def mesh(self, name, m=None):
@@ -444,13 +492,158 @@ class Renderer:
         self.textures[name] = t
         return name
 
+    # -------------------------------------------------------- per-item draws (main and cut-out passes)
+    def _draw_item(self, pr, k, item, env, edges_default):
+        mesh, M, mat = item
+        M = np.asarray(M, 'f4')
+        if abs(np.linalg.det(M[:3, :3].astype(np.float64))) < 1e-14:
+            return
+        _write(pr, 'M', M.T.tobytes())
+        _write(pr, 'NM', np.linalg.inv(M[:3, :3]).T.astype('f4').T.tobytes())
+        tx = mat.get('tex')
+        (self.textures[tx] if tx else self.white).use(0)
+        _set(pr, 'tmode', int(mat.get('tmode', 1 if tx else 0)))
+        _set(pr, 'wuv', 1 if mat.get('wsc') else 0)
+        _set(pr, 'wsc', float(mat.get('wsc', 1.0)))
+        _set(pr, 'uvx', tuple(map(float, mat.get('uvx', (0, 0, 1, 1)))))
+        _set(pr, 'tint', tuple(map(float, mat.get('tint', (1, 1, 1)))))
+        _set(pr, 'emit', tuple(map(float, mat.get('emit', (0, 0, 0)))))
+        _set(pr, 'spec', float(mat.get('spec', 0.0)))
+        _set(pr, 'shin', float(mat.get('shin', 40.0)))
+        _set(pr, 'rim', float(mat.get('rim', env.get('rim', 0.0))))
+        _set(pr, 'rim_col', tuple(map(float, mat.get('rim_col', env.get('rim_col', (1.0, 0.95, 0.85))))))
+        _set(pr, 'recv', 1.0 if mat.get('recv', True) else 0.0)
+        _set(pr, 'unlit', 1.0 if mat.get('unlit') else 0.0)
+        _set(pr, 'edges', float(mat.get('edges', edges_default)))
+        _set(pr, 'oid', float(mat.get('oid', k + 1)))
+        _set(pr, 'alpha_mul', float(mat.get('alpha', 1.0)))
+        _set(pr, 'mramp', tuple(map(float, mat.get('ramp', (0.0, 0.0)))))
+        _set(pr, 'sh_amt', float(mat.get('sh_amt', 1.0)))
+        kind = 1 if mat.get('head') else 0
+        _set(pr, 'kind', kind)
+        if kind:
+            hd = mat['head']
+            (self.textures[hd['face']] if hd.get('face') else self.clear_tex).use(2)
+            (self.textures[hd['hair']] if hd.get('hair') else self.clear_tex).use(3)
+            _set(pr, 'face_on', 1.0 if hd.get('face') else 0.0)
+            _set(pr, 'hair_on', 1.0 if hd.get('hair') else 0.0)
+            _set(pr, 'skin', tuple(map(float, hd.get('skin', (0.96, 0.96, 0.95)))))
+            _set(pr, 'face_k', float(hd.get('face_k', 0.5)))
+            _set(pr, 'face_off', tuple(map(float, hd.get('face_off', (0.0, 0.0)))))
+        self.meshes[mesh].draw('main')
+
+    def _draw_ink(self, op, items, env, res):
+        c = self.ctx
+        c.enable(moderngl.CULL_FACE)
+        c.front_face = 'ccw'
+        c.cull_face = 'front'
+        for mesh, M, mat in items:
+            ink = mat.get('ink', 0.0)
+            if not ink:
+                continue
+            M = np.asarray(M, 'f4')
+            sc = abs(np.linalg.det(M[:3, :3].astype(np.float64))) ** (1 / 3)
+            if sc < 1e-7:
+                continue
+            _write(op, 'M', M.T.tobytes())
+            _write(op, 'NM', np.linalg.inv(M[:3, :3]).T.astype('f4').T.tobytes())
+            _set(op, 'ink_w', float(ink))
+            _set(op, 'ink_px', float(mat.get('ink_px', 2.2) * res))
+            _set(op, 'ink_max', float(mat.get('ink_max', 22.0) * res))
+            _set(op, 'ink_col', tuple(map(float, mat.get('ink_col', env.get('ink', INK)))))
+            self.meshes[mesh].draw('ink')
+        c.disable(moderngl.CULL_FACE)
+
+    # -------------------------------------------------------- cut-outs
+    def _render_atlas(self, jobs):
+        """Draws every cut-out job into its own rectangle of the atlas with a level orthographic camera and the job's
+        studio light, then resolves the atlas into a texture. job: items, V, P (4x4), rect (x, y, w, h px), eye,
+        sun_dir, env (studio light), pw (metres per atlas px), res (ink px scale)."""
+        c = self.ctx
+        if self._atlas is None:
+            S = ATLAS
+            rb_c = c.renderbuffer((S, S), 4, samples=MSAA, dtype='f2')
+            rb_d = c.depth_renderbuffer((S, S), samples=MSAA)
+            ms = c.framebuffer([rb_c], rb_d)
+            t = c.texture((S, S), 4, dtype='f2')
+            t.filter = (moderngl.LINEAR, moderngl.LINEAR)
+            t.repeat_x = t.repeat_y = False
+            self._atlas = (ms, t, c.framebuffer([t]))
+        ms, t, ft = self._atlas
+        ms.use()
+        c.enable(moderngl.DEPTH_TEST)
+        c.depth_func = '<'
+        c.disable(moderngl.BLEND)
+        pr, op = self.prog, self.oprog
+        _set(pr, 'cut_mode', 1.0)
+        _set(pr, 'has_sh', 0)
+        _set(pr, 'np_', 0)
+        _set(pr, 'fog_d', 0.0)
+        _set(op, 'cut_mode', 1.0)
+        _set(op, 'fog_d', 0.0)
+        for j in jobs:
+            x, y, w, h = j['rect']
+            x0, y0 = max(0, x - 1), max(0, y - 1)        # clear a 1 px border too: filtering reads it at the edges
+            cr = (x0, y0, min(ATLAS, x + w + 1) - x0, min(ATLAS, y + h + 1) - y0)
+            ms.scissor = cr
+            ms.clear(0.0, 0.0, 0.0, 0.0, depth=1.0, viewport=cr)
+            ms.scissor = (x, y, w, h)
+            ms.viewport = (x, y, w, h)
+            VP = (np.asarray(j['P']) @ np.asarray(j['V'])).astype('f4').T.tobytes()
+            Vf = np.asarray(j['V'], 'f4').T.tobytes()
+            e = j['env']
+            _write(pr, 'VP', VP)
+            _write(pr, 'V', Vf)
+            _set(pr, 'cam', tuple(map(float, j['eye'])))
+            _set(pr, 'sun_dir', tuple(map(float, j['sun_dir'])))
+            _set(pr, 'sun_col', tuple(map(float, e['sun_col'])))
+            _set(pr, 'amb_top', tuple(map(float, e['amb_top'])))
+            _set(pr, 'amb_bot', tuple(map(float, e['amb_bot'])))
+            _set(pr, 'ramp', tuple(map(float, e.get('ramp', (-0.05, 0.25)))))
+            c.disable(moderngl.CULL_FACE)
+            for k, it in enumerate(j['items']):
+                self._draw_item(pr, k, it, dict(rim=0.0), 1.0)
+            _write(op, 'VP', VP)
+            _write(op, 'V', Vf)
+            _set(op, 'cam', tuple(map(float, j['eye'])))
+            _set(op, 'px_k', 0.0)
+            _set(op, 'ortho_pw', float(j['pw']))
+            self._draw_ink(op, j['items'], e, j['res'])
+        ms.scissor = None
+        ms.viewport = (0, 0, ATLAS, ATLAS)
+        _set(pr, 'cut_mode', 0.0)
+        _set(op, 'cut_mode', 0.0)
+        _set(op, 'ortho_pw', 0.0)
+        c.copy_framebuffer(ft, ms)
+        return t
+
+    def _draw_cards(self, cards, P, env, atlas):
+        c = self.ctx
+        cp = self.cprog
+        _write(cp, 'P', np.asarray(P, 'f4').T.tobytes())
+        _set(cp, 'fog_col', tuple(map(float, env.get('fog_col', (0.7, 0.8, 0.95)))))
+        _set(cp, 'fog_d', float(env.get('fog_d', 0.0)))
+        _set(cp, 'fog_start', float(env.get('fog_start', 0.0)))
+        _set(cp, 'fog_max', float(env.get('fog_max', 1.0)))
+        atlas.use(0)
+        c.disable(moderngl.CULL_FACE)
+        c.disable(moderngl.BLEND)
+        for cd in cards:
+            _set(cp, 'c0', tuple(map(float, cd['c0'])))
+            _set(cp, 'cx', tuple(map(float, cd['cx'])))
+            _set(cp, 'cy', tuple(map(float, cd['cy'])))
+            _set(cp, 'uvr', tuple(map(float, cd['uvr'])))
+            _set(cp, 'light', tuple(map(float, cd['light'])))
+            self.cvao.render(moderngl.TRIANGLE_STRIP)
+
     # -------------------------------------------------------- frame
-    def render(self, items, cam, env, sprites=(), lamps=()):
+    def render(self, items, cam, env, sprites=(), lamps=(), cutouts=()):
         """items: [(mesh, M, mat), ...]; cam: dict(eye, target, fov, roll, near, far);
         env: dict(sun_dir, sun_col, amb_top, amb_bot, sky (texture), sky_mul, sky_yaw, sun_glow, fog_col, fog_d,
         fog_start, fog_max, ramp, shadow=dict(center, radius, soft), edges, ink, edge_px, edge_dthr, edge_nthr);
-        sprites: [(mesh, M, dict(mode 'alpha'|'mul'|'add', tex, col, a, soft)), ...]; lamps: [dict(pos, col, range)].
-        Returns float32 (h, w, 4): linear RGB and view depth (m) in A."""
+        sprites: [(mesh, M, dict(mode 'alpha'|'mul'|'add', tex, col, a, soft)), ...]; lamps: [dict(pos, col, range)];
+        cutouts: [dict(job=..., card=...)] from stage.plan_cutouts (people drawn flat and stood in as cards).
+        Returns float32 (h, w, 4): linear RGB and view depth (m) in A (negative on cut-out cards)."""
         c = self.ctx
         w, h = self.w, self.h
         V = look_at(cam['eye'], cam['target'], cam.get('up', (0, 0, 1)), cam.get('roll', 0.0))
@@ -462,6 +655,7 @@ class Renderer:
         px_k = 2 * math.tan(math.radians(cam['fov']) / 2) / h
         sd = np.asarray(env.get('sun_dir', (0.4, -0.5, 0.75)), float)
         sd /= np.linalg.norm(sd)
+        atlas = self._render_atlas([cu['job'] for cu in cutouts]) if cutouts else None
         # ---- shadow map
         has_sh = 0
         shc = env.get('shadow')
@@ -517,45 +711,10 @@ class Renderer:
         _write(pr, 'Pp', Pp.tobytes())
         _write(pr, 'Pc', Pc.tobytes())
         edges_default = float(env.get('edges', 1.0))
+        _set(pr, 'cut_mode', 0.0)
         order = sorted(range(len(items)), key=lambda i: np.linalg.norm(np.asarray(items[i][1])[:3, 3] - cam['eye']))
         for k in order:
-            mesh, M, mat = items[k]
-            M = np.asarray(M, 'f4')
-            if abs(np.linalg.det(M[:3, :3].astype(np.float64))) < 1e-14:
-                continue
-            _write(pr, 'M', M.T.tobytes())
-            _write(pr, 'NM', np.linalg.inv(M[:3, :3]).T.astype('f4').T.tobytes())
-            tx = mat.get('tex')
-            (self.textures[tx] if tx else self.white).use(0)
-            _set(pr, 'tmode', int(mat.get('tmode', 1 if tx else 0)))
-            _set(pr, 'wuv', 1 if mat.get('wsc') else 0)
-            _set(pr, 'wsc', float(mat.get('wsc', 1.0)))
-            _set(pr, 'uvx', tuple(map(float, mat.get('uvx', (0, 0, 1, 1)))))
-            _set(pr, 'tint', tuple(map(float, mat.get('tint', (1, 1, 1)))))
-            _set(pr, 'emit', tuple(map(float, mat.get('emit', (0, 0, 0)))))
-            _set(pr, 'spec', float(mat.get('spec', 0.0)))
-            _set(pr, 'shin', float(mat.get('shin', 40.0)))
-            _set(pr, 'rim', float(mat.get('rim', env.get('rim', 0.0))))
-            _set(pr, 'rim_col', tuple(map(float, mat.get('rim_col', env.get('rim_col', (1.0, 0.95, 0.85))))))
-            _set(pr, 'recv', 1.0 if mat.get('recv', True) else 0.0)
-            _set(pr, 'unlit', 1.0 if mat.get('unlit') else 0.0)
-            _set(pr, 'edges', float(mat.get('edges', edges_default)))
-            _set(pr, 'oid', float(mat.get('oid', k + 1)))
-            _set(pr, 'alpha_mul', float(mat.get('alpha', 1.0)))
-            _set(pr, 'mramp', tuple(map(float, mat.get('ramp', (0.0, 0.0)))))
-            _set(pr, 'sh_amt', float(mat.get('sh_amt', 1.0)))
-            kind = 1 if mat.get('head') else 0
-            _set(pr, 'kind', kind)
-            if kind:
-                hd = mat['head']
-                (self.textures[hd['face']] if hd.get('face') else self.clear_tex).use(2)
-                (self.textures[hd['hair']] if hd.get('hair') else self.clear_tex).use(3)
-                _set(pr, 'face_on', 1.0 if hd.get('face') else 0.0)
-                _set(pr, 'hair_on', 1.0 if hd.get('hair') else 0.0)
-                _set(pr, 'skin', tuple(map(float, hd.get('skin', (0.96, 0.96, 0.95)))))
-                _set(pr, 'face_k', float(hd.get('face_k', 0.5)))
-                _set(pr, 'face_off', tuple(map(float, hd.get('face_off', (0.0, 0.0)))))
-            self.meshes[mesh].draw('main')
+            self._draw_item(pr, k, items[k], env, edges_default)
         # ---- ink outlines (inverted hull: back faces pushed out along the normals)
         op = self.oprog
         _write(op, 'VP', VPf)
@@ -569,22 +728,13 @@ class Renderer:
         c.enable(moderngl.CULL_FACE)
         c.front_face = 'ccw'
         c.cull_face = 'front'
-        res = w / 1080.0
-        for mesh, M, mat in items:
-            ink = mat.get('ink', 0.0)
-            if not ink:
-                continue
-            M = np.asarray(M, 'f4')
-            sc = abs(np.linalg.det(M[:3, :3].astype(np.float64))) ** (1 / 3)
-            if sc < 1e-7:
-                continue
-            _write(op, 'M', M.T.tobytes())
-            _write(op, 'NM', np.linalg.inv(M[:3, :3]).T.astype('f4').T.tobytes())
-            _set(op, 'ink_w', float(ink))
-            _set(op, 'ink_px', float(mat.get('ink_px', 2.2) * res))
-            _set(op, 'ink_max', float(mat.get('ink_max', 22.0) * res))
-            _set(op, 'ink_col', tuple(map(float, mat.get('ink_col', env.get('ink', INK)))))
-            self.meshes[mesh].draw('ink')
+        _set(op, 'ortho_pw', 0.0)
+        _set(op, 'cut_mode', 0.0)
+        self._draw_ink(op, items, env, w / 1080.0)
+        # ---- cut-out cards (people)
+        if cutouts:
+            self.ms.use()
+            self._draw_cards([cu['card'] for cu in cutouts], P, env, atlas)
         c.disable(moderngl.CULL_FACE)
         # ---- sky
         if env.get('sky'):

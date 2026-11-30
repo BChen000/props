@@ -17,6 +17,7 @@ lp = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lp)
 
 # ---------------------------------------------------------------- settings
+CARD_DOF = 0.25               # cut-out people take this share of the depth-of-field blur their distance would give
 DEFAULT = dict(dof=0.0, focus=3.0, bloom=0.12, bloom_t=1.6, exposure=0.86, sat=1.22, contrast=1.06,
                vignette=0.22, shadow_tint=(0.97, 1.0, 1.05), high_tint=(1.03, 1.0, 0.97), fade=1.0, mblur=0.0,
                mblur_angle=0.0, lift=0.0)
@@ -44,7 +45,11 @@ def finish(img, cfg=None):
     c = dict(DEFAULT)
     c.update(cfg or {})
     rgb, depth = np.maximum(img[..., :3], 0), img[..., 3]
+    card = depth < 0                      # toon3d hands cut-out people back with a negative depth
+    depth = np.abs(depth)
     if c['dof'] > 0:
+        if card.any():                    # background people stay sharper than the set, as in the references
+            depth = np.where(card, c['focus'] + (depth - c['focus']) * CARD_DOF, depth).astype(np.float32)
         rgb = lp.dof(rgb, depth, c['focus'], c['dof'])
     if c['bloom'] > 0:
         rgb = lp.bloom(rgb, c['bloom_t'], c['bloom'])

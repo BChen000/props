@@ -1,8 +1,14 @@
 """stage: assets, frames and captions for the 3D ball-head Shorts.
 
   lib = Lib(Renderer(1080, 1920))     uploads meshes and textures once (faces, hair, outfits, hats, procedural tex)
-  frame = shoot(lib, items, cam, env, post=..., sprites=..., lamps=...)   -> uint8 RGB (H, W, 3)
+  frame = shoot(lib, items, cam, env, post=..., sprites=..., lamps=..., view=...)   -> uint8 RGB (H, W, 3)
   caption(frame, text, age)           draws the references' word caption onto the frame (in place)
+  attach(prop_items, anchors)         makes props part of a person's cut-out (held, worn, on the head)
+
+People are cut-outs, as in the references: every item a Person.pose() returns carries mat['cut'], and shoot() draws
+each person flat with a level orthographic camera looking along `view` (a horizontal direction: the shot's, so camera
+moves inside a shot don't redraw them), then stands the drawing in the set as a screen-facing card at the feet's depth.
+CUTOUTS=0 in the environment draws them as real 3D again (the look before Nov 30 2026).
 
 Cameras are dicts: eye, target, fov (vertical degrees), roll. env: see toon3d.Renderer.render and LIGHT presets.
 """
@@ -54,6 +60,18 @@ LIGHT = {   # lighting presets measured by eye on the reference frames
 }
 
 
+# the cut-outs (people drawn flat and stood in the 3D set as cards, as in the references)
+CUTOUTS = os.environ.get('CUTOUTS', '1') != '0'
+CUT_SUN = (-0.45, 0.55, 0.70)  # the drawings' light: from the upper left, towards the viewer (right, up, out)
+CUT_LIGHT = 'sunny'            # the drawings' light colours; a scene's light tints the cards relative to this
+CUT_SUN_W = 0.65               # how much of a scene's sun reaches a card (the sun's direction is ignored)
+CUT_BIAS = 0.15                # metres a card stands in front of the feet, so the floor never cuts the legs
+CUT_BIAS_SIT = 0.4             # sitting: in front of the chair or bench too
+CUT_PAD = 0.035                # metres of margin round a drawing
+CUT_SS = (1.5, 1.25, 450, 1300) # supersampling: 1.5x for drawings under 450 px tall, 1.25x over 1300 px
+CUT_MARGIN = 12                # px beyond the frame edge a drawing is kept (for blur)
+
+
 # ---------------------------------------------------------------- the asset library
 class Lib:
     def __init__(self, r=None, w=1080, h=1920):
@@ -76,6 +94,13 @@ class Lib:
     def dynamic(self, key, m):
         self.r.mesh(key, m)
         return key
+
+    def limb_key(self):
+        """A key for one pose's arms-and-legs mesh, unique within the frame (shoot() starts the count again).
+        Keys made from Python ids collided when Person objects were made and dropped in a loop."""
+        n = getattr(self, '_limb_n', 0)
+        self._limb_n = n + 1
+        return f'limbs:{n}'
 
     def tex(self, name, kw=None, **kw2):
         kw = dict(kw or {})
@@ -204,15 +229,25 @@ def billboard(cam, pos, size, aspect=1.0, spin=0.0):
 
 def person_sprites(lib, cam, anchors):
     out = []
+    cut = anchors.get('cut')
     for kind, pos, size, a in anchors.get('sprites', []):
+        tag = dict(cut=cut, pos=np.asarray(pos, float), size=float(size)) if cut is not None else {}
         if kind == 'Z':
             k = lib.text_tex('Z', '#FFFFFF', '#1C1614', 220, stroke=20)
-            out.append((lib.mesh('quad', lambda: geo.quad(1, 1)), billboard(cam, pos, size), dict(mode='alpha', tex=k,
-                                                                                                 a=a)))
+            out.append((lib.mesh('quad', lambda: geo.quad(1, 1)), billboard(cam, pos, size),
+                        dict(mode='alpha', tex=k, a=a, **tag)))
         elif kind == 'glow':
             out.append((lib.mesh('quad', lambda: geo.quad(1, 1)), billboard(cam, pos, size),
-                        dict(mode='add', col=(1.0, 0.85, 0.5), a=a, soft=1.0)))
+                        dict(mode='add', col=(1.0, 0.85, 0.5), a=a, soft=1.0, **tag)))
     return out
+
+
+def attach(items, anchors):
+    """Props that belong to a person's drawing (in a hand, on the head): they're drawn into the person's cut-out."""
+    cut = anchors.get('cut') if isinstance(anchors, dict) else anchors
+    if cut is None:
+        return list(items)
+    return [(m, M, dict(mat, cut=cut)) for m, M, mat in items]
 
 
 def blob(lib, pos, r=0.3, a=0.35):
@@ -221,8 +256,164 @@ def blob(lib, pos, r=0.3, a=0.35):
     return (m, geo.chain(geo.T(pos[0], pos[1], 0.004), geo.S(r, r, 1)), dict(mode='mul', a=a, soft=1.0))
 
 
+# ---------------------------------------------------------------- cut-outs
+def view_dir(cam):
+    """The horizontal direction a camera looks in: people are drawn as seen from this side."""
+    f = np.subtract(cam['target'], cam['eye']).astype(float)
+    d = np.array([f[0], f[1], 0.0])
+    n = np.linalg.norm(d)
+    if n < 1e-6:                          # looking straight down or up: use the camera's up instead
+        up = np.asarray(cam.get('up', (0, 1, 0)), float)
+        d, n = np.array([up[0], up[1], 0.0]), np.linalg.norm(up[:2])
+        if n < 1e-6:
+            return np.array([0.0, 1.0, 0.0])
+    return d / n
+
+
+def people_light(env, lamps, at):
+    """The scene's light on a card, relative to the drawings' own light (1 = drawn colours): dark scenes darken
+    people, coloured light tints them, lamps nearby add to it. env['people_light'] overrides it."""
+    if env.get('people_light') is not None:
+        return np.asarray(env['people_light'], float)
+
+    def level(e):
+        amb = 0.5 * (np.asarray(e.get('amb_top', (0.45, 0.55, 0.75)), float) +
+                     np.asarray(e.get('amb_bot', (0.30, 0.26, 0.22)), float))
+        return amb + np.asarray(e.get('sun_col', (2.2, 2.0, 1.8)), float) * CUT_SUN_W
+    L = level(env)
+    for lp in lamps:
+        d = float(np.linalg.norm(np.subtract(lp['pos'], at)))
+        rr = d / max(lp.get('range', 6.0), 1e-3)
+        win = max(0.0, 1.0 - rr * rr)
+        L = L + np.asarray(lp['col'], float) * lp.get('energy', 1.0) * win * win / (1.0 + d * d * 0.6) * 0.6
+    return np.clip(L / level(LIGHT[CUT_LIGHT]), 0.04, 1.8)
+
+
+def _pack(sizes, S):
+    """Shelf-packs (w, h) rectangles into an S x S atlas: positions, or None if they don't fit."""
+    order = sorted(range(len(sizes)), key=lambda i: -sizes[i][1])
+    pos = [None] * len(sizes)
+    x = y = shelf = 0
+    for i in order:
+        w, h = sizes[i]
+        if w > S or h > S:
+            return None
+        if x + w > S:
+            x, y, shelf = 0, y + shelf, 0
+        if y + h > S:
+            return None
+        pos[i] = (x, y)
+        x += w + 1
+        shelf = max(shelf, h + 1)
+    return pos
+
+
+def plan_cutouts(lib, groups, cam, env, lamps, view=None):
+    """Works out where each person's card goes, what part of the drawing is on screen, at what resolution, in what
+    light, and packs the drawings into the atlas. groups: [(cut, items)]. Returns (cutouts, mappers): cutouts for
+    toon3d.Renderer.render, mappers[id(cut)](world point) -> (world point on the card, scale) for sprites."""
+    from toon3d import ATLAS
+    r = lib.r
+    W, H = r.w, r.h
+    V = look_at(cam['eye'], cam['target'], cam.get('up', (0, 0, 1)), cam.get('roll', 0.0))
+    Vi = np.linalg.inv(V)
+    near = cam.get('near', 0.05)
+    focal = (H / 2) / math.tan(math.radians(cam['fov']) / 2)
+    D = view_dir(cam) if view is None else np.asarray(view, float) / np.linalg.norm(view)
+    Z = np.array([0.0, 0.0, 1.0])
+    Rr = np.cross(D, Z)
+    Rr /= np.linalg.norm(Rr)
+    upv = V[:3, :3] @ Z
+    upv = np.array([upv[0], upv[1], 0.0])
+    upv = upv / np.linalg.norm(upv) if np.linalg.norm(upv) > 1e-6 else np.array([0.0, 1.0, 0.0])
+    rgv = np.array([upv[1], -upv[0], 0.0])
+    sun = CUT_SUN[0] * Rr + CUT_SUN[1] * Z - CUT_SUN[2] * D
+    sun /= np.linalg.norm(sun)
+    st = LIGHT[CUT_LIGHT]
+    studio = dict(sun_col=st['sun_col'], amb_top=st['amb_top'], amb_bot=st['amb_bot'], ramp=st.get('ramp'))
+    m = CUT_MARGIN
+    plans, mappers = [], {}
+    for cut, its in groups:
+        F = np.asarray(cut['foot'], float)
+        Fv = V @ np.r_[F, 1.0]
+        depth = -Fv[2]
+        if depth < near * 4:
+            continue
+        sc = float(cut.get('scale', 1.0))
+        us, vs = [], []
+        for mesh, M, mat in its:
+            lo, hi = r.meshes[mesh].bound
+            cs = np.array([[x, y, z, 1.0] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+            wc = (np.asarray(M, float) @ cs.T).T[:, :3] - F
+            us.append(wc @ Rr)
+            vs.append(wc @ Z)
+        us, vs = np.concatenate(us), np.concatenate(vs)
+        pad = CUT_PAD * sc
+        u0, u1, v0, v1 = us.min() - pad, us.max() + pad, vs.min() - pad, vs.max() + pad
+        bias = (CUT_BIAS_SIT if cut.get('sit') else CUT_BIAS) * sc
+        zc = max(depth - bias, near * 2, depth * 0.5)
+        k = zc / depth
+        A = Fv[:3] * k
+        ppm = focal / depth                               # screen px per metre of the drawing
+        sF = np.array([W / 2 + focal * Fv[0] / depth, H / 2 + focal * Fv[1] / depth])
+        # the part of the drawing on screen (plus a margin)
+        Rm = np.array([[rgv[0], upv[0]], [rgv[1], upv[1]]])
+        corners = np.array([[-m, -m], [W + m, -m], [-m, H + m], [W + m, H + m]], float)
+        uv = (Rm.T @ ((corners - sF).T / ppm)).T
+        cu0, cu1 = max(u0, uv[:, 0].min()), min(u1, uv[:, 0].max())
+        cv0, cv1 = max(v0, uv[:, 1].min()), min(v1, uv[:, 1].max())
+        if cu1 <= cu0 or cv1 <= cv0:
+            continue
+        hpx = (v1 - v0) * ppm
+        s0, s1, h0, h1 = CUT_SS
+        ss = s0 + (s1 - s0) * min(1.0, max(0.0, (hpx - h0) / (h1 - h0)))
+        plans.append(dict(cut=cut, items=its, F=F, A=A, k=k, ppm=ppm, ss=ss, crop=(cu0, cu1, cv0, cv1), zc=zc))
+
+        def mapper(p, F=F, A=A, k=k):
+            d = np.asarray(p, float) - F
+            vp = A + k * ((d @ Rr) * rgv + (d @ Z) * upv) + np.array([0, 0, 0.03])
+            return (Vi @ np.r_[vp, 1.0])[:3], k
+        mappers[id(cut)] = mapper
+    if not plans:
+        return [], mappers
+    shrink = 1.0
+    while True:
+        sizes = []
+        for p in plans:
+            cu0, cu1, cv0, cv1 = p['crop']
+            ppc = p['ppm'] * p['ss'] * shrink
+            sizes.append((max(2, int(math.ceil((cu1 - cu0) * ppc))), max(2, int(math.ceil((cv1 - cv0) * ppc)))))
+        pos = _pack(sizes, ATLAS)
+        if pos is not None:
+            break
+        shrink *= 0.85
+    out = []
+    res0 = W / 1080.0
+    for p, (cw, ch), (x, y) in zip(plans, sizes, pos):
+        cu0, cu1, cv0, cv1 = p['crop']
+        ppc = p['ppm'] * p['ss'] * shrink
+        uc, vc = (cu0 + cu1) / 2, (cv0 + cv1) / 2
+        hu, hv = cw / (2 * ppc), ch / (2 * ppc)
+        F = p['F']
+        eye = F + Rr * uc + Z * vc - D * 30.0
+        Vo = look_at(eye, eye + D, (0, 0, 1))
+        Po = np.eye(4)
+        Po[0, 0], Po[1, 1] = 1.0 / hu, 1.0 / hv
+        Po[2, 2], Po[2, 3] = -2.0 / 59.9, -60.1 / 59.9
+        job = dict(items=p['items'], V=Vo, P=Po, rect=(x, y, cw, ch), eye=eye, sun_dir=sun, env=studio,
+                   pw=1.0 / ppc, res=res0 * p['ss'] * shrink)
+        A, k = p['A'], p['k']
+        hu_, hv_ = hu - 0.5 / ppc, hv - 0.5 / ppc            # the card spans the texel centres it samples
+        card = dict(c0=A + k * ((uc - hu_) * rgv + (vc - hv_) * upv), cx=k * 2 * hu_ * rgv, cy=k * 2 * hv_ * upv,
+                    uvr=((x + 0.5) / ATLAS, (y + 0.5) / ATLAS, (x + cw - 0.5) / ATLAS, (y + ch - 0.5) / ATLAS),
+                    light=people_light(env, lamps, F + Z * 1.0))
+        out.append(dict(job=job, card=card))
+    return out, mappers
+
+
 # ---------------------------------------------------------------- one frame
-def shoot(lib, items, cam, env, post=None, sprites=(), lamps=()):
+def shoot(lib, items, cam, env, post=None, sprites=(), lamps=(), view=None):
+    """One frame. view: the horizontal direction people are drawn from (default: where the camera looks)."""
     env = dict(env)
     if env.get('sky') and isinstance(env['sky'], str) and env['sky'].startswith('sky:'):
         env['sky'] = lib.sky(env['sky'].split(':', 1)[1])
@@ -230,7 +421,31 @@ def shoot(lib, items, cam, env, post=None, sprites=(), lamps=()):
         sh = dict(env['shadow'])
         sh.setdefault('center', cam['target'])
         env['shadow'] = sh
-    img = lib.r.render(items, cam, env, sprites=sprites, lamps=lamps)
+    cutouts = []
+    if CUTOUTS:
+        scene, groups, idx = [], [], {}
+        for it in items:
+            cut = it[2].get('cut')
+            if cut is None:
+                scene.append(it)
+                continue
+            if id(cut) not in idx:
+                idx[id(cut)] = len(groups)
+                groups.append((cut, []))
+            groups[idx[id(cut)]][1].append(it)
+        if groups:
+            cutouts, mappers = plan_cutouts(lib, groups, cam, env, lamps, view)
+            spr = []
+            for mesh, M, sp in sprites:
+                mp = mappers.get(id(sp.get('cut'))) if sp.get('cut') is not None else None
+                if mp is not None:
+                    p, k = mp(sp['pos'])
+                    M = billboard(cam, p, sp['size'] * k)
+                spr.append((mesh, M, sp))
+            sprites = spr
+        items = scene
+    img = lib.r.render(items, cam, env, sprites=sprites, lamps=lamps, cutouts=cutouts)
+    lib._limb_n = 0
     return post3d.finish(img, post)
 
 

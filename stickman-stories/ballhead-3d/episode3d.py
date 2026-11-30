@@ -17,6 +17,9 @@ do now and then between places.
 
 Pacing (from the references): a new camera set-up every 1-1.5 s, a short punch-in at every cut, the camera always
 drifting (push-in, dolly or orbit), word captions at 70% of the height, a 0.4 s fade at the very end.
+
+People are cut-outs (stage.shoot): they're drawn as seen from where the camera looks at the first frame of each shot,
+so a camera move inside a shot slides and scales them like cards but never redraws them from another side.
 """
 import math
 import os
@@ -113,14 +116,31 @@ def get_set(lib, name, sc):
     return _SETS[key]
 
 
+_VIEW = {}
+
+
+def shot_view(lib, sc, sp, x, st, s, lt, since):
+    """The direction people are drawn from in this shot: where the camera looks at the shot's first frame."""
+    t0 = lt - since
+    key = (sp['scene'], sp['start'], round(t0, 4), id(lib))
+    if key not in _VIEW:
+        if abs(t0 - lt) < 1e-9:
+            _VIEW[key] = stage.view_dir(s['cam'])
+        else:
+            _VIEW[key] = stage.view_dir(sc['draw'](lib, t0, x, st)['cam'])
+            s = sc['draw'](lib, lt, x, st)          # draw this frame again: the first frame's poses replaced its meshes
+    return _VIEW[key], s
+
+
 def frame(lib, scenes, sp, tl, t, captions=True):
     lt = t - sp['start']
     x = X(sp, tl)
     sc = scenes[sp['scene']]
     st = get_set(lib, sp['scene'], sc)
     s = sc['draw'](lib, lt, x, st)
-    cam = dict(s['cam'])
     since = s.get('cut', lt)
+    view, s = shot_view(lib, sc, sp, x, st, s, lt, since)
+    cam = dict(s['cam'])
     if sp['start'] > 0 or since != lt:
         cam['fov'] = cam['fov'] * (1 - PUNCH * (1 - eout(since / PUNCH_T)))
     enter = s.get('enter', sc.get('enter'))
@@ -147,7 +167,8 @@ def frame(lib, scenes, sp, tl, t, captions=True):
     if tail < END_FADE:
         post['fade'] = max(0.0, tail / END_FADE)
     items = list(st[0]) + list(s.get('items', []))
-    img = stage.shoot(lib, items, cam, env, post=post, sprites=s.get('sprites', ()), lamps=s.get('lamps', ()))
+    img = stage.shoot(lib, items, cam, env, post=post, sprites=s.get('sprites', ()), lamps=s.get('lamps', ()),
+                      view=s.get('view', view))
     if captions:
         for cp in tl.get('captions', []):
             if cp['start'] - 0.03 <= t < cp.get('until', cp['end'] + CAP_HOLD):
