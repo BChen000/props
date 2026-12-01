@@ -104,7 +104,9 @@ The sets are built once per process and reused.
   - **Sound effects:** `castle-bees/story.py` places them by shot.
 - **Speak a sentence whole:** a sentence split over several caption lines and spoken line by line restarts its intonation at every line. `voice.py` speaks it whole and cuts it apart.
 - **One-word shouts clip at speed 1.11:** "Now!" came out as "No". Give the line its own speed (0.9).
-- **Arms reach only ~0.4 m from the shoulder:** to put something into a box, stand the person close behind it and lean them (`lean=0.45` tips the body forward from the hips). The hands follow `('world', point)` targets.
+- **Reaching into a box:** stand the person close behind it and give the hands `('world', point)` targets. The arms reached half a metre from the shoulder with no lean.
+  - **Lean direction:** a negative `lean` tips the body forward (`-0.2` puts the head 0.13 m further over the box).
+  - **Positive lean tips it back,** and swings what hangs below the hips (sash ends) forward, through the box wall.
 
 ## What it can't do
 - **No real lying poses:** lying is a standing pose rotated onto its front, and a sprawl over a crate is a kneeling lean. A person can't lift their head while lying on their front.

@@ -405,7 +405,8 @@ def s_crate(lib, t, x, st):
             bot = Z + 0.28 - (Z + 0.28 - rest) * ((u - 0.6) / 0.4) ** 2
         hand_z = max(bot + 0.42, Z + 0.70)                               # the hands stop at the rim
         tgts = [('world', (cx_ + sx * 0.1, hy + 0.13, hand_z)) for sx in (-1, 1)]
-        it, an = pose(lib, 'hero', (cx_, cy_ + 0.58), yaw=0.0, expr='smug', arms=tuple(tgts), lean=0.45)
+        it, an = pose(lib, 'hero', (cx_, cy_ + 0.62), yaw=0.0, expr='smug', arms=tuple(tgts), lean=-0.2)   # leans in:
+        # a positive lean tips people back, and swings what hangs below the hips (his sash ends) into the crate
         items = it + C.crate(lib, T(cx_, cy_, Z), lid=1.6, lock=False, hollow=True)
         items += C.skep(lib, T(cx_, hy, bot), s=0.95, dusty=0.6)
         c_ = move(since, d, cam((cx_ + 0.25, cy_ - 2.3, Z + 1.75), (cx_, cy_ + 0.25, Z + 0.78), 40),
