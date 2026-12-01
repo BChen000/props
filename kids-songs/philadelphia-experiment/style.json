@@ -1,0 +1,139 @@
+{
+  "title": "The Navy Made a Warship Vanish… Supposedly",
+  "length_s": 60.367,
+  "frames": 1811,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30,
+  "lines": 30,
+  "scenes": [
+    {
+      "scene": "hook",
+      "start": 0.0,
+      "end": 6.09,
+      "lines": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "scene": "ship",
+      "start": 6.09,
+      "end": 11.07,
+      "lines": [
+        3,
+        4
+      ]
+    },
+    {
+      "scene": "fog",
+      "start": 11.07,
+      "end": 15.3,
+      "lines": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "scene": "norfolk",
+      "start": 15.3,
+      "end": 21.2,
+      "lines": [
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "scene": "crew",
+      "start": 21.2,
+      "end": 26.91,
+      "lines": [
+        11,
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "scene": "letters",
+      "start": 26.91,
+      "end": 35.78,
+      "lines": [
+        15,
+        16,
+        17,
+        18
+      ]
+    },
+    {
+      "scene": "navy",
+      "start": 35.78,
+      "end": 42.05,
+      "lines": [
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "scene": "degauss",
+      "start": 42.05,
+      "end": 50.74,
+      "lines": [
+        22,
+        23,
+        24,
+        25,
+        26
+      ]
+    },
+    {
+      "scene": "end",
+      "start": 50.74,
+      "end": 60.37,
+      "lines": [
+        27,
+        28,
+        29
+      ]
+    }
+  ],
+  "tail_extra_s": 3.2,
+  "music": {
+    "preset": "a-minor",
+    "key": "A minor",
+    "music_db": -4.0
+  },
+  "narrator": {
+    "voice": "am_michael",
+    "speed": 1.0
+  },
+  "captions": "one per spoken line (../storytime-kit)",
+  "thumbnail": {
+    "pick": "a",
+    "text": false
+  },
+  "render": {
+    "seconds": 1249,
+    "parts": 2,
+    "mb": 109,
+    "lufs": -14.7,
+    "crf": 21
+  },
+  "sources": [
+    {
+      "title": "Naval History and Heritage Command FAQ (archived)",
+      "url": "https://webarchive.library.unt.edu/web/20170118210132/http://www.history.navy.mil/faqs/faq21-1.htm"
+    },
+    {
+      "title": "USS Eldridge (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/USS_Eldridge"
+    }
+  ],
+  "checked": "2026-11-28"
+}

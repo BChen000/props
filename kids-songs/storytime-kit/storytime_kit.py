@@ -18,6 +18,7 @@ W, H, FPS = 1080, 1920, 30
 CAPTION_SIZE, CAPTION_MAXW, CAPTION_STROKE = 66, 960, 10       # DejaVu Sans Bold, white with a black outline
 HOOK_SIZES, HOOK_TOP, HOOK_YELLOW = (56, 40), 140, '#F4C542'   # hook card: white line(s), yellow line, top y
 HOOK_SHOW_UNTIL, HOOK_FADE = 3.7, 0.35                          # seconds
+BAR_H, BAR_BASE, BAR_CAP_Y = 250, (120, 188), 1458              # title-bar layout: black bars, hook baselines, captions
 SCENE_FADE_IN, END_FADE = 0.2, 0.9                              # dip from black at each cut, fade out at the end
 VIGNETTE = 0.6
 X264 = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p']
@@ -235,6 +236,23 @@ def hook_card(c, l1, l2, a):
     for ln in L2:
         text(c, ln, W / 2, yy, s2, HOOK_YELLOW, a)
         yy += s2 * 1.22
+
+
+def title_bar(c, l1, l2):
+    """The title-bar layout: black bars over the top and bottom BAR_H px, the hook in the top one for the whole video."""
+    rect(c, 0, 0, W, BAR_H, '#000000')
+    rect(c, 0, H - BAR_H, W, BAR_H, '#000000')
+    s1, s2 = HOOK_SIZES
+    L1, L2 = wrap(l1, s1, 1010), wrap(l2, s2, 1010)
+    shift = (len(L1) - 1) * s1 * 1.1 / 2 + (len(L2) - 1) * s2 * 1.15 / 2
+    yy = BAR_BASE[0] - shift
+    for ln in L1:
+        text(c, ln, W / 2, yy, s1, '#ffffff')
+        yy += s1 * 1.1
+    yy = BAR_BASE[1] - shift + (len(L1) - 1) * s1 * 1.1
+    for ln in L2:
+        text(c, ln, W / 2, yy, s2, HOOK_YELLOW)
+        yy += s2 * 1.15
 
 
 def vignette(c, s=0.6, cy=0.46):
@@ -815,16 +833,26 @@ def draw_frame(c, scenes, sp, tl, t):
     sc['draw'](c, lt_, ctx)
     c.restore()
     vignette(c, sc.get('vig', VIGNETTE))
-    ln = active_line(tl['lines'], t)
+    bar = tl.get('layout') == 'bar'           # title-bar layout: the hook stays on top, captions sit low
+    if bar and tl.get('text', True):
+        title_bar(c, tl['hook'][0], tl['hook'][1])
+    elif bar:
+        rect(c, 0, 0, W, BAR_H, '#000000')
+        rect(c, 0, H - BAR_H, W, BAR_H, '#000000')
+    ln = active_line(tl['lines'], t) if tl.get('text', True) else None
     if ln is not None:
-        cy = sc.get('cap_y', 800)
+        cy = sc.get('bar_cap_y', BAR_CAP_Y) if bar else sc.get('cap_y', 800)
         if callable(cy):
             cy = cy(lt_, ctx)
         caption(c, ln['text'], cy, t - ln['start'] + 0.05)
-    ha = 1.0 - ramp(t, HOOK_SHOW_UNTIL, HOOK_FADE)
-    hook_card(c, tl['hook'][0], tl['hook'][1], ha)
+    if not bar and tl.get('text', True):
+        ha = 1.0 - ramp(t, HOOK_SHOW_UNTIL, HOOK_FADE)
+        hook_card(c, tl['hook'][0], tl['hook'][1], ha)
     if sp['start'] > 0 and lt_ < SCENE_FADE_IN:
-        rect(c, 0, 0, W, H, '#000000', 1 - ease(lt_ / SCENE_FADE_IN))
+        if bar:
+            rect(c, 0, BAR_H, W, H - 2 * BAR_H, '#000000', 1 - ease(lt_ / SCENE_FADE_IN))
+        else:
+            rect(c, 0, 0, W, H, '#000000', 1 - ease(lt_ / SCENE_FADE_IN))
     tail = tl['duration'] - t
     if tail < END_FADE:
         rect(c, 0, 0, W, H, '#000000', 1 - clamp(tail / END_FADE))

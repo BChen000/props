@@ -119,5 +119,18 @@
     "fog",
     "sparkle"
   ],
-  "look": "flat shapes, no outlines on bodies, soft blurred drop shadows, muted interior palettes with one warm light, gentle constant zoom"
+  "look": "flat shapes, no outlines on bodies, soft blurred drop shadows, muted interior palettes with one warm light, gentle constant zoom",
+  "title_bar_layout": {
+    "set_with": "tl['layout'] = 'bar'",
+    "bars_px": 250,
+    "hook_baselines_y": [
+      120,
+      188
+    ],
+    "hook": "white 56 px line(s), yellow 40 px line(s), wrapped at 1010 px, shown for the whole video",
+    "caption_centre_y": 1458,
+    "per_scene_override": "bar_cap_y",
+    "cut_dip": "only the picture between the bars",
+    "no_text": "tl['text'] = False leaves out captions and hook (empty bars stay in the bar layout); thumbnails use layout='card', text=False"
+  }
 }

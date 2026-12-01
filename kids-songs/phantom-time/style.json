@@ -1,0 +1,137 @@
+{
+  "title": "It's Not 2026… It's 1729",
+  "length_s": 57.0,
+  "frames": 1710,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30,
+  "lines": 25,
+  "scenes": [
+    {
+      "scene": "hook",
+      "start": 0.0,
+      "end": 6.41,
+      "lines": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "scene": "claim",
+      "start": 6.41,
+      "end": 14.06,
+      "lines": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "scene": "throne",
+      "start": 14.06,
+      "end": 19.55,
+      "lines": [
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "scene": "statue",
+      "start": 19.55,
+      "end": 22.19,
+      "lines": [
+        9,
+        10
+      ]
+    },
+    {
+      "scene": "monk",
+      "start": 22.19,
+      "end": 27.41,
+      "lines": [
+        11,
+        12
+      ]
+    },
+    {
+      "scene": "proof",
+      "start": 27.41,
+      "end": 33.06,
+      "lines": [
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "scene": "sky",
+      "start": 33.06,
+      "end": 40.85,
+      "lines": [
+        16,
+        17,
+        18
+      ]
+    },
+    {
+      "scene": "tang",
+      "start": 40.85,
+      "end": 46.83,
+      "lines": [
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "scene": "rings",
+      "start": 46.83,
+      "end": 49.11,
+      "lines": [
+        22
+      ]
+    },
+    {
+      "scene": "end",
+      "start": 49.11,
+      "end": 57.01,
+      "lines": [
+        23,
+        24
+      ]
+    }
+  ],
+  "tail_extra_s": 2.6,
+  "music": {
+    "preset": "g-minor",
+    "key": "G minor",
+    "music_db": -4.0
+  },
+  "narrator": {
+    "voice": "am_michael",
+    "speed": 1.0
+  },
+  "captions": "one per spoken line (../storytime-kit)",
+  "thumbnail": {
+    "pick": "a",
+    "text": false
+  },
+  "render": {
+    "seconds": 1366,
+    "parts": 2,
+    "mb": 111,
+    "lufs": -14.7,
+    "crf": 21
+  },
+  "sources": [
+    {
+      "title": "Phantom time conspiracy theory (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Phantom_time_conspiracy_theory"
+    }
+  ],
+  "checked": "2026-11-28"
+}

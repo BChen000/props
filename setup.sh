@@ -15,6 +15,12 @@
 #                                       fonts for the 3D episodes (lowpoly-gl); for shorts-studio (3D rooms) also
 #                                       sherpa-onnx, playwright and the fp32 Kokoro + Zipformer models (~425 MB);
 #                                       ffmpeg and Chrome checks; --bpy adds bpy 5.3
+#   ./setup.sh cartoon-shorts           the cartoon Shorts engine (shared/cartoon-shorts, shared/stickman-style): the
+#                                       kids-songs set above, sherpa-onnx, Poppins + Caveat Brush + Bangers fonts,
+#                                       the Whisper checker model (~375 MB) for check_lines.py
+#   ./setup.sh stickman-stories         Sticks & Stories: everything kids-songs needs (all three looks build on the
+#                                       Story Time pipeline), plus the Whisper speech checker (~375 MB) and the
+#                                       Montserrat caption font of the 3D ball-head look
 #   ./setup.sh all                      every channel
 #   ./setup.sh <channel> --check        only report what's missing, install nothing
 #
@@ -36,7 +42,7 @@ done
 PY="${PYTHON:-python3}"
 MISSING=()
 
-usage() { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"; }
 
 has_mod() { "$PY" -c "import $1" >/dev/null 2>&1; }
 
@@ -107,7 +113,7 @@ ball_sims() {
   echo "== ball-sims (Marble Pop)"
   echo "-- Python packages"
   pkgs numpy:numpy scipy:scipy pillow:PIL matplotlib:matplotlib skia-python==144.1:skia pycairo:cairo numba:numba \
-       opencv-python:cv2 fonttools:fontTools brotli:brotli scikit-image:skimage
+       opencv-python:cv2 fonttools:fontTools brotli:brotli scikit-image:skimage pymunk:pymunk grpcio:grpc
   if [ "$BPY" = 1 ]; then pkgs bpy==5.3.0:bpy OpenEXR:OpenEXR pybullet==3.2.7:pybullet; fi
   echo "-- fonts (Poppins, DejaVu Sans Bold, Montserrat)"
   run ball-sims/style-kit/get_fonts.py
@@ -133,6 +139,7 @@ kids_songs() {
   run kids-songs/dead-internet-theory/get_fonts.py
   run kids-songs/area-51/get_fonts.py
   run kids-songs/birds-arent-real/get_fonts.py
+  run kids-songs/conspiracy-kit/get_fonts.py          # the ten conspiracy episodes (hat-man ... phantom-time)
   echo "-- narrator model (Kokoro v1.0 int8)"
   if [ -n "${KOKORO_DIR:-}" ] && [ -f "$KOKORO_DIR/kokoro-v1.0.int8.onnx" ]; then echo "  ok       $KOKORO_DIR"
   elif [ -f kids-songs/storytime-narrator/models/kokoro-v1.0.int8.onnx ]; then echo "  ok       kids-songs/storytime-narrator/models"
@@ -163,11 +170,40 @@ kids_songs() {
   if [ "$BPY" = 1 ]; then echo "  info     bpy 5.3 also re-renders the shorts-studio rooms (escape-room-set, wax-museum-set)"; fi
 }
 
+cartoon_shorts() {
+  kids_songs
+  echo "== cartoon-shorts (shared/cartoon-shorts, shared/stickman-style)"
+  echo "-- Python packages"
+  pkgs sherpa-onnx:sherpa_onnx
+  echo "-- fonts (Poppins ExtraBold, Caveat Brush, Bangers)"
+  run shared/cartoon-shorts/get_fonts.py
+  echo "-- narration checker model (Whisper small.en int8, shared/narration-check)"
+  if [ -n "${WHISPER_DIR:-}" ] && [ -f "$WHISPER_DIR/small.en-encoder.int8.onnx" ]; then echo "  ok       $WHISPER_DIR"
+  elif [ -f shared/narration-check/models/whisper-small.en/small.en-encoder.int8.onnx ]; then echo "  ok       shared/narration-check/models"
+  elif [ "$NO_MODELS" = 1 ]; then echo "  skipped (--no-models)"
+  else run shared/narration-check/get_models.py; fi
+}
+
+stickman_extra() {
+  echo "== stickman-stories (Sticks & Stories): the kids-songs pipeline above, plus the speech check"
+  echo "-- Python packages"
+  pkgs sherpa-onnx:sherpa_onnx
+  echo "-- narration checker model (Whisper small.en int8, shared/narration-check)"
+  if [ -n "${WHISPER_DIR:-}" ] && [ -f "$WHISPER_DIR/small.en-encoder.int8.onnx" ]; then echo "  ok       $WHISPER_DIR"
+  elif [ -f shared/narration-check/models/whisper-small.en/small.en-encoder.int8.onnx ]; then echo "  ok       shared/narration-check/models"
+  elif [ "$NO_MODELS" = 1 ]; then echo "  skipped (--no-models)"
+  else run shared/narration-check/get_models.py; fi
+  echo "-- fonts (Montserrat, the 3D ball-head captions: stickman-stories/ballhead-3d)"
+  run stickman-stories/ballhead-3d/get_fonts.py
+}
+
 case "$CH" in
   animal-docs) animal_docs ;;
   ball-sims) ball_sims ;;
   kids-songs) kids_songs ;;
-  all) animal_docs; ball_sims; kids_songs ;;
+  stickman-stories) kids_songs; stickman_extra ;;
+  cartoon-shorts) cartoon_shorts ;;
+  all) animal_docs; ball_sims; cartoon_shorts; stickman_extra ;;   # cartoon_shorts runs kids_songs
   -h|--help|"") usage; exit 0 ;;
   *) echo "unknown channel '$CH'"; usage; exit 2 ;;
 esac

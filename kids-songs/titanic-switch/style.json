@@ -1,0 +1,151 @@
+{
+  "title": "The Titanic Never Sank… Supposedly",
+  "length_s": 54.533,
+  "frames": 1636,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30,
+  "lines": 24,
+  "scenes": [
+    {
+      "scene": "hook",
+      "start": 0.0,
+      "end": 3.49,
+      "lines": [
+        0,
+        1
+      ]
+    },
+    {
+      "scene": "sisters",
+      "start": 3.49,
+      "end": 7.11,
+      "lines": [
+        2,
+        3
+      ]
+    },
+    {
+      "scene": "hawke",
+      "start": 7.11,
+      "end": 13.89,
+      "lines": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "scene": "switch",
+      "start": 13.89,
+      "end": 21.28,
+      "lines": [
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "scene": "ice",
+      "start": 21.28,
+      "end": 23.93,
+      "lines": [
+        11
+      ]
+    },
+    {
+      "scene": "book",
+      "start": 23.93,
+      "end": 27.26,
+      "lines": [
+        12
+      ]
+    },
+    {
+      "scene": "numbers",
+      "start": 27.26,
+      "end": 33.9,
+      "lines": [
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "scene": "prop",
+      "start": 33.9,
+      "end": 37.73,
+      "lines": [
+        17,
+        18
+      ]
+    },
+    {
+      "scene": "money",
+      "start": 37.73,
+      "end": 42.66,
+      "lines": [
+        19,
+        20
+      ]
+    },
+    {
+      "scene": "olympic",
+      "start": 42.66,
+      "end": 46.22,
+      "lines": [
+        21
+      ]
+    },
+    {
+      "scene": "end",
+      "start": 46.22,
+      "end": 54.54,
+      "lines": [
+        22,
+        23
+      ]
+    }
+  ],
+  "tail_extra_s": 3.4,
+  "music": {
+    "preset": "fs-minor",
+    "key": "F-sharp minor",
+    "music_db": -4.0
+  },
+  "narrator": {
+    "voice": "am_michael",
+    "speed": 1.0
+  },
+  "captions": "one per spoken line (../storytime-kit)",
+  "thumbnail": {
+    "pick": "b",
+    "text": false
+  },
+  "render": {
+    "seconds": 1189,
+    "parts": 2,
+    "mb": 101,
+    "lufs": -14.4,
+    "crf": 21
+  },
+  "sources": [
+    {
+      "title": "Lloyd's and the Titanic",
+      "url": "https://assets.lloyds.com/media/ac56a481-ff16-40fc-89f4-c885b56c226d/Lloyd's%20and%20the%20Titanic.pdf"
+    },
+    {
+      "title": "The Titanic \"switch\" theory: the evidence",
+      "url": "https://titanicswitch.com/evidence.html"
+    },
+    {
+      "title": "RMS Titanic (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Titanic"
+    }
+  ],
+  "checked": "2026-11-28"
+}

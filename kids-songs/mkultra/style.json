@@ -1,0 +1,147 @@
+{
+  "title": "The CIA Secretly Drugged Americans… This One's Real",
+  "length_s": 57.333,
+  "frames": 1720,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30,
+  "lines": 24,
+  "scenes": [
+    {
+      "scene": "hook",
+      "start": 0.0,
+      "end": 6.36,
+      "lines": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "scene": "name",
+      "start": 6.36,
+      "end": 8.48,
+      "lines": [
+        3
+      ]
+    },
+    {
+      "scene": "start",
+      "start": 8.48,
+      "end": 13.62,
+      "lines": [
+        4,
+        5
+      ]
+    },
+    {
+      "scene": "lsd",
+      "start": 13.62,
+      "end": 16.8,
+      "lines": [
+        6,
+        7
+      ]
+    },
+    {
+      "scene": "drinks",
+      "start": 16.8,
+      "end": 20.8,
+      "lines": [
+        8,
+        9
+      ]
+    },
+    {
+      "scene": "unis",
+      "start": 20.8,
+      "end": 24.77,
+      "lines": [
+        10,
+        11
+      ]
+    },
+    {
+      "scene": "olson",
+      "start": 24.77,
+      "end": 31.62,
+      "lines": [
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "scene": "burn",
+      "start": 31.62,
+      "end": 36.73,
+      "lines": [
+        15,
+        16
+      ]
+    },
+    {
+      "scene": "found",
+      "start": 36.73,
+      "end": 41.11,
+      "lines": [
+        17,
+        18
+      ]
+    },
+    {
+      "scene": "senate",
+      "start": 41.11,
+      "end": 47.38,
+      "lines": [
+        19,
+        20
+      ]
+    },
+    {
+      "scene": "end",
+      "start": 47.38,
+      "end": 57.34,
+      "lines": [
+        21,
+        22,
+        23
+      ]
+    }
+  ],
+  "tail_extra_s": 3.4,
+  "music": {
+    "preset": "d-minor",
+    "key": "D minor",
+    "music_db": -4.0
+  },
+  "narrator": {
+    "voice": "am_michael",
+    "speed": 1.0
+  },
+  "captions": "one per spoken line (../storytime-kit)",
+  "thumbnail": {
+    "pick": "b",
+    "text": false
+  },
+  "render": {
+    "seconds": 1435,
+    "parts": 2,
+    "mb": 118,
+    "lufs": -14.7,
+    "crf": 21
+  },
+  "sources": [
+    {
+      "title": "Project MKULTRA, 1977 Senate hearing (PDF)",
+      "url": "https://www.intelligence.senate.gov/sites/default/files/hearings/95mkultra.pdf"
+    },
+    {
+      "title": "MKUltra (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/MKUltra"
+    }
+  ],
+  "checked": "2026-11-28"
+}

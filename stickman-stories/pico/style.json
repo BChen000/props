@@ -1,0 +1,171 @@
+{
+  "prop": "pico",
+  "title": "Pico",
+  "channel": "Sticks & Stories (stickman-stories/)",
+  "made": "Nov 2026",
+  "layout": "card",
+  "hook": [
+    "A parrot kept repeating a phone number...",
+    "3 years later, someone finally called it"
+  ],
+  "timeline_s": 84.748,
+  "video_frames": 2542,
+  "lines": 50,
+  "scenes": [
+    "outside",
+    "perch",
+    "digits",
+    "unknown",
+    "schoolyard",
+    "staff",
+    "copies",
+    "volunteer",
+    "notebook",
+    "dial",
+    "harold",
+    "call",
+    "memory",
+    "window",
+    "search",
+    "drive",
+    "arrive",
+    "voice",
+    "home"
+  ],
+  "voice": "storytime-narrator: Kokoro am_michael, speed 1.0",
+  "music": {
+    "preset": {
+      "chord": 3.0,
+      "step": 0.75,
+      "prog": [
+        [
+          41,
+          53,
+          [
+            69,
+            72,
+            77,
+            72
+          ]
+        ],
+        [
+          36,
+          48,
+          [
+            67,
+            72,
+            76,
+            72
+          ]
+        ],
+        [
+          38,
+          50,
+          [
+            69,
+            74,
+            77,
+            74
+          ]
+        ],
+        [
+          34,
+          46,
+          [
+            70,
+            74,
+            77,
+            74
+          ]
+        ],
+        [
+          41,
+          53,
+          [
+            69,
+            72,
+            77,
+            72
+          ]
+        ],
+        [
+          36,
+          48,
+          [
+            67,
+            72,
+            76,
+            72
+          ]
+        ],
+        [
+          34,
+          46,
+          [
+            70,
+            74,
+            77,
+            74
+          ]
+        ],
+        [
+          36,
+          48,
+          [
+            67,
+            72,
+            76,
+            null
+          ]
+        ]
+      ]
+    },
+    "music_db": -4.0
+  },
+  "sfx_cues": [
+    [
+      "schoolyard",
+      1,
+      0.0,
+      "boom",
+      0.5
+    ],
+    [
+      "copies",
+      0,
+      0.0,
+      "click",
+      0.4
+    ],
+    [
+      "dial",
+      1,
+      0.0,
+      "click",
+      0.5
+    ],
+    [
+      "dial",
+      2,
+      0.0,
+      "click",
+      0.5
+    ],
+    [
+      "window",
+      2,
+      0.0,
+      "boom",
+      0.5
+    ],
+    [
+      "voice",
+      0,
+      -0.1,
+      "boom",
+      0.7
+    ]
+  ],
+  "thumb_t": 12.95,
+  "thumb_cam": null
+}

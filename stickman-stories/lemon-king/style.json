@@ -1,0 +1,78 @@
+{
+  "prop": "lemon-king",
+  "title": "The Lemon King",
+  "channel": "Sticks & Stories (stickman-stories/), ball-head format demo",
+  "made": "Nov 2026",
+  "timeline_s": 34.957,
+  "video_frames": 1046,
+  "lines": 16,
+  "captions": 58,
+  "scenes": [
+    "you",
+    "stand",
+    "line",
+    "kevin",
+    "neon",
+    "empty",
+    "think",
+    "piggy",
+    "store",
+    "out",
+    "soldout",
+    "buy",
+    "price",
+    "summer",
+    "kid",
+    "king"
+  ],
+  "voice": [
+    "am_puck",
+    0.82
+  ],
+  "music_db": -15.0,
+  "sfx_cues": [
+    [
+      "line",
+      0,
+      0.3,
+      "cash",
+      0.35
+    ],
+    [
+      "neon",
+      0,
+      1.2,
+      "pop",
+      0.5
+    ],
+    [
+      "piggy",
+      0,
+      0.5,
+      "gavel",
+      0.4
+    ],
+    [
+      "soldout",
+      0,
+      1.36,
+      "boom",
+      0.35
+    ],
+    [
+      "price",
+      0,
+      0.0,
+      "cash",
+      0.45
+    ],
+    [
+      "king",
+      0,
+      0.55,
+      "ding",
+      0.5
+    ]
+  ],
+  "thumb_t": 34.2
+}

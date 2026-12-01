@@ -1,0 +1,33 @@
+"""Phantom Time: the script. Lines are (scene, caption) or (scene, caption, what the narrator says)."""
+TITLE = "It's Not 2026"
+STORY = {
+    'name': 'phantom_time',
+    'hook': ("It's not 2026...", "it's 1729"),
+    'lines': [
+        ('hook', "It's not 2026.", "It's not twenty twenty-six."),
+        ('hook', "It's 1729.", "It's seventeen twenty-nine."),
+        ('hook', "At least, according to one theory."),
+        ('claim', "In 1991, a German writer claimed", "In nineteen ninety-one, a German writer claimed"),
+        ('claim', "297 years of the Middle Ages", "two hundred ninety-seven years of the Middle Ages"),
+        ('claim', "never happened."),
+        ('throne', "He said an emperor and a pope"),
+        ('throne', "made them up,"),
+        ('throne', "so they could rule in the year 1000.", "so they could rule in the year one thousand."),
+        ('statue', "Charlemagne?", "Sharlemane?"),
+        ('statue', "Invented."),
+        ('monk', "Monks faked the records,"),
+        ('monk', "and history got 297 extra years.", "and history got two hundred ninety-seven extra years."),
+        ('proof', "His proof:", "His proof,"),
+        ('proof', "barely any buildings from those centuries,"),
+        ('proof', "and calendars that didn't add up."),
+        ('sky', "But the sky kept receipts."),
+        ('sky', "Halley's Comet came right on time,"),
+        ('sky', "in 684, 760 and 837.", "in six eighty-four, seven sixty, and eight thirty-seven."),
+        ('tang', "And China's Tang dynasty"),
+        ('tang', "ruled almost exactly those years,"),
+        ('tang', "writing everything down."),
+        ('rings', "Even tree rings count every year."),
+        ('end', "So relax."),
+        ('end', "It really is 2026.", "It really is twenty twenty-six."),
+    ],
+}
