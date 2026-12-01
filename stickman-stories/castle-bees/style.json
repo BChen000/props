@@ -1,0 +1,19 @@
+{
+  "name": "castle-bees",
+  "kit": "../ballhead-toon",
+  "reference": "GJ's cheese-and-pirates Short (screen recording, 2026-12-01), copied beat for beat",
+  "frame": {"w": 1080, "h": 1920, "fps": 30, "length_s": 71.18, "frames": 2136},
+  "narration": {"voice": "am_eric", "speed": 1.06, "lines": 24, "words": 260},
+  "music_db": -18.0,
+  "shots": 63,
+  "sets": ["castle (day, dawn light for the charge)", "castle at night with snow", "hive cellar"],
+  "cast": {
+    "hero": {"hat": "cap #F2B233 with a B, visor to the side", "outfit": "open_vest #C8322A", "sash": "#F2C230",
+             "pants": "#2F5FB8"},
+    "captain": {"hat": "knight, red plume", "outfit": "captain #24345E", "build": "big", "face": "grey walrus mustache"},
+    "guards": {"outfit": "tabard #2F5FB8, yellow crest", "hats": ["kettle", "helmet", "beanie"]},
+    "knights": {"outfit": "plate under a #6A3A9E tabard", "hat": "knight, purple plume", "build": "coat",
+                "faces": ["handlebar", "walrus", "stubble", "chevron"]}
+  },
+  "render": {"s_per_frame": [1.2, 2.0], "total_min": 56}
+}
