@@ -30,6 +30,7 @@ The complete code behind "The Navy Made a Warship Vanish… Supposedly" (Story T
 - `thumb.py`: three no-text thumbnail candidates; `a` is the pick.
 - `paths.py`: puts `../conspiracy-kit` (and through it the sibling props) on `sys.path`.
 - `style.json`: the episode's facts: timing, scenes, music and sources.
+- `3d/warship.glb`: the destroyer escort from `ship()` as a glTF model, with its lights and degaussing coils glowing (no field lines or hull number), for the dashboard's 3D view and any glTF viewer. Rebuild it with `python3 ../../shared/glb-export/export_models.py warship`.
 
 ## Reuse
 ```bash

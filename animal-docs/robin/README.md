@@ -26,6 +26,7 @@ Both scripts were re-run from this folder before committing: the still at 540×9
 - `pluck_shot.py`: the animated pluck, shipped as it was rendered (163 frames). The pose keys, slide solver and berry swap are in the body. `RTB` sets the neck retraction.
 - `style.json`: sizes, rig pivots, mask settings, scene lights and camera, and where the eye, beak and berry land in the frame.
 - `preview.png`: the shipped robin still, downscaled to 720×1280.
+- `3d/robin.glb`: the robin as a glTF model with its materials baked to vertex colours (22,098 triangles). Rebuild it with `xvfb-run -a blender -b -noaudio --python ../../shared/glb-export/export_models.py -- robin` (Blender 4.0).
 
 ## Reuse
 ```python

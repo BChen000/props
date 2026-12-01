@@ -43,6 +43,7 @@ So that they don't look like the shipped videos or like each other, each new son
 | `music.py` | hits → melody, bass, chord tones and sparkles; tray clacks; finale chord and sparkle run |
 | `style.json` | every value: videos, set, cameras, colors, physics, music rules, text |
 | `preview.png` | four moments of `twinkle`: rounds of 1, 3, 5 and 8 marbles |
+| `3d/rainbow-stairs.glb` | the set as a glTF model (tiles, pillars, tray and the last 14 units of the chute), for the dashboard's 3D view; rebuild with `python3 ../../shared/glb-export/export_models.py rainbow-stairs` |
 
 ## Reuse
 ```bash

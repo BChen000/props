@@ -25,6 +25,7 @@ One command for a twin-staircase marble music Short: two rainbow staircases of 1
 | `music.py` | front-lane hits → melody and sparkles, back-lane hits → harmony, bass and chord tones; clacks; finale |
 | `style.json` | every value: video facts, set, colors, camera, physics, music rules, text |
 | `preview.png` | four moments: 1 marble, a melody + harmony pair, 4 marbles, 8 marbles |
+| `3d/twin-stairs.glb` | the set as a glTF model (32 tiles, pillars and tray), for the dashboard's 3D view; rebuild with `python3 ../../shared/glb-export/export_models.py twin-stairs` |
 
 ## Reuse
 ```bash
