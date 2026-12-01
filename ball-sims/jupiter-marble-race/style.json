@@ -1,0 +1,136 @@
+{
+  "prop": "jupiter-marble-race",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "aspect": "9:16 Short"
+  },
+  "reference": "Who Wins the Jupiter Marble Race? (Short GJ sent, 65.9 s): face marbles, 3 laps around Jupiter, jet-stream captions, photo finish, podium",
+  "draft_video": {
+    "length_s": 58.1,
+    "frames": 1744,
+    "seed": 7,
+    "winner": "Lady Luna",
+    "winning_gap_s": 0.014
+  },
+  "settings": {
+    "BASE_SPEED": 4.2,
+    "BIG_Y": 330,
+    "CAPTIONS": true,
+    "CARTOON_RACERS": [
+      [
+        "Big Tomato",
+        "#E9A27C",
+        "#C8551E",
+        "curly",
+        "grin"
+      ],
+      [
+        "Captain Bean",
+        "#8D5A3B",
+        "#1E1410",
+        "flat",
+        "shout"
+      ],
+      [
+        "Professor Pip",
+        "#F1C9A5",
+        "#E8D9B0",
+        "bald",
+        "smirk"
+      ],
+      [
+        "Nacho Nate",
+        "#C68A5E",
+        "#3A2416",
+        "spiky",
+        "wow"
+      ],
+      [
+        "Lady Luna",
+        "#F5D2B8",
+        "#7A3E8E",
+        "long",
+        "smile"
+      ]
+    ],
+    "COL_ARCH": "#F2C9A0",
+    "COL_DASH": "#E0451F",
+    "COL_ROAD": "#17101A",
+    "COL_WALL": "#CDB89A",
+    "DASH_EVERY": 1.3,
+    "DASH_LEN": 0.42,
+    "DASH_W": 0.07,
+    "DRAFT": 0.05,
+    "FINISH_SLOWMO": 0.45,
+    "FONT": "Poppins",
+    "FPS": 30,
+    "FRONT_AT": 27.0,
+    "FRONT_LEN": 2.0,
+    "JETS_PER_LAP": 2,
+    "JET_BOOST": 0.32,
+    "JET_CHANCE": 0.45,
+    "JET_TEXT": "{name} catches the jet stream",
+    "JET_TIME": 2.2,
+    "LAPS": 3,
+    "MARBLE_R": 0.13,
+    "MAX_RACERS": 8,
+    "MOONS": [
+      [
+        -26,
+        22,
+        9,
+        0.55,
+        "#E8E2CC"
+      ],
+      [
+        30,
+        34,
+        -6,
+        0.42,
+        "#BFC3C9"
+      ],
+      [
+        18,
+        -40,
+        14,
+        0.35,
+        "#D8C8A8"
+      ]
+    ],
+    "OUT_NAME": "Jupiter_Marble_Race.mp4",
+    "PHOTO_FINISH_MAX": 0.35,
+    "PLANET_NAME": "Jupiter",
+    "PLANET_R": 6.0,
+    "SEED": 7,
+    "SPEED_JITTER": 0.1,
+    "STARS": 9000,
+    "THUMB_AT": 8.5,
+    "TITLE": "Which face wins the\nJupiter marble race?",
+    "TRACK_R": 9.8,
+    "TRACK_W": 1.25,
+    "T_COUNT": 2.4,
+    "T_PICK": 1.6,
+    "T_RESULTS": 3.5,
+    "WALL_H": 0.16,
+    "WIDE_AT": 11.0,
+    "WIDE_LEN": 2.6,
+    "WIDE_TEXT": "3 laps around Jupiter",
+    "WIN_TEXT": "{name} takes the Grand Prix"
+  },
+  "fonts": {
+    "family": "Poppins",
+    "weights": [
+      "SemiBold",
+      "Bold",
+      "Medium"
+    ]
+  },
+  "hud_colours": {
+    "cream": "#F3DCC0",
+    "cream2": "#D9B48C",
+    "orange": "#E8572A",
+    "panel": "#0E0B12"
+  }
+}
