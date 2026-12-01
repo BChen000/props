@@ -10,7 +10,7 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
 2. **Set up once per session:** run `./setup.sh <channel>` (or `./setup.sh cartoon-shorts` for `shared/cartoon-shorts`, `./setup.sh stickman-stories` for Sticks & Stories, `./setup.sh 3d-models` for `shared/3d-models`). It installs the Python packages, downloads fonts, models and (for Wildlore) the asset pack, and checks Blender and ffmpeg. Use `--check` to only report.
    - Installs don't survive a long pause in a session, so rerun it after one.
 3. **Build:** make the new video in its own work folder, importing props by path. If one video needs a prop changed, copy the prop there and keep the repo version general.
-4. **Give back:** when the video is done, add any new reusable piece as a prop (skill: `add-props-to-repo`), then run `python update_index.py` and open a PR.
+4. **Give back:** when the video is done, add any new reusable piece as a prop (skill: `add-props-to-repo`), then run `python update_index.py` and `python shrink_previews.py` (it needs pngquant), and open a PR.
 
 ## Channels
 - **`animal-docs/`: Wildlore.** Sincere, NatGeo-style Blender documentaries about fictional species: vertical 1080×1920 at 24 fps, an older British narrator, played straight.

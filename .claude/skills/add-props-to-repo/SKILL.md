@@ -51,7 +51,7 @@ The repo holds reusable building blocks, so future animations are faster and mat
 Downscale to about 720x1280 PNG, around 1-2 MB at most. For audio props, draw a waveform or timeline. For pipelines, draw a contact sheet of the shots.
 
 ## 6. Index, commit, push, PR
-1. Run `python update_index.py`, which regenerates the prop index in `CLAUDE.md`.
+1. Run `python update_index.py`, which regenerates the prop index in `CLAUDE.md`. Then run `python shrink_previews.py`, which shrinks the new previews in place when they still look the same (`apt-get install -y pngquant` first).
 2. Branch: `git checkout -b add-<topic>`.
 3. Commit, ending the message with the session's attribution lines.
 4. Push: `git -c push.negotiate=true push -u origin add-<topic>`.
