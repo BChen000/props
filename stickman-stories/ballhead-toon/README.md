@@ -5,6 +5,7 @@ The ball-head Shorts in the look of GJ's cheese-and-pirates reference (Dec 1, 20
 - **Sets:** warm painted stone and wood under a deep blue sky with cel-shaded clouds.
 - **Captions:** Komika Axis, one or two words at a time.
 - **Cutting:** a new camera set-up on the caption beats, about every second.
+- **Narration:** `voice.py`, GJ's pick of a Kokoro `am_eric`/`am_fenrir` blend (Dec 1). It runs on the full-precision model with misaki phonemes and speaks whole sentences. The model's own phoneme timings place each word, and a voice-over polish is applied at 48 kHz.
 
 It is a fork of `../ballhead-3d` (the Nov 30 cut-out method), changed to match the new reference. `STYLE.md` lists what was measured on the reference, and `style.json` holds the numbers.
 
@@ -19,6 +20,7 @@ It is a fork of `../ballhead-3d` (the Nov 30 cut-out method), changed to match t
   - **Body proportions.**
   - **Narration:** pitch and pace.
 - **Checked from a fresh clone of the branch:** `get_fonts.py` downloaded both fonts and their SHA-256 matched. `preview.py` then redrew `preview.png` byte-identical.
+- **The voice (Dec 1, after GJ said the voice was "what's still holding it back"):** GJ picked sample B from four 16 s samples of the opening. Plain `am_eric` moved through ~9 semitones; the blend sits at ~160 Hz and moves through ~11, like the reference's ~12. Whisper heard every line of the new narration as written, with two exceptions: it heard "knights" as its homophone "nights", and one line's 50 ms padding caught the start of the next word where the sentence runs on without a pause.
 
 ## Files
 - **Rendering:**
@@ -32,7 +34,7 @@ It is a fork of `../ballhead-3d` (the Nov 30 cut-out method), changed to match t
     - **`head_key(env)`:** scales the head key for other lights.
     - **`LIGHT` presets:** adds `castle_day`, `castle_dawn`, `castle_night` and `cellar`.
     - **`caption()`:** white Komika Axis capitals with a thin black outline, a hard black shadow down and to the right, and a soft dark glow, centred at 66.6% of the height. Captions cut in at full size.
-  - `episode3d.py`: scenes to frames and mp4s (unchanged from `../ballhead-3d`).
+  - `episode3d.py`: scenes to frames and mp4s, as in `../ballhead-3d`. Its `X` also gives `x.W`: for each word of the scene's line, the start of the caption that shows it, so shots can cut on words (`beats()` in `castle-bees/scenes.py`).
 - **People:**
   - `people.py`: the reference's proportions in head radii.
     - **Body:** an upright pill torso ~0.68 R across.
@@ -50,6 +52,7 @@ It is a fork of `../ballhead-3d` (the Nov 30 cut-out method), changed to match t
     - **The castle:** the wall walk with merlons, two towers, a gate, stairs, a courtyard, a field with trees and hills, and snow for the night version.
     - **The cellar:** a hive cellar.
     - **Props:** `skep` hives, `crate` with `padlock`, `blanket`, `sword`, `sword_rack`, `ladder`, `horn`, `torch`, `lantern`, `banner`, `shelf`, `dipper`, `pancakes`.
+    - **`crate(hollow=True)`:** real walls and a floor, so a hive can go inside (a `skep` up to `s=0.95` fits under the lid). The default crate is a solid block with a dark top.
     - **Placement helpers:** `crenel_xs()` gives the gaps where things sit on the battlements.
   - `fx3d.py`: the reference's effects.
     - **3D:** inked smoke `puffs` and swarms of `bees` (`swarm()` flies them).
@@ -57,8 +60,19 @@ It is a fork of `../ballhead-3d` (the Nov 30 cut-out method), changed to match t
     - **Particles in one mesh:** `snow`, `dust`, `sparks`.
   - `tex.py`: procedural textures. New ones are `toon_sky` (a deep-blue gradient and cel-shaded cumulus: day, dawn, night, storm), `straw` and `flagstones`.
   - `props3d.py`, `sets3d.py`, `geo.py`: as in `../ballhead-3d`.
-- **Words and sound:**
-  - `words.py`: the reference's caption chunks. Captions show one word at a time; a short word rides with its neighbour ("FOR HIS", "THE OLDEST"), and two words spoken within 0.3 s share a caption.
+- **Voice, words and sound:**
+  - `voice.py`: the narrator.
+    - **Model:** Kokoro v1.0 at full precision, not the int8 model Story Time uses. The phonemes come from misaki, the G2P Kokoro was trained on, instead of raw espeak.
+    - **Voice:** `am_eric:0.5+am_fenrir:0.5` at speed 1.11, ~205 words a minute. A voice can be a name, a blend `a:0.6+b:0.4`, or `timbre|prosody` (one voice's decoder half with another's prosody half).
+    - **Whole sentences:** lines that don't end a sentence are spoken with the lines after them, then cut apart again. The cut uses the model's duration output, which `kokoro()` adds to the ONNX graph as `duration`, so every word has a time. A line can set its own speed: `(scene, caption, text, dict(speed=0.9))`.
+    - **Polish:** at 48 kHz.
+      - **Tone:** an 80 Hz high-pass, the vocoder's heavy fundamental turned down 5 dB at the voice's own pitch, -1.5 dB at 300 Hz and +2 dB at 3.5 kHz.
+      - **Dynamics:** 2:1 compression (2–3 dB on vowels).
+      - **Sibilance and air:** the 4.5–10 kHz band is set to the reference's level and de-essed, plus a touch of harmonics above the model's 12 kHz ceiling.
+      - **Level:** -16 LUFS under a -1.5 dBFS look-ahead limiter.
+    - `python voice.py --say "..." [--voice ...] [--speed ...]` auditions a line.
+  - `get_voice.py`: downloads the full-precision model and voice pack (354 MB), pinned and SHA-256-checked. It reuses a checked copy in `KOKORO_DIR` or `/home/claude/models/kokoro`.
+  - `words.py`: the reference's caption chunks. Captions show one word at a time; a short word rides with its neighbour ("FOR HIS", "THE OLDEST"), and two words spoken within 0.3 s share a caption. Words are timed by the narrator's word times when the timeline has them (`voice.py`), else by syllables.
   - `sound.py`: the music bed and effects.
     - **Bed:** a D-minor adventure groove at 96 BPM, mostly under 300 Hz and ~18 dB under the voice, like the reference's.
     - **Effects:** `slap`, `buzz`, `horn`, `lock`, `thud`, `rip`, `puff`, `wind`, `yell`, `boing`.
@@ -66,7 +80,7 @@ It is a fork of `../ballhead-3d` (the Nov 30 cut-out method), changed to match t
   - `get_fonts.py`: downloads Komika Axis (captions) and Montserrat (labels), pinned and SHA-256-checked.
 
 ## Reuse
-1. Run `python3 get_fonts.py` once.
+1. Run `python3 get_fonts.py` and `python3 get_voice.py` once (or `../../setup.sh stickman-stories`).
 2. Copy `../castle-bees`, write a new `story.py` (lines, voice, events) and `scenes.py`.
 3. Run `RES=540x960 python build.py --stills` and look at every shot before the full `python build.py`.
 4. A contact sheet of the middle frame of every shot is the fastest check. The episode's README shows how.
@@ -85,6 +99,12 @@ The sets are built once per process and reused.
 - **Finish with one `stage.Lib` before making the next:** rendering with a `Lib` made before the newest one draws nothing, with no error. `preview.py` makes three, one after another.
 - **The `burst` is a billboard:** stand it 1–2 m behind the subject and make it 4.5–6 m across. Bigger, and the frame sees only its white centre.
 - **Thin black parts with outlines (bees):** they need `ink_px` ~1.2, or the outline swallows them.
+- **Key shots and sounds on words and shots, not caption numbers:** a new voice or speed changes how words pair into captions.
+  - **Shots:** `beats()` in `castle-bees/scenes.py` takes word positions in the line.
+  - **Sound effects:** `castle-bees/story.py` places them by shot.
+- **Speak a sentence whole:** a sentence split over several caption lines and spoken line by line restarts its intonation at every line. `voice.py` speaks it whole and cuts it apart.
+- **One-word shouts clip at speed 1.11:** "Now!" came out as "No". Give the line its own speed (0.9).
+- **Arms reach only ~0.4 m from the shoulder:** to put something into a box, stand the person close behind it and lean them (`lean=0.45` tips the body forward from the hips). The hands follow `('world', point)` targets.
 
 ## What it can't do
 - **No real lying poses:** lying is a standing pose rotated onto its front, and a sprawl over a crate is a kneeling lean. A person can't lift their head while lying on their front.
@@ -94,4 +114,12 @@ The sets are built once per process and reused.
 - **The sky doesn't move:** the clouds are painted into the sky texture.
 
 ## Dependencies (tested)
-Python 3.13, moderngl 5.x on Mesa llvmpipe (EGL), skia-python, numpy, scipy, opencv-python, soundfile, Pillow and ffmpeg. The narration comes from `../../kids-songs/storytime-narrator` (Kokoro v1.0 int8). The fonts come from `get_fonts.py`: Komika Axis is freeware by Apostrophic Labs that may be used as-is but not re-released, so it is downloaded, never committed.
+Python 3.13, moderngl 5.x on Mesa llvmpipe (EGL), skia-python, numpy, scipy, opencv-python, soundfile, Pillow and ffmpeg. The fonts come from `get_fonts.py`: Komika Axis is freeware by Apostrophic Labs that may be used as-is but not re-released, so it is downloaded, never committed.
+
+The narration (`voice.py`) needs:
+- **Model:** Kokoro v1.0 fp32 (Apache-2.0) from `get_voice.py`.
+- **Synthesis and phonemes:** kokoro-onnx 0.6.1, onnxruntime 1.29, onnx 1.23, misaki 0.7.4, num2words 0.5.14, espeakng-loader 0.2.4 and phonemizer 3.6.
+- **spaCy:** 3.8 with `en_core_web_sm` 3.8.0, from its GitHub release wheel.
+- **Polish:** pedalboard 0.9.26 and pyloudnorm 0.2.0.
+
+`../../setup.sh stickman-stories` installs them.

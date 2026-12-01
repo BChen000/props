@@ -2,7 +2,8 @@
 "AND HE", "SO HARD", "LIES ON") or the pair goes by too fast to read apart ("EVERY CANNON", "FIGHTING THEM").
 Counted on the cheese-and-pirates reference (Dec 1 2026): ~3.5 captions a second at ~210 words a minute.
 
-  words.captions(tl, narration_wav)   adds tl['captions'] = [dict(text, start, end, until), ...]
+  words.captions(tl, narration_wav)   adds tl['captions'] = [dict(text, start, end, until), ...], timed by the lines'
+                                      'words' when the narrator gives them (voice.py), else by syllables
 """
 import os
 import re
@@ -25,7 +26,14 @@ def _bare(w):
 
 
 def captions(tl, narration_wav):
-    words = bk.chunk_captions(tl, narration_wav, max_words=1, max_chars=99)
+    words, fallback = [], None
+    for ln in tl['lines']:
+        if ln.get('words'):                  # the narrator's own word times (voice.py: Kokoro's phoneme durations)
+            words += [dict(text=w, start=s, end=e) for w, s, e in ln['words']]
+            continue
+        if fallback is None:                 # otherwise each phrase's time shared out by syllables
+            fallback = bk.chunk_captions(tl, narration_wav, max_words=1, max_chars=99)
+        words += [c for c in fallback if ln['start'] - 1e-3 <= c['start'] <= ln['end'] + 1e-3]
     out, i = [], 0
     while i < len(words):
         c = dict(words[i])

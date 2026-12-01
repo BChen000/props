@@ -293,18 +293,44 @@ def _mix(a, b, k):
     return '#%02X%02X%02X' % tuple(int(v * 255) for v in c)
 
 
-def crate(lib, M, w=1.0, d=0.8, h=0.75, lid=0.0, lock=True, lid_off=0.0):
-    """A sturdy wooden crate with iron corner bands and a padlock on the front. lid: open angle (0 shut); lid_off
-    lifts the lid away (metres)."""
+CRATE_WALL = 0.05       # wall and floor thickness of the hollow crate
+
+
+def crate(lib, M, w=1.0, d=0.8, h=0.75, lid=0.0, lock=True, lid_off=0.0, hollow=False):
+    """A sturdy wooden crate with iron corner bands and a padlock on the front. lid: open angle (0 shut; 1.6 hangs it
+    down the front from its front hinge); lid_off lifts the lid away (metres). hollow: real walls and a floor
+    (CRATE_WALL thick, inside (w - 0.1) x (d - 0.1) x (0.86 h - 0.05)) so something can go in; otherwise a solid
+    block with a dark top."""
     items = []
     wood = _tx(lib, 'planks', 1.6, dict(base='#A86E3C', boards=4))
-    body = lib.mesh(f'crate:{w}:{d}:{h}', lambda: geo.rbox(w, d, h * 0.86, r=0.025, center=(0, 0, h * 0.43)))
-    items.append((body, M, dict(wood, ink=0.008)))
-    inside = lib.mesh(f'crate_in:{w}:{d}:{h}', lambda: geo.box(w - 0.1, d - 0.1, 0.02, center=(0, 0, h * 0.86 + 0.002)))
-    items.append((inside, M, _m('#3A2416', edges=0.0)))
-    band = lib.mesh(f'crate_band:{w}:{d}', lambda: geo.box(w + 0.03, d + 0.03, 0.06))
-    for z in (0.12, h * 0.7):
-        items.append((band, M @ T(0, 0, z), _m(IRON, spec=0.4)))
+    H, tw = h * 0.86, CRATE_WALL
+    if hollow:
+        parts = [((w, d, tw), (0, 0, tw / 2))]
+        for sy in (-1, 1):
+            parts.append(((w, tw, H), (0, sy * (d - tw) / 2, H / 2)))
+        for sx in (-1, 1):
+            parts.append(((tw, d - 2 * tw, H), (sx * (w - tw) / 2, 0, H / 2)))
+        for k, (dims, c) in enumerate(parts):
+            pm = lib.mesh(f'crate_part{k}:{w}:{d}:{h}', lambda dims=dims, c=c: geo.box(*dims, center=c))
+            items.append((pm, M, dict(wood, ink=0.008)))
+        floor = lib.mesh(f'crate_floor:{w}:{d}', lambda: geo.box(w - 2 * tw - 0.004, d - 2 * tw - 0.004, 0.004,
+                                                                 center=(0, 0, tw + 0.002)))
+        items.append((floor, M, _m('#4A2E1A', edges=0.0)))
+        for z in (0.12, h * 0.7):
+            for sy in (-1, 1):
+                bar = lib.mesh(f'crate_barx:{w}', lambda: geo.box(w + 0.03, 0.035, 0.06))
+                items.append((bar, M @ T(0, sy * (d / 2 - 0.0025), z), _m(IRON, spec=0.4)))
+            for sx in (-1, 1):
+                bar = lib.mesh(f'crate_bary:{d}', lambda: geo.box(0.035, d + 0.03, 0.06))
+                items.append((bar, M @ T(sx * (w / 2 - 0.0025), 0, z), _m(IRON, spec=0.4)))
+    else:
+        body = lib.mesh(f'crate:{w}:{d}:{h}', lambda: geo.rbox(w, d, H, r=0.025, center=(0, 0, h * 0.43)))
+        items.append((body, M, dict(wood, ink=0.008)))
+        inside = lib.mesh(f'crate_in:{w}:{d}:{h}', lambda: geo.box(w - 0.1, d - 0.1, 0.02, center=(0, 0, H + 0.002)))
+        items.append((inside, M, _m('#3A2416', edges=0.0)))
+        band = lib.mesh(f'crate_band:{w}:{d}', lambda: geo.box(w + 0.03, d + 0.03, 0.06))
+        for z in (0.12, h * 0.7):
+            items.append((band, M @ T(0, 0, z), _m(IRON, spec=0.4)))
     for sx in (-1, 1):
         for sy in (-1, 1):
             cb = lib.mesh(f'crate_corner:{h}', lambda: geo.box(0.07, 0.07, h * 0.88, center=(0, 0, h * 0.44)))

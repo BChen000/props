@@ -7,13 +7,14 @@ hand, and spends a freezing night lying on the crate to keep the bees warm. Next
 the knights' mustaches, then every hive drops at once. Warm, old, packed hives: the bees come out furious, crawl
 through every gap in the armour, and with the enemy that close, not a single one misses.
 
-STORY lines are (scene, caption) or (scene, caption, what the narrator says), in screen order. Each line is spoken on
-its own; build.py then splits it into the reference's one- or two-word captions.
+STORY lines are (scene, caption) or (scene, caption, what the narrator says), in screen order. A line that doesn't end
+a sentence is spoken together with the next (../ballhead-toon/voice.py); build.py then splits the lines into the
+reference's one- or two-word captions.
 """
 
 TITLE = 'Castle Bees'
-THUMB_T = 55.0                         # out/thumb.png: the 'Now!' shout, without its caption
-VOICE = ('am_eric', 1.06)              # Kokoro voice and speed: ~205 words a minute, pitch ~165 Hz like the reference
+THUMB_T = ('now', 0.4)                 # out/thumb.png: 0.4 s into the 'Now!' shout, without its caption
+VOICE = ('am_eric:0.5+am_fenrir:0.5', 1.11)   # GJ's pick (Dec 1): ~205 wpm, ~160 Hz, ~11 semitones of movement
 MUSIC_DB = -18.0                       # the reference's bed sits ~18 dB under the voice, mostly below 300 Hz
 STORY = {
     'name': 'castle_bees',
@@ -38,7 +39,7 @@ STORY = {
         ('acts', "That's when he acts. He rips off the blanket."),
         ('lift', "It takes three guards to lift the biggest hive, and they heave it right above the gate."),
         ('signal', "He gives the signal, and every guard tips his hive at once."),
-        ('now', "Now!"),
+        ('now', "Now!", "Now!", dict(speed=0.9)),           # at 1.11 the shout clips to "No"
         ('drop', "Every hive drops, and the bees go pouring out over the knights."),
         ('why', "Old hives hold the biggest swarms, and he kept them warm all night, so they come out furious."),
         ('armor', "Armor stops swords, but bees crawl through every gap."),
@@ -46,24 +47,25 @@ STORY = {
     ],
 }
 
-# sound effects: (scene, -1, seconds into the scene, kind, gain), timed to the shots in scenes.py
+# sound effects: (scene, shot, seconds into that shot, kind, gain). Shots are the cuts scenes.py makes (0 = the scene's
+# first), so an effect stays on its action when a new voice or speed moves the cuts; build.py turns them into scene times.
 EVENTS = [
-    ('swords', -1, 0.6, 'clink', 0.35), ('swords', -1, 1.15, 'whoosh', 0.3),
-    ('stairs', -1, 0.2, 'buzz', 0.12),
-    ('cobwebs', -1, 0.83, 'puff', 0.5),
-    ('lineup', -1, 0.55, 'thud', 0.25),
-    ('crate', -1, 1.07, 'thud', 0.5), ('crate', -1, 1.32, 'lock', 0.45),
-    ('slap', -1, 2.52, 'slap', 0.9), ('slap', -1, 4.36, 'whoosh', 0.3),
-    ('blizzard', -1, 0.0, 'wind', 0.35),
-    ('heater', -1, 0.3, 'puff', 0.3), ('heater', -1, 1.5, 'wind', 0.2),
-    ('charge', -1, 0.15, 'horn', 0.5), ('charge', -1, 1.54, 'yell', 0.35),
-    ('scream', -1, 0.1, 'yell', 0.4),
-    ('closer', -1, 2.71, 'thud', 0.5),
-    ('acts', -1, 0.86, 'rip', 0.6), ('acts', -1, 0.9, 'puff', 0.35),
-    ('signal', -1, 1.34, 'whoosh', 0.3),
-    ('now', -1, 0.05, 'boom', 0.3),
-    ('drop', -1, 0.1, 'whoosh', 0.3), ('drop', -1, 0.95, 'thud', 0.6), ('drop', -1, 1.6, 'buzz', 0.5),
-    ('why', -1, 0.1, 'buzz', 0.35), ('why', -1, 3.06, 'buzz', 0.45),
-    ('armor', -1, 0.0, 'buzz', 0.3), ('armor', -1, 0.3, 'clink', 0.2),
-    ('end', -1, 0.0, 'buzz', 0.35), ('end', -1, 0.1, 'yell', 0.3), ('end', -1, 3.0, 'ding', 0.3),
+    ('swords', 0, 0.6, 'clink', 0.35), ('swords', 1, 0.05, 'whoosh', 0.3),
+    ('stairs', 0, 0.2, 'buzz', 0.12),
+    ('cobwebs', 1, 0.1, 'puff', 0.5),
+    ('lineup', 0, 0.55, 'thud', 0.25),
+    ('crate', 1, 0.25, 'thud', 0.5), ('crate', 1, 0.5, 'lock', 0.45),          # the lid shuts, the shackle clicks
+    ('slap', 2, 0.02, 'slap', 0.9), ('slap', 5, 0.02, 'whoosh', 0.3),
+    ('blizzard', 0, 0.0, 'wind', 0.35),
+    ('heater', 0, 0.3, 'puff', 0.3), ('heater', 1, 0.17, 'wind', 0.2),
+    ('charge', 0, 0.15, 'horn', 0.5), ('charge', 1, 0.0, 'yell', 0.35),
+    ('scream', 0, 0.1, 'yell', 0.4),
+    ('closer', 3, 0.2, 'thud', 0.5),
+    ('acts', 1, 0.02, 'rip', 0.6), ('acts', 1, 0.06, 'puff', 0.35),
+    ('signal', 1, 0.3, 'whoosh', 0.3),
+    ('now', 0, 0.05, 'boom', 0.3),
+    ('drop', 0, 0.1, 'whoosh', 0.3), ('drop', 1, 0.03, 'thud', 0.6), ('drop', 2, -0.07, 'buzz', 0.5),
+    ('why', 0, 0.1, 'buzz', 0.35), ('why', 2, 0.0, 'buzz', 0.45),
+    ('armor', 0, 0.0, 'buzz', 0.3), ('armor', 0, 0.3, 'clink', 0.2),
+    ('end', 0, 0.0, 'buzz', 0.35), ('end', 0, 0.1, 'yell', 0.3), ('end', 3, 0.0, 'ding', 0.3),
 ]

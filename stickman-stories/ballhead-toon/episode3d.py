@@ -94,7 +94,9 @@ def shot(beats, t):
 class X(Ctx):
     def __init__(self, sp, tl):
         super().__init__(sp)
-        self.C = [c['start'] - sp['start'] for c in tl.get('captions', []) if sp['start'] <= c['start'] < sp['end']]
+        caps = [c for c in tl.get('captions', []) if sp['start'] <= c['start'] < sp['end']]
+        self.C = [c['start'] - sp['start'] for c in caps]
+        self.W = [c['start'] - sp['start'] for c in caps for _ in c['text'].split()]   # per word: its caption's start
         self.name = sp['scene']
 
 

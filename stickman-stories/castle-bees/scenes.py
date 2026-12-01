@@ -2,7 +2,8 @@
 0.5-1.5 s on the caption beats, the camera always moving, low and high angles, close-ups with a blurred background).
 
 Each scene is dict(set=..., draw=fn); fn(lib, t, x, st) returns a shot dict for ../ballhead-toon/episode3d.py.
-x.C are the scene's caption start times (scene seconds): shots cut on them.
+x.C are the scene's caption start times (scene seconds); x.W gives each word of the line its caption's start: shots
+cut on those.
 """
 import math
 import os
@@ -97,9 +98,10 @@ def orbit_shot(t, dur, target, dist, yaw0, yaw1, pitch0, pitch1=None, fov0=40.0,
                   pitch0 + (p1 - pitch0) * u, fov0 + ((fov1 if fov1 is not None else fov0) - fov0) * u, roll)
 
 
-def beats(x, *idx, end=None):
-    """Shot start times: 0, then the given caption indices' starts."""
-    return [0.0] + [x.C[i] - 0.06 for i in idx if i < len(x.C)]
+def beats(x, *words):
+    """Shot start times: 0, then for each word (0-based, counted in the scene's line) the start of the caption that
+    shows it, so cuts stay on their words whatever voice, speed or caption chunking spoke the line."""
+    return [0.0] + [x.W[w] - 0.06 for w in words if w < len(x.W)]
 
 
 def shot_dur(bt, k, x):
@@ -199,7 +201,7 @@ def s_march(lib, t, x, st):
 
 
 def s_swords(lib, t, x, st):
-    bt = beats(x, 2)
+    bt = beats(x, 3)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     if k == 0:      # guards rush the rack and grab swords
@@ -256,11 +258,11 @@ def s_stairs(lib, t, x, st):
 
 
 def s_captain(lib, t, x, st):
-    bt = beats(x, 3, 6)
+    bt = beats(x, 5, 9)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     hp_, cp_ = (-0.38, -0.35), (0.42, -0.5)
-    talking = k == 1 or (k == 0 and t > x.C[1])
+    talking = k == 1 or (k == 0 and t > x.W[2])
     it, an = pose(lib, 'hero', hp_, yaw=face_to(hp_, cp_) + 0.75, expr='smile' if k < 2 else 'happy',
                   arms=('hold', 'hold') if k < 2 else ('shrug', 'hold'), t=t)
     items = list(it)
@@ -291,7 +293,7 @@ def s_weirder(lib, t, x, st):
 
 def s_cellar(lib, t, x, st):
     cx, cy = C.CELLAR
-    bt = beats(x, 2)
+    bt = beats(x, 4)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     lamps = [dict(pos=st[1]['lamp'], col=(2.8, 1.8, 0.85), range=8.5)]
@@ -315,7 +317,7 @@ def s_cellar(lib, t, x, st):
 
 def s_cobwebs(lib, t, x, st):
     cx, cy = C.CELLAR
-    bt = beats(x, 2)
+    bt = beats(x, 3)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     lamps = [dict(pos=st[1]['lamp'], col=(2.8, 1.8, 0.85), range=8.5)]
@@ -368,7 +370,7 @@ def _web_tex(S_=256):
 
 
 def s_lineup(lib, t, x, st):
-    bt = beats(x, 2)
+    bt = beats(x, 4)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     if k == 0:      # he sets a hive in a gap of the battlements
@@ -389,23 +391,32 @@ def s_lineup(lib, t, x, st):
 
 
 def s_crate(lib, t, x, st):
-    bt = beats(x, 2, 7)
+    bt = beats(x, 4, 10)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     cx_, cy_ = CRATE
-    if k == 0:      # lowering the biggest hive into the crate
-        down = min(1.0, since / 1.1)
-        hp0 = (cx_ - 0.8, cy_ - 0.35)
-        it, an = pose(lib, 'hero', hp0, yaw=face_to(hp0, CRATE), expr='smug', arms=('hold', 'hold'), lean=0.25)
-        hp = (np.asarray(an['hand_l']) + np.asarray(an['hand_r'])) / 2
-        items = it + C.crate(lib, T(cx_, cy_, Z), lid=1.6)
-        items += C.skep(lib, T(hp[0] + 0.25 * down, hp[1] + 0.1 * down, hp[2] - 0.2 - 0.35 * down), s=1.15, dusty=0.6)
-        c_ = imove(since, d, (cx_ - 0.3, cy_, Z + 0.8), 2.4, 2.1, 0.5, 0.35, 0.55, 0.6, 40)
+    hy = cy_ + 0.04                  # the hive goes in a little behind the middle; s=0.95 clears the walls and the lid
+    rest = Z + C.CRATE_WALL + 0.04 * 0.95
+    if k == 0:      # leaning over the back of the open crate he lowers the biggest hive in, lets go at the rim, it drops
+        u = min(1.0, since / max(min(d, 1.0) * 0.8, 0.35))
+        if u < 0.6:                                                      # lowered by hand, half in already
+            bot = Z + 0.45 - (0.45 - 0.28) * E.ease(u / 0.6)
+        else:                                                            # let go: it drops to the floor
+            bot = Z + 0.28 - (Z + 0.28 - rest) * ((u - 0.6) / 0.4) ** 2
+        hand_z = max(bot + 0.42, Z + 0.70)                               # the hands stop at the rim
+        tgts = [('world', (cx_ + sx * 0.1, hy + 0.13, hand_z)) for sx in (-1, 1)]
+        it, an = pose(lib, 'hero', (cx_, cy_ + 0.58), yaw=0.0, expr='smug', arms=tuple(tgts), lean=0.45)
+        items = it + C.crate(lib, T(cx_, cy_, Z), lid=1.6, lock=False, hollow=True)
+        items += C.skep(lib, T(cx_, hy, bot), s=0.95, dusty=0.6)
+        c_ = move(since, d, cam((cx_ + 0.25, cy_ - 2.3, Z + 1.75), (cx_, cy_ + 0.25, Z + 0.78), 40),
+                  cam((cx_ + 0.2, cy_ - 2.05, Z + 1.7), (cx_, cy_ + 0.25, Z + 0.76), 40))
         return dict(cam=c_, items=items, cut=since, post=dict(dof=0.4))
-    if k == 1:      # the lid slams, the padlock clicks shut
+    if k == 1:      # the lid slams over it, the padlock clicks shut
         lid = max(0.0, 1.6 * (1 - since / 0.25))
-        items = C.crate(lib, T(cx_, cy_, Z), lid=lid, lock=False)
-        items += C.padlock(lib, chain(T(cx_, cy_ - 0.45, Z + 0.58)), open_=max(0.0, 1 - since / 0.5))
+        items = C.crate(lib, T(cx_, cy_, Z), lid=lid, lock=False, hollow=True)
+        items += C.skep(lib, T(cx_, hy, rest), s=0.95, dusty=0.6)
+        if lid < 0.2:
+            items += C.padlock(lib, chain(T(cx_, cy_ - 0.45, Z + 0.58)), open_=max(0.0, 1 - since / 0.5))
         sh = 0.02 * math.exp(-max(0, since - 0.25) * 12) * math.sin(since * 60) if since > 0.25 else 0.0
         c_ = move(since, d, cam((cx_ + 0.25, cy_ - 1.15, Z + 0.75 + sh), (cx_, cy_ - 0.4, Z + 0.55), 34),
                   cam((cx_ + 0.15, cy_ - 1.0, Z + 0.72 + sh), (cx_, cy_ - 0.4, Z + 0.55), 32))
@@ -419,7 +430,7 @@ def s_crate(lib, t, x, st):
 
 
 def s_slap(lib, t, x, st):
-    bt = beats(x, 3, 7, 9, 10, 12)
+    bt = beats(x, 3, 9, 13, 15, 17)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     cx_, cy_ = CRATE
@@ -486,7 +497,7 @@ def night_env():
 
 
 def s_blizzard(lib, t, x, st):
-    bt = beats(x, 3)
+    bt = beats(x, 4)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     if k == 0:      # the castle in a snowstorm, torches burning on the wall
@@ -507,7 +518,7 @@ def s_blizzard(lib, t, x, st):
 
 
 def s_heater(lib, t, x, st):
-    bt = beats(x, 4, 8)
+    bt = beats(x, 7, 14)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     cx_, cy_ = CRATE
@@ -563,7 +574,7 @@ def lying_hero(lib, t, eyes='determined'):
 
 
 def s_cold(lib, t, x, st):
-    bt = beats(x, 4)
+    bt = beats(x, 5)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     cx_, cy_ = CRATE
@@ -588,7 +599,7 @@ def s_cold(lib, t, x, st):
 
 
 def s_charge(lib, t, x, st):
-    bt = beats(x, 3, 6)
+    bt = beats(x, 5, 9)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     if k == 0:      # dawn: the enemy trumpeter blows the horn
@@ -610,7 +621,7 @@ def s_charge(lib, t, x, st):
 
 
 def s_scream(lib, t, x, st):
-    bt = beats(x, 3)
+    bt = beats(x, 4)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     hpos = (0.1, 0.95)
@@ -630,7 +641,7 @@ def s_scream(lib, t, x, st):
 
 
 def s_closer(lib, t, x, st):
-    bt = beats(x, 2, 4, 5, 8)
+    bt = beats(x, 4, 6, 8, 12)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     if k == 0:      # calm, watching them come over the battlements
@@ -666,7 +677,7 @@ def s_closer(lib, t, x, st):
 
 
 def s_acts(lib, t, x, st):
-    bt = beats(x, 3)
+    bt = beats(x, 4)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     cx_, cy_ = CRATE
@@ -691,7 +702,7 @@ BIG = 2.0       # the biggest hive's scale
 
 
 def s_lift(lib, t, x, st):
-    bt = beats(x, 6, 8)
+    bt = beats(x, 9, 13)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     cx_, cy_ = CRATE
@@ -730,7 +741,7 @@ def s_lift(lib, t, x, st):
 
 
 def s_signal(lib, t, x, st):
-    bt = beats(x, 2)
+    bt = beats(x, 4)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     if k == 0:
@@ -758,7 +769,7 @@ def s_now(lib, t, x, st):
 
 
 def s_drop(lib, t, x, st):
-    bt = beats(x, 3, 6)
+    bt = beats(x, 3, 7)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     falling = []      # hives fall from the battlements
@@ -790,7 +801,7 @@ def s_drop(lib, t, x, st):
 
 
 def s_why(lib, t, x, st):
-    bt = beats(x, 4, 9)
+    bt = beats(x, 5, 13)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     if k == 0:      # an old hive cracked open, bees streaming out
@@ -837,7 +848,7 @@ def s_armor(lib, t, x, st):
 
 
 def s_end(lib, t, x, st):
-    bt = beats(x, 5, 7, 9)
+    bt = beats(x, 6, 10, 12)
     k, since = E.shot(bt, t)
     d = shot_dur(bt, k, x)
     if k == 0:      # chaos: knights running for it, swarms everywhere

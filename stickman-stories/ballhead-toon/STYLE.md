@@ -8,7 +8,9 @@ Measured on GJ's reference recording of the cheese-and-pirates Short (Dec 1 2026
   - It's told in the third person, present tense, in short punchy sentences, with one quoted line from the captain and one from the hero.
 - **Length and pace:** 72 s, ~250 words, ~210 words a minute.
 - **Voice:** an energetic American male, median pitch ~174 Hz, range ~130–250 Hz.
-  - Our match is Kokoro `am_eric` at speed 1.06: ~165 Hz, ~205 wpm.
+  - It moves through ~12 semitones (10th to 90th percentile).
+  - **Our match (`voice.py`, GJ's pick on Dec 1):** Kokoro `am_eric` 50% + `am_fenrir` 50% at speed 1.11, at ~160 Hz, ~11 semitones and ~205 wpm.
+  - **What came before:** `am_eric` alone at 1.06 was ~168 Hz, but it moved through only ~9 semitones and sounded flat next to the reference.
 - **Music:** a low, bassy bed mostly under 300 Hz, about 18 dB under the voice.
 - **Effects:** whooshes, slaps, cannon booms, screams.
 

@@ -7,9 +7,9 @@
   python build.py --only 4,9      -> re-render scenes 4 and 9 (0-based, in screen order), keep the rest, re-join
   python build.py --audio-only    -> narration, captions and mix, no picture
   python build.py --thumb         -> out/thumb.png only
-story.py sets VOICE = (kokoro voice, speed), MUSIC_DB, EVENTS and THUMB_T (the frame used, with no captions, for
-out/thumb.png). Lines are spoken one by one with short gaps (this format runs quicker than Story Time), cached in
-out/lines/. The picture comes from ../ballhead-toon (episode3d.render); RES=540x960 renders stills and drafts at half
+story.py sets VOICE = (kokoro voice or blend, speed), MUSIC_DB, EVENTS (sound effects by shot) and THUMB_T (the frame
+used, with no captions, for out/thumb.png). The narration is ../ballhead-toon/voice.py: whole sentences with short gaps
+between them (this format runs quicker than Story Time), cut back into lines, cached in out/lines/, polished. The picture comes from ../ballhead-toon (episode3d.render); RES=540x960 renders stills and drafts at half
 size. Captions are chunked like the reference (../ballhead-toon/words.py); the sound is ../ballhead-toon/sound.py.
 """
 import argparse
@@ -20,17 +20,15 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', '..', 'kids-songs', 'storytime-narrator'))
 sys.path.insert(0, os.path.join(HERE, '..', 'ballhead-kit'))
 sys.path.insert(0, os.path.join(HERE, '..', 'ballhead-toon'))
-import narrate  # noqa: E402
 import ballhead_kit as bk  # noqa: E402
 import episode3d  # noqa: E402
 import sound  # noqa: E402  (../ballhead-toon/sound.py)
+import voice  # noqa: E402
 import words  # noqa: E402
 
 OUT = os.environ.get('BALLHEAD_OUT', os.path.join(HERE, 'out'))
-GAPS = dict(LEAD_IN=0.12, GAP_LAST=1.3, GAP_ELLIPSIS=0.3, GAP_SHORT_SENTENCE=0.24, GAP_SENTENCE=0.18, GAP_CLAUSE=0.06)
 
 
 def load(name):
@@ -40,14 +38,23 @@ def load(name):
     return m
 
 
+def thumb_time(story, tl):
+    """THUMB_T is (scene, seconds into it), so the frame stays put when the narration changes, or a plain time."""
+    t = story.THUMB_T
+    if isinstance(t, (tuple, list)):
+        return [sp['start'] for sp in bk.scene_spans(tl) if sp['scene'] == t[0]][0] + t[1]
+    return float(t)
+
+
 def thumb(story, tl, scenes):
     from PIL import Image
+    tt = thumb_time(story, tl)
     if getattr(story, 'THUMB_CAM', None):
-        name = [sp['scene'] for sp in bk.scene_spans(tl) if sp['start'] <= story.THUMB_T < sp['end']][0]
+        name = [sp['scene'] for sp in bk.scene_spans(tl) if sp['start'] <= tt < sp['end']][0]
         scenes = dict(scenes)
         scenes[name] = dict(scenes[name], cam=lambda t, x, v=tuple(story.THUMB_CAM): v)
     path = os.path.join(OUT, 'thumb.png')
-    Image.fromarray(episode3d.render(tl, scenes, None, frames_at=[story.THUMB_T], captions=False)[0]).save(path)
+    Image.fromarray(episode3d.render(tl, scenes, None, frames_at=[tt], captions=False)[0]).save(path)
     return path
 
 
@@ -80,6 +87,17 @@ def cut_times(tl):
     return cuts
 
 
+def shot_events(events, tl, cuts):
+    """story.EVENTS are (scene, shot, seconds into the shot, kind, gain); the mixer wants seconds into the scene."""
+    out = []
+    spans = {sp['scene']: sp for sp in bk.scene_spans(tl)}
+    for scene, k, off, kind, gain in events:
+        sp = spans[scene]
+        starts = [0.0] + sorted(c - sp['start'] for c in cuts if sp['start'] + 1e-3 < c < sp['end'] - 1e-3)
+        out.append((scene, -1, round(starts[min(k, len(starts) - 1)] + off, 3), kind, gain))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     for f in ('--stills', '--audio-only', '--thumb'):
@@ -90,12 +108,10 @@ def main():
     t0 = time.time()
     story = load('story')
     os.makedirs(OUT, exist_ok=True)
-    narrate.VOICE, narrate.SPEED = getattr(story, 'VOICE', (narrate.VOICE, narrate.SPEED))
-    for k, v in GAPS.items():
-        setattr(narrate, k, v)
-    tl = narrate.narrate(story.STORY, OUT)
+    vname, vspeed = getattr(story, 'VOICE', (voice.VOICE, voice.SPEED))
+    tl = voice.narrate(story.STORY, OUT, voice=vname, speed=vspeed)
     with open(os.path.join(OUT, 'script.txt'), 'w') as fh:      # what was spoken, for shared/narration-check
-        fh.write('\n'.join(narrate.spoken(ln) for ln in story.STORY['lines']) + '\n')
+        fh.write('\n'.join(voice.spoken(ln) for ln in story.STORY['lines']) + '\n')
     words.captions(tl, os.path.join(OUT, 'narration.wav'))
     json.dump(tl, open(os.path.join(OUT, 'timeline.json'), 'w'), indent=1)
     if a.stills or a.frames or a.thumb:
@@ -120,8 +136,9 @@ def main():
                 Image.fromarray(f).save(p)
                 print('wrote', p)
         return
-    mix = sound.mix(os.path.join(OUT, 'narration.wav'), tl, os.path.join(OUT, 'mix.wav'), events=story.EVENTS,
-                    music_db=getattr(story, 'MUSIC_DB', -18.0), cuts=cut_times(tl))
+    cuts = cut_times(tl)
+    mix = sound.mix(os.path.join(OUT, 'narration.wav'), tl, os.path.join(OUT, 'mix.wav'),
+                    events=shot_events(story.EVENTS, tl, cuts), music_db=getattr(story, 'MUSIC_DB', -18.0), cuts=cuts)
     if a.audio_only:
         return
     scenes = load('scenes').SCENES
