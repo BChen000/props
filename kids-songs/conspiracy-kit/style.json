@@ -1,0 +1,331 @@
+{
+  "format": {
+    "size": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "scene_files": {
+      "codec": "libx264",
+      "preset": "veryfast",
+      "crf": 18
+    },
+    "final": {
+      "codec": "libx264",
+      "crf": 21,
+      "profile": "high",
+      "level": "4.2",
+      "colour": "BT.709"
+    },
+    "loudness_lufs": -14,
+    "music_db": -4.0,
+    "cut_dip_s": 0.12,
+    "end_fade_s": 0.7,
+    "caption_lines": "one per spoken line, 2-7 words"
+  },
+  "narrator": {
+    "prop": "../storytime-narrator",
+    "voice": "am_michael",
+    "speed": 1.0
+  },
+  "room": {
+    "WALL_Y": 1.4,
+    "BOARD": {
+      "cx": 0.0,
+      "cz": 1.62,
+      "w": 2.6,
+      "h": 1.6,
+      "y": 1.37
+    },
+    "CORK_Y": 1.358,
+    "LAMP": [
+      0.0,
+      -0.42,
+      2.5
+    ],
+    "DESK": {
+      "x": 1.3,
+      "y": 0.45,
+      "rot": -24.0,
+      "top": 0.76
+    },
+    "PHONE_LOCAL": [
+      -0.38,
+      -0.12
+    ],
+    "ROOM_ENV": {
+      "amb_top": [
+        0.012,
+        0.014,
+        0.02
+      ],
+      "amb_bot": [
+        0.003,
+        0.003,
+        0.004
+      ],
+      "fog_col": [
+        0.006,
+        0.007,
+        0.011
+      ],
+      "fog_d": 0.05,
+      "bg": [
+        0,
+        0,
+        0
+      ]
+    },
+    "FACE_KEY": 1.4,
+    "HEAD_CENTRE": [
+      0.0,
+      0.0,
+      1.66
+    ],
+    "note": "the same in all ten episodes' layout.py; ITEMS, PIN_COL, STRINGS and the set positions are each episode's own"
+  },
+  "organ": {
+    "prop": "../storytime-music",
+    "chord_s": 3.0,
+    "step_s": 0.75,
+    "keys": {
+      "c-minor": [
+        "Cm",
+        "Ab",
+        "Fm",
+        "G",
+        "Cm",
+        "Ab",
+        "Fm",
+        "G"
+      ],
+      "b-minor": [
+        "Bm",
+        "G",
+        "Em",
+        "F#",
+        "Bm",
+        "G",
+        "A",
+        "F#"
+      ],
+      "f-minor": [
+        "Fm",
+        "Db",
+        "Bbm",
+        "C",
+        "Fm",
+        "Db",
+        "Eb",
+        "C"
+      ],
+      "a-minor": [
+        "Am",
+        "F",
+        "Dm",
+        "E",
+        "Am",
+        "F",
+        "G",
+        "E"
+      ],
+      "fs-minor": [
+        "F#m",
+        "D",
+        "Bm",
+        "C#",
+        "F#m",
+        "D",
+        "E",
+        "C#"
+      ],
+      "bb-minor": [
+        "Bbm",
+        "Gb",
+        "Ebm",
+        "F",
+        "Bbm",
+        "Gb",
+        "Ab",
+        "F"
+      ],
+      "cs-minor": [
+        "C#m",
+        "A",
+        "F#m",
+        "G#",
+        "C#m",
+        "A",
+        "B",
+        "G#"
+      ],
+      "d-minor": [
+        "Dm",
+        "Bb",
+        "Gm",
+        "A",
+        "Dm",
+        "Bb",
+        "C",
+        "A"
+      ],
+      "e-minor": [
+        "Em",
+        "C",
+        "Am",
+        "B",
+        "Em",
+        "C",
+        "D",
+        "B"
+      ],
+      "g-minor": [
+        "Gm",
+        "Eb",
+        "Cm",
+        "D",
+        "Gm",
+        "Eb",
+        "F",
+        "D"
+      ]
+    }
+  },
+  "effects": [
+    "bell",
+    "blast",
+    "crackle",
+    "creak",
+    "crowd",
+    "dong",
+    "drip",
+    "drone",
+    "geiger",
+    "glitch",
+    "groan",
+    "heartbeat",
+    "horn",
+    "hum",
+    "page",
+    "pen",
+    "rip",
+    "roar",
+    "rumble",
+    "splash_big",
+    "swish",
+    "tick",
+    "tune",
+    "wind",
+    "zap"
+  ],
+  "fonts": {
+    "source": "google/fonts, pinned commit (get_fonts.py)",
+    "files": [
+      "SpecialElite-Regular.ttf",
+      "PermanentMarker-Regular.ttf",
+      "Anton-Regular.ttf"
+    ]
+  },
+  "episodes": [
+    {
+      "folder": "hat-man",
+      "title": "Strangers Keep Seeing the Same Man…",
+      "key": "C minor",
+      "organ": "c-minor",
+      "length_s": 54.419,
+      "frames": 1632,
+      "render_s": 1598,
+      "thumbnail": "b"
+    },
+    {
+      "folder": "dyatlov-pass",
+      "title": "9 Hikers Cut Their Way Out of Their Tent…",
+      "key": "B minor",
+      "organ": "b-minor",
+      "length_s": 64.725,
+      "frames": 1941,
+      "render_s": 1552,
+      "thumbnail": "c"
+    },
+    {
+      "folder": "hollow-moon",
+      "title": "The Moon Rang Like a Bell for an Hour…",
+      "key": "F minor",
+      "organ": "f-minor",
+      "length_s": 54.1,
+      "frames": 1623,
+      "render_s": 1270,
+      "thumbnail": "a"
+    },
+    {
+      "folder": "tunguska",
+      "title": "Something Exploded Over Siberia… and Left No Crater",
+      "key": "B-flat minor",
+      "organ": "bb-minor",
+      "length_s": 65.567,
+      "frames": 1967,
+      "render_s": 1463,
+      "thumbnail": "a"
+    },
+    {
+      "folder": "bermuda-triangle",
+      "title": "6 Planes Vanished in the Bermuda Triangle…",
+      "key": "C-sharp minor",
+      "organ": "cs-minor",
+      "length_s": 58.892,
+      "frames": 1766,
+      "render_s": 1484,
+      "thumbnail": "b"
+    },
+    {
+      "folder": "titanic-switch",
+      "title": "The Titanic Never Sank… Supposedly",
+      "key": "F-sharp minor",
+      "organ": "fs-minor",
+      "length_s": 54.533,
+      "frames": 1636,
+      "render_s": 1189,
+      "thumbnail": "b"
+    },
+    {
+      "folder": "philadelphia-experiment",
+      "title": "The Navy Made a Warship Vanish… Supposedly",
+      "key": "A minor",
+      "organ": "a-minor",
+      "length_s": 60.367,
+      "frames": 1811,
+      "render_s": 1249,
+      "thumbnail": "a"
+    },
+    {
+      "folder": "mkultra",
+      "title": "The CIA Secretly Drugged Americans… This One's Real",
+      "key": "D minor",
+      "organ": "d-minor",
+      "length_s": 57.333,
+      "frames": 1720,
+      "render_s": 1435,
+      "thumbnail": "b"
+    },
+    {
+      "folder": "dancing-plague",
+      "title": "In 1518, 400 People Couldn't Stop Dancing…",
+      "key": "E minor",
+      "organ": "e-minor",
+      "length_s": 56.064,
+      "frames": 1681,
+      "render_s": 1335,
+      "thumbnail": "b"
+    },
+    {
+      "folder": "phantom-time",
+      "title": "It's Not 2026… It's 1729",
+      "key": "G minor",
+      "organ": "g-minor",
+      "length_s": 57.0,
+      "frames": 1710,
+      "render_s": 1366,
+      "thumbnail": "a"
+    }
+  ]
+}
