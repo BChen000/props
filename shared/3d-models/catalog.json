@@ -1,0 +1,10102 @@
+{
+ "about": "shared/3d-models: every model, its .glb, size in metres (Z up, front facing -Y, origin at the bottom centre unless its description says otherwise), parts with pivots and motions, materials, anchors and sockets. Rebuild with python3 build.py.",
+ "units": "metres",
+ "up": "+Z (glTF files: +Y, Blender's importer turns them back to +Z)",
+ "front": "-Y",
+ "packs": {
+  "marble": [
+   "straight",
+   "curve",
+   "uturn",
+   "spiral",
+   "wave",
+   "loop",
+   "start_hopper",
+   "catcher",
+   "finish_cup",
+   "funnel",
+   "drop_tube",
+   "block_plain",
+   "block_straight",
+   "block_curve",
+   "block_cross",
+   "block_drop",
+   "block_tunnel",
+   "marble",
+   "marble_cats_eye",
+   "steel_ball",
+   "marble_buddy",
+   "peg",
+   "bumper",
+   "spinner",
+   "seesaw",
+   "flap_gate",
+   "bell",
+   "bin",
+   "finish_arch",
+   "flag",
+   "marble_jar",
+   "spin_dish",
+   "domino",
+   "toy_block",
+   "rainbow_stairs",
+   "rainbow_spiral",
+   "marble_run_demo",
+   "block_tower_demo"
+  ],
+  "detective": [
+   "office_desk",
+   "desk_chair",
+   "bankers_lamp",
+   "typewriter",
+   "rotary_phone",
+   "filing_cabinet",
+   "evidence_board",
+   "polaroid",
+   "case_file",
+   "notepad_pencil",
+   "magnifying_glass",
+   "fedora",
+   "coat_rack",
+   "police_badge",
+   "handcuffs",
+   "flashlight",
+   "evidence_marker",
+   "evidence_bag",
+   "crime_tape",
+   "chalk_outline",
+   "footprints",
+   "safe",
+   "briefcase",
+   "wall_clock",
+   "window_blinds",
+   "office_door",
+   "radio_vintage",
+   "evidence_box",
+   "detective_desk_set"
+  ],
+  "street": [
+   "street_lamp",
+   "fire_hydrant",
+   "mailbox",
+   "park_bench",
+   "trash_can",
+   "phone_booth",
+   "manhole",
+   "brick_wall",
+   "traffic_cone",
+   "sawhorse_barrier",
+   "street_sign",
+   "newspaper",
+   "wall_poster",
+   "wooden_crate",
+   "barrel"
+  ],
+  "home": [
+   "mug",
+   "dining_table",
+   "wooden_chair",
+   "armchair",
+   "sofa",
+   "bookshelf",
+   "book",
+   "tv_retro",
+   "plant_pot",
+   "bucket",
+   "step_ladder",
+   "hanging_bulb",
+   "rug",
+   "floor_lamp",
+   "picture_frame",
+   "cardboard_box"
+  ],
+  "nature": [
+   "tree_round",
+   "tree_pine",
+   "bush",
+   "rock",
+   "grass_tuft",
+   "flower",
+   "mushroom",
+   "cloud",
+   "log"
+  ],
+  "rewards": [
+   "trophy",
+   "crown",
+   "medal",
+   "podium",
+   "star",
+   "heart",
+   "coin",
+   "gem",
+   "gift_box",
+   "cake",
+   "balloon",
+   "party_hat"
+  ]
+ },
+ "models": {
+  "straight": {
+   "name": "straight",
+   "pack": "marble",
+   "desc": "A straight wooden rail with a groove, the basic track piece (length in metres). Sockets in/out; path is the marble's centre line.",
+   "tags": [
+    "track"
+   ],
+   "size_m": [
+    0.2018,
+    0.0288,
+    0.1216
+   ],
+   "bounds_m": [
+    [
+     -0.0017,
+     -0.0144,
+     0.0
+    ],
+    [
+     0.2001,
+     0.0144,
+     0.1216
+    ]
+   ],
+   "tris": 4082,
+   "parts": [
+    {
+     "name": "track",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "supports",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_maple",
+    "wood_walnut"
+   ],
+   "anchors": {},
+   "sockets": [
+    {
+     "name": "in",
+     "pos": [
+      0.0,
+      0.0,
+      0.12
+     ],
+     "dir": [
+      0.9976,
+      0.0,
+      -0.0698
+     ]
+    },
+    {
+     "name": "out",
+     "pos": [
+      0.2,
+      0.0,
+      0.106
+     ],
+     "dir": [
+      0.9976,
+      0.0,
+      -0.0698
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/straight.glb",
+   "bytes": 87000,
+   "variants": {},
+   "path_points": 51
+  },
+  "curve": {
+   "name": "curve",
+   "pack": "marble",
+   "desc": "A curved rail (turn in degrees, + left, - right) with a guard lip on the outside.",
+   "tags": [
+    "track"
+   ],
+   "size_m": [
+    0.1163,
+    0.1148,
+    0.1288
+   ],
+   "bounds_m": [
+    [
+     -0.0019,
+     -0.0144,
+     0.0
+    ],
+    [
+     0.1144,
+     0.1004,
+     0.1288
+    ]
+   ],
+   "tris": 3320,
+   "parts": [
+    {
+     "name": "track",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "supports",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_maple",
+    "wood_walnut"
+   ],
+   "anchors": {},
+   "sockets": [
+    {
+     "name": "in",
+     "pos": [
+      0.0,
+      0.0,
+      0.12
+     ],
+     "dir": [
+      0.9974,
+      0.0196,
+      -0.0698
+     ]
+    },
+    {
+     "name": "out",
+     "pos": [
+      0.1,
+      0.1,
+      0.109
+     ],
+     "dir": [
+      0.0196,
+      0.9974,
+      -0.0698
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/curve.glb",
+   "bytes": 73064,
+   "variants": {
+    "right": {
+     "params": {
+      "turn": -90
+     },
+     "file": "assets/glb/marble/curve_right.glb"
+    }
+   },
+   "path_points": 41
+  },
+  "uturn": {
+   "name": "uturn",
+   "pack": "marble",
+   "desc": "A tight 180-degree hairpin with a guard lip (for zigzag runs).",
+   "tags": [
+    "track"
+   ],
+   "size_m": [
+    0.0616,
+    0.1189,
+    0.1288
+   ],
+   "bounds_m": [
+    [
+     -0.0022,
+     -0.0145,
+     0.0
+    ],
+    [
+     0.0594,
+     0.1044,
+     0.1288
+    ]
+   ],
+   "tris": 3016,
+   "parts": [
+    {
+     "name": "track",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "supports",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_maple",
+    "wood_walnut"
+   ],
+   "anchors": {},
+   "sockets": [
+    {
+     "name": "in",
+     "pos": [
+      0.0,
+      0.0,
+      0.12
+     ],
+     "dir": [
+      0.9966,
+      0.0435,
+      -0.0699
+     ]
+    },
+    {
+     "name": "out",
+     "pos": [
+      0.0,
+      0.09,
+      0.1101
+     ],
+     "dir": [
+      -0.9966,
+      0.0435,
+      -0.0699
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/uturn.glb",
+   "bytes": 67096,
+   "variants": {},
+   "path_points": 37
+  },
+  "spiral": {
+   "name": "spiral",
+   "pack": "marble",
+   "desc": "A helix of rail around a centre pole (turns, radius); it descends at the kit's grade, so its posts stand on the turn below.",
+   "tags": [
+    "track"
+   ],
+   "size_m": [
+    0.2088,
+    0.2088,
+    0.166
+   ],
+   "bounds_m": [
+    [
+     -0.1044,
+     -0.0144,
+     0.0
+    ],
+    [
+     0.1044,
+     0.1944,
+     0.166
+    ]
+   ],
+   "tris": 16560,
+   "parts": [
+    {
+     "name": "track",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "supports",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_maple",
+    "wood_walnut"
+   ],
+   "anchors": {
+    "pole": [
+     0.0,
+     0.09,
+     0.15
+    ]
+   },
+   "sockets": [
+    {
+     "name": "in",
+     "pos": [
+      0.0,
+      0.0,
+      0.12
+     ],
+     "dir": [
+      0.9973,
+      0.0221,
+      -0.0698
+     ]
+    },
+    {
+     "name": "out",
+     "pos": [
+      0.0,
+      0.18,
+      0.0606
+     ],
+     "dir": [
+      -0.9973,
+      0.0221,
+      -0.0698
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/spiral.glb",
+   "bytes": 334028,
+   "variants": {},
+   "path_points": 214
+  },
+  "wave": {
+   "name": "wave",
+   "pack": "marble",
+   "desc": "A straight rail with dips the marble rolls through (dips, depth).",
+   "tags": [
+    "track"
+   ],
+   "size_m": [
+    0.3625,
+    0.0288,
+    0.1216
+   ],
+   "bounds_m": [
+    [
+     -0.0025,
+     -0.0144,
+     0.0
+    ],
+    [
+     0.3601,
+     0.0144,
+     0.1216
+    ]
+   ],
+   "tris": 7250,
+   "parts": [
+    {
+     "name": "track",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "supports",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_maple",
+    "wood_walnut"
+   ],
+   "anchors": {},
+   "sockets": [
+    {
+     "name": "in",
+     "pos": [
+      0.0,
+      0.0,
+      0.12
+     ],
+     "dir": [
+      0.9948,
+      0.0,
+      -0.1022
+     ]
+    },
+    {
+     "name": "out",
+     "pos": [
+      0.36,
+      0.0,
+      0.0948
+     ],
+     "dir": [
+      0.9993,
+      0.0,
+      -0.0372
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/wave.glb",
+   "bytes": 150300,
+   "variants": {},
+   "path_points": 91
+  },
+  "loop": {
+   "name": "loop",
+   "pack": "marble",
+   "desc": "A vertical loop-the-loop on a stand (the marble needs speed: put a long or steep run before it).",
+   "tags": [
+    "track"
+   ],
+   "size_m": [
+    0.1731,
+    0.1115,
+    0.267
+   ],
+   "bounds_m": [
+    [
+     -0.0072,
+     -0.0394,
+     0.0
+    ],
+    [
+     0.1659,
+     0.0722,
+     0.267
+    ]
+   ],
+   "tris": 16136,
+   "parts": [
+    {
+     "name": "track",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_maple",
+      "wood_walnut"
+     ]
+    },
+    {
+     "name": "supports",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_maple",
+    "wood_walnut"
+   ],
+   "anchors": {
+    "leg_1": [
+     0.0764,
+     -0.0346,
+     0.2655
+    ]
+   },
+   "sockets": [
+    {
+     "name": "in",
+     "pos": [
+      0.0,
+      0.0,
+      0.1256
+     ],
+     "dir": [
+      0.9976,
+      0.0,
+      -0.0698
+     ]
+    },
+    {
+     "name": "out",
+     "pos": [
+      0.16,
+      0.0461,
+      0.1144
+     ],
+     "dir": [
+      0.9976,
+      0.0,
+      -0.0698
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/loop.glb",
+   "bytes": 338840,
+   "variants": {},
+   "path_points": 200
+  },
+  "start_hopper": {
+   "name": "start_hopper",
+   "pack": "marble",
+   "desc": "Where marbles are poured in: a round wooden cup that opens into a short rail (socket out).",
+   "tags": [
+    "track"
+   ],
+   "size_m": [
+    0.1651,
+    0.0799,
+    0.138
+   ],
+   "bounds_m": [
+    [
+     -0.04,
+     -0.0399,
+     0.0
+    ],
+    [
+     0.1251,
+     0.0399,
+     0.138
+    ]
+   ],
+   "tris": 2464,
+   "parts": [
+    {
+     "name": "track",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "supports",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_maple",
+    "wood_walnut"
+   ],
+   "anchors": {
+    "pour": [
+     0.0,
+     0.0,
+     0.14
+    ]
+   },
+   "sockets": [
+    {
+     "name": "out",
+     "pos": [
+      0.125,
+      0.0,
+      0.1137
+     ],
+     "dir": [
+      0.9976,
+      0.0,
+      -0.0698
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/start_hopper.glb",
+   "bytes": 60324,
+   "variants": {},
+   "path_points": 24
+  },
+  "catcher": {
+   "name": "catcher",
+   "pack": "marble",
+   "desc": "Catches a marble falling from a funnel or a drop tube and sends it along a short rail (socket in points down).",
+   "tags": [
+    "track"
+   ],
+   "size_m": [
+    0.1651,
+    0.0799,
+    0.138
+   ],
+   "bounds_m": [
+    [
+     -0.04,
+     -0.0399,
+     0.0
+    ],
+    [
+     0.1251,
+     0.0399,
+     0.138
+    ]
+   ],
+   "tris": 2464,
+   "parts": [
+    {
+     "name": "track",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "supports",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_maple",
+    "wood_walnut"
+   ],
+   "anchors": {
+    "pour": [
+     0.0,
+     0.0,
+     0.14
+    ]
+   },
+   "sockets": [
+    {
+     "name": "in",
+     "pos": [
+      0.0,
+      0.0,
+      0.16
+     ],
+     "dir": [
+      0.0,
+      0.0,
+      -1.0
+     ]
+    },
+    {
+     "name": "out",
+     "pos": [
+      0.125,
+      0.0,
+      0.1137
+     ],
+     "dir": [
+      0.9976,
+      0.0,
+      -0.0698
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/catcher.glb",
+   "bytes": 60488,
+   "variants": {},
+   "path_points": 24
+  },
+  "finish_cup": {
+   "name": "finish_cup",
+   "pack": "marble",
+   "desc": "The end of a run: a short rail that tips the marbles into a round wooden tray (socket in).",
+   "tags": [
+    "track"
+   ],
+   "size_m": [
+    0.1877,
+    0.152,
+    0.1216
+   ],
+   "bounds_m": [
+    [
+     -0.0017,
+     -0.076,
+     0.0
+    ],
+    [
+     0.186,
+     0.076,
+     0.1216
+    ]
+   ],
+   "tris": 1816,
+   "parts": [
+    {
+     "name": "track",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "tray",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_maple",
+      "felt_green"
+     ]
+    },
+    {
+     "name": "supports",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    }
+   ],
+   "materials": [
+    "felt_green",
+    "wood_maple",
+    "wood_walnut"
+   ],
+   "anchors": {
+    "tray": [
+     0.11,
+     0.0,
+     0.0745
+    ]
+   },
+   "sockets": [
+    {
+     "name": "in",
+     "pos": [
+      0.0,
+      0.0,
+      0.12
+     ],
+     "dir": [
+      0.9976,
+      0.0,
+      -0.0698
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/finish_cup.glb",
+   "bytes": 50336,
+   "variants": {},
+   "path_points": 14
+  },
+  "funnel": {
+   "name": "funnel",
+   "pack": "marble",
+   "desc": "A wide wooden funnel: marbles roll in along the rim and spiral down through the hole in the middle (socket in on the rim, socket out points down under the hole).",
+   "tags": [
+    "track"
+   ],
+   "size_m": [
+    0.276,
+    0.276,
+    0.2232
+   ],
+   "bounds_m": [
+    [
+     -0.138,
+     -0.138,
+     0.0
+    ],
+    [
+     0.138,
+     0.138,
+     0.2232
+    ]
+   ],
+   "tris": 9362,
+   "parts": [
+    {
+     "name": "track",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "supports",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_maple",
+    "wood_walnut"
+   ],
+   "anchors": {
+    "leg_1": [
+     0.0,
+     0.104,
+     0.2015
+    ],
+    "leg_2": [
+     -0.0901,
+     -0.052,
+     0.2015
+    ],
+    "leg_3": [
+     0.0901,
+     -0.052,
+     0.2015
+    ]
+   },
+   "sockets": [
+    {
+     "name": "in",
+     "pos": [
+      -0.12,
+      -0.118,
+      0.2216
+     ],
+     "dir": [
+      0.9976,
+      0.0,
+      -0.0698
+     ]
+    },
+    {
+     "name": "out",
+     "pos": [
+      0.0,
+      0.0,
+      0.128
+     ],
+     "dir": [
+      0.0,
+      0.0,
+      -1.0
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/funnel.glb",
+   "bytes": 191436,
+   "variants": {},
+   "path_points": 32
+  },
+  "drop_tube": {
+   "name": "drop_tube",
+   "pack": "marble",
+   "desc": "A clear vertical tube marbles fall through (socket in at the top, out at the bottom, both pointing down).",
+   "tags": [
+    "track"
+   ],
+   "size_m": [
+    0.0304,
+    0.0368,
+    0.15
+   ],
+   "bounds_m": [
+    [
+     -0.0152,
+     -0.0152,
+     0.0
+    ],
+    [
+     0.0152,
+     0.0216,
+     0.15
+    ]
+   ],
+   "tris": 624,
+   "parts": [
+    {
+     "name": "track",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "plastic_clear",
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "supports",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    }
+   ],
+   "materials": [
+    "plastic_clear",
+    "wood_maple",
+    "wood_walnut"
+   ],
+   "anchors": {
+    "leg_1": [
+     0.0,
+     0.0168,
+     0.15
+    ]
+   },
+   "sockets": [
+    {
+     "name": "in",
+     "pos": [
+      0.0,
+      0.0,
+      0.16
+     ],
+     "dir": [
+      0.0,
+      0.0,
+      -1.0
+     ]
+    },
+    {
+     "name": "out",
+     "pos": [
+      0.0,
+      0.0,
+      0.025
+     ],
+     "dir": [
+      0.0,
+      0.0,
+      -1.0
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/drop_tube.glb",
+   "bytes": 22648,
+   "variants": {},
+   "path_points": 2
+  },
+  "block_plain": {
+   "name": "block_plain",
+   "pack": "marble",
+   "desc": "A plain wooden cube of the carved-block set (3.2 marble diameters).",
+   "tags": [
+    "blocks"
+   ],
+   "size_m": [
+    0.0512,
+    0.0512,
+    0.0512
+   ],
+   "bounds_m": [
+    [
+     -0.0256,
+     -0.0256,
+     -0.0
+    ],
+    [
+     0.0256,
+     0.0256,
+     0.0512
+    ]
+   ],
+   "tris": 112,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_pine"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_pine"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/block_plain.glb",
+   "bytes": 6048,
+   "variants": {}
+  },
+  "block_straight": {
+   "name": "block_straight",
+   "pack": "marble",
+   "desc": "A wooden cube with a straight groove along X (sockets west/east).",
+   "tags": [
+    "blocks"
+   ],
+   "size_m": [
+    0.0512,
+    0.0512,
+    0.0512
+   ],
+   "bounds_m": [
+    [
+     -0.0256,
+     -0.0256,
+     0.0
+    ],
+    [
+     0.0256,
+     0.0256,
+     0.0512
+    ]
+   ],
+   "tris": 694,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_pine"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_pine"
+   ],
+   "anchors": {},
+   "sockets": [
+    {
+     "name": "west",
+     "pos": [
+      -0.0256,
+      0.0,
+      0.0496
+     ],
+     "dir": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "east",
+     "pos": [
+      0.0256,
+      0.0,
+      0.0496
+     ],
+     "dir": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/block_straight.glb",
+   "bytes": 19788,
+   "variants": {}
+  },
+  "block_curve": {
+   "name": "block_curve",
+   "pack": "marble",
+   "desc": "A wooden cube whose groove turns 90 degrees, from the west face to the south face.",
+   "tags": [
+    "blocks"
+   ],
+   "size_m": [
+    0.0512,
+    0.0512,
+    0.0512
+   ],
+   "bounds_m": [
+    [
+     -0.0256,
+     -0.0256,
+     0.0
+    ],
+    [
+     0.0256,
+     0.0256,
+     0.0512
+    ]
+   ],
+   "tris": 7094,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_pine"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_pine"
+   ],
+   "anchors": {},
+   "sockets": [
+    {
+     "name": "west",
+     "pos": [
+      -0.0256,
+      0.0,
+      0.0496
+     ],
+     "dir": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "south",
+     "pos": [
+      0.0,
+      -0.0256,
+      0.0496
+     ],
+     "dir": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/block_curve.glb",
+   "bytes": 140960,
+   "variants": {}
+  },
+  "block_cross": {
+   "name": "block_cross",
+   "pack": "marble",
+   "desc": "A wooden cube with two crossing grooves.",
+   "tags": [
+    "blocks"
+   ],
+   "size_m": [
+    0.0512,
+    0.0512,
+    0.0512
+   ],
+   "bounds_m": [
+    [
+     -0.0256,
+     -0.0256,
+     0.0
+    ],
+    [
+     0.0256,
+     0.0256,
+     0.0512
+    ]
+   ],
+   "tris": 5182,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_pine"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_pine"
+   ],
+   "anchors": {},
+   "sockets": [
+    {
+     "name": "west",
+     "pos": [
+      -0.0256,
+      0.0,
+      0.0496
+     ],
+     "dir": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "east",
+     "pos": [
+      0.0256,
+      0.0,
+      0.0496
+     ],
+     "dir": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "south",
+     "pos": [
+      0.0,
+      -0.0256,
+      0.0496
+     ],
+     "dir": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "name": "north",
+     "pos": [
+      0.0,
+      0.0256,
+      0.0496
+     ],
+     "dir": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/block_cross.glb",
+   "bytes": 111260,
+   "variants": {}
+  },
+  "block_drop": {
+   "name": "block_drop",
+   "pack": "marble",
+   "desc": "A wooden cube: a groove from the west face ends in a hole straight down through the block (socket out points down).",
+   "tags": [
+    "blocks"
+   ],
+   "size_m": [
+    0.0512,
+    0.0512,
+    0.0512
+   ],
+   "bounds_m": [
+    [
+     -0.0256,
+     -0.0256,
+     0.0
+    ],
+    [
+     0.0256,
+     0.0256,
+     0.0512
+    ]
+   ],
+   "tris": 24577,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_pine"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_pine"
+   ],
+   "anchors": {},
+   "sockets": [
+    {
+     "name": "west",
+     "pos": [
+      -0.0256,
+      0.0,
+      0.0496
+     ],
+     "dir": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "out",
+     "pos": [
+      0.0,
+      0.0,
+      -0.002
+     ],
+     "dir": [
+      0.0,
+      0.0,
+      -1.0
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/block_drop.glb",
+   "bytes": 487792,
+   "variants": {}
+  },
+  "block_tunnel": {
+   "name": "block_tunnel",
+   "pack": "marble",
+   "desc": "A wooden cube with a tunnel through its lower half, west to east, and a hole down into it from the middle of the top, under block_drop's hole (a marble dropped in rolls out the east face).",
+   "tags": [
+    "blocks"
+   ],
+   "size_m": [
+    0.0512,
+    0.0512,
+    0.0512
+   ],
+   "bounds_m": [
+    [
+     -0.0256,
+     -0.0256,
+     0.0
+    ],
+    [
+     0.0256,
+     0.0256,
+     0.0512
+    ]
+   ],
+   "tris": 11942,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_pine"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_pine"
+   ],
+   "anchors": {},
+   "sockets": [
+    {
+     "name": "in",
+     "pos": [
+      0.0,
+      0.0,
+      0.0552
+     ],
+     "dir": [
+      0.0,
+      0.0,
+      -1.0
+     ]
+    },
+    {
+     "name": "east",
+     "pos": [
+      0.0256,
+      0.0,
+      0.0164
+     ],
+     "dir": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/block_tunnel.glb",
+   "bytes": 226196,
+   "variants": {}
+  },
+  "marble": {
+   "name": "marble",
+   "pack": "marble",
+   "desc": "A glossy marble in a Marble Pop team colour (colour = red, blue, green, yellow, purple, orange, pink, cyan); every colour is exported.",
+   "tags": [
+    "marble"
+   ],
+   "size_m": [
+    0.016,
+    0.016,
+    0.016
+   ],
+   "bounds_m": [
+    [
+     -0.008,
+     -0.008,
+     0.0
+    ],
+    [
+     0.008,
+     0.008,
+     0.016
+    ]
+   ],
+   "tris": 960,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "marble_red"
+     ]
+    }
+   ],
+   "materials": [
+    "marble_red"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/marble.glb",
+   "bytes": 18844,
+   "variants": {
+    "blue": {
+     "params": {
+      "colour": "blue"
+     },
+     "file": "assets/glb/marble/marble_blue.glb"
+    },
+    "green": {
+     "params": {
+      "colour": "green"
+     },
+     "file": "assets/glb/marble/marble_green.glb"
+    },
+    "yellow": {
+     "params": {
+      "colour": "yellow"
+     },
+     "file": "assets/glb/marble/marble_yellow.glb"
+    },
+    "purple": {
+     "params": {
+      "colour": "purple"
+     },
+     "file": "assets/glb/marble/marble_purple.glb"
+    },
+    "orange": {
+     "params": {
+      "colour": "orange"
+     },
+     "file": "assets/glb/marble/marble_orange.glb"
+    },
+    "pink": {
+     "params": {
+      "colour": "pink"
+     },
+     "file": "assets/glb/marble/marble_pink.glb"
+    },
+    "cyan": {
+     "params": {
+      "colour": "cyan"
+     },
+     "file": "assets/glb/marble/marble_cyan.glb"
+    }
+   }
+  },
+  "marble_cats_eye": {
+   "name": "marble_cats_eye",
+   "pack": "marble",
+   "desc": "A clear glass marble with a twisted coloured vane inside (colour).",
+   "tags": [
+    "marble"
+   ],
+   "size_m": [
+    0.016,
+    0.016,
+    0.016
+   ],
+   "bounds_m": [
+    [
+     -0.008,
+     -0.008,
+     0.0
+    ],
+    [
+     0.008,
+     0.008,
+     0.016
+    ]
+   ],
+   "tris": 1098,
+   "parts": [
+    {
+     "name": "glass",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "glass_clear"
+     ]
+    },
+    {
+     "name": "vane",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "vane_blue"
+     ]
+    }
+   ],
+   "materials": [
+    "glass_clear",
+    "vane_blue"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/marble_cats_eye.glb",
+   "bytes": 24172,
+   "variants": {}
+  },
+  "steel_ball": {
+   "name": "steel_ball",
+   "pack": "marble",
+   "desc": "A polished steel ball bearing (r sets the size; the marble-balance Shorts use them).",
+   "tags": [
+    "marble"
+   ],
+   "size_m": [
+    0.016,
+    0.016,
+    0.016
+   ],
+   "bounds_m": [
+    [
+     -0.008,
+     -0.008,
+     0.0
+    ],
+    [
+     0.008,
+     0.008,
+     0.016
+    ]
+   ],
+   "tris": 960,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "chrome"
+     ]
+    }
+   ],
+   "materials": [
+    "chrome"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/steel_ball.glb",
+   "bytes": 18796,
+   "variants": {}
+  },
+  "marble_buddy": {
+   "name": "marble_buddy",
+   "pack": "marble",
+   "desc": "A marble with big googly eyes and a smile: a mascot-style character marble (colour; the pupils are their own parts, pupil_l and pupil_r, so they can look around).",
+   "tags": [
+    "marble",
+    "character"
+   ],
+   "size_m": [
+    0.064,
+    0.072,
+    0.064
+   ],
+   "bounds_m": [
+    [
+     -0.032,
+     -0.04,
+     0.0
+    ],
+    [
+     0.032,
+     0.032,
+     0.064
+    ]
+   ],
+   "tris": 4212,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "glossy_red",
+      "eye_white",
+      "eye_black"
+     ]
+    },
+    {
+     "name": "pupil_l",
+     "parent": null,
+     "pivot": [
+      -0.0115,
+      -0.0256,
+      0.0422
+     ],
+     "materials": [
+      "eye_black",
+      "eye_white"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range": [
+       -40,
+       40
+      ],
+      "unit": "deg"
+     }
+    },
+    {
+     "name": "pupil_r",
+     "parent": null,
+     "pivot": [
+      0.0115,
+      -0.0256,
+      0.0422
+     ],
+     "materials": [
+      "eye_black",
+      "eye_white"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range": [
+       -40,
+       40
+      ],
+      "unit": "deg"
+     }
+    }
+   ],
+   "materials": [
+    "eye_black",
+    "eye_white",
+    "glossy_red"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/marble_buddy.glb",
+   "bytes": 82924,
+   "variants": {
+    "blue": {
+     "params": {
+      "colour": "blue"
+     },
+     "file": "assets/glb/marble/marble_buddy_blue.glb"
+    },
+    "yellow": {
+     "params": {
+      "colour": "yellow"
+     },
+     "file": "assets/glb/marble/marble_buddy_yellow.glb"
+    }
+   }
+  },
+  "peg": {
+   "name": "peg",
+   "pack": "marble",
+   "desc": "A brass peg with a domed top (peg boards, Plinko).",
+   "tags": [
+    "obstacle"
+   ],
+   "size_m": [
+    0.0128,
+    0.0128,
+    0.03
+   ],
+   "bounds_m": [
+    [
+     -0.0064,
+     -0.0064,
+     0.0
+    ],
+    [
+     0.0064,
+     0.0064,
+     0.03
+    ]
+   ],
+   "tris": 200,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "brass"
+     ]
+    }
+   ],
+   "materials": [
+    "brass"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/peg.glb",
+   "bytes": 7440,
+   "variants": {}
+  },
+  "bumper": {
+   "name": "bumper",
+   "pack": "marble",
+   "desc": "A pinball-style bumper: a chrome post with a black rubber ring that marbles bounce off.",
+   "tags": [
+    "obstacle"
+   ],
+   "size_m": [
+    0.0363,
+    0.0363,
+    0.038
+   ],
+   "bounds_m": [
+    [
+     -0.0181,
+     -0.0181,
+     0.0
+    ],
+    [
+     0.0181,
+     0.0181,
+     0.038
+    ]
+   ],
+   "tris": 928,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "chrome",
+      "rubber_black",
+      "bumper_cap"
+     ]
+    }
+   ],
+   "materials": [
+    "bumper_cap",
+    "chrome",
+    "rubber_black"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/bumper.glb",
+   "bytes": 22648,
+   "variants": {}
+  },
+  "spinner": {
+   "name": "spinner",
+   "pack": "marble",
+   "desc": "A paddle wheel on an axle between two posts; marbles knock it round (part wheel; motion: rotate about X).",
+   "tags": [
+    "obstacle"
+   ],
+   "size_m": [
+    0.064,
+    0.07,
+    0.082
+   ],
+   "bounds_m": [
+    [
+     -0.032,
+     -0.035,
+     -0.0
+    ],
+    [
+     0.032,
+     0.035,
+     0.082
+    ]
+   ],
+   "tris": 1032,
+   "parts": [
+    {
+     "name": "frame",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut",
+      "steel"
+     ]
+    },
+    {
+     "name": "wheel",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.047
+     ],
+     "materials": [
+      "spinner_hub",
+      "plastic_yellow",
+      "plastic_red"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       1,
+       0,
+       0
+      ],
+      "range": [
+       0,
+       360
+      ],
+      "unit": "deg"
+     }
+    }
+   ],
+   "materials": [
+    "plastic_red",
+    "plastic_yellow",
+    "spinner_hub",
+    "steel",
+    "wood_walnut"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/spinner.glb",
+   "bytes": 35892,
+   "variants": {}
+  },
+  "seesaw": {
+   "name": "seesaw",
+   "pack": "marble",
+   "desc": "A seesaw plank on a triangular pivot; marbles landing on one end tip it (part plank; motion: rotate about Y).",
+   "tags": [
+    "obstacle"
+   ],
+   "size_m": [
+    0.24,
+    0.05,
+    0.0824
+   ],
+   "bounds_m": [
+    [
+     -0.12,
+     -0.025,
+     -0.0
+    ],
+    [
+     0.12,
+     0.025,
+     0.0824
+    ]
+   ],
+   "tris": 200,
+   "parts": [
+    {
+     "name": "base",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut",
+      "steel"
+     ]
+    },
+    {
+     "name": "plank",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.05
+     ],
+     "materials": [
+      "wood_maple"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range": [
+       -14,
+       14
+      ],
+      "unit": "deg"
+     }
+    }
+   ],
+   "materials": [
+    "steel",
+    "wood_maple",
+    "wood_walnut"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/seesaw.glb",
+   "bytes": 10544,
+   "variants": {}
+  },
+  "flap_gate": {
+   "name": "flap_gate",
+   "pack": "marble",
+   "desc": "A hinged flap across the track that marbles push open (part flap; motion: rotate about X at its hinge).",
+   "tags": [
+    "obstacle"
+   ],
+   "size_m": [
+    0.0448,
+    0.008,
+    0.046
+   ],
+   "bounds_m": [
+    [
+     -0.0224,
+     -0.004,
+     -0.0
+    ],
+    [
+     0.0224,
+     0.004,
+     0.046
+    ]
+   ],
+   "tris": 636,
+   "parts": [
+    {
+     "name": "frame",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    },
+    {
+     "name": "flap",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.04
+     ],
+     "materials": [
+      "plastic_clear"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       1,
+       0,
+       0
+      ],
+      "range": [
+       0,
+       80
+      ],
+      "unit": "deg"
+     }
+    }
+   ],
+   "materials": [
+    "plastic_clear",
+    "wood_walnut"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/flap_gate.glb",
+   "bytes": 20000,
+   "variants": {}
+  },
+  "bell": {
+   "name": "bell",
+   "pack": "marble",
+   "desc": "A brass bell hanging from a small wooden gallows; a marble rolling past strikes it (part bell; motion: swing about X).",
+   "tags": [
+    "obstacle",
+    "music"
+   ],
+   "size_m": [
+    0.05,
+    0.064,
+    0.1
+   ],
+   "bounds_m": [
+    [
+     -0.025,
+     -0.044,
+     -0.0
+    ],
+    [
+     0.025,
+     0.02,
+     0.1
+    ]
+   ],
+   "tris": 1280,
+   "parts": [
+    {
+     "name": "frame",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    },
+    {
+     "name": "bell",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.022,
+      0.094
+     ],
+     "materials": [
+      "brass"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       1,
+       0,
+       0
+      ],
+      "range": [
+       -25,
+       25
+      ],
+      "unit": "deg"
+     }
+    }
+   ],
+   "materials": [
+    "brass",
+    "wood_walnut"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/bell.glb",
+   "bytes": 37268,
+   "variants": {}
+  },
+  "bin": {
+   "name": "bin",
+   "pack": "marble",
+   "desc": "A collection bin with a clear front and a number on top (n), for 'which bin wins' races.",
+   "tags": [
+    "game"
+   ],
+   "size_m": [
+    0.06,
+    0.051,
+    0.11
+   ],
+   "bounds_m": [
+    [
+     -0.03,
+     -0.026,
+     0.0
+    ],
+    [
+     0.03,
+     0.025,
+     0.11
+    ]
+   ],
+   "tris": 112,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_maple",
+      "plastic_clear",
+      "bin_number"
+     ]
+    }
+   ],
+   "materials": [
+    "bin_number",
+    "plastic_clear",
+    "wood_maple"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/bin.glb",
+   "bytes": 8840,
+   "variants": {
+    "2": {
+     "params": {
+      "n": 2
+     },
+     "file": "assets/glb/marble/bin_2.glb"
+    },
+    "3": {
+     "params": {
+      "n": 3
+     },
+     "file": "assets/glb/marble/bin_3.glb"
+    }
+   }
+  },
+  "finish_arch": {
+   "name": "finish_arch",
+   "pack": "marble",
+   "desc": "A finish-line arch over the track with a checkered banner reading FINISH.",
+   "tags": [
+    "game",
+    "race"
+   ],
+   "size_m": [
+    0.184,
+    0.024,
+    0.198
+   ],
+   "bounds_m": [
+    [
+     -0.092,
+     -0.012,
+     -0.0
+    ],
+    [
+     0.092,
+     0.012,
+     0.198
+    ]
+   ],
+   "tris": 1672,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "white_matte",
+      "plastic_black",
+      "plastic_white",
+      "plastic_red"
+     ]
+    }
+   ],
+   "materials": [
+    "plastic_black",
+    "plastic_red",
+    "plastic_white",
+    "white_matte"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/finish_arch.glb",
+   "bytes": 59996,
+   "variants": {}
+  },
+  "flag": {
+   "name": "flag",
+   "pack": "marble",
+   "desc": "A pennant flag on a pole in a team colour (colour).",
+   "tags": [
+    "game",
+    "race"
+   ],
+   "size_m": [
+    0.063,
+    0.008,
+    0.123
+   ],
+   "bounds_m": [
+    [
+     -0.003,
+     -0.004,
+     0.0
+    ],
+    [
+     0.06,
+     0.004,
+     0.123
+    ]
+   ],
+   "tris": 99,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "chrome",
+      "gold",
+      "flag_red"
+     ]
+    }
+   ],
+   "materials": [
+    "chrome",
+    "flag_red",
+    "gold"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/flag.glb",
+   "bytes": 7524,
+   "variants": {
+    "blue": {
+     "params": {
+      "colour": "blue"
+     },
+     "file": "assets/glb/marble/flag_blue.glb"
+    },
+    "green": {
+     "params": {
+      "colour": "green"
+     },
+     "file": "assets/glb/marble/flag_green.glb"
+    },
+    "yellow": {
+     "params": {
+      "colour": "yellow"
+     },
+     "file": "assets/glb/marble/flag_yellow.glb"
+    }
+   }
+  },
+  "marble_jar": {
+   "name": "marble_jar",
+   "pack": "marble",
+   "desc": "A glass jar with a lid, filled with marbles of every team colour (count).",
+   "tags": [
+    "marble",
+    "game"
+   ],
+   "size_m": [
+    0.1,
+    0.1,
+    0.132
+   ],
+   "bounds_m": [
+    [
+     -0.05,
+     -0.05,
+     0.0
+    ],
+    [
+     0.05,
+     0.05,
+     0.132
+    ]
+   ],
+   "tris": 14592,
+   "parts": [
+    {
+     "name": "jar",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "glass_clear"
+     ]
+    },
+    {
+     "name": "lid",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.12
+     ],
+     "materials": [
+      "gold"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range": [
+       0,
+       0.1
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "marbles",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "marble_red",
+      "marble_blue",
+      "marble_green",
+      "marble_yellow",
+      "marble_purple",
+      "marble_orange",
+      "marble_pink",
+      "marble_cyan"
+     ]
+    }
+   ],
+   "materials": [
+    "glass_clear",
+    "gold",
+    "marble_blue",
+    "marble_cyan",
+    "marble_green",
+    "marble_orange",
+    "marble_pink",
+    "marble_purple",
+    "marble_red",
+    "marble_yellow"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/marble_jar.glb",
+   "bytes": 288572,
+   "variants": {}
+  },
+  "spin_dish": {
+   "name": "spin_dish",
+   "pack": "marble",
+   "desc": "A turned wooden dish with a hole in the middle, as in the Last One Spinning Wins Shorts.",
+   "tags": [
+    "marble",
+    "game"
+   ],
+   "size_m": [
+    0.264,
+    0.264,
+    0.046
+   ],
+   "bounds_m": [
+    [
+     -0.132,
+     -0.132,
+     0.0
+    ],
+    [
+     0.132,
+     0.132,
+     0.046
+    ]
+   ],
+   "tris": 3264,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut",
+      "black_matte"
+     ]
+    }
+   ],
+   "materials": [
+    "black_matte",
+    "wood_walnut"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/spin_dish.glb",
+   "bytes": 72572,
+   "variants": {}
+  },
+  "domino": {
+   "name": "domino",
+   "pack": "marble",
+   "desc": "A wooden domino tile standing on end (set them in a row for a chain reaction).",
+   "tags": [
+    "game",
+    "obstacle"
+   ],
+   "size_m": [
+    0.024,
+    0.0085,
+    0.048
+   ],
+   "bounds_m": [
+    [
+     -0.012,
+     -0.0045,
+     -0.0
+    ],
+    [
+     0.012,
+     0.004,
+     0.048
+    ]
+   ],
+   "tris": 380,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "plastic_black",
+      "plastic_white"
+     ]
+    }
+   ],
+   "materials": [
+    "plastic_black",
+    "plastic_white"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/domino.glb",
+   "bytes": 15364,
+   "variants": {}
+  },
+  "toy_block": {
+   "name": "toy_block",
+   "pack": "marble",
+   "desc": "A wooden toy block with a raised letter or number on each side (chars).",
+   "tags": [
+    "game",
+    "kids"
+   ],
+   "size_m": [
+    0.044,
+    0.044,
+    0.04
+   ],
+   "bounds_m": [
+    [
+     -0.022,
+     -0.022,
+     0.0
+    ],
+    [
+     0.022,
+     0.022,
+     0.04
+    ]
+   ],
+   "tris": 580,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_maple",
+      "block_letter_0",
+      "block_letter_1",
+      "block_letter_2",
+      "block_letter_3"
+     ]
+    }
+   ],
+   "materials": [
+    "block_letter_0",
+    "block_letter_1",
+    "block_letter_2",
+    "block_letter_3",
+    "wood_maple"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/toy_block.glb",
+   "bytes": 23056,
+   "variants": {}
+  },
+  "rainbow_stairs": {
+   "name": "rainbow_stairs",
+   "pack": "marble",
+   "desc": "The rainbow staircase set of the marble music Shorts (marble-stairs-song) as a 3D model: 8 glowing tiles on dark pillars, the feed chute and the tray (glow=False for unlit tiles).",
+   "tags": [
+    "marble",
+    "music",
+    "set"
+   ],
+   "size_m": [
+    0.445,
+    0.0912,
+    0.1956
+   ],
+   "bounds_m": [
+    [
+     -0.1834,
+     -0.0456,
+     0.0
+    ],
+    [
+     0.2616,
+     0.0456,
+     0.1956
+    ]
+   ],
+   "tris": 1872,
+   "parts": [
+    {
+     "name": "tiles",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "stair_tile_0",
+      "stair_tile_1",
+      "stair_tile_2",
+      "stair_tile_3",
+      "stair_tile_4",
+      "stair_tile_5",
+      "stair_tile_6",
+      "stair_tile_7"
+     ]
+    },
+    {
+     "name": "set",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "stairs_dark"
+     ]
+    }
+   ],
+   "materials": [
+    "stair_tile_0",
+    "stair_tile_1",
+    "stair_tile_2",
+    "stair_tile_3",
+    "stair_tile_4",
+    "stair_tile_5",
+    "stair_tile_6",
+    "stair_tile_7",
+    "stairs_dark"
+   ],
+   "anchors": {
+    "tile_1": [
+     0.0,
+     0.0,
+     0.1584
+    ],
+    "tile_2": [
+     0.024,
+     0.0,
+     0.1392
+    ],
+    "tile_3": [
+     0.048,
+     0.0,
+     0.12
+    ],
+    "tile_4": [
+     0.072,
+     0.0,
+     0.1008
+    ],
+    "tile_5": [
+     0.096,
+     0.0,
+     0.0816
+    ],
+    "tile_6": [
+     0.12,
+     0.0,
+     0.0624
+    ],
+    "tile_7": [
+     0.144,
+     0.0,
+     0.0432
+    ],
+    "tile_8": [
+     0.168,
+     0.0,
+     0.024
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/rainbow_stairs.glb",
+   "bytes": 64952,
+   "variants": {}
+  },
+  "rainbow_spiral": {
+   "name": "rainbow_spiral",
+   "pack": "marble",
+   "desc": "A rainbow helix track around a pole above a wooden dish, after the spiral marble music Shorts: eight coloured segments per turn (turns).",
+   "tags": [
+    "marble",
+    "music",
+    "set"
+   ],
+   "size_m": [
+    0.344,
+    0.344,
+    0.3275
+   ],
+   "bounds_m": [
+    [
+     -0.172,
+     -0.072,
+     0.0
+    ],
+    [
+     0.172,
+     0.272,
+     0.3275
+    ]
+   ],
+   "tris": 34944,
+   "parts": [
+    {
+     "name": "track",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "rainbow_0",
+      "rainbow_1",
+      "rainbow_2",
+      "rainbow_3",
+      "rainbow_4",
+      "rainbow_5",
+      "rainbow_6",
+      "rainbow_7"
+     ]
+    },
+    {
+     "name": "set",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "stairs_dark"
+     ]
+    },
+    {
+     "name": "dish",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut",
+      "black_matte"
+     ]
+    }
+   ],
+   "materials": [
+    "black_matte",
+    "rainbow_0",
+    "rainbow_1",
+    "rainbow_2",
+    "rainbow_3",
+    "rainbow_4",
+    "rainbow_5",
+    "rainbow_6",
+    "rainbow_7",
+    "stairs_dark",
+    "wood_walnut"
+   ],
+   "anchors": {},
+   "sockets": [
+    {
+     "name": "in",
+     "pos": [
+      0.0,
+      0.0,
+      0.2775
+     ],
+     "dir": [
+      0.9928,
+      0.0198,
+      -0.1185
+     ]
+    },
+    {
+     "name": "out",
+     "pos": [
+      0.0,
+      0.2,
+      0.09
+     ],
+     "dir": [
+      -0.9928,
+      0.0198,
+      -0.1185
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/rainbow_spiral.glb",
+   "bytes": 744712,
+   "variants": {},
+   "path_points": 394
+  },
+  "marble_run_demo": {
+   "name": "marble_run_demo",
+   "pack": "marble",
+   "desc": "A whole marble run built with assemble() from the track pieces: hopper, straight, two right turns, a wave, a spiral and the finish tray, on wooden posts, with 12 team-colour marbles along its path.",
+   "tags": [
+    "track",
+    "set"
+   ],
+   "size_m": [
+    0.5646,
+    0.5487,
+    0.2124
+   ],
+   "bounds_m": [
+    [
+     -0.04,
+     -0.5088,
+     0.0
+    ],
+    [
+     0.5246,
+     0.0399,
+     0.2124
+    ]
+   ],
+   "tris": 46572,
+   "parts": [
+    {
+     "name": "00_start_hopper/track",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.1944
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "01_straight/track",
+     "parent": null,
+     "pivot": [
+      0.125,
+      0.0,
+      0.1881
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "02_curve/track",
+     "parent": null,
+     "pivot": [
+      0.405,
+      0.0,
+      0.1685
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "03_wave/track",
+     "parent": null,
+     "pivot": [
+      0.4969,
+      -0.088,
+      0.1586
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "04_curve/track",
+     "parent": null,
+     "pivot": [
+      0.51,
+      -0.3877,
+      0.1376
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "05_straight/track",
+     "parent": null,
+     "pivot": [
+      0.4261,
+      -0.4834,
+      0.1277
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "06_spiral/track",
+     "parent": null,
+     "pivot": [
+      0.3066,
+      -0.4939,
+      0.1193
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "07_straight/track",
+     "parent": null,
+     "pivot": [
+      0.2181,
+      -0.4233,
+      0.0753
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "08_finish_cup/track",
+     "parent": null,
+     "pivot": [
+      0.199,
+      -0.2846,
+      0.0655
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "08_finish_cup/tray",
+     "parent": null,
+     "pivot": [
+      0.199,
+      -0.2846,
+      0.0655
+     ],
+     "materials": [
+      "wood_maple",
+      "felt_green"
+     ]
+    },
+    {
+     "name": "supports",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    },
+    {
+     "name": "marble_1",
+     "parent": null,
+     "pivot": [
+      0.114,
+      0.0,
+      0.1888
+     ],
+     "materials": [
+      "marble_red"
+     ]
+    },
+    {
+     "name": "marble_2",
+     "parent": null,
+     "pivot": [
+      0.2719,
+      0.0,
+      0.1778
+     ],
+     "materials": [
+      "marble_blue"
+     ]
+    },
+    {
+     "name": "marble_3",
+     "parent": null,
+     "pivot": [
+      0.4296,
+      -0.0029,
+      0.1667
+     ],
+     "materials": [
+      "marble_green"
+     ]
+    },
+    {
+     "name": "marble_4",
+     "parent": null,
+     "pivot": [
+      0.4987,
+      -0.1283,
+      0.149
+     ],
+     "materials": [
+      "marble_yellow"
+     ]
+    },
+    {
+     "name": "marble_5",
+     "parent": null,
+     "pivot": [
+      0.5055,
+      -0.2836,
+      0.1369
+     ],
+     "materials": [
+      "marble_purple"
+     ]
+    },
+    {
+     "name": "marble_6",
+     "parent": null,
+     "pivot": [
+      0.4983,
+      -0.4384,
+      0.1339
+     ],
+     "materials": [
+      "marble_orange"
+     ]
+    },
+    {
+     "name": "marble_7",
+     "parent": null,
+     "pivot": [
+      0.357,
+      -0.4895,
+      0.1228
+     ],
+     "materials": [
+      "marble_pink"
+     ]
+    },
+    {
+     "name": "marble_8",
+     "parent": null,
+     "pivot": [
+      0.2223,
+      -0.4411,
+      0.1118
+     ],
+     "materials": [
+      "marble_cyan"
+     ]
+    },
+    {
+     "name": "marble_9",
+     "parent": null,
+     "pivot": [
+      0.3027,
+      -0.3346,
+      0.1007
+     ],
+     "materials": [
+      "marble_red"
+     ]
+    },
+    {
+     "name": "marble_10",
+     "parent": null,
+     "pivot": [
+      0.369,
+      -0.4504,
+      0.0896
+     ],
+     "materials": [
+      "marble_blue"
+     ]
+    },
+    {
+     "name": "marble_11",
+     "parent": null,
+     "pivot": [
+      0.2364,
+      -0.4658,
+      0.0786
+     ],
+     "materials": [
+      "marble_green"
+     ]
+    },
+    {
+     "name": "marble_12",
+     "parent": null,
+     "pivot": [
+      0.203,
+      -0.3133,
+      0.0675
+     ],
+     "materials": [
+      "marble_yellow"
+     ]
+    }
+   ],
+   "materials": [
+    "felt_green",
+    "marble_blue",
+    "marble_cyan",
+    "marble_green",
+    "marble_orange",
+    "marble_pink",
+    "marble_purple",
+    "marble_red",
+    "marble_yellow",
+    "wood_maple",
+    "wood_walnut"
+   ],
+   "anchors": {
+    "00_start_hopper/pour": [
+     0.0,
+     0.0,
+     0.2144
+    ],
+    "06_spiral/pole": [
+     0.2976,
+     -0.4144,
+     0.1493
+    ],
+    "08_finish_cup/tray": [
+     0.184,
+     -0.1757,
+     0.02
+    ]
+   },
+   "sockets": [
+    {
+     "name": "00_start_hopper/out",
+     "pos": [
+      0.125,
+      0.0,
+      0.1881
+     ],
+     "dir": [
+      0.9976,
+      0.0,
+      -0.0698
+     ]
+    },
+    {
+     "name": "01_straight/in",
+     "pos": [
+      0.125,
+      0.0,
+      0.1881
+     ],
+     "dir": [
+      0.9976,
+      0.0,
+      -0.0698
+     ]
+    },
+    {
+     "name": "01_straight/out",
+     "pos": [
+      0.405,
+      0.0,
+      0.1685
+     ],
+     "dir": [
+      0.9976,
+      0.0,
+      -0.0698
+     ]
+    },
+    {
+     "name": "02_curve/in",
+     "pos": [
+      0.405,
+      0.0,
+      0.1685
+     ],
+     "dir": [
+      0.9976,
+      0.0,
+      -0.0698
+     ]
+    },
+    {
+     "name": "02_curve/out",
+     "pos": [
+      0.4969,
+      -0.088,
+      0.1586
+     ],
+     "dir": [
+      0.0435,
+      -0.9966,
+      -0.0698
+     ]
+    },
+    {
+     "name": "03_wave/in",
+     "pos": [
+      0.4969,
+      -0.088,
+      0.1586
+     ],
+     "dir": [
+      0.0434,
+      -0.9949,
+      -0.0906
+     ]
+    },
+    {
+     "name": "03_wave/out",
+     "pos": [
+      0.51,
+      -0.3877,
+      0.1376
+     ],
+     "dir": [
+      0.0436,
+      -0.9979,
+      -0.0489
+     ]
+    },
+    {
+     "name": "04_curve/in",
+     "pos": [
+      0.51,
+      -0.3877,
+      0.1376
+     ],
+     "dir": [
+      0.0435,
+      -0.9966,
+      -0.0698
+     ]
+    },
+    {
+     "name": "04_curve/out",
+     "pos": [
+      0.4261,
+      -0.4834,
+      0.1277
+     ],
+     "dir": [
+      -0.9938,
+      -0.0869,
+      -0.0698
+     ]
+    },
+    {
+     "name": "05_straight/in",
+     "pos": [
+      0.4261,
+      -0.4834,
+      0.1277
+     ],
+     "dir": [
+      -0.9938,
+      -0.0869,
+      -0.0698
+     ]
+    },
+    {
+     "name": "05_straight/out",
+     "pos": [
+      0.3066,
+      -0.4939,
+      0.1193
+     ],
+     "dir": [
+      -0.9938,
+      -0.0869,
+      -0.0698
+     ]
+    },
+    {
+     "name": "06_spiral/in",
+     "pos": [
+      0.3066,
+      -0.4939,
+      0.1193
+     ],
+     "dir": [
+      -0.9938,
+      -0.0869,
+      -0.0698
+     ]
+    },
+    {
+     "name": "06_spiral/out",
+     "pos": [
+      0.2181,
+      -0.4233,
+      0.0753
+     ],
+     "dir": [
+      -0.1362,
+      0.9882,
+      -0.0698
+     ]
+    },
+    {
+     "name": "07_straight/in",
+     "pos": [
+      0.2181,
+      -0.4233,
+      0.0753
+     ],
+     "dir": [
+      -0.1362,
+      0.9882,
+      -0.0698
+     ]
+    },
+    {
+     "name": "07_straight/out",
+     "pos": [
+      0.199,
+      -0.2846,
+      0.0655
+     ],
+     "dir": [
+      -0.1362,
+      0.9882,
+      -0.0698
+     ]
+    },
+    {
+     "name": "08_finish_cup/in",
+     "pos": [
+      0.199,
+      -0.2846,
+      0.0655
+     ],
+     "dir": [
+      -0.1362,
+      0.9882,
+      -0.0698
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/marble_run_demo.glb",
+   "bytes": 991892,
+   "variants": {},
+   "path_points": 485
+  },
+  "block_tower_demo": {
+   "name": "block_tower_demo",
+   "pack": "marble",
+   "desc": "Carved blocks stacked with blocks(): a marble starts in the groove at the back, turns the corner, runs along the top, drops through a hole and rolls out of the tunnel at the front right.",
+   "tags": [
+    "blocks",
+    "set"
+   ],
+   "size_m": [
+    0.1536,
+    0.1024,
+    0.1024
+   ],
+   "bounds_m": [
+    [
+     -0.0256,
+     -0.0256,
+     -0.0
+    ],
+    [
+     0.128,
+     0.0768,
+     0.1024
+    ]
+   ],
+   "tris": 45337,
+   "parts": [
+    {
+     "name": "00_block_plain/body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0512,
+      0.0
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "01_block_straight/body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0512,
+      0.0512
+     ],
+     "materials": [
+      "wood_pine"
+     ]
+    },
+    {
+     "name": "02_block_plain/body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_pine"
+     ]
+    },
+    {
+     "name": "03_block_curve/body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0512
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "04_block_plain/body",
+     "parent": null,
+     "pivot": [
+      0.0512,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    },
+    {
+     "name": "05_block_straight/body",
+     "parent": null,
+     "pivot": [
+      0.0512,
+      0.0,
+      0.0512
+     ],
+     "materials": [
+      "wood_pine"
+     ]
+    },
+    {
+     "name": "06_block_tunnel/body",
+     "parent": null,
+     "pivot": [
+      0.1024,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_pine"
+     ]
+    },
+    {
+     "name": "07_block_drop/body",
+     "parent": null,
+     "pivot": [
+      0.1024,
+      0.0,
+      0.0512
+     ],
+     "materials": [
+      "wood_maple"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_maple",
+    "wood_pine"
+   ],
+   "anchors": {},
+   "sockets": [
+    {
+     "name": "01_block_straight/west",
+     "pos": [
+      -0.0,
+      0.0256,
+      0.1008
+     ],
+     "dir": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "name": "01_block_straight/east",
+     "pos": [
+      0.0,
+      0.0768,
+      0.1008
+     ],
+     "dir": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "name": "03_block_curve/west",
+     "pos": [
+      0.0256,
+      -0.0,
+      0.1008
+     ],
+     "dir": [
+      -1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "03_block_curve/south",
+     "pos": [
+      0.0,
+      0.0256,
+      0.1008
+     ],
+     "dir": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "name": "05_block_straight/west",
+     "pos": [
+      0.0256,
+      0.0,
+      0.1008
+     ],
+     "dir": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "05_block_straight/east",
+     "pos": [
+      0.0768,
+      0.0,
+      0.1008
+     ],
+     "dir": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "06_block_tunnel/in",
+     "pos": [
+      0.1024,
+      0.0,
+      0.0552
+     ],
+     "dir": [
+      0.0,
+      0.0,
+      -1.0
+     ]
+    },
+    {
+     "name": "06_block_tunnel/east",
+     "pos": [
+      0.128,
+      0.0,
+      0.0164
+     ],
+     "dir": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "07_block_drop/west",
+     "pos": [
+      0.0768,
+      0.0,
+      0.1008
+     ],
+     "dir": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "07_block_drop/out",
+     "pos": [
+      0.1024,
+      0.0,
+      0.0492
+     ],
+     "dir": [
+      0.0,
+      0.0,
+      -1.0
+     ]
+    }
+   ],
+   "params": {},
+   "file": "assets/glb/marble/block_tower_demo.glb",
+   "bytes": 908576,
+   "variants": {}
+  },
+  "office_desk": {
+   "name": "office_desk",
+   "pack": "detective",
+   "desc": "A pedestal desk: mahogany, a green leather top, brass pulls and six drawers that slide out (parts drawer_l1..r3; motion: slide along -Y).",
+   "tags": [
+    "office",
+    "furniture"
+   ],
+   "size_m": [
+    1.4,
+    0.7415,
+    0.7615
+   ],
+   "bounds_m": [
+    [
+     -0.7,
+     -0.3815,
+     0.0
+    ],
+    [
+     0.7,
+     0.36,
+     0.7615
+    ]
+   ],
+   "tris": 4104,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_mahogany",
+      "leather_green",
+      "wood_dark"
+     ]
+    },
+    {
+     "name": "drawer_l1",
+     "parent": null,
+     "pivot": [
+      -0.455,
+      -0.33,
+      0.626
+     ],
+     "materials": [
+      "wood_mahogany",
+      "wood_oak",
+      "brass"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0,
+       -1,
+       0
+      ],
+      "range": [
+       0,
+       0.34
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "drawer_l2",
+     "parent": null,
+     "pivot": [
+      -0.455,
+      -0.33,
+      0.453
+     ],
+     "materials": [
+      "wood_mahogany",
+      "wood_oak",
+      "brass"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0,
+       -1,
+       0
+      ],
+      "range": [
+       0,
+       0.34
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "drawer_l3",
+     "parent": null,
+     "pivot": [
+      -0.455,
+      -0.33,
+      0.22
+     ],
+     "materials": [
+      "wood_mahogany",
+      "wood_oak",
+      "brass"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0,
+       -1,
+       0
+      ],
+      "range": [
+       0,
+       0.34
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "drawer_r1",
+     "parent": null,
+     "pivot": [
+      0.455,
+      -0.33,
+      0.626
+     ],
+     "materials": [
+      "wood_mahogany",
+      "wood_oak",
+      "brass"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0,
+       -1,
+       0
+      ],
+      "range": [
+       0,
+       0.34
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "drawer_r2",
+     "parent": null,
+     "pivot": [
+      0.455,
+      -0.33,
+      0.453
+     ],
+     "materials": [
+      "wood_mahogany",
+      "wood_oak",
+      "brass"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0,
+       -1,
+       0
+      ],
+      "range": [
+       0,
+       0.34
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "drawer_r3",
+     "parent": null,
+     "pivot": [
+      0.455,
+      -0.33,
+      0.22
+     ],
+     "materials": [
+      "wood_mahogany",
+      "wood_oak",
+      "brass"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0,
+       -1,
+       0
+      ],
+      "range": [
+       0,
+       0.34
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "drawer_center",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.33,
+      0.685
+     ],
+     "materials": [
+      "wood_mahogany",
+      "wood_oak",
+      "brass"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0,
+       -1,
+       0
+      ],
+      "range": [
+       0,
+       0.3
+      ],
+      "unit": "m"
+     }
+    }
+   ],
+   "materials": [
+    "brass",
+    "leather_green",
+    "wood_dark",
+    "wood_mahogany",
+    "wood_oak"
+   ],
+   "anchors": {
+    "top_center": [
+     0.0,
+     0.02,
+     0.7615
+    ],
+    "chair": [
+     0.0,
+     -0.62,
+     0.0
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/office_desk.glb",
+   "bytes": 164660,
+   "variants": {}
+  },
+  "desk_chair": {
+   "name": "desk_chair",
+   "pack": "detective",
+   "desc": "A 1940s wooden swivel desk chair with bentwood arms on four caster legs; the seat, back and arms turn as one part (seat; motion: rotate about Z).",
+   "tags": [
+    "office",
+    "furniture"
+   ],
+   "size_m": [
+    0.5239,
+    0.4984,
+    0.86
+   ],
+   "bounds_m": [
+    [
+     -0.262,
+     -0.2492,
+     0.0
+    ],
+    [
+     0.262,
+     0.2492,
+     0.86
+    ]
+   ],
+   "tris": 3756,
+   "parts": [
+    {
+     "name": "base",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "iron_dark",
+      "rubber_black",
+      "steel"
+     ]
+    },
+    {
+     "name": "seat",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.44
+     ],
+     "materials": [
+      "wood_oak",
+      "iron_dark"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range": [
+       -180,
+       180
+      ],
+      "unit": "deg"
+     }
+    }
+   ],
+   "materials": [
+    "iron_dark",
+    "rubber_black",
+    "steel",
+    "wood_oak"
+   ],
+   "anchors": {
+    "sit": [
+     0.0,
+     -0.02,
+     0.48
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/desk_chair.glb",
+   "bytes": 109664,
+   "variants": {}
+  },
+  "bankers_lamp": {
+   "name": "bankers_lamp",
+   "pack": "detective",
+   "desc": "A brass banker's lamp with a green cased-glass shade and a pull chain; the bulb glows (anchor 'bulb' for a light). lit=False for an unlit bulb.",
+   "tags": [
+    "office",
+    "light"
+   ],
+   "size_m": [
+    0.34,
+    0.197,
+    0.407
+   ],
+   "bounds_m": [
+    [
+     -0.17,
+     -0.107,
+     0.0
+    ],
+    [
+     0.17,
+     0.09,
+     0.407
+    ]
+   ],
+   "tris": 2568,
+   "parts": [
+    {
+     "name": "base",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "brass"
+     ]
+    },
+    {
+     "name": "shade",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.035,
+      0.335
+     ],
+     "materials": [
+      "cased_glass_green",
+      "brass",
+      "ceramic_white",
+      "bulb_warm"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       1,
+       0,
+       0
+      ],
+      "range": [
+       -15,
+       25
+      ],
+      "unit": "deg"
+     }
+    }
+   ],
+   "materials": [
+    "brass",
+    "bulb_warm",
+    "cased_glass_green",
+    "ceramic_white"
+   ],
+   "anchors": {
+    "bulb": [
+     0.0,
+     -0.0288,
+     0.316
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/bankers_lamp.glb",
+   "bytes": 92324,
+   "variants": {}
+  },
+  "typewriter": {
+   "name": "typewriter",
+   "pack": "detective",
+   "desc": "A black 1930s typewriter with round chrome-rimmed keys and a sheet of paper (UV 0..1, material typed_page); the carriage slides (part carriage; motion: slide along X).",
+   "tags": [
+    "office"
+   ],
+   "size_m": [
+    0.517,
+    0.363,
+    0.3756
+   ],
+   "bounds_m": [
+    [
+     -0.267,
+     -0.188,
+     -0.0
+    ],
+    [
+     0.25,
+     0.175,
+     0.3756
+    ]
+   ],
+   "tris": 8498,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "enamel_black",
+      "rubber_black",
+      "chrome",
+      "ceramic_white",
+      "steel"
+     ]
+    },
+    {
+     "name": "carriage",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.08,
+      0.16
+     ],
+     "materials": [
+      "enamel_black",
+      "rubber_black",
+      "bakelite_black",
+      "chrome",
+      "typed_page"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       1,
+       0,
+       0
+      ],
+      "range": [
+       -0.12,
+       0.12
+      ],
+      "unit": "m"
+     }
+    }
+   ],
+   "materials": [
+    "bakelite_black",
+    "ceramic_white",
+    "chrome",
+    "enamel_black",
+    "rubber_black",
+    "steel",
+    "typed_page"
+   ],
+   "anchors": {
+    "page_top": [
+     0.0,
+     0.12,
+     0.38
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/typewriter.glb",
+   "bytes": 265092,
+   "variants": {}
+  },
+  "rotary_phone": {
+   "name": "rotary_phone",
+   "pack": "detective",
+   "desc": "A black rotary desk phone with a coiled cord; the handset lifts off (part handset) and the dial turns (part dial; motion: rotate about the dial's axis).",
+   "tags": [
+    "office"
+   ],
+   "size_m": [
+    0.292,
+    0.244,
+    0.168
+   ],
+   "bounds_m": [
+    [
+     -0.146,
+     -0.122,
+     -0.0
+    ],
+    [
+     0.146,
+     0.122,
+     0.168
+    ]
+   ],
+   "tris": 4900,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "bakelite_black",
+      "rubber_black",
+      "chrome",
+      "ceramic_white"
+     ]
+    },
+    {
+     "name": "dial",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.088,
+      0.066
+     ],
+     "materials": [
+      "chrome",
+      "ceramic_white"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0.0,
+       -0.766044443118978,
+       0.6427876096865394
+      ],
+      "range": [
+       0,
+       300
+      ],
+      "unit": "deg"
+     }
+    },
+    {
+     "name": "handset",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.025,
+      0.135
+     ],
+     "materials": [
+      "bakelite_black"
+     ]
+    }
+   ],
+   "materials": [
+    "bakelite_black",
+    "ceramic_white",
+    "chrome",
+    "rubber_black"
+   ],
+   "anchors": {
+    "earpiece": [
+     -0.118,
+     0.025,
+     0.115
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/rotary_phone.glb",
+   "bytes": 146496,
+   "variants": {}
+  },
+  "filing_cabinet": {
+   "name": "filing_cabinet",
+   "pack": "detective",
+   "desc": "A four-drawer steel filing cabinet in olive paint with chrome cup pulls and paper labels (UV 0..1, materials label_1..4); every drawer slides out (parts drawer_1..4).",
+   "tags": [
+    "office"
+   ],
+   "size_m": [
+    0.468,
+    0.655,
+    1.324
+   ],
+   "bounds_m": [
+    [
+     -0.234,
+     -0.341,
+     0.0
+    ],
+    [
+     0.234,
+     0.314,
+     1.324
+    ]
+   ],
+   "tris": 1684,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "metal_painted_olive",
+      "metal_painted_black"
+     ]
+    },
+    {
+     "name": "drawer_1",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.31,
+      1.1495
+     ],
+     "materials": [
+      "metal_painted_olive",
+      "chrome",
+      "label_1"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0,
+       -1,
+       0
+      ],
+      "range": [
+       0,
+       0.5
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "drawer_2",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.31,
+      0.8325
+     ],
+     "materials": [
+      "metal_painted_olive",
+      "chrome",
+      "label_2"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0,
+       -1,
+       0
+      ],
+      "range": [
+       0,
+       0.5
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "drawer_3",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.31,
+      0.5155
+     ],
+     "materials": [
+      "metal_painted_olive",
+      "chrome",
+      "label_3"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0,
+       -1,
+       0
+      ],
+      "range": [
+       0,
+       0.5
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "drawer_4",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.31,
+      0.1985
+     ],
+     "materials": [
+      "metal_painted_olive",
+      "chrome",
+      "label_4"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0,
+       -1,
+       0
+      ],
+      "range": [
+       0,
+       0.5
+      ],
+      "unit": "m"
+     }
+    }
+   ],
+   "materials": [
+    "chrome",
+    "label_1",
+    "label_2",
+    "label_3",
+    "label_4",
+    "metal_painted_black",
+    "metal_painted_olive"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/filing_cabinet.glb",
+   "bytes": 73876,
+   "variants": {}
+  },
+  "evidence_board": {
+   "name": "evidence_board",
+   "pack": "detective",
+   "desc": "A cork evidence board on a stand, covered in photos (photo_1..n), notes (note_1..n) and sticky notes, each held by a push pin, with red string between the pins. Anchors pin_1..n and item_1..n let a video draw the string itself; seed reshuffles the layout, stand=False hangs it on a wall (back at y = 0).",
+   "tags": [
+    "office",
+    "evidence"
+   ],
+   "size_m": [
+    1.2,
+    0.48,
+    1.7
+   ],
+   "bounds_m": [
+    [
+     -0.6,
+     -0.22,
+     0.0
+    ],
+    [
+     0.6,
+     0.26,
+     1.7
+    ]
+   ],
+   "tris": 4342,
+   "parts": [
+    {
+     "name": "board",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_oak",
+      "cork"
+     ]
+    },
+    {
+     "name": "items",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "white_matte",
+      "photo_1",
+      "photo_2",
+      "photo_3",
+      "photo_4",
+      "photo_5",
+      "photo_6",
+      "note_1",
+      "note_2",
+      "note_3",
+      "note_4",
+      "sticky_yellow"
+     ]
+    },
+    {
+     "name": "pins",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "plastic_red",
+      "plastic_blue",
+      "plastic_yellow",
+      "plastic_green"
+     ]
+    },
+    {
+     "name": "string",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "string_red"
+     ]
+    }
+   ],
+   "materials": [
+    "cork",
+    "note_1",
+    "note_2",
+    "note_3",
+    "note_4",
+    "photo_1",
+    "photo_2",
+    "photo_3",
+    "photo_4",
+    "photo_5",
+    "photo_6",
+    "plastic_blue",
+    "plastic_green",
+    "plastic_red",
+    "plastic_yellow",
+    "sticky_yellow",
+    "string_red",
+    "white_matte",
+    "wood_oak"
+   ],
+   "anchors": {
+    "item_1": [
+     0.0031,
+     -0.0086,
+     1.0241
+    ],
+    "item_2": [
+     -0.2249,
+     -0.0092,
+     1.5173
+    ],
+    "item_3": [
+     -0.4491,
+     -0.0098,
+     1.0281
+    ],
+    "item_4": [
+     -0.4626,
+     -0.0104,
+     1.5065
+    ],
+    "item_5": [
+     0.031,
+     -0.011,
+     1.5099
+    ],
+    "item_6": [
+     -0.0001,
+     -0.0116,
+     1.2496
+    ],
+    "item_7": [
+     0.4721,
+     -0.0122,
+     1.241
+    ],
+    "item_8": [
+     0.2215,
+     -0.0128,
+     1.2585
+    ],
+    "item_9": [
+     0.2257,
+     -0.0134,
+     0.9861
+    ],
+    "item_10": [
+     -0.2206,
+     -0.014,
+     1.2605
+    ],
+    "item_11": [
+     0.4202,
+     -0.0146,
+     1.5116
+    ],
+    "item_12": [
+     0.1984,
+     -0.0152,
+     1.4976
+    ],
+    "item_13": [
+     -0.463,
+     -0.0158,
+     1.2333
+    ],
+    "pin_1": [
+     0.0028,
+     -0.0146,
+     1.0786
+    ],
+    "pin_2": [
+     -0.2184,
+     -0.0152,
+     1.5715
+    ],
+    "pin_3": [
+     -0.4434,
+     -0.0158,
+     1.0823
+    ],
+    "pin_4": [
+     -0.4598,
+     -0.0164,
+     1.561
+    ],
+    "pin_5": [
+     0.0261,
+     -0.017,
+     1.5642
+    ],
+    "pin_6": [
+     -0.0001,
+     -0.0176,
+     1.3041
+    ],
+    "pin_7": [
+     0.4666,
+     -0.0182,
+     1.3028
+    ],
+    "pin_8": [
+     0.2303,
+     -0.0188,
+     1.32
+    ],
+    "pin_9": [
+     0.2343,
+     -0.0194,
+     1.0476
+    ],
+    "pin_10": [
+     -0.2211,
+     -0.02,
+     1.3225
+    ],
+    "pin_11": [
+     0.4215,
+     -0.0206,
+     1.531
+    ],
+    "pin_12": [
+     0.1977,
+     -0.0212,
+     1.5171
+    ],
+    "pin_13": [
+     -0.4608,
+     -0.0218,
+     1.2527
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/evidence_board.glb",
+   "bytes": 155860,
+   "variants": {}
+  },
+  "polaroid": {
+   "name": "polaroid",
+   "pack": "detective",
+   "desc": "An instant photo lying face up: white frame, picture area with UV 0..1 (material photo).",
+   "tags": [
+    "evidence",
+    "desk"
+   ],
+   "size_m": [
+    0.088,
+    0.107,
+    0.0013
+   ],
+   "bounds_m": [
+    [
+     -0.044,
+     -0.0535,
+     0.0
+    ],
+    [
+     0.044,
+     0.0535,
+     0.0013
+    ]
+   ],
+   "tris": 14,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "white_matte",
+      "photo"
+     ]
+    }
+   ],
+   "materials": [
+    "photo",
+    "white_matte"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/polaroid.glb",
+   "bytes": 3172,
+   "variants": {}
+  },
+  "case_file": {
+   "name": "case_file",
+   "pack": "detective",
+   "desc": "A manila case folder with papers, a paper clip and a red CONFIDENTIAL stamp; the front cover opens (part cover; motion: rotate about the spine).",
+   "tags": [
+    "evidence",
+    "desk"
+   ],
+   "size_m": [
+    0.2692,
+    0.3408,
+    0.0083
+   ],
+   "bounds_m": [
+    [
+     -0.1246,
+     -0.155,
+     0.0
+    ],
+    [
+     0.1446,
+     0.1858,
+     0.0083
+    ]
+   ],
+   "tris": 1896,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "paper_manila",
+      "paper",
+      "file_page"
+     ]
+    },
+    {
+     "name": "cover",
+     "parent": null,
+     "pivot": [
+      -0.1175,
+      0.0,
+      0.0052
+     ],
+     "materials": [
+      "paper_manila",
+      "file_tab_label",
+      "ink_red",
+      "steel"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       -1,
+       0
+      ],
+      "range": [
+       0,
+       180
+      ],
+      "unit": "deg"
+     }
+    }
+   ],
+   "materials": [
+    "file_page",
+    "file_tab_label",
+    "ink_red",
+    "paper",
+    "paper_manila",
+    "steel"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/case_file.glb",
+   "bytes": 73232,
+   "variants": {}
+  },
+  "notepad_pencil": {
+   "name": "notepad_pencil",
+   "pack": "detective",
+   "desc": "A spiral notepad (top page UV 0..1, material notepad_page) and a yellow pencil.",
+   "tags": [
+    "desk"
+   ],
+   "size_m": [
+    0.1886,
+    0.1828,
+    0.0115
+   ],
+   "bounds_m": [
+    [
+     -0.05,
+     -0.075,
+     -0.0003
+    ],
+    [
+     0.1386,
+     0.1078,
+     0.0112
+    ]
+   ],
+   "tris": 1974,
+   "parts": [
+    {
+     "name": "notepad",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "cardboard",
+      "paper",
+      "notepad_page",
+      "steel"
+     ]
+    },
+    {
+     "name": "pencil",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "paint_yellow",
+      "wood_pine",
+      "iron_dark",
+      "brass",
+      "rubber_pink"
+     ]
+    }
+   ],
+   "materials": [
+    "brass",
+    "cardboard",
+    "iron_dark",
+    "notepad_page",
+    "paint_yellow",
+    "paper",
+    "rubber_pink",
+    "steel",
+    "wood_pine"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/notepad_pencil.glb",
+   "bytes": 69744,
+   "variants": {}
+  },
+  "magnifying_glass": {
+   "name": "magnifying_glass",
+   "pack": "detective",
+   "desc": "A magnifying glass lying on the desk: glass lens, brass rim, turned walnut handle. Anchors lens_center and grip.",
+   "tags": [
+    "evidence",
+    "desk"
+   ],
+   "size_m": [
+    0.102,
+    0.226,
+    0.024
+   ],
+   "bounds_m": [
+    [
+     -0.051,
+     -0.1748,
+     0.0
+    ],
+    [
+     0.051,
+     0.0513,
+     0.024
+    ]
+   ],
+   "tris": 1196,
+   "parts": [
+    {
+     "name": "lens",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0024
+     ],
+     "materials": [
+      "glass_clear"
+     ]
+    },
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0024
+     ],
+     "materials": [
+      "brass",
+      "wood_walnut"
+     ]
+    }
+   ],
+   "materials": [
+    "brass",
+    "glass_clear",
+    "wood_walnut"
+   ],
+   "anchors": {
+    "lens_center": [
+     0.0,
+     0.0,
+     0.012
+    ],
+    "grip": [
+     0.0,
+     -0.135,
+     0.012
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/magnifying_glass.glb",
+   "bytes": 35548,
+   "variants": {}
+  },
+  "fedora": {
+   "name": "fedora",
+   "pack": "detective",
+   "desc": "A charcoal felt fedora with a centre dent, front pinch, snap brim and black band. Anchor head_fit is the middle of the opening, for putting it on a character.",
+   "tags": [
+    "clothing"
+   ],
+   "size_m": [
+    0.332,
+    0.3729,
+    0.1372
+   ],
+   "bounds_m": [
+    [
+     -0.166,
+     -0.1865,
+     0.0
+    ],
+    [
+     0.166,
+     0.1865,
+     0.1372
+    ]
+   ],
+   "tris": 1440,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0146
+     ],
+     "materials": [
+      "felt_charcoal",
+      "fabric_black"
+     ]
+    }
+   ],
+   "materials": [
+    "fabric_black",
+    "felt_charcoal"
+   ],
+   "anchors": {
+    "head_fit": [
+     0.0,
+     0.0,
+     0.0146
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/fedora.glb",
+   "bytes": 42656,
+   "variants": {}
+  },
+  "coat_rack": {
+   "name": "coat_rack",
+   "pack": "detective",
+   "desc": "A bentwood coat rack with a trench coat and a fedora hanging on it (coat=False, hat=False to leave them off).",
+   "tags": [
+    "office",
+    "clothing",
+    "furniture"
+   ],
+   "size_m": [
+    0.6213,
+    0.7116,
+    1.8206
+   ],
+   "bounds_m": [
+    [
+     -0.3055,
+     -0.363,
+     -0.0006
+    ],
+    [
+     0.3158,
+     0.3486,
+     1.82
+    ]
+   ],
+   "tris": 6308,
+   "parts": [
+    {
+     "name": "rack",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    },
+    {
+     "name": "coat",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "fabric_trench",
+      "fabric_trench_dark",
+      "brass",
+      "leather_brown"
+     ]
+    },
+    {
+     "name": "hat",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "felt_charcoal",
+      "fabric_black"
+     ]
+    }
+   ],
+   "materials": [
+    "brass",
+    "fabric_black",
+    "fabric_trench",
+    "fabric_trench_dark",
+    "felt_charcoal",
+    "leather_brown",
+    "wood_walnut"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/coat_rack.glb",
+   "bytes": 195580,
+   "variants": {}
+  },
+  "police_badge": {
+   "name": "police_badge",
+   "pack": "detective",
+   "desc": "A generic gold detective's shield (no real department) lying face up: star, ring and the word on its banner (text='DETECTIVE').",
+   "tags": [
+    "evidence",
+    "desk"
+   ],
+   "size_m": [
+    0.064,
+    0.0806,
+    0.0047
+   ],
+   "bounds_m": [
+    [
+     -0.032,
+     -0.042,
+     0.0
+    ],
+    [
+     0.032,
+     0.0386,
+     0.0047
+    ]
+   ],
+   "tris": 1568,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "gold",
+      "silver"
+     ]
+    }
+   ],
+   "materials": [
+    "gold",
+    "silver"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/police_badge.glb",
+   "bytes": 49908,
+   "variants": {}
+  },
+  "handcuffs": {
+   "name": "handcuffs",
+   "pack": "detective",
+   "desc": "A pair of steel handcuffs lying flat, joined by a short chain.",
+   "tags": [
+    "evidence"
+   ],
+   "size_m": [
+    0.182,
+    0.072,
+    0.0146
+   ],
+   "bounds_m": [
+    [
+     -0.091,
+     -0.036,
+     -0.0011
+    ],
+    [
+     0.091,
+     0.036,
+     0.0135
+    ]
+   ],
+   "tris": 1632,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "steel"
+     ]
+    }
+   ],
+   "materials": [
+    "steel"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/handcuffs.glb",
+   "bytes": 50532,
+   "variants": {}
+  },
+  "flashlight": {
+   "name": "flashlight",
+   "pack": "detective",
+   "desc": "A metal flashlight lying on its side; lit=True makes the lens glow (anchor lens, beam toward +X).",
+   "tags": [
+    "evidence"
+   ],
+   "size_m": [
+    0.1939,
+    0.049,
+    0.0496
+   ],
+   "bounds_m": [
+    [
+     -0.0975,
+     -0.0245,
+     0.0
+    ],
+    [
+     0.0964,
+     0.0245,
+     0.0496
+    ]
+   ],
+   "tris": 1064,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0006
+     ],
+     "materials": [
+      "metal_painted_black",
+      "rubber_black",
+      "bulb_white",
+      "metal_painted_red"
+     ]
+    }
+   ],
+   "materials": [
+    "bulb_white",
+    "metal_painted_black",
+    "metal_painted_red",
+    "rubber_black"
+   ],
+   "anchors": {
+    "lens": [
+     0.1,
+     0.0,
+     0.026
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/flashlight.glb",
+   "bytes": 33544,
+   "variants": {}
+  },
+  "evidence_marker": {
+   "name": "evidence_marker",
+   "pack": "detective",
+   "desc": "A yellow evidence marker tent with its number on both faces (n=1..; variants 2 and 3 are exported too).",
+   "tags": [
+    "crime scene",
+    "evidence"
+   ],
+   "size_m": [
+    0.1,
+    0.1102,
+    0.1027
+   ],
+   "bounds_m": [
+    [
+     -0.05,
+     -0.0551,
+     -0.0006
+    ],
+    [
+     0.05,
+     0.0551,
+     0.1021
+    ]
+   ],
+   "tris": 104,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "plastic_yellow",
+      "ink_black"
+     ]
+    }
+   ],
+   "materials": [
+    "ink_black",
+    "plastic_yellow"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/evidence_marker.glb",
+   "bytes": 7188,
+   "variants": {
+    "2": {
+     "params": {
+      "n": 2
+     },
+     "file": "assets/glb/detective/evidence_marker_2.glb"
+    },
+    "3": {
+     "params": {
+      "n": 3
+     },
+     "file": "assets/glb/detective/evidence_marker_3.glb"
+    }
+   }
+  },
+  "evidence_bag": {
+   "name": "evidence_bag",
+   "pack": "detective",
+   "desc": "A clear plastic evidence bag lying flat, with a red seal strip, the word EVIDENCE and a write-on label (UV 0..1, material bag_label).",
+   "tags": [
+    "evidence",
+    "crime scene"
+   ],
+   "size_m": [
+    0.2,
+    0.27,
+    0.0058
+   ],
+   "bounds_m": [
+    [
+     -0.1,
+     -0.135,
+     0.0
+    ],
+    [
+     0.1,
+     0.135,
+     0.0058
+    ]
+   ],
+   "tris": 738,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "plastic_clear",
+      "plastic_red",
+      "ink_red",
+      "white_matte",
+      "bag_label",
+      "ink_black"
+     ]
+    }
+   ],
+   "materials": [
+    "bag_label",
+    "ink_black",
+    "ink_red",
+    "plastic_clear",
+    "plastic_red",
+    "white_matte"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/evidence_bag.glb",
+   "bytes": 32784,
+   "variants": {}
+  },
+  "crime_tape": {
+   "name": "crime_tape",
+   "pack": "detective",
+   "desc": "Two black stanchions with yellow CRIME SCENE DO NOT CROSS tape sagging between them (length sets the span).",
+   "tags": [
+    "crime scene"
+   ],
+   "size_m": [
+    2.06,
+    0.26,
+    1.025
+   ],
+   "bounds_m": [
+    [
+     -1.03,
+     -0.13,
+     0.0
+    ],
+    [
+     1.03,
+     0.13,
+     1.025
+    ]
+   ],
+   "tris": 5556,
+   "parts": [
+    {
+     "name": "posts",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "metal_painted_black",
+      "chrome"
+     ]
+    },
+    {
+     "name": "tape",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "tape_yellow",
+      "ink_black"
+     ]
+    }
+   ],
+   "materials": [
+    "chrome",
+    "ink_black",
+    "metal_painted_black",
+    "tape_yellow"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/crime_tape.glb",
+   "bytes": 182092,
+   "variants": {}
+  },
+  "chalk_outline": {
+   "name": "chalk_outline",
+   "pack": "detective",
+   "desc": "A chalk body outline on the floor, for crime scenes (lies at z = 0, 1.7 m long).",
+   "tags": [
+    "crime scene"
+   ],
+   "size_m": [
+    0.9605,
+    1.6805,
+    0.0024
+   ],
+   "bounds_m": [
+    [
+     -0.4802,
+     -0.7702,
+     0.0
+    ],
+    [
+     0.4802,
+     0.9103,
+     0.0024
+    ]
+   ],
+   "tris": 1760,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "materials": [
+      "chalk"
+     ]
+    }
+   ],
+   "materials": [
+    "chalk"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/chalk_outline.glb",
+   "bytes": 54808,
+   "variants": {}
+  },
+  "footprints": {
+   "name": "footprints",
+   "pack": "detective",
+   "desc": "A trail of shoe prints in mud, alternating left and right (steps sets how many).",
+   "tags": [
+    "crime scene"
+   ],
+   "size_m": [
+    0.2725,
+    3.6457,
+    0.0008
+   ],
+   "bounds_m": [
+    [
+     -0.1363,
+     -1.8165,
+     0.0
+    ],
+    [
+     0.1363,
+     1.8293,
+     0.0008
+    ]
+   ],
+   "tris": 360,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "mud"
+     ]
+    }
+   ],
+   "materials": [
+    "mud"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/footprints.glb",
+   "bytes": 15724,
+   "variants": {}
+  },
+  "safe": {
+   "name": "safe",
+   "pack": "detective",
+   "desc": "A heavy steel safe with a brass combination dial, a spoked handle and gold bars inside; the door swings open (part door; motion: rotate about its hinge).",
+   "tags": [
+    "office",
+    "heist"
+   ],
+   "size_m": [
+    0.528,
+    0.5909,
+    0.62
+   ],
+   "bounds_m": [
+    [
+     -0.268,
+     -0.3409,
+     0.0
+    ],
+    [
+     0.26,
+     0.25,
+     0.62
+    ]
+   ],
+   "tris": 1728,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "metal_painted_black",
+      "steel",
+      "iron_dark",
+      "gold"
+     ]
+    },
+    {
+     "name": "door",
+     "parent": null,
+     "pivot": [
+      -0.225,
+      -0.28,
+      0.0
+     ],
+     "materials": [
+      "metal_painted_black",
+      "gold",
+      "brass",
+      "chrome"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       -1
+      ],
+      "range": [
+       0,
+       110
+      ],
+      "unit": "deg"
+     }
+    }
+   ],
+   "materials": [
+    "brass",
+    "chrome",
+    "gold",
+    "iron_dark",
+    "metal_painted_black",
+    "steel"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/safe.glb",
+   "bytes": 70760,
+   "variants": {}
+  },
+  "briefcase": {
+   "name": "briefcase",
+   "pack": "detective",
+   "desc": "A brown leather attache case lying flat, brass latches, red lining inside; the lid opens (part lid; motion: rotate about the back hinge).",
+   "tags": [
+    "office",
+    "heist"
+   ],
+   "size_m": [
+    0.45,
+    0.4028,
+    0.1
+   ],
+   "bounds_m": [
+    [
+     -0.225,
+     -0.237,
+     -0.0
+    ],
+    [
+     0.225,
+     0.1658,
+     0.1
+    ]
+   ],
+   "tris": 1268,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "leather_brown",
+      "fabric_red",
+      "brass",
+      "leather_black"
+     ]
+    },
+    {
+     "name": "lid",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.16,
+      0.055
+     ],
+     "materials": [
+      "leather_brown",
+      "leather_black"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       1,
+       0,
+       0
+      ],
+      "range": [
+       0,
+       100
+      ],
+      "unit": "deg"
+     }
+    }
+   ],
+   "materials": [
+    "brass",
+    "fabric_red",
+    "leather_black",
+    "leather_brown"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/briefcase.glb",
+   "bytes": 36264,
+   "variants": {}
+  },
+  "wall_clock": {
+   "name": "wall_clock",
+   "pack": "detective",
+   "desc": "A round office wall clock showing 10:10, its back on the wall at y = 0; the hands turn (parts hour_hand, minute_hand, second_hand; motion: rotate clockwise about +Y).",
+   "tags": [
+    "office",
+    "wall"
+   ],
+   "size_m": [
+    0.308,
+    0.05,
+    0.308
+   ],
+   "bounds_m": [
+    [
+     -0.154,
+     -0.05,
+     -0.004
+    ],
+    [
+     0.154,
+     0.0,
+     0.304
+    ]
+   ],
+   "tris": 3884,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_dark",
+      "white_matte",
+      "ink_black"
+     ]
+    },
+    {
+     "name": "hour_hand",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.011,
+      0.15
+     ],
+     "materials": [
+      "ink_black"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range": [
+       0,
+       360
+      ],
+      "unit": "deg"
+     }
+    },
+    {
+     "name": "minute_hand",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.0126,
+      0.15
+     ],
+     "materials": [
+      "ink_black"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range": [
+       0,
+       360
+      ],
+      "unit": "deg"
+     }
+    },
+    {
+     "name": "second_hand",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.0142,
+      0.15
+     ],
+     "materials": [
+      "metal_painted_red"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "range": [
+       0,
+       360
+      ],
+      "unit": "deg"
+     }
+    },
+    {
+     "name": "glass",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "glass_clear"
+     ]
+    }
+   ],
+   "materials": [
+    "glass_clear",
+    "ink_black",
+    "metal_painted_red",
+    "white_matte",
+    "wood_dark"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/wall_clock.glb",
+   "bytes": 143628,
+   "variants": {}
+  },
+  "window_blinds": {
+   "name": "window_blinds",
+   "pack": "detective",
+   "desc": "A window with venetian blinds half open (tilt in degrees), the noir light pattern; its back is on the wall at y = 0, the sill at z = 0.",
+   "tags": [
+    "office",
+    "wall"
+   ],
+   "size_m": [
+    1.06,
+    0.16,
+    1.3
+   ],
+   "bounds_m": [
+    [
+     -0.53,
+     -0.16,
+     -0.05
+    ],
+    [
+     0.53,
+     0.0,
+     1.25
+    ]
+   ],
+   "tris": 888,
+   "parts": [
+    {
+     "name": "frame",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_painted_white",
+      "glass_clear"
+     ]
+    },
+    {
+     "name": "blinds",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "metal_painted_grey",
+      "fabric_beige",
+      "plastic_clear"
+     ]
+    }
+   ],
+   "materials": [
+    "fabric_beige",
+    "glass_clear",
+    "metal_painted_grey",
+    "plastic_clear",
+    "wood_painted_white"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/window_blinds.glb",
+   "bytes": 41372,
+   "variants": {}
+  },
+  "office_door": {
+   "name": "office_door",
+   "pack": "detective",
+   "desc": "A detective's office door with a frosted glass panel lettered PRIVATE INVESTIGATOR (lines=...), brass knob and kick plate; it swings open (part door; motion: rotate about the hinges). The frame's back is on the wall at y = 0.",
+   "tags": [
+    "office",
+    "wall"
+   ],
+   "size_m": [
+    1.06,
+    0.131,
+    2.18
+   ],
+   "bounds_m": [
+    [
+     -0.53,
+     -0.131,
+     0.0
+    ],
+    [
+     0.53,
+     0.0,
+     2.18
+    ]
+   ],
+   "tris": 1908,
+   "parts": [
+    {
+     "name": "frame",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut",
+      "brass"
+     ]
+    },
+    {
+     "name": "door",
+     "parent": null,
+     "pivot": [
+      -0.45,
+      -0.02,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut",
+      "glass_frosted",
+      "ink_gold",
+      "brass"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       -1
+      ],
+      "range": [
+       0,
+       100
+      ],
+      "unit": "deg"
+     }
+    }
+   ],
+   "materials": [
+    "brass",
+    "glass_frosted",
+    "ink_gold",
+    "wood_walnut"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/office_door.glb",
+   "bytes": 78256,
+   "variants": {}
+  },
+  "radio_vintage": {
+   "name": "radio_vintage",
+   "pack": "detective",
+   "desc": "A 1930s cathedral radio: arched walnut cabinet, cloth speaker grille, glowing dial and bakelite knobs.",
+   "tags": [
+    "office",
+    "home"
+   ],
+   "size_m": [
+    0.3,
+    0.218,
+    0.38
+   ],
+   "bounds_m": [
+    [
+     -0.15,
+     -0.118,
+     0.0
+    ],
+    [
+     0.15,
+     0.1,
+     0.38
+    ]
+   ],
+   "tris": 1890,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut",
+      "fabric_beige",
+      "wood_dark",
+      "lamp_glow",
+      "bakelite_black"
+     ]
+    }
+   ],
+   "materials": [
+    "bakelite_black",
+    "fabric_beige",
+    "lamp_glow",
+    "wood_dark",
+    "wood_walnut"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/radio_vintage.glb",
+   "bytes": 56852,
+   "variants": {}
+  },
+  "evidence_box": {
+   "name": "evidence_box",
+   "pack": "detective",
+   "desc": "A cardboard archive box with a lift-off lid (part lid; motion: slide up) and a front label (UV 0..1, material box_label) under the word EVIDENCE.",
+   "tags": [
+    "evidence",
+    "office"
+   ],
+   "size_m": [
+    0.4148,
+    0.322,
+    0.256
+   ],
+   "bounds_m": [
+    [
+     -0.2088,
+     -0.161,
+     0.0
+    ],
+    [
+     0.206,
+     0.161,
+     0.256
+    ]
+   ],
+   "tris": 910,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "cardboard",
+      "black_matte",
+      "box_label",
+      "ink_black"
+     ]
+    },
+    {
+     "name": "lid",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.25
+     ],
+     "materials": [
+      "cardboard"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range": [
+       0,
+       0.3
+      ],
+      "unit": "m"
+     }
+    }
+   ],
+   "materials": [
+    "black_matte",
+    "box_label",
+    "cardboard",
+    "ink_black"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/evidence_box.glb",
+   "bytes": 37196,
+   "variants": {}
+  },
+  "detective_desk_set": {
+   "name": "detective_desk_set",
+   "pack": "detective",
+   "desc": "The detective's corner assembled from this pack and home's mug: desk, chair, banker's lamp, typewriter, phone, case file, magnifier, badge, notepad and a coat rack, as one model with every piece a part group (an example of building a set with Model.merge).",
+   "tags": [
+    "set",
+    "office"
+   ],
+   "size_m": [
+    2.0658,
+    1.5118,
+    1.8206
+   ],
+   "bounds_m": [
+    [
+     -0.7,
+     -0.9133,
+     -0.0006
+    ],
+    [
+     1.3658,
+     0.5986,
+     1.82
+    ]
+   ],
+   "tris": 37996,
+   "parts": [
+    {
+     "name": "office_desk/body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_mahogany",
+      "leather_green",
+      "wood_dark"
+     ]
+    },
+    {
+     "name": "office_desk/drawer_l1",
+     "parent": null,
+     "pivot": [
+      -0.455,
+      -0.33,
+      0.626
+     ],
+     "materials": [
+      "wood_mahogany",
+      "wood_oak",
+      "brass"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "range": [
+       0,
+       0.34
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "office_desk/drawer_l2",
+     "parent": null,
+     "pivot": [
+      -0.455,
+      -0.33,
+      0.453
+     ],
+     "materials": [
+      "wood_mahogany",
+      "wood_oak",
+      "brass"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "range": [
+       0,
+       0.34
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "office_desk/drawer_l3",
+     "parent": null,
+     "pivot": [
+      -0.455,
+      -0.33,
+      0.22
+     ],
+     "materials": [
+      "wood_mahogany",
+      "wood_oak",
+      "brass"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "range": [
+       0,
+       0.34
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "office_desk/drawer_r1",
+     "parent": null,
+     "pivot": [
+      0.455,
+      -0.33,
+      0.626
+     ],
+     "materials": [
+      "wood_mahogany",
+      "wood_oak",
+      "brass"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "range": [
+       0,
+       0.34
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "office_desk/drawer_r2",
+     "parent": null,
+     "pivot": [
+      0.455,
+      -0.33,
+      0.453
+     ],
+     "materials": [
+      "wood_mahogany",
+      "wood_oak",
+      "brass"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "range": [
+       0,
+       0.34
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "office_desk/drawer_r3",
+     "parent": null,
+     "pivot": [
+      0.455,
+      -0.33,
+      0.22
+     ],
+     "materials": [
+      "wood_mahogany",
+      "wood_oak",
+      "brass"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "range": [
+       0,
+       0.34
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "office_desk/drawer_center",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.33,
+      0.685
+     ],
+     "materials": [
+      "wood_mahogany",
+      "wood_oak",
+      "brass"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "range": [
+       0,
+       0.3
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "desk_chair/base",
+     "parent": null,
+     "pivot": [
+      0.05,
+      -0.6,
+      0.0
+     ],
+     "materials": [
+      "iron_dark",
+      "rubber_black",
+      "steel"
+     ]
+    },
+    {
+     "name": "desk_chair/seat",
+     "parent": null,
+     "pivot": [
+      0.05,
+      -0.6,
+      0.44
+     ],
+     "materials": [
+      "wood_oak",
+      "iron_dark"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "range": [
+       -180,
+       180
+      ],
+      "unit": "deg"
+     }
+    },
+    {
+     "name": "bankers_lamp/base",
+     "parent": null,
+     "pivot": [
+      -0.46,
+      0.15,
+      0.7615
+     ],
+     "materials": [
+      "brass"
+     ]
+    },
+    {
+     "name": "bankers_lamp/shade",
+     "parent": null,
+     "pivot": [
+      -0.4551,
+      0.1153,
+      1.0965
+     ],
+     "materials": [
+      "cased_glass_green",
+      "brass",
+      "ceramic_white",
+      "bulb_warm"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0.9902680687415704,
+       0.13917310096006544,
+       0.0
+      ],
+      "range": [
+       -15,
+       25
+      ],
+      "unit": "deg"
+     }
+    },
+    {
+     "name": "typewriter/body",
+     "parent": null,
+     "pivot": [
+      0.05,
+      0.08,
+      0.7615
+     ],
+     "materials": [
+      "enamel_black",
+      "rubber_black",
+      "chrome",
+      "ceramic_white",
+      "steel"
+     ]
+    },
+    {
+     "name": "typewriter/carriage",
+     "parent": null,
+     "pivot": [
+      0.0556,
+      0.1598,
+      0.9215
+     ],
+     "materials": [
+      "enamel_black",
+      "rubber_black",
+      "bakelite_black",
+      "chrome",
+      "typed_page"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0.9975640502598242,
+       -0.0697564737441253,
+       0.0
+      ],
+      "range": [
+       -0.12,
+       0.12
+      ],
+      "unit": "m"
+     }
+    },
+    {
+     "name": "rotary_phone/body",
+     "parent": null,
+     "pivot": [
+      0.5,
+      0.18,
+      0.7615
+     ],
+     "materials": [
+      "bakelite_black",
+      "rubber_black",
+      "chrome",
+      "ceramic_white"
+     ]
+    },
+    {
+     "name": "rotary_phone/dial",
+     "parent": null,
+     "pivot": [
+      0.4628,
+      0.1002,
+      0.8275
+     ],
+     "materials": [
+      "chrome",
+      "ceramic_white"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       -0.3237443709670646,
+       -0.6942720440148838,
+       0.6427876096865394
+      ],
+      "range": [
+       0,
+       300
+      ],
+      "unit": "deg"
+     }
+    },
+    {
+     "name": "rotary_phone/handset",
+     "parent": null,
+     "pivot": [
+      0.5106,
+      0.2027,
+      0.8965
+     ],
+     "materials": [
+      "bakelite_black"
+     ]
+    },
+    {
+     "name": "case_file/body",
+     "parent": null,
+     "pivot": [
+      -0.3,
+      -0.16,
+      0.7615
+     ],
+     "materials": [
+      "paper_manila",
+      "paper",
+      "file_page"
+     ]
+    },
+    {
+     "name": "case_file/cover",
+     "parent": null,
+     "pivot": [
+      -0.414,
+      -0.1884,
+      0.7667
+     ],
+     "materials": [
+      "paper_manila",
+      "file_tab_label",
+      "ink_red",
+      "steel"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0.24192189559966773,
+       -0.9702957262759965,
+       0.0
+      ],
+      "range": [
+       0,
+       180
+      ],
+      "unit": "deg"
+     }
+    },
+    {
+     "name": "magnifying_glass/lens",
+     "parent": null,
+     "pivot": [
+      -0.08,
+      -0.2,
+      0.7617
+     ],
+     "materials": [
+      "glass_clear"
+     ]
+    },
+    {
+     "name": "magnifying_glass/body",
+     "parent": null,
+     "pivot": [
+      -0.08,
+      -0.2,
+      0.7617
+     ],
+     "materials": [
+      "brass",
+      "wood_walnut"
+     ]
+    },
+    {
+     "name": "police_badge/body",
+     "parent": null,
+     "pivot": [
+      0.34,
+      -0.2,
+      0.7615
+     ],
+     "materials": [
+      "gold",
+      "silver"
+     ]
+    },
+    {
+     "name": "notepad_pencil/notepad",
+     "parent": null,
+     "pivot": [
+      0.52,
+      -0.16,
+      0.7615
+     ],
+     "materials": [
+      "cardboard",
+      "paper",
+      "notepad_page",
+      "steel"
+     ]
+    },
+    {
+     "name": "notepad_pencil/pencil",
+     "parent": null,
+     "pivot": [
+      0.52,
+      -0.16,
+      0.7615
+     ],
+     "materials": [
+      "paint_yellow",
+      "wood_pine",
+      "iron_dark",
+      "brass",
+      "rubber_pink"
+     ]
+    },
+    {
+     "name": "mug/body",
+     "parent": null,
+     "pivot": [
+      -0.56,
+      -0.12,
+      0.7615
+     ],
+     "materials": [
+      "ceramic_white",
+      "coffee"
+     ]
+    },
+    {
+     "name": "coat_rack/rack",
+     "parent": null,
+     "pivot": [
+      1.05,
+      0.25,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut"
+     ]
+    },
+    {
+     "name": "coat_rack/coat",
+     "parent": null,
+     "pivot": [
+      1.05,
+      0.25,
+      0.0
+     ],
+     "materials": [
+      "fabric_trench",
+      "fabric_trench_dark",
+      "brass",
+      "leather_brown"
+     ]
+    },
+    {
+     "name": "coat_rack/hat",
+     "parent": null,
+     "pivot": [
+      1.05,
+      0.25,
+      0.0
+     ],
+     "materials": [
+      "felt_charcoal",
+      "fabric_black"
+     ]
+    }
+   ],
+   "materials": [
+    "bakelite_black",
+    "brass",
+    "bulb_warm",
+    "cardboard",
+    "cased_glass_green",
+    "ceramic_white",
+    "chrome",
+    "coffee",
+    "enamel_black",
+    "fabric_black",
+    "fabric_trench",
+    "fabric_trench_dark",
+    "felt_charcoal",
+    "file_page",
+    "file_tab_label",
+    "glass_clear",
+    "gold",
+    "ink_red",
+    "iron_dark",
+    "leather_brown",
+    "leather_green",
+    "notepad_page",
+    "paint_yellow",
+    "paper",
+    "paper_manila",
+    "rubber_black",
+    "rubber_pink",
+    "silver",
+    "steel",
+    "typed_page",
+    "wood_dark",
+    "wood_mahogany",
+    "wood_oak",
+    "wood_pine",
+    "wood_walnut"
+   ],
+   "anchors": {
+    "office_desk/top_center": [
+     0.0,
+     0.02,
+     0.7615
+    ],
+    "office_desk/chair": [
+     0.0,
+     -0.62,
+     0.0
+    ],
+    "desk_chair/sit": [
+     0.0432,
+     -0.5812,
+     0.48
+    ],
+    "bankers_lamp/bulb": [
+     -0.456,
+     0.1215,
+     1.0775
+    ],
+    "typewriter/page_top": [
+     0.0584,
+     0.1997,
+     1.1415
+    ],
+    "rotary_phone/earpiece": [
+     0.4036,
+     0.2525,
+     0.8765
+    ],
+    "magnifying_glass/lens_center": [
+     -0.08,
+     -0.2,
+     0.7761
+    ],
+    "magnifying_glass/grip": [
+     -0.1631,
+     -0.3064,
+     0.7761
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/detective/detective_desk_set.glb",
+   "bytes": 1227732,
+   "variants": {}
+  },
+  "street_lamp": {
+   "name": "street_lamp",
+   "pack": "street",
+   "desc": "A cast-iron street lamp, about 3.5 m tall, with a four-sided glass lantern (anchor light; lit=False for daytime).",
+   "tags": [
+    "night",
+    "noir",
+    "light"
+   ],
+   "size_m": [
+    0.3141,
+    0.3141,
+    3.55
+   ],
+   "bounds_m": [
+    [
+     -0.1571,
+     -0.1571,
+     0.0
+    ],
+    [
+     0.1571,
+     0.1571,
+     3.55
+    ]
+   ],
+   "tris": 1544,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "metal_painted_black",
+      "lantern_glass_lit",
+      "bulb_warm"
+     ]
+    }
+   ],
+   "materials": [
+    "bulb_warm",
+    "lantern_glass_lit",
+    "metal_painted_black"
+   ],
+   "anchors": {
+    "light": [
+     0.0,
+     0.0,
+     3.11
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/street/street_lamp.glb",
+   "bytes": 49428,
+   "variants": {}
+  },
+  "fire_hydrant": {
+   "name": "fire_hydrant",
+   "pack": "street",
+   "desc": "A red fire hydrant with two side nozzles and a chain.",
+   "tags": [
+    "street"
+   ],
+   "size_m": [
+    0.3,
+    0.3,
+    0.76
+   ],
+   "bounds_m": [
+    [
+     -0.15,
+     -0.15,
+     0.0
+    ],
+    [
+     0.15,
+     0.15,
+     0.76
+    ]
+   ],
+   "tris": 2344,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "metal_painted_red",
+      "steel"
+     ]
+    }
+   ],
+   "materials": [
+    "metal_painted_red",
+    "steel"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/street/fire_hydrant.glb",
+   "bytes": 76384,
+   "variants": {}
+  },
+  "mailbox": {
+   "name": "mailbox",
+   "pack": "street",
+   "desc": "A blue street mailbox with a rounded top and a pull-down slot handle (no postal marks).",
+   "tags": [
+    "street"
+   ],
+   "size_m": [
+    0.46,
+    0.558,
+    1.1665
+   ],
+   "bounds_m": [
+    [
+     -0.23,
+     -0.308,
+     0.0
+    ],
+    [
+     0.23,
+     0.25,
+     1.1665
+    ]
+   ],
+   "tris": 780,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "mailbox_blue",
+      "chrome",
+      "mailbox_decal"
+     ]
+    }
+   ],
+   "materials": [
+    "chrome",
+    "mailbox_blue",
+    "mailbox_decal"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/street/mailbox.glb",
+   "bytes": 26712,
+   "variants": {}
+  },
+  "park_bench": {
+   "name": "park_bench",
+   "pack": "street",
+   "desc": "A park bench: cast-iron sides and wooden slats, seats three.",
+   "tags": [
+    "street",
+    "park"
+   ],
+   "size_m": [
+    1.6,
+    0.63,
+    0.86
+   ],
+   "bounds_m": [
+    [
+     -0.8,
+     -0.3,
+     0.0
+    ],
+    [
+     0.8,
+     0.33,
+     0.86
+    ]
+   ],
+   "tris": 1568,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "metal_painted_black",
+      "wood_oak"
+     ]
+    }
+   ],
+   "materials": [
+    "metal_painted_black",
+    "wood_oak"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/street/park_bench.glb",
+   "bytes": 45768,
+   "variants": {}
+  },
+  "trash_can": {
+   "name": "trash_can",
+   "pack": "street",
+   "desc": "A ribbed steel trash can with a lid.",
+   "tags": [
+    "street",
+    "alley"
+   ],
+   "size_m": [
+    0.57,
+    0.51,
+    0.8475
+   ],
+   "bounds_m": [
+    [
+     -0.285,
+     -0.255,
+     0.0
+    ],
+    [
+     0.285,
+     0.255,
+     0.8475
+    ]
+   ],
+   "tris": 2292,
+   "parts": [
+    {
+     "name": "can",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "steel_brushed",
+      "steel"
+     ]
+    },
+    {
+     "name": "lid",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.73
+     ],
+     "materials": [
+      "steel_brushed",
+      "steel"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range": [
+       0,
+       0.4
+      ],
+      "unit": "m"
+     }
+    }
+   ],
+   "materials": [
+    "steel",
+    "steel_brushed"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/street/trash_can.glb",
+   "bytes": 67452,
+   "variants": {}
+  },
+  "phone_booth": {
+   "name": "phone_booth",
+   "pack": "street",
+   "desc": "A dark green glass phone booth with a TELEPHONE sign and a wall phone inside; the door swings open (part door).",
+   "tags": [
+    "street",
+    "noir"
+   ],
+   "size_m": [
+    1.02,
+    1.05,
+    2.56
+   ],
+   "bounds_m": [
+    [
+     -0.51,
+     -0.525,
+     0.0
+    ],
+    [
+     0.51,
+     0.525,
+     2.56
+    ]
+   ],
+   "tris": 2240,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "concrete",
+      "metal_painted_green",
+      "glass_clear",
+      "booth_sign",
+      "ink_black",
+      "metal_painted_black",
+      "bakelite_black"
+     ]
+    },
+    {
+     "name": "door",
+     "parent": null,
+     "pivot": [
+      -0.41,
+      -0.45,
+      0.0
+     ],
+     "materials": [
+      "metal_painted_green",
+      "glass_clear",
+      "chrome"
+     ],
+     "motion": {
+      "kind": "rotate",
+      "axis": [
+       0,
+       0,
+       -1
+      ],
+      "range": [
+       0,
+       95
+      ],
+      "unit": "deg"
+     }
+    }
+   ],
+   "materials": [
+    "bakelite_black",
+    "booth_sign",
+    "chrome",
+    "concrete",
+    "glass_clear",
+    "ink_black",
+    "metal_painted_black",
+    "metal_painted_green"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/street/phone_booth.glb",
+   "bytes": 90416,
+   "variants": {}
+  },
+  "manhole": {
+   "name": "manhole",
+   "pack": "street",
+   "desc": "A cast-iron manhole cover set in the road (flat, at z = 0).",
+   "tags": [
+    "street",
+    "road"
+   ],
+   "size_m": [
+    0.72,
+    0.72,
+    0.0149
+   ],
+   "bounds_m": [
+    [
+     -0.36,
+     -0.36,
+     0.0
+    ],
+    [
+     0.36,
+     0.36,
+     0.0149
+    ]
+   ],
+   "tris": 1704,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "iron_dark"
+     ]
+    }
+   ],
+   "materials": [
+    "iron_dark"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/street/manhole.glb",
+   "bytes": 61260,
+   "variants": {}
+  },
+  "brick_wall": {
+   "name": "brick_wall",
+   "pack": "street",
+   "desc": "A brick wall segment (w x h metres) in running bond, bricks of three slightly different reds over mortar; its face is at y = 0 facing -Y.",
+   "tags": [
+    "street",
+    "alley",
+    "wall"
+   ],
+   "size_m": [
+    2.0,
+    0.115,
+    1.5
+   ],
+   "bounds_m": [
+    [
+     -1.0,
+     -0.015,
+     0.0
+    ],
+    [
+     1.0,
+     0.1,
+     1.5
+    ]
+   ],
+   "tris": 21292,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "mortar",
+      "brick_0",
+      "brick_1",
+      "brick_2"
+     ]
+    }
+   ],
+   "materials": [
+    "brick_0",
+    "brick_1",
+    "brick_2",
+    "mortar"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/street/brick_wall.glb",
+   "bytes": 651840,
+   "variants": {}
+  },
+  "traffic_cone": {
+   "name": "traffic_cone",
+   "pack": "street",
+   "desc": "An orange traffic cone with white reflective bands.",
+   "tags": [
+    "street",
+    "road"
+   ],
+   "size_m": [
+    0.38,
+    0.38,
+    0.71
+   ],
+   "bounds_m": [
+    [
+     -0.19,
+     -0.19,
+     -0.0
+    ],
+    [
+     0.19,
+     0.19,
+     0.71
+    ]
+   ],
+   "tris": 496,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "cone_orange",
+      "reflective_white"
+     ]
+    }
+   ],
+   "materials": [
+    "cone_orange",
+    "reflective_white"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/street/traffic_cone.glb",
+   "bytes": 18756,
+   "variants": {}
+  },
+  "sawhorse_barrier": {
+   "name": "sawhorse_barrier",
+   "pack": "street",
+   "desc": "A road barrier: an orange-and-white striped board on two A-frame legs.",
+   "tags": [
+    "street",
+    "road",
+    "crime scene"
+   ],
+   "size_m": [
+    1.2,
+    0.6082,
+    0.9632
+   ],
+   "bounds_m": [
+    [
+     -0.6,
+     -0.3041,
+     -0.0066
+    ],
+    [
+     0.6,
+     0.3041,
+     0.9566
+    ]
+   ],
+   "tris": 132,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_painted_white",
+      "barrier_orange"
+     ]
+    }
+   ],
+   "materials": [
+    "barrier_orange",
+    "wood_painted_white"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/street/sawhorse_barrier.glb",
+   "bytes": 9432,
+   "variants": {}
+  },
+  "street_sign": {
+   "name": "street_sign",
+   "pack": "street",
+   "desc": "A street-name sign: two crossed blades on a post, each with UV 0..1 (materials sign_a, sign_b) for the names.",
+   "tags": [
+    "street"
+   ],
+   "size_m": [
+    0.9,
+    0.9,
+    2.6
+   ],
+   "bounds_m": [
+    [
+     -0.45,
+     -0.45,
+     0.0
+    ],
+    [
+     0.45,
+     0.45,
+     2.6
+    ]
+   ],
+   "tris": 92,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "metal_painted_green",
+      "sign_green",
+      "sign_a",
+      "sign_b"
+     ]
+    }
+   ],
+   "materials": [
+    "metal_painted_green",
+    "sign_a",
+    "sign_b",
+    "sign_green"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/street/street_sign.glb",
+   "bytes": 7616,
+   "variants": {}
+  },
+  "newspaper": {
+   "name": "newspaper",
+   "pack": "street",
+   "desc": "A folded newspaper lying flat; the front page has UV 0..1 (material front_page).",
+   "tags": [
+    "street",
+    "desk",
+    "noir"
+   ],
+   "size_m": [
+    0.3,
+    0.42,
+    0.0082
+   ],
+   "bounds_m": [
+    [
+     -0.15,
+     -0.21,
+     -0.0
+    ],
+    [
+     0.15,
+     0.21,
+     0.0082
+    ]
+   ],
+   "tris": 210,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "newsprint",
+      "front_page"
+     ]
+    }
+   ],
+   "materials": [
+    "front_page",
+    "newsprint"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/street/newspaper.glb",
+   "bytes": 8088,
+   "variants": {}
+  },
+  "wall_poster": {
+   "name": "wall_poster",
+   "pack": "street",
+   "desc": "A paper poster on a wall with one corner peeling; UV 0..1 (material poster). Its back is on the wall at y = 0.",
+   "tags": [
+    "street",
+    "wall",
+    "noir"
+   ],
+   "size_m": [
+    0.6,
+    0.06,
+    0.85
+   ],
+   "bounds_m": [
+    [
+     -0.3,
+     -0.061,
+     0.0
+    ],
+    [
+     0.3,
+     -0.001,
+     0.85
+    ]
+   ],
+   "tris": 160,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "poster"
+     ]
+    }
+   ],
+   "materials": [
+    "poster"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/street/wall_poster.glb",
+   "bytes": 5784,
+   "variants": {}
+  },
+  "wooden_crate": {
+   "name": "wooden_crate",
+   "pack": "street",
+   "desc": "A slatted wooden shipping crate.",
+   "tags": [
+    "street",
+    "docks",
+    "warehouse"
+   ],
+   "size_m": [
+    0.624,
+    0.624,
+    0.6
+   ],
+   "bounds_m": [
+    [
+     -0.312,
+     -0.312,
+     0.0
+    ],
+    [
+     0.312,
+     0.312,
+     0.6
+    ]
+   ],
+   "tris": 360,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_dark",
+      "wood_pine"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_dark",
+    "wood_pine"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/street/wooden_crate.glb",
+   "bytes": 21636,
+   "variants": {}
+  },
+  "barrel": {
+   "name": "barrel",
+   "pack": "street",
+   "desc": "A wooden barrel with iron hoops.",
+   "tags": [
+    "street",
+    "docks",
+    "warehouse"
+   ],
+   "size_m": [
+    0.6,
+    0.6,
+    0.85
+   ],
+   "bounds_m": [
+    [
+     -0.3,
+     -0.3,
+     0.0
+    ],
+    [
+     0.3,
+     0.3,
+     0.85
+    ]
+   ],
+   "tris": 1944,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_oak",
+      "iron_dark",
+      "wood_dark"
+     ]
+    }
+   ],
+   "materials": [
+    "iron_dark",
+    "wood_dark",
+    "wood_oak"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/street/barrel.glb",
+   "bytes": 51852,
+   "variants": {}
+  },
+  "mug": {
+   "name": "mug",
+   "pack": "home",
+   "desc": "A ceramic coffee mug with coffee in it (colour sets the glaze, coffee=False for empty).",
+   "tags": [
+    "kitchen",
+    "desk"
+   ],
+   "size_m": [
+    0.084,
+    0.1161,
+    0.096
+   ],
+   "bounds_m": [
+    [
+     -0.042,
+     -0.0741,
+     0.0
+    ],
+    [
+     0.042,
+     0.042,
+     0.096
+    ]
+   ],
+   "tris": 1228,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "ceramic_white",
+      "coffee"
+     ]
+    }
+   ],
+   "materials": [
+    "ceramic_white",
+    "coffee"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/mug.glb",
+   "bytes": 31780,
+   "variants": {}
+  },
+  "dining_table": {
+   "name": "dining_table",
+   "pack": "home",
+   "desc": "A wooden dining table for four with tapered legs.",
+   "tags": [
+    "furniture"
+   ],
+   "size_m": [
+    1.4,
+    0.85,
+    0.75
+   ],
+   "bounds_m": [
+    [
+     -0.7,
+     -0.425,
+     0.0
+    ],
+    [
+     0.7,
+     0.425,
+     0.75
+    ]
+   ],
+   "tris": 320,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_oak"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_oak"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/dining_table.glb",
+   "bytes": 12404,
+   "variants": {}
+  },
+  "wooden_chair": {
+   "name": "wooden_chair",
+   "pack": "home",
+   "desc": "A plain wooden kitchen chair with a spindle back.",
+   "tags": [
+    "furniture"
+   ],
+   "size_m": [
+    0.44,
+    0.44,
+    0.92
+   ],
+   "bounds_m": [
+    [
+     -0.22,
+     -0.22,
+     0.0
+    ],
+    [
+     0.22,
+     0.22,
+     0.92
+    ]
+   ],
+   "tris": 1308,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_oak"
+     ]
+    }
+   ],
+   "materials": [
+    "wood_oak"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/wooden_chair.glb",
+   "bytes": 38996,
+   "variants": {}
+  },
+  "armchair": {
+   "name": "armchair",
+   "pack": "home",
+   "desc": "An upholstered armchair with a loose seat cushion and short wooden legs (fabric sets the cover).",
+   "tags": [
+    "furniture"
+   ],
+   "size_m": [
+    0.92,
+    0.86,
+    0.8
+   ],
+   "bounds_m": [
+    [
+     -0.46,
+     -0.43,
+     0.0
+    ],
+    [
+     0.46,
+     0.43,
+     0.8
+    ]
+   ],
+   "tris": 1852,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "fabric_red",
+      "wood_dark"
+     ]
+    }
+   ],
+   "materials": [
+    "fabric_red",
+    "wood_dark"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/armchair.glb",
+   "bytes": 54392,
+   "variants": {}
+  },
+  "sofa": {
+   "name": "sofa",
+   "pack": "home",
+   "desc": "A three-seat sofa matching the armchair.",
+   "tags": [
+    "furniture"
+   ],
+   "size_m": [
+    2.16,
+    0.86,
+    0.8
+   ],
+   "bounds_m": [
+    [
+     -1.08,
+     -0.43,
+     0.0
+    ],
+    [
+     1.08,
+     0.43,
+     0.8
+    ]
+   ],
+   "tris": 2684,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "fabric_grey",
+      "wood_dark"
+     ]
+    }
+   ],
+   "materials": [
+    "fabric_grey",
+    "wood_dark"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/sofa.glb",
+   "bytes": 76404,
+   "variants": {}
+  },
+  "bookshelf": {
+   "name": "bookshelf",
+   "pack": "home",
+   "desc": "A wooden bookshelf with five shelves filled with books (seed reshuffles their sizes and colours; some lean).",
+   "tags": [
+    "furniture",
+    "office"
+   ],
+   "size_m": [
+    0.92,
+    0.33,
+    1.9
+   ],
+   "bounds_m": [
+    [
+     -0.46,
+     -0.17,
+     0.0
+    ],
+    [
+     0.46,
+     0.16,
+     1.9
+    ]
+   ],
+   "tris": 5328,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut",
+      "book_8",
+      "paper",
+      "book_5",
+      "book_1",
+      "book_7",
+      "book_6",
+      "book_2",
+      "book_3",
+      "book_9",
+      "book_4",
+      "book_0"
+     ]
+    }
+   ],
+   "materials": [
+    "book_0",
+    "book_1",
+    "book_2",
+    "book_3",
+    "book_4",
+    "book_5",
+    "book_6",
+    "book_7",
+    "book_8",
+    "book_9",
+    "paper",
+    "wood_walnut"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/bookshelf.glb",
+   "bytes": 318516,
+   "variants": {}
+  },
+  "book": {
+   "name": "book",
+   "pack": "home",
+   "desc": "A closed hardcover book lying flat; the front cover has UV 0..1 (material book_cover) for a title image.",
+   "tags": [
+    "office",
+    "desk"
+   ],
+   "size_m": [
+    0.1755,
+    0.235,
+    0.0352
+   ],
+   "bounds_m": [
+    [
+     -0.0955,
+     -0.1175,
+     -0.0
+    ],
+    [
+     0.08,
+     0.1175,
+     0.0352
+    ]
+   ],
+   "tris": 510,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "book_binding",
+      "paper",
+      "book_cover"
+     ]
+    }
+   ],
+   "materials": [
+    "book_binding",
+    "book_cover",
+    "paper"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/book.glb",
+   "bytes": 17452,
+   "variants": {}
+  },
+  "tv_retro": {
+   "name": "tv_retro",
+   "pack": "home",
+   "desc": "A 1960s CRT television in a wooden cabinet with rabbit-ear antennas; the screen has UV 0..1 (material tv_screen, glowing) for any picture.",
+   "tags": [
+    "home",
+    "office"
+   ],
+   "size_m": [
+    0.62,
+    0.446,
+    1.2382
+   ],
+   "bounds_m": [
+    [
+     -0.31,
+     -0.236,
+     -0.0432
+    ],
+    [
+     0.31,
+     0.21,
+     1.195
+    ]
+   ],
+   "tris": 2108,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_walnut",
+      "plastic_black",
+      "tv_screen",
+      "fabric_beige",
+      "bakelite_black",
+      "chrome"
+     ]
+    }
+   ],
+   "materials": [
+    "bakelite_black",
+    "chrome",
+    "fabric_beige",
+    "plastic_black",
+    "tv_screen",
+    "wood_walnut"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/tv_retro.glb",
+   "bytes": 68604,
+   "variants": {}
+  },
+  "plant_pot": {
+   "name": "plant_pot",
+   "pack": "home",
+   "desc": "A terracotta pot with soil and a leafy green houseplant.",
+   "tags": [
+    "home",
+    "office",
+    "plant"
+   ],
+   "size_m": [
+    0.3512,
+    0.2913,
+    0.4693
+   ],
+   "bounds_m": [
+    [
+     -0.1735,
+     -0.157,
+     0.0
+    ],
+    [
+     0.1777,
+     0.1343,
+     0.4693
+    ]
+   ],
+   "tris": 1888,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "terracotta",
+      "soil",
+      "leaf_dark",
+      "leaf_green"
+     ]
+    }
+   ],
+   "materials": [
+    "leaf_dark",
+    "leaf_green",
+    "soil",
+    "terracotta"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/plant_pot.glb",
+   "bytes": 69128,
+   "variants": {}
+  },
+  "bucket": {
+   "name": "bucket",
+   "pack": "home",
+   "desc": "A galvanised steel bucket with a wire handle.",
+   "tags": [
+    "home",
+    "garden"
+   ],
+   "size_m": [
+    0.292,
+    0.292,
+    0.3886
+   ],
+   "bounds_m": [
+    [
+     -0.146,
+     -0.146,
+     0.0
+    ],
+    [
+     0.146,
+     0.146,
+     0.3886
+    ]
+   ],
+   "tris": 2312,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "steel_brushed",
+      "steel",
+      "wood_dark"
+     ]
+    }
+   ],
+   "materials": [
+    "steel",
+    "steel_brushed",
+    "wood_dark"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/bucket.glb",
+   "bytes": 71020,
+   "variants": {}
+  },
+  "step_ladder": {
+   "name": "step_ladder",
+   "pack": "home",
+   "desc": "A wooden A-frame step ladder with four steps.",
+   "tags": [
+    "home",
+    "garden"
+   ],
+   "size_m": [
+    0.46,
+    0.6116,
+    1.3101
+   ],
+   "bounds_m": [
+    [
+     -0.23,
+     -0.2346,
+     -0.0051
+    ],
+    [
+     0.23,
+     0.3769,
+     1.3051
+    ]
+   ],
+   "tris": 148,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_pine",
+      "steel"
+     ]
+    }
+   ],
+   "materials": [
+    "steel",
+    "wood_pine"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/step_ladder.glb",
+   "bytes": 10004,
+   "variants": {}
+  },
+  "hanging_bulb": {
+   "name": "hanging_bulb",
+   "pack": "home",
+   "desc": "A bare light bulb hanging on its cord from the ceiling. Its origin is the ceiling mount, and it hangs down to z = -drop (anchor bulb for a light).",
+   "tags": [
+    "light",
+    "home",
+    "office"
+   ],
+   "size_m": [
+    0.08,
+    0.08,
+    0.695
+   ],
+   "bounds_m": [
+    [
+     -0.04,
+     -0.04,
+     -0.695
+    ],
+    [
+     0.04,
+     0.04,
+     0.0
+    ]
+   ],
+   "tris": 524,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "plastic_black",
+      "metal_painted_black",
+      "bulb_warm"
+     ]
+    }
+   ],
+   "materials": [
+    "bulb_warm",
+    "metal_painted_black",
+    "plastic_black"
+   ],
+   "anchors": {
+    "bulb": [
+     0.0,
+     0.0,
+     -0.66
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/hanging_bulb.glb",
+   "bytes": 17680,
+   "variants": {}
+  },
+  "rug": {
+   "name": "rug",
+   "pack": "home",
+   "desc": "A rectangular rug with a border, flat on the floor.",
+   "tags": [
+    "home",
+    "office"
+   ],
+   "size_m": [
+    2.0,
+    1.4,
+    0.0091
+   ],
+   "bounds_m": [
+    [
+     -1.0,
+     -0.7,
+     -0.0
+    ],
+    [
+     1.0,
+     0.7,
+     0.0091
+    ]
+   ],
+   "tris": 268,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "rug_border",
+      "rug_field"
+     ]
+    }
+   ],
+   "materials": [
+    "rug_border",
+    "rug_field"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/rug.glb",
+   "bytes": 10916,
+   "variants": {}
+  },
+  "floor_lamp": {
+   "name": "floor_lamp",
+   "pack": "home",
+   "desc": "A floor lamp with a fabric drum shade (anchor bulb for a light).",
+   "tags": [
+    "light",
+    "home",
+    "office"
+   ],
+   "size_m": [
+    0.41,
+    0.41,
+    1.62
+   ],
+   "bounds_m": [
+    [
+     -0.205,
+     -0.205,
+     0.0
+    ],
+    [
+     0.205,
+     0.205,
+     1.62
+    ]
+   ],
+   "tris": 848,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "brass",
+      "lampshade",
+      "bulb_warm"
+     ]
+    }
+   ],
+   "materials": [
+    "brass",
+    "bulb_warm",
+    "lampshade"
+   ],
+   "anchors": {
+    "bulb": [
+     0.0,
+     0.0,
+     1.46
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/floor_lamp.glb",
+   "bytes": 24784,
+   "variants": {}
+  },
+  "picture_frame": {
+   "name": "picture_frame",
+   "pack": "home",
+   "desc": "A brass picture frame for the wall; the picture has UV 0..1 (material picture). Its back is on the wall at y = 0.",
+   "tags": [
+    "home",
+    "office",
+    "wall"
+   ],
+   "size_m": [
+    0.5,
+    0.03,
+    0.4
+   ],
+   "bounds_m": [
+    [
+     -0.25,
+     -0.03,
+     0.0
+    ],
+    [
+     0.25,
+     0.0,
+     0.4
+    ]
+   ],
+   "tris": 450,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "brass",
+      "picture"
+     ]
+    }
+   ],
+   "materials": [
+    "brass",
+    "picture"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/picture_frame.glb",
+   "bytes": 16136,
+   "variants": {}
+  },
+  "cardboard_box": {
+   "name": "cardboard_box",
+   "pack": "home",
+   "desc": "A cardboard shipping box with its four top flaps open (part flaps) and packing tape on the sides.",
+   "tags": [
+    "home",
+    "mystery"
+   ],
+   "size_m": [
+    0.5461,
+    0.4444,
+    0.4569
+   ],
+   "bounds_m": [
+    [
+     -0.273,
+     -0.2222,
+     0.0
+    ],
+    [
+     0.273,
+     0.2222,
+     0.4569
+    ]
+   ],
+   "tris": 120,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "cardboard",
+      "packing_tape"
+     ]
+    },
+    {
+     "name": "flaps",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "cardboard"
+     ]
+    }
+   ],
+   "materials": [
+    "cardboard",
+    "packing_tape"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/home/cardboard_box.glb",
+   "bytes": 9496,
+   "variants": {}
+  },
+  "tree_round": {
+   "name": "tree_round",
+   "pack": "nature",
+   "desc": "A cartoon broadleaf tree: a tapered trunk with two branches and a lumpy canopy of leaf clusters (seed varies it; about 3.3 m).",
+   "tags": [
+    "park",
+    "garden",
+    "outdoor"
+   ],
+   "size_m": [
+    2.3183,
+    2.0467,
+    3.2803
+   ],
+   "bounds_m": [
+    [
+     -1.1242,
+     -1.0562,
+     0.0
+    ],
+    [
+     1.194,
+     0.9905,
+     3.2803
+    ]
+   ],
+   "tris": 2280,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "bark",
+      "leaf_green",
+      "leaf_dark",
+      "leaf_light"
+     ]
+    }
+   ],
+   "materials": [
+    "bark",
+    "leaf_dark",
+    "leaf_green",
+    "leaf_light"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/nature/tree_round.glb",
+   "bytes": 57068,
+   "variants": {
+    "b": {
+     "params": {
+      "seed": 7
+     },
+     "file": "assets/glb/nature/tree_round_b.glb"
+    }
+   }
+  },
+  "tree_pine": {
+   "name": "tree_pine",
+   "pack": "nature",
+   "desc": "A cartoon pine tree: stacked jagged cones of needles on a short trunk (seed varies it; about 3.4 m).",
+   "tags": [
+    "park",
+    "forest",
+    "outdoor",
+    "winter"
+   ],
+   "size_m": [
+    2.5113,
+    2.4249,
+    3.4
+   ],
+   "bounds_m": [
+    [
+     -1.25,
+     -1.19,
+     0.0
+    ],
+    [
+     1.2614,
+     1.2348,
+     3.4
+    ]
+   ],
+   "tris": 632,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "bark",
+      "pine_needles",
+      "pine_light"
+     ]
+    }
+   ],
+   "materials": [
+    "bark",
+    "pine_light",
+    "pine_needles"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/nature/tree_pine.glb",
+   "bytes": 34056,
+   "variants": {
+    "b": {
+     "params": {
+      "seed": 5,
+      "height": 2.6
+     },
+     "file": "assets/glb/nature/tree_pine_b.glb"
+    }
+   }
+  },
+  "bush": {
+   "name": "bush",
+   "pack": "nature",
+   "desc": "A round leafy bush made of a few lumpy clusters (seed varies it).",
+   "tags": [
+    "park",
+    "garden",
+    "outdoor"
+   ],
+   "size_m": [
+    0.9801,
+    0.9849,
+    0.869
+   ],
+   "bounds_m": [
+    [
+     -0.4558,
+     -0.4577,
+     0.0
+    ],
+    [
+     0.5243,
+     0.5272,
+     0.869
+    ]
+   ],
+   "tris": 1920,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.1195
+     ],
+     "materials": [
+      "leaf_green",
+      "leaf_dark"
+     ]
+    }
+   ],
+   "materials": [
+    "leaf_dark",
+    "leaf_green"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/nature/bush.glb",
+   "bytes": 46812,
+   "variants": {}
+  },
+  "rock": {
+   "name": "rock",
+   "pack": "nature",
+   "desc": "A boulder with a flat bottom (seed and size vary it).",
+   "tags": [
+    "outdoor",
+    "park",
+    "desert"
+   ],
+   "size_m": [
+    1.0028,
+    0.7484,
+    0.4858
+   ],
+   "bounds_m": [
+    [
+     -0.4874,
+     -0.3649,
+     0.0
+    ],
+    [
+     0.5154,
+     0.3835,
+     0.4858
+    ]
+   ],
+   "tris": 320,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.144
+     ],
+     "materials": [
+      "stone_grey"
+     ]
+    }
+   ],
+   "materials": [
+    "stone_grey"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/nature/rock.glb",
+   "bytes": 12252,
+   "variants": {
+    "b": {
+     "params": {
+      "seed": 4,
+      "size": 0.5
+     },
+     "file": "assets/glb/nature/rock_b.glb"
+    },
+    "c": {
+     "params": {
+      "seed": 9,
+      "size": 1.2
+     },
+     "file": "assets/glb/nature/rock_c.glb"
+    }
+   }
+  },
+  "grass_tuft": {
+   "name": "grass_tuft",
+   "pack": "nature",
+   "desc": "A tuft of curved grass blades.",
+   "tags": [
+    "park",
+    "garden",
+    "outdoor"
+   ],
+   "size_m": [
+    0.2037,
+    0.236,
+    0.2427
+   ],
+   "bounds_m": [
+    [
+     -0.1186,
+     -0.1223,
+     0.0
+    ],
+    [
+     0.0851,
+     0.1137,
+     0.2427
+    ]
+   ],
+   "tris": 216,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "grass_blade"
+     ]
+    }
+   ],
+   "materials": [
+    "grass_blade"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/nature/grass_tuft.glb",
+   "bytes": 8812,
+   "variants": {}
+  },
+  "flower": {
+   "name": "flower",
+   "pack": "nature",
+   "desc": "A single flower: stem, two leaves, petals and a centre (petal colour via colour).",
+   "tags": [
+    "garden",
+    "park"
+   ],
+   "size_m": [
+    0.0996,
+    0.0877,
+    0.3088
+   ],
+   "bounds_m": [
+    [
+     -0.0498,
+     -0.0339,
+     -0.0002
+    ],
+    [
+     0.0498,
+     0.0539,
+     0.3086
+    ]
+   ],
+   "tris": 572,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "leaf_dark",
+      "leaf_green",
+      "petal_red",
+      "petal_yellow"
+     ]
+    }
+   ],
+   "materials": [
+    "leaf_dark",
+    "leaf_green",
+    "petal_red",
+    "petal_yellow"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/nature/flower.glb",
+   "bytes": 26480,
+   "variants": {}
+  },
+  "mushroom": {
+   "name": "mushroom",
+   "pack": "nature",
+   "desc": "A red-capped toadstool with white spots.",
+   "tags": [
+    "forest",
+    "garden"
+   ],
+   "size_m": [
+    0.19,
+    0.19,
+    0.2
+   ],
+   "bounds_m": [
+    [
+     -0.095,
+     -0.095,
+     0.0
+    ],
+    [
+     0.095,
+     0.095,
+     0.2
+    ]
+   ],
+   "tris": 984,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "white_matte",
+      "mushroom_red"
+     ]
+    }
+   ],
+   "materials": [
+    "mushroom_red",
+    "white_matte"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/nature/mushroom.glb",
+   "bytes": 31292,
+   "variants": {}
+  },
+  "cloud": {
+   "name": "cloud",
+   "pack": "nature",
+   "desc": "A puffy cartoon cloud with a flat underside (about 2.5 m wide; origin under its middle).",
+   "tags": [
+    "sky",
+    "outdoor"
+   ],
+   "size_m": [
+    2.55,
+    1.17,
+    1.02
+   ],
+   "bounds_m": [
+    [
+     -1.27,
+     -0.6,
+     0.0
+    ],
+    [
+     1.28,
+     0.57,
+     1.02
+    ]
+   ],
+   "tris": 3696,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "cloud_white"
+     ]
+    }
+   ],
+   "materials": [
+    "cloud_white"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/nature/cloud.glb",
+   "bytes": 68336,
+   "variants": {}
+  },
+  "log": {
+   "name": "log",
+   "pack": "nature",
+   "desc": "A cut log lying on the ground: bark around, pale rings on the ends.",
+   "tags": [
+    "forest",
+    "outdoor"
+   ],
+   "size_m": [
+    1.2166,
+    0.3245,
+    0.3219
+   ],
+   "bounds_m": [
+    [
+     -0.6065,
+     -0.164,
+     0.0034
+    ],
+    [
+     0.6101,
+     0.1605,
+     0.3253
+    ]
+   ],
+   "tris": 1368,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "bark",
+      "wood_pine",
+      "wood_oak"
+     ]
+    }
+   ],
+   "materials": [
+    "bark",
+    "wood_oak",
+    "wood_pine"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/nature/log.glb",
+   "bytes": 44708,
+   "variants": {}
+  },
+  "trophy": {
+   "name": "trophy",
+   "pack": "rewards",
+   "desc": "A gold two-handled trophy cup on a black plinth with a blank gold plate (UV 0..1, material trophy_plate).",
+   "tags": [
+    "winner",
+    "marble"
+   ],
+   "size_m": [
+    0.2666,
+    0.184,
+    0.335
+   ],
+   "bounds_m": [
+    [
+     -0.1333,
+     -0.092,
+     -0.0
+    ],
+    [
+     0.1333,
+     0.092,
+     0.335
+    ]
+   ],
+   "tris": 2390,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "enamel_black",
+      "gold",
+      "trophy_plate"
+     ]
+    }
+   ],
+   "materials": [
+    "enamel_black",
+    "gold",
+    "trophy_plate"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/rewards/trophy.glb",
+   "bytes": 71676,
+   "variants": {}
+  },
+  "crown": {
+   "name": "crown",
+   "pack": "rewards",
+   "desc": "A gold crown with five points, ball tips and red-blue-red jewels: the 3D version of Marble Pop's crown-icon. Anchor head_fit is the middle of the band's bottom.",
+   "tags": [
+    "winner",
+    "marble"
+   ],
+   "size_m": [
+    0.186,
+    0.1863,
+    0.1222
+   ],
+   "bounds_m": [
+    [
+     -0.093,
+     -0.0933,
+     -0.0017
+    ],
+    [
+     0.093,
+     0.093,
+     0.1205
+    ]
+   ],
+   "tris": 9832,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "gold",
+      "gem_blue",
+      "gem_red",
+      "crown_velvet"
+     ]
+    }
+   ],
+   "materials": [
+    "crown_velvet",
+    "gem_blue",
+    "gem_red",
+    "gold"
+   ],
+   "anchors": {
+    "head_fit": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/rewards/crown.glb",
+   "bytes": 262140,
+   "variants": {}
+  },
+  "medal": {
+   "name": "medal",
+   "pack": "rewards",
+   "desc": "A gold winner's medal hanging from its ribbon, facing -Y (number on it: n=1; variants 2 and 3 are silver and bronze).",
+   "tags": [
+    "winner",
+    "marble"
+   ],
+   "size_m": [
+    0.1233,
+    0.0282,
+    0.263
+   ],
+   "bounds_m": [
+    [
+     -0.0617,
+     -0.0075,
+     0.0
+    ],
+    [
+     0.0617,
+     0.0207,
+     0.263
+    ]
+   ],
+   "tris": 640,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "gold",
+      "medal_ribbon"
+     ]
+    }
+   ],
+   "materials": [
+    "gold",
+    "medal_ribbon"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/rewards/medal.glb",
+   "bytes": 22664,
+   "variants": {
+    "silver": {
+     "params": {
+      "n": 2
+     },
+     "file": "assets/glb/rewards/medal_silver.glb"
+    },
+    "bronze": {
+     "params": {
+      "n": 3
+     },
+     "file": "assets/glb/rewards/medal_bronze.glb"
+    }
+   }
+  },
+  "podium": {
+   "name": "podium",
+   "pack": "rewards",
+   "desc": "A winners' podium: 1st in the middle, 2nd on its left, 3rd on its right, with gold, silver and bronze numbers. Anchors place_1..3 are where each winner stands.",
+   "tags": [
+    "winner",
+    "marble"
+   ],
+   "size_m": [
+    1.194,
+    0.37,
+    0.42
+   ],
+   "bounds_m": [
+    [
+     -0.597,
+     -0.188,
+     -0.0
+    ],
+    [
+     0.597,
+     0.182,
+     0.42
+    ]
+   ],
+   "tris": 1028,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wood_painted_white",
+      "gold",
+      "silver",
+      "bronze"
+     ]
+    }
+   ],
+   "materials": [
+    "bronze",
+    "gold",
+    "silver",
+    "wood_painted_white"
+   ],
+   "anchors": {
+    "place_1": [
+     0.0,
+     0.0,
+     0.42
+    ],
+    "place_2": [
+     -0.4,
+     0.0,
+     0.28
+    ],
+    "place_3": [
+     0.4,
+     0.0,
+     0.18
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/rewards/podium.glb",
+   "bytes": 35080,
+   "variants": {}
+  },
+  "star": {
+   "name": "star",
+   "pack": "rewards",
+   "desc": "A puffy gold star standing up, facing -Y, like a 3D emoji.",
+   "tags": [
+    "winner",
+    "party",
+    "marble"
+   ],
+   "size_m": [
+    0.281,
+    0.063,
+    0.2673
+   ],
+   "bounds_m": [
+    [
+     -0.1405,
+     -0.0315,
+     0.0
+    ],
+    [
+     0.1405,
+     0.0315,
+     0.2673
+    ]
+   ],
+   "tris": 6192,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.1195
+     ],
+     "materials": [
+      "gold"
+     ]
+    }
+   ],
+   "materials": [
+    "gold"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/rewards/star.glb",
+   "bytes": 119108,
+   "variants": {}
+  },
+  "heart": {
+   "name": "heart",
+   "pack": "rewards",
+   "desc": "A puffy glossy red heart standing up, facing -Y, like a 3D emoji.",
+   "tags": [
+    "party",
+    "love",
+    "marble"
+   ],
+   "size_m": [
+    0.2824,
+    0.114,
+    0.2551
+   ],
+   "bounds_m": [
+    [
+     -0.1412,
+     -0.057,
+     0.0
+    ],
+    [
+     0.1412,
+     0.057,
+     0.2551
+    ]
+   ],
+   "tris": 8616,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.15
+     ],
+     "materials": [
+      "glossy_red"
+     ]
+    }
+   ],
+   "materials": [
+    "glossy_red"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/rewards/heart.glb",
+   "bytes": 157656,
+   "variants": {}
+  },
+  "coin": {
+   "name": "coin",
+   "pack": "rewards",
+   "desc": "A gold coin lying flat with a raised rim and a star (stack=n piles n of them).",
+   "tags": [
+    "winner",
+    "marble",
+    "game"
+   ],
+   "size_m": [
+    0.025,
+    0.025,
+    0.0026
+   ],
+   "bounds_m": [
+    [
+     -0.0122,
+     -0.0118,
+     0.0
+    ],
+    [
+     0.0128,
+     0.0132,
+     0.0026
+    ]
+   ],
+   "tris": 356,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "gold"
+     ]
+    }
+   ],
+   "materials": [
+    "gold"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/rewards/coin.glb",
+   "bytes": 12764,
+   "variants": {
+    "stack": {
+     "params": {
+      "stack": 6
+     },
+     "file": "assets/glb/rewards/coin_stack.glb"
+    }
+   }
+  },
+  "gem": {
+   "name": "gem",
+   "pack": "rewards",
+   "desc": "A cut gemstone (simplified brilliant cut) resting on its point; colour via material gem_blue / gem_red / gem_green.",
+   "tags": [
+    "winner",
+    "game"
+   ],
+   "size_m": [
+    0.0924,
+    0.0924,
+    0.0585
+   ],
+   "bounds_m": [
+    [
+     -0.0462,
+     -0.0462,
+     0.0
+    ],
+    [
+     0.0462,
+     0.0462,
+     0.0585
+    ]
+   ],
+   "tris": 48,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0425
+     ],
+     "materials": [
+      "gem_blue"
+     ]
+    }
+   ],
+   "materials": [
+    "gem_blue"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/rewards/gem.glb",
+   "bytes": 4712,
+   "variants": {
+    "red": {
+     "params": {
+      "material": "gem_red"
+     },
+     "file": "assets/glb/rewards/gem_red.glb"
+    },
+    "green": {
+     "params": {
+      "material": "gem_green"
+     },
+     "file": "assets/glb/rewards/gem_green.glb"
+    }
+   }
+  },
+  "gift_box": {
+   "name": "gift_box",
+   "pack": "rewards",
+   "desc": "A wrapped present: red box, gold ribbon cross and a bow; the lid lifts off (part lid). Matches marble-run-picture's present episode.",
+   "tags": [
+    "party",
+    "christmas",
+    "marble"
+   ],
+   "size_m": [
+    0.316,
+    0.316,
+    0.2945
+   ],
+   "bounds_m": [
+    [
+     -0.158,
+     -0.158,
+     0.0
+    ],
+    [
+     0.158,
+     0.158,
+     0.2945
+    ]
+   ],
+   "tris": 1180,
+   "parts": [
+    {
+     "name": "box",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "wrap_red",
+      "ribbon_gold"
+     ]
+    },
+    {
+     "name": "lid",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.228
+     ],
+     "materials": [
+      "wrap_red",
+      "ribbon_gold"
+     ],
+     "motion": {
+      "kind": "slide",
+      "axis": [
+       0,
+       0,
+       1
+      ],
+      "range": [
+       0,
+       0.3
+      ],
+      "unit": "m"
+     }
+    }
+   ],
+   "materials": [
+    "ribbon_gold",
+    "wrap_red"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/rewards/gift_box.glb",
+   "bytes": 41628,
+   "variants": {}
+  },
+  "cake": {
+   "name": "cake",
+   "pack": "rewards",
+   "desc": "A two-tier birthday cake: sponge, pink frosting with drips, cherries and lit candles (anchors flame_1..n).",
+   "tags": [
+    "party",
+    "birthday",
+    "food"
+   ],
+   "size_m": [
+    0.34,
+    0.34,
+    0.274
+   ],
+   "bounds_m": [
+    [
+     -0.17,
+     -0.17,
+     0.0
+    ],
+    [
+     0.17,
+     0.17,
+     0.274
+    ]
+   ],
+   "tris": 6088,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "ceramic_white",
+      "cake_sponge",
+      "frosting_pink",
+      "frosting_white",
+      "cherry_red",
+      "candle_0",
+      "flame",
+      "candle_1",
+      "candle_2",
+      "candle_3",
+      "candle_4"
+     ]
+    }
+   ],
+   "materials": [
+    "cake_sponge",
+    "candle_0",
+    "candle_1",
+    "candle_2",
+    "candle_3",
+    "candle_4",
+    "ceramic_white",
+    "cherry_red",
+    "flame",
+    "frosting_pink",
+    "frosting_white"
+   ],
+   "anchors": {
+    "flame_1": [
+     0.0287,
+     0.0089,
+     0.264
+    ],
+    "flame_2": [
+     0.0004,
+     0.03,
+     0.264
+    ],
+    "flame_3": [
+     -0.0284,
+     0.0097,
+     0.264
+    ],
+    "flame_4": [
+     -0.018,
+     -0.024,
+     0.264
+    ],
+    "flame_5": [
+     0.0173,
+     -0.0245,
+     0.264
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/rewards/cake.glb",
+   "bytes": 244372,
+   "variants": {}
+  },
+  "balloon": {
+   "name": "balloon",
+   "pack": "rewards",
+   "desc": "A party balloon on a curly string; its origin is the end of the string (team colour via colour).",
+   "tags": [
+    "party",
+    "birthday",
+    "marble"
+   ],
+   "size_m": [
+    0.3,
+    0.3,
+    1.2859
+   ],
+   "bounds_m": [
+    [
+     -0.15,
+     -0.15,
+     -0.0009
+    ],
+    [
+     0.15,
+     0.15,
+     1.285
+    ]
+   ],
+   "tris": 2294,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "balloon_red",
+      "white_matte"
+     ]
+    }
+   ],
+   "materials": [
+    "balloon_red",
+    "white_matte"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/rewards/balloon.glb",
+   "bytes": 65788,
+   "variants": {
+    "blue": {
+     "params": {
+      "colour": "blue"
+     },
+     "file": "assets/glb/rewards/balloon_blue.glb"
+    },
+    "yellow": {
+     "params": {
+      "colour": "yellow"
+     },
+     "file": "assets/glb/rewards/balloon_yellow.glb"
+    }
+   }
+  },
+  "party_hat": {
+   "name": "party_hat",
+   "pack": "rewards",
+   "desc": "A striped cone party hat with a pompom.",
+   "tags": [
+    "party",
+    "birthday"
+   ],
+   "size_m": [
+    0.15,
+    0.15,
+    0.232
+   ],
+   "bounds_m": [
+    [
+     -0.075,
+     -0.075,
+     0.0
+    ],
+    [
+     0.075,
+     0.075,
+     0.232
+    ]
+   ],
+   "tris": 624,
+   "parts": [
+    {
+     "name": "body",
+     "parent": null,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "materials": [
+      "party_hat_blue",
+      "plastic_yellow",
+      "pompom"
+     ]
+    }
+   ],
+   "materials": [
+    "party_hat_blue",
+    "plastic_yellow",
+    "pompom"
+   ],
+   "anchors": {},
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/rewards/party_hat.glb",
+   "bytes": 20052,
+   "variants": {}
+  }
+ }
+}

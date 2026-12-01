@@ -16,10 +16,10 @@ The repo holds reusable building blocks, so future animations are faster and mat
 ## 2. Conventions
 - **Layout:** `<channel>/<prop-name>/`, lowercase with dashes. Channels are:
   - `ball-sims` (Marble Pop)
-  - `kids-songs` (Rabbit Rhymes / Story Time with Kenji)
+  - `kids-songs` (Story Time with Kenji, formerly Rabbit Rhymes)
   - `stickman-stories` (Sticks & Stories: stickman stories and the ball-head format)
   - `animal-docs` (Wildlore)
-  - `shared`
+  - `shared` (for any channel: the cartoon Shorts engine, 3D models, renderers, checkers)
 - **Each prop folder holds:**
   - runnable code with a settings block at the top, holding the shipped values and overridable from the environment or command line
   - `style.json`
