@@ -1,0 +1,8 @@
+# never commit: the Google sign-in, the stream's runtime files and the packaged zip
+client_secret*.json
+youtube_token.json
+chat_host_state.json
+marble_drop_scores.json
+assets/
+mix.m4a
+fonts/
