@@ -9,6 +9,8 @@ The code, settings and styles behind GJ's animated YouTube Shorts, kept so a new
 
 Start with [`CLAUDE.md`](CLAUDE.md). It has the workflow, the index of every prop and the rules for adding new ones.
 
+To look through every prop, preview, sound and 3D model in a browser, open the dashboard: https://bchen000.github.io/props/
+
 ```bash
 git clone --depth 1 https://github.com/BChen000/props && cd props
 ./setup.sh ball-sims          # or animal-docs, kids-songs, stickman-stories, cartoon-shorts, 3d-models;
