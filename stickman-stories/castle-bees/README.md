@@ -10,6 +10,9 @@ Enemy knights march on the castle. While everyone grabs a sword, one guard carri
 - **GJ's notes on the first cut:** "THIS IS ALMOST PERFECT", but the voice was "what's still holding it back", and a hive clipped into the crate. Version 2 (the code here) answers both:
   - **Voice:** GJ picked sample B (`am_eric` + `am_fenrir`) from four 16 s samples of the opening. `../ballhead-toon/voice.py` speaks it.
   - **Crate:** the shot now lowers the hive into a hollow crate.
+- **GJ's notes on version 2:** "That's when he acts. He rips off the blanket." was "a bit too quick", "check your tones to really sell the emotion", and "close" at the end was said in the wrong sense. Version 3 (the code here) fixes all three:
+  - **"close":** forced with `[close](/klˈOs/)`. `out/pronunciation.txt` now lists every heteronym before a render.
+  - **The beats:** each gets its own pause and speed. See the comments in `story.py`.
 - **How it was checked:**
   - **Shots:** every shot was looked at on a contact sheet of shot middles at 270×480, and the key frames side by side with the reference. The new crate shot was checked in stills from the camera and from the side.
   - **Narration:** Whisper heard every line as written, with two exceptions. It heard "knights" as "nights". And where a sentence runs on into the next line without a pause, one line's 50 ms check padding caught the start of the next word.
@@ -18,12 +21,15 @@ Enemy knights march on the castle. While everyone grabs a sword, one guard carri
 - **Checked from a fresh clone of the branch:** the narration came out sample-identical to the delivered one, with an identical timeline (lines, word times and captions). Three 1080×1920 frames (6.0 s, 18.2 s in the new crate shot, and 25.0 s) were byte-identical to the working copy's.
 
 ## Files
-- `story.py`: the 24 narration lines (scene, caption[, text, options]), the voice (`am_eric:0.5+am_fenrir:0.5` at 1.11; "Now!" at 0.9), the music level, the sound effects by shot and the thumbnail frame (scene, seconds into it).
+- `story.py`: the 28 narration lines (scene, caption[, what is said, dict(speed, gap)]), the voice (`am_eric:0.5+am_fenrir:0.5` at 1.11), the music level, the sound effects by shot and the thumbnail frame (scene, seconds into it).
+  - **The dramatic beats:** their own speeds and pauses. "That's when he acts." is said at 0.95 with 0.5 s after it, there's a beat after each "closer", "Now!" is at 0.9, and the punchline is at 0.95 after a 0.45 s pause.
+  - **The forced pronunciations:** `[close](/klˈOs/)`.
+  - **Scenes with several lines:** `closer`, `acts` and `end` are split into lines so they can pause. Their shots still cut on the same words.
 - `scenes.py`: one scene per line, with 2–5 shots each. `beats(x, *words)` cuts on word positions in the line (each at the start of the caption showing that word), so the cuts follow any voice.
   - **The cast:** the hero in a yellow "B" cap, the captain, the guards, the knights and their general.
   - **Camera helpers:** `inner()` / `imove()` put the camera on the courtyard side of the wall walk.
   - **Crowds and props:** `army()` lays out ranks of knights; `hives_on_wall()`, `torches()` and `hugging_hero()` place the rest.
-- `build.py`: narration (`../ballhead-toon/voice.py`) → reference-style captions → cut times (a whoosh on each) → sound effects placed by shot → mix → picture → mp4 + thumbnail.
+- `build.py`: narration (`../ballhead-toon/voice.py`) → reference-style captions → cut times (a whoosh on each) → sound effects placed by shot → mix → picture → mp4 + thumbnail. It writes the transcript to `out/script.txt` (for `../../shared/narration-check`) and every heteronym's pronunciation to `out/pronunciation.txt`.
   - `--stills`, `--frames t1,t2`, `--only k`, `--audio-only`, `--thumb`.
   - `RES=540x960` renders drafts at half size.
 
@@ -31,7 +37,10 @@ Enemy knights march on the castle. While everyone grabs a sword, one guard carri
 1. Copy the folder.
 2. Write new lines in `story.py`.
 3. Rewrite the scenes for the new story, keeping the helpers.
-4. Run `python build.py --audio-only` first: it prints each line's timing. `out/timeline.json` has every word's time, and the shots cut on word positions.
+4. Run `python build.py --audio-only` first: it prints each line's timing and every heteronym. `out/timeline.json` has every word's time, and the shots cut on word positions.
+   - Read `out/pronunciation.txt`.
+   - Run `../../shared/narration-check` on `out/script.txt`.
+   - Listen to `out/mix.wav` for pace before the hour-long render. Give each dramatic beat a pause and a speed.
 5. Check every shot before the full render. Render the middle frame of each shot at 270×480 into one sheet: a frame per cut, found by stepping each scene's `draw()` and watching its `cut` clock restart, as `cut_times()` in `build.py` does.
 
 ## Gotchas

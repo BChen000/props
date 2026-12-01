@@ -64,7 +64,9 @@ It is a fork of `../ballhead-3d` (the Nov 30 cut-out method), changed to match t
   - `voice.py`: the narrator.
     - **Model:** Kokoro v1.0 at full precision, not the int8 model Story Time uses. The phonemes come from misaki, the G2P Kokoro was trained on, instead of raw espeak.
     - **Voice:** `am_eric:0.5+am_fenrir:0.5` at speed 1.11, ~205 words a minute. A voice can be a name, a blend `a:0.6+b:0.4`, or `timbre|prosody` (one voice's decoder half with another's prosody half).
-    - **Whole sentences:** lines that don't end a sentence are spoken with the lines after them, then cut apart again. The cut uses the model's duration output, which `kokoro()` adds to the ONNX graph as `duration`, so every word has a time. A line can set its own speed: `(scene, caption, text, dict(speed=0.9))`.
+    - **Whole sentences:** lines that don't end a sentence are spoken with the lines after them, then cut apart again. The cut uses the model's duration output, which `kokoro()` adds to the ONNX graph as `duration`, so every word has a time.
+    - **Delivery per line:** `(scene, caption, text, dict(speed=0.95, gap=0.5))` gives a line its own speed and the pause after it. A `gap` also ends the sentence, so a beat can split one sentence in two.
+    - **Pronunciation:** the spoken text can force phonemes with misaki markup, e.g. `[close](/klˈOs/)`. `pronunciation_report(story)` lists every heteronym in the script (close, lead, live, read, wind and about 150 more) with the part of speech and phonemes it got; `castle-bees/build.py` writes it to `out/pronunciation.txt`.
     - **Polish:** at 48 kHz.
       - **Tone:** an 80 Hz high-pass, the vocoder's heavy fundamental turned down 5 dB at the voice's own pitch, -1.5 dB at 300 Hz and +2 dB at 3.5 kHz.
       - **Dynamics:** 2:1 compression (2–3 dB on vowels).
@@ -104,6 +106,17 @@ The sets are built once per process and reused.
   - **Sound effects:** `castle-bees/story.py` places them by shot.
 - **Speak a sentence whole:** a sentence split over several caption lines and spoken line by line restarts its intonation at every line. `voice.py` speaks it whole and cuts it apart.
 - **One-word shouts clip at speed 1.11:** "Now!" came out as "No". Give the line its own speed (0.9).
+- **Heteronyms:** misaki picks between pronunciations by spaCy's part-of-speech tag, and the tag can be wrong. In "with the enemy that close", "close" was tagged as a verb and said like "close the door"; GJ caught it.
+  - Read `out/pronunciation.txt` before every render.
+  - Force the right pronunciation with `[word](/phonemes/)`.
+  - Speech recognition can't catch these: it writes "close" either way.
+- **Sell the beats** (GJ: "That's when he acts. He rips off the blanket." was "a bit too quick"). At ~205 wpm the narration runs on, so each dramatic beat needs its own pause and speed:
+  - **Before a reveal:** a 0.5 s pause.
+  - **Tension builds:** ~0.25 s after each step ("closer… and closer…").
+  - **Character lines:** room around them, at 0.95.
+  - **The punchline:** a 0.45 s pause before it, spoken at 0.95.
+  - **Exclamations:** use "!".
+- **Ellipses don't make pauses:** Kokoro reads "…" as a short break of only ~0.1 s. For a real pause, end the line there and give it a `gap`.
 - **Reaching into a box:** stand the person close behind it and give the hands `('world', point)` targets. The arms reached half a metre from the shoulder with no lean.
   - **Lean direction:** a negative `lean` tips the body forward (`-0.2` puts the head 0.13 m further over the box).
   - **Positive lean tips it back,** and swings what hangs below the hips (sash ends) forward, through the box wall.

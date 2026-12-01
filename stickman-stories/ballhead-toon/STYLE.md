@@ -11,6 +11,11 @@ Measured on GJ's reference recording of the cheese-and-pirates Short (Dec 1 2026
   - It moves through ~12 semitones (10th to 90th percentile).
   - **Our match (`voice.py`, GJ's pick on Dec 1):** Kokoro `am_eric` 50% + `am_fenrir` 50% at speed 1.11, at ~160 Hz, ~11 semitones and ~205 wpm.
   - **What came before:** `am_eric` alone at 1.06 was ~168 Hz, but it moved through only ~9 semitones and sounded flat next to the reference.
+  - **Pacing:** quick, but the dramatic beats stop. GJ called "That's when he acts. He rips off the blanket." at full pace "a bit too quick".
+    - **Before a reveal:** a 0.5 s pause.
+    - **A build:** ~0.25 s between its steps.
+    - **The hero's one line:** slower (0.95), with ~0.3–0.4 s around it.
+    - **The punchline:** a ~0.45 s pause before it, spoken at 0.95.
 - **Music:** a low, bassy bed mostly under 300 Hz, about 18 dB under the voice.
 - **Effects:** whooshes, slaps, cannon booms, screams.
 

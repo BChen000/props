@@ -111,7 +111,11 @@ def main():
     vname, vspeed = getattr(story, 'VOICE', (voice.VOICE, voice.SPEED))
     tl = voice.narrate(story.STORY, OUT, voice=vname, speed=vspeed)
     with open(os.path.join(OUT, 'script.txt'), 'w') as fh:      # what was spoken, for shared/narration-check
-        fh.write('\n'.join(voice.spoken(ln) for ln in story.STORY['lines']) + '\n')
+        fh.write('\n'.join(voice.plain(voice.spoken(ln)) for ln in story.STORY['lines']) + '\n')
+    with open(os.path.join(OUT, 'pronunciation.txt'), 'w') as fh:   # every heteronym as said: check each one
+        for i, w, tag, ph in voice.pronunciation_report(story.STORY):
+            fh.write(f'line {i:2d}  {w:12s} {tag:4s} {ph}\n')
+            print('heteronym', i, w, tag, ph)
     words.captions(tl, os.path.join(OUT, 'narration.wav'))
     json.dump(tl, open(os.path.join(OUT, 'timeline.json'), 'w'), indent=1)
     if a.stills or a.frames or a.thumb:

@@ -7,9 +7,11 @@ hand, and spends a freezing night lying on the crate to keep the bees warm. Next
 the knights' mustaches, then every hive drops at once. Warm, old, packed hives: the bees come out furious, crawl
 through every gap in the armour, and with the enemy that close, not a single one misses.
 
-STORY lines are (scene, caption) or (scene, caption, what the narrator says), in screen order. A line that doesn't end
-a sentence is spoken together with the next (../ballhead-toon/voice.py); build.py then splits the lines into the
-reference's one- or two-word captions.
+STORY lines are (scene, caption), (scene, caption, what the narrator says) or (scene, caption, what he says, dict(speed=,
+gap=)), in screen order. A line that doesn't end a sentence is spoken together with the next (../ballhead-toon/voice.py)
+unless it sets a gap. What he says may force a pronunciation: [close](/klˈOs/) (the tagger read "that close" as the
+verb). Dramatic beats get their own speed and pause (GJ: "That's when he acts. He rips off the blanket." was too quick).
+build.py then splits the lines into the reference's one- or two-word captions.
 """
 
 TITLE = 'Castle Bees'
@@ -23,27 +25,39 @@ STORY = {
         ('march', "Enemy knights are marching straight for his castle,"),
         ('swords', "and while everyone else grabs their swords,"),
         ('stairs', "he's carrying beehives up the castle stairs."),
-        ('captain', "His captain asks, \"Are we fighting them, or making them pancakes?\""),
-        ('weirder', "But it gets weirder."),
+        ('captain', "His captain asks, \"Are we fighting them, or making them pancakes?\"",
+         "His captain asks, \"Are we fighting them, or making them pancakes?\"", dict(gap=0.35)),   # let the joke land
+        ('weirder', "But it gets weirder.", "But it gets weirder.", dict(speed=1.0)),
         ('cellar', "He picks only the oldest hives in the castle."),
         ('cobwebs', "So old, they're covered in cobwebs."),
         ('lineup', "And he lines them up along the whole castle wall."),
         ('crate', "Then he locks the biggest, oldest hive in a crate nobody's allowed to touch."),
-        ('slap', "One hungry guard reaches for the honey, and he slaps his hand so hard the whole castle hears it."),
-        ('blizzard', "That night, a blizzard buries the castle."),
-        ('heater', "So he wraps the crate in his blanket and lies on top of it like a human heater."),
-        ('cold', "\"If those bees get cold, we're all dead.\""),
-        ('charge', "The next morning, the enemy horns blow, and their knights charge."),
-        ('scream', "Everyone screams at him to drop them."),
-        ('closer', "He just watches them get closer, and closer, until they're so close he can see their mustaches."),
-        ('acts', "That's when he acts. He rips off the blanket."),
+        ('slap', "One hungry guard reaches for the honey, and he slaps his hand so hard the whole castle hears it.",
+         "One hungry guard reaches for the honey, and he slaps his hand so hard the whole castle hears it.", dict(gap=0.3)),
+        ('blizzard', "That night, a blizzard buries the castle.", "That night, a blizzard buries the castle.",
+         dict(speed=1.0)),                                     # the mood drops: a beat slower
+        ('heater', "So he wraps the crate in his blanket and lies on top of it like a human heater.",
+         "So he wraps the crate in his blanket and lies on top of it like a human heater.", dict(gap=0.3)),
+        ('cold', "\"If those bees get cold, we're all dead.\"", "\"If those bees get cold, we're all dead.\"",
+         dict(speed=0.95, gap=0.4)),                           # his one line: slower, with room around it
+        ('charge', "The next morning, the enemy horns blow, and their knights charge!"),
+        ('scream', "Everyone screams at him to drop them!"),
+        ('closer', "He just watches them get closer,", "He just watches them get closer...", dict(speed=1.0, gap=0.25)),
+        ('closer', "and closer,", "and closer...", dict(speed=1.0, gap=0.25)),     # the tension: a beat on each 'closer'
+        ('closer', "until they're so close he can see their mustaches.",
+         "until they're so [close](/klˈOs/), he can see their mustaches.", dict(speed=1.0, gap=0.3)),
+        ('acts', "That's when he acts.", "That's when he acts.", dict(speed=0.95, gap=0.5)),   # GJ: was too quick
+        ('acts', "He rips off the blanket!", "He rips off the blanket!", dict(speed=1.05)),
         ('lift', "It takes three guards to lift the biggest hive, and they heave it right above the gate."),
-        ('signal', "He gives the signal, and every guard tips his hive at once."),
-        ('now', "Now!", "Now!", dict(speed=0.9)),           # at 1.11 the shout clips to "No"
-        ('drop', "Every hive drops, and the bees go pouring out over the knights."),
+        ('signal', "He gives the signal, and every guard tips his hive at once.",
+         "He gives the signal, and every guard tips his hive at once.", dict(gap=0.3)),
+        ('now', "Now!", "Now!", dict(speed=0.9, gap=0.35)),   # at 1.11 the shout clips to "No"
+        ('drop', "Every hive drops, and the bees go pouring out over the knights!"),
         ('why', "Old hives hold the biggest swarms, and he kept them warm all night, so they come out furious."),
         ('armor', "Armor stops swords, but bees crawl through every gap."),
-        ('end', "The bees fly every which way, but with the enemy that close, not a single one misses."),
+        ('end', "The bees fly every which way, but with the enemy that close,",
+         "The bees fly every which way, but with the enemy that [close](/klˈOs/)...", dict(gap=0.45)),
+        ('end', "not a single one misses.", "not a single one misses.", dict(speed=0.95)),   # the punchline, slower
     ],
 }
 

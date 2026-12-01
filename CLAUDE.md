@@ -59,6 +59,10 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
       - Copy `castle-bees` (the practice video: bees vs knights, 70 s) and run `python build.py`: about 57 min on 2 cores (1.1–2.1 s a 1080×1920 frame; the narration takes about a minute of that).
       - Check a contact sheet of every shot at 270×480 first. The tall frame is narrow: two-shots need people ~0.9 m apart.
       - GJ's notes on the practice video (Dec 1): "almost perfect", but the voice was holding it back (now `voice.py`) and a hive clipped into the crate (now `crate(hollow=True)`).
+      - **Then:** dramatic beats need their own pause and speed ("That's when he acts" was too quick), and pronunciations must be right ("that close" came out as the verb). Before any render:
+        - read `out/pronunciation.txt`
+        - run `shared/narration-check`
+        - listen through `out/mix.wav` for pace
     - The earlier attempts: `ballhead-3d` + `lemon-king-3d` (Nov 30, flat cut-out people in 3D sets) and `ballhead-kit` + `lemon-king` (2D, fast: 2.5 min for 35 s, fine for quick drafts).
   - `channel-art`: the profile picture and banner (`--name` redraws them).
 - **`shared/`**: tools for any channel. `narration-check` checks a voice-over against its script and lists phrase timings for cutting. `lowpoly-gl` renders flat-shaded low-poly 3D scenes on a CPU in about 1 s a 1080×1920 frame.

@@ -157,9 +157,21 @@ def say_timed(text, v=VOICE, speed=SPEED):
 
 # --------------------------------------------------------------------------- lines and sentences
 def spoken(line):
-    """What is said for a line: the third field if given, curly quotes straightened."""
+    """What is said for a line: the third field if given, curly quotes straightened. It may hold misaki markup:
+    [close](/klˈOs/) forces a pronunciation (see HETERONYMS)."""
     txt = line[2] if len(line) > 2 else line[1]
     return txt.replace('“', '"').replace('”', '"').strip()
+
+
+def plain(text):
+    """Spoken text without misaki markup ([close](/klˈOs/) -> close), for transcripts and checks."""
+    return re.sub(r'\[([^\]]+)\]\([^)]*\)', r'\1', text)
+
+
+def opts(line):
+    """A line's own settings: dict(speed=..., gap=...) as its fourth field. gap (seconds of silence after the
+    line) also ends its sentence group, so a dramatic pause can split one sentence in two."""
+    return line[3] if len(line) > 3 and isinstance(line[3], dict) else {}
 
 
 def ends_sentence(cap):
@@ -172,7 +184,7 @@ def sentences(lines):
     groups, cur = [], []
     for i, ln in enumerate(lines):
         cur.append(i)
-        if ends_sentence(ln[1]) or i == len(lines) - 1:
+        if ends_sentence(ln[1]) or 'gap' in opts(ln) or i == len(lines) - 1:
             groups.append(cur)
             cur = []
     return groups
@@ -253,6 +265,42 @@ def split_points(a, texts, words):
     return cuts
 
 
+# English words spelled alike but said two ways. misaki picks by spaCy's part-of-speech tag, which can be wrong
+# ("with the enemy that close" came out as the verb, klˈOz). Every one in a script is listed in out/pronunciation.txt
+# with the tag and phonemes it got; force the right one with markup: [close](/klˈOs/).
+HETERONYMS = {
+    'close', 'closer', 'closes', 'lead', 'leads', 'live', 'lives', 'read', 'tear', 'tears', 'wind', 'winds', 'wound',
+    'bow', 'bows', 'row', 'rows', 'sow', 'bass', 'dove', 'does', 'minute', 'object', 'objects', 'present', 'presents',
+    'record', 'records', 'content', 'desert', 'deserts', 'refuse', 'use', 'uses', 'used', 'house', 'houses', 'excuse',
+    'project', 'produce', 'permit', 'conduct', 'contract', 'subject', 'upset', 'invalid', 'separate', 'estimate',
+    'graduate', 'alternate', 'moderate', 'associate', 'attribute', 'combat', 'compound', 'conflict', 'console',
+    'convict', 'digest', 'entrance', 'insult', 'perfect', 'polish', 'protest', 'rebel', 'recall', 'reject', 'resume',
+    'sewer', 'axes', 'bases', 'buffet', 'number', 'tower', 'wicked', 'aged', 'blessed', 'learned', 'crooked', 'rugged',
+    'abuse', 'address', 'advocate', 'appropriate', 'august', 'coax', 'collect', 'compact', 'complex', 'conscript',
+    'converse', 'decrease', 'defect', 'deliberate', 'discount', 'elaborate', 'escort', 'exploit', 'export', 'import',
+    'increase', 'insert', 'intimate', 'mobile', 'mouth', 'pasty', 'present', 'primer', 'proceeds', 'putting', 'refund',
+    'relay', 'segment', 'slough', 'suspect', 'survey', 'torment', 'transport', 'unionized', 'wound', 'console',
+}
+
+
+def pronunciation_report(story):
+    """(line index, word, part-of-speech tag, phonemes) for every heteronym in the story, as spoken."""
+    out = []
+    lines = story['lines']
+    for grp in sentences(lines):
+        text = ' '.join(spoken(lines[i]) for i in grp)
+        _, toks = g2p()(text)
+        words = [t for t in toks if re.search(r'[A-Za-z0-9]', t.text)]
+        k = 0
+        for i in grp:
+            n = len([w for w in plain(spoken(lines[i])).split() if re.search(r'[A-Za-z0-9]', w)])
+            for t in words[k:k + n]:
+                if t.text.lower().strip('.,!?;:"\'…') in HETERONYMS:
+                    out.append((i, t.text, t.tag, t.phonemes))
+            k += n
+    return out
+
+
 # --------------------------------------------------------------------------- the narration
 def narrate(story, out_dir, voice=VOICE, speed=SPEED, gaps=None, polish=True, log=print):
     """Speaks the story a sentence at a time (reusing out_dir/lines/ when text, voice, speed and model match), cuts
@@ -266,8 +314,7 @@ def narrate(story, out_dir, voice=VOICE, speed=SPEED, gaps=None, polish=True, lo
     for gi, grp in enumerate(sentences(lines)):
         texts = [spoken(lines[i]) for i in grp]
         text = ' '.join(texts)
-        opts = lines[grp[-1]][3] if len(lines[grp[-1]]) > 3 else {}
-        spd = opts.get('speed', speed)                    # a line's own speed, e.g. a slower shouted 'Now!'
+        spd = opts(lines[grp[-1]]).get('speed', speed)    # a line's own speed, e.g. a slower shouted 'Now!'
         tag = hashlib.sha1(f'{text}|{voice}|{spd}|{MODEL}|misaki|timed'.encode()).hexdigest()[:8]
         cache = os.path.join(out_dir, 'lines', f's{gi:02d}_{tag}.wav')
         if os.path.exists(cache) and os.path.exists(cache[:-4] + '.json'):
@@ -290,6 +337,7 @@ def narrate(story, out_dir, voice=VOICE, speed=SPEED, gaps=None, polish=True, lo
             log(f'{i:2d} {s1 - s0:5.2f}s  {lines[i][1]}')
         d = len(a) / SR
         gap = gap_after(lines[grp[-1]][1], grp[-1] == len(lines) - 1, g)
+        gap = opts(lines[grp[-1]]).get('gap', gap)        # a line's own pause after it
         parts += [a, np.zeros(int(gap * SR), np.float32)]
         t += d + gap
     full = np.concatenate(parts).astype(np.float32)
