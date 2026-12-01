@@ -1,0 +1,161 @@
+{
+  "title": "6 Planes Vanished in the Bermuda Triangle…",
+  "length_s": 58.892,
+  "frames": 1766,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30,
+  "lines": 28,
+  "scenes": [
+    {
+      "scene": "hook",
+      "start": 0.0,
+      "end": 3.09,
+      "lines": [
+        0,
+        1
+      ]
+    },
+    {
+      "scene": "map",
+      "start": 3.09,
+      "end": 8.07,
+      "lines": [
+        2,
+        3
+      ]
+    },
+    {
+      "scene": "f19",
+      "start": 8.07,
+      "end": 14.75,
+      "lines": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "scene": "compass",
+      "start": 14.75,
+      "end": 18.16,
+      "lines": [
+        7,
+        8
+      ]
+    },
+    {
+      "scene": "storm",
+      "start": 18.16,
+      "end": 19.9,
+      "lines": [
+        9
+      ]
+    },
+    {
+      "scene": "rescue",
+      "start": 19.9,
+      "end": 23.68,
+      "lines": [
+        10,
+        11
+      ]
+    },
+    {
+      "scene": "count",
+      "start": 23.68,
+      "end": 26.79,
+      "lines": [
+        12,
+        13
+      ]
+    },
+    {
+      "scene": "theories",
+      "start": 26.79,
+      "end": 31.23,
+      "lines": [
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "scene": "truth",
+      "start": 31.23,
+      "end": 37.65,
+      "lines": [
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "scene": "lost",
+      "start": 37.65,
+      "end": 40.99,
+      "lines": [
+        20,
+        21
+      ]
+    },
+    {
+      "scene": "fire",
+      "start": 40.99,
+      "end": 46.84,
+      "lines": [
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "scene": "cg",
+      "start": 46.84,
+      "end": 50.49,
+      "lines": [
+        25
+      ]
+    },
+    {
+      "scene": "end",
+      "start": 50.49,
+      "end": 58.89,
+      "lines": [
+        26,
+        27
+      ]
+    }
+  ],
+  "tail_extra_s": 3.4,
+  "music": {
+    "preset": "cs-minor",
+    "key": "C-sharp minor",
+    "music_db": -4.0
+  },
+  "narrator": {
+    "voice": "am_michael",
+    "speed": 1.0
+  },
+  "captions": "one per spoken line (../storytime-kit)",
+  "thumbnail": {
+    "pick": "b",
+    "text": false
+  },
+  "render": {
+    "seconds": 1484,
+    "parts": 2,
+    "mb": 114,
+    "lufs": -14.8,
+    "crf": 21
+  },
+  "sources": [
+    {
+      "title": "Flight 19 (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Flight_19"
+    }
+  ],
+  "checked": "2026-11-28"
+}

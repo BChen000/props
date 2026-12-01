@@ -34,11 +34,11 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
     | `cloth-faces` | 1 Face vs 1,000,000 Faces Blanket | `HERO=duck ./make_video.sh` (`--bpy`) | ~2.5 h |
     | `glass-shatter` | 1 KG vs 1,000 KG ball smashing glass | `./make_video.sh` (`--bpy`) | ~2 h |
     | `marble-song-battle` | Naughty or Nice? marble song battle; Fire or Ice?: `EPISODE=fire-or-ice` | `./make_video.sh` (Blender 4.0) | ~1 h 50 min |
-    | `marble-stairs-song` | 3D rainbow staircase (Twinkle, Jingle Bells, Mary Had a Little Lamb, Old MacDonald, Frère Jacques, Joy to the World, Silent Night; the long-form's arrangements: Deck the Halls, We Wish You a Merry Christmas and three `-longform` keys); 16:9 with `MARBLE_CAM=wide` | `python3 make_video.py twinkle` | ~8.5 min first, ~5.5 min per song |
+    | `marble-stairs-song` | 3D rainbow staircase (Twinkle, Jingle Bells, Mary Had a Little Lamb, Old MacDonald, Frère Jacques, Joy to the World, Silent Night, This Old Man in eighth-note beats; the long-form's arrangements: Deck the Halls, We Wish You a Merry Christmas and three `-longform` keys); 16:9 with `MARBLE_CAM=wide` | `python3 make_video.py twinkle` | ~8.5 min first, ~5.5 min per song |
     | `marble-spiral-round` | 3D spiral round (Row Row Row Your Boat) | `python3 make_video.py row-row-row` | ~7 min first, ~3.5 min after |
-    | `marble-twin-stairs` | 3D twin staircases (Ode to Joy; Canon in D as a real canon, back stairs one phrase behind; London Bridge, Für Elise, Happy Birthday, Good King Wenceslas, Frère Jacques); studio colour per song (`hue`); 16:9 with `MARBLE_CAM=wide` | `python3 make_video.py ode-to-joy` | ~6.5 min first, ~4 min after |
-    | `marble-funnel-drain` | Last Marble Left WINS (480 chrome marbles drain into a hole; glossy 3D, zooms, loop); episode 2: `EPISODE=ep2`, all marbles in team colours: `EPISODE=ep2-teams`; episode 3 (purple/orange/pink/cyan teams): `EPISODE=ep3`; episode 4, eight teams of 60: `EPISODE=ep4` (`MORE_OUT_AT`); new races: `pick_race.py` | `python3 make_video.py` | ~19 min |
-    | `marble-run-picture` | Wooden marble run that ends in a picture (130 marbles wind down carved blocks and push into a gold, white and red heart on a felt mat); new colours: `EPISODE`; a gift box coloured by region (red box, gold ribbon and bow): `EPISODE=present` | `python3 make_video.py` | ~22 min first, ~16 min after |
+    | `marble-twin-stairs` | 3D twin staircases (Ode to Joy; Canon in D as a real canon, back stairs one phrase behind; London Bridge, Für Elise, Happy Birthday, Good King Wenceslas, Frère Jacques; Jingle Bells with a harmony line); studio colour per song (`hue`); 16:9 with `MARBLE_CAM=wide` | `python3 make_video.py ode-to-joy` | ~6.5 min first, ~4 min after |
+    | `marble-funnel-drain` | Last Marble Left WINS (480 chrome marbles drain into a hole; glossy 3D, zooms, loop); episode 2: `EPISODE=ep2`, all marbles in team colours: `EPISODE=ep2-teams`; episode 3 (purple/orange/pink/cyan teams): `EPISODE=ep3`; episode 4, eight teams of 60: `EPISODE=ep4` (`MORE_OUT_AT`); episode 5, Red vs Green, two teams of 240: `EPISODE=ep5`; new races: `pick_race.py` | `python3 make_video.py` | ~19 min |
+    | `marble-run-picture` | Wooden marble run that ends in a picture (130 marbles wind down carved blocks and push into a gold, white and red heart on a felt mat); new colours: `EPISODE`; a gift box coloured by region (red box, gold ribbon and bow): `EPISODE=present`; a Christmas tree on red felt (ornaments, trunk, and a gold star made by the last marbles): `EPISODE=tree` | `python3 make_video.py` | ~22 min first, ~16 min after |
     | `marble-hide-seek` | Marble Hide and Seek (a googly-eyed seeker finds five of six hiders; the one at the tower wins); who hides where: `HIDE_AT` in an `EPISODE` | `python3 make_video.py` | ~8 min first, ~3 min after |
     | `marble-spin-dish` | Last One Spinning Wins (8 marbles in a wooden dish, pegs light up, the hole glows, slow-mo close-up of the last drop); new races: `sim.py --search`, then `SEED` | `python3 make_video.py` | ~4.5 min first, ~1.5 min after |
     | `marble-balance` | 30 Glass vs 10 Steel balance (glass shelf vs steel zigzag, the lead changes 7 times, the 10th steel ball tips it); new matchups: `EPISODE` + `schedule.py` | `python3 make_video.py` | ~30 min first, ~3.5 min after |
@@ -46,6 +46,7 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
     | `marble-hourglass` | Which Color Falls Last? (144 marbles in six colours pour through a wooden hourglass, counters tick down, colours go OUT, the last colour up top wins); new races: `sim.py --search`, then `SEED` | `python3 make_video.py` | ~36 min, measured while a Blender render shared the cores; half-size stills in under a minute |
     | `longform-compilation` | full-screen 16:9 long-form "Guess the Marble Song": 14 songs re-rendered at 16:9 + 7 reframed Shorts as 20 game rounds and a bonus | `python3 build.py --render-wide` | ~1.5 h of 16:9 renders, then ~25 min |
     | `marble-olympics` | Marble Olympics: 500-sub long-form special, 1920×1080 (5 events from the templates above, standings, champion) | `python3 make_special.py` | ~25 min from a fresh clone (16 of them for the 500-marble final), ~4 min after |
+    | `marble-table-games` | Felt-table games with real physics: Closest to the Center Wins (curling: 8 marbles take turns at a painted target, knock-aways, a measuring ring), Last Marble on the Table Wins (`EPISODE=pool`: a cue marble pots until one colour is left) and First Marble in the Hole Wins (`EPISODE=golf`: one putt each past a wooden wall); new games: `sim.py --search`, then `SEED` | `python3 make_video.py` | ~3–6 min |
   - Livestreams (16:9, streamed from GJ's Mac): `marble-spiral-loop` (a 24 s music-box loop and a bell mix), `marble-live-streams` (three streams built from finished Shorts, plus `streams.sh`, which runs all three at once and stops them at 11 h) and `marble-stairs-loops` (endless staircase loops whose marbles play public-domain medleys, plus a table-driven `streams.sh`).
     - Most live views come from the Shorts feed, which shows only the middle 9:16 strip of the stream: keep that strip a clean, full scene and put panels outside it.
   - 3D models for new sets: `shared/3d-models` has a wooden marble-run kit as .glb files. Its rails, curves, spirals, a loop, a funnel and carved blocks snap together with `assemble()` and `blocks()`. It also has marbles in the team colours and game pieces (pegs, bins, a bell, a seesaw, a finish arch, the rainbow stairs). `blender_import.py` loads them into Blender, and `models3d.adapters.write_meshtrace` hands them to `marble-raytrace-kit`'s path tracer.
@@ -55,6 +56,7 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
   - Complete video templates: `the-locksmith` and `the-hero`. Copy one for a new episode and run `python build.py`: 5–6 min from scratch on a 2-core cloud session (about 2.5 min to speak the lines, then 2–3 min of picture).
   - **3D episodes** (low-poly, flat-shaded): `dead-internet-theory` is the complete template (a faceless hooded man in a fedora, an evidence-board room, a phone farm, a 3D chart, a night city). The character is `hooded-man`; the renderer is `shared/lowpoly-gl`, about 1 s a frame at 1080×1920 on 2 cores, where Blender 5.3's EEVEE and Cycles took 41–44 s on a simpler test scene. A 67 s episode renders in about 31 min. Same narrator, music engine and captions as the 2D episodes.
     - Two more complete templates: `area-51` (a desert airbase at dusk and night, a saucer hangar, a gate with a crowd; it ends with a beam-up) and `birds-arent-real` (a daytime street with crowds holding placards, pigeons, a car and a billboard; it ends with a robot pigeon on his hat). Their set pieces are in `lowpoly-sets`.
+    - Ten conspiracy templates on one shared engine, `conspiracy-kit` (the room, ready-made room shots, the render/caption/encode engine, synthesized effects, ten organ keys, ship, plane, tree, terrain and sky builders): `hat-man`, `dyatlov-pass`, `hollow-moon`, `tunguska`, `bermuda-triangle`, `titanic-switch`, `philadelphia-experiment`, `mkultra`, `dancing-plague` and `phantom-time`. Each rendered in 20–27 min on 2 cores as two parallel halves (`render --part 0/2` and `1/2`). Copy the closest one for a new episode; `conspiracy-kit/README.md` has the steps. Each episode's README has its YouTube title, description and no-text thumbnail.
     - More set pieces: `shared/3d-models` has a detective's office (desk, banker's lamp, typewriter, evidence board, blinds, door, crime-scene tape, chalk outline…), a street, a home and nature. `models3d.adapters.lowpoly_parts(model, smooth=False)` puts them in `lowpoly-gl` with flat-shaded faces (finer than the episodes' low-poly sets).
   - **3D rooms + cartoon characters** (merged from matthewL687/shorts-studio-kenji): pre-rendered Blender rooms with flat, outlined "big head" characters on top, 1–3 word captions timed to each word, and a piano bed. The pipeline is `shorts-studio`, and the rooms are in `escape-room-set` and `wax-museum-set`.
     - Complete templates: `the-last-hour` and `the-wax-museum`. Copy one and run `python build.py`: under 3 min from scratch on 2 cores, because the rooms are reused. A new room takes about 1.5 min to render (`./setup.sh kids-songs --bpy`).
@@ -63,8 +65,12 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
   - **Stickman stories**, in the look of the reference Shorts "312 out of 312", "Dead on Paper" and "Ember": big round heads on stick legs in warm lamp-lit rooms, with Story Time's narrator and organ music.
     - Start from `stick-kit` and copy an episode: `couldnt-read` for the title-bar layout (the hook stays in a black bar on top, whole-sentence captions low), or `number-301` / `pico` for the hook-card layout (short phrase captions, a new shot every few lines).
     - `python build.py` takes 5.5–7 min from scratch on a 2-core cloud session (about 2 min of that speaks the lines); `LAYOUT` in story.py switches the layout.
-  - **Ball-head format**, copied from two reference Shorts GJ sent ("an aesthetic to copy; different ideas, same format"): 3D-looking white ball heads, one-or-two-word captions, quick second-person narration, no title card.
-    - Start from `ballhead-kit` and copy `lemon-king` (the demo): `python build.py` takes about 2.5 min from scratch for 35 s (about 11 frames a second once blurred backgrounds are cached).
+  - **Ball-head format** ("an aesthetic to copy; different ideas, same format"): white ball heads, one-to-three-word captions, quick second-person narration, no title card.
+    - **Use `ballhead-3d`, the references' method** GJ asked to perfect (Nov 28–30, 2026): flat-drawn people (ink faces and outlines, painted upper-left shading, no shadows) standing in lit 3D sets as camera-facing cut-outs, with depth of field and a new camera set-up every 1–1.5 s. It was matched frame by frame to 8 reference recordings; `ballhead-3d/STYLE.md` has the rules.
+      - Props a person holds or wears go into their cut-out with `stage.attach(items, anchors)`.
+      - Copy `lemon-king-3d` and run `python build.py`: about 25 min on 2 cores for 35 s (about 1.4 s a 1080×1920 frame).
+      - Check stills at `RES=540x960` first.
+    - `ballhead-kit` and `lemon-king` are the older 2D approximation (fast: 2.5 min for 35 s), kept for quick drafts.
   - `channel-art`: the profile picture and banner (`--name` redraws them).
 - **`shared/cartoon-shorts`: motivational Shorts and five cartoon looks** (for a new channel GJ is testing, and for any channel).
   - It renders narrated, captioned 1080×1920 Shorts at 30 fps in skia-python, with no Blender: `python make_short.py <episode>`.
@@ -99,7 +105,7 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `wildlore-narrator`: The Wildlore documentary voice: an older British male narrator, unhurried and warm, made offline with Kokoro v1.0 (ONNX).
 - `wildlore-title`: The Wildlore Shorts thumbnail title, drawn over any 1080×1920 still.
 
-### ball-sims/ (54)
+### ball-sims/ (55)
 - `ability-battle-template`: POWER BALLS game template
 - `ability-fighters`: POWER BALLS fighters and ability visuals
 - `ability-sfx`: POWER BALLS sound set (synthesized)
@@ -138,6 +144,7 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `marble-spiral-round`: One command for a spiral marble music Short: marbles roll down a rainbow helix around a pole, and each colored segment plays its own note as a marble rolls onto it.
 - `marble-stairs-loops`: Two endless 16:9 marble-music loops for 24/7 YouTube livestreams, built from the staircase Shorts.
 - `marble-stairs-song`: One command for a rainbow-staircase marble music Short, in the "Satisfying 3D Sims" format.
+- `marble-table-games`: One engine for "pick your colour" marble games on a flat felt table, with three complete games: curling (eight marbles take turns rolling at a painted target and knock each other around …
 - `marble-twin-stairs`: One command for a twin-staircase marble music Short: two rainbow staircases of 16 tiles side by side.
 - `neon-fx`: The particle and camera effects of the navy-and-neon look, drawn with skia-python
 - `neon-hud`: The on-screen overlay of the navy-and-neon look, drawn with skia-python
@@ -155,13 +162,22 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `xylophone-ramp`: The 3D set from the marble xylophone Shorts: a 22-bar aluminum glockenspiel ramp on red felt and wooden rails, a black stand, a coiled seagrass basket that catches the marbles, a gray …
 - `xylophone-song-template`: One command for a whole marble-xylophone Short.
 
-### kids-songs/ (15)
+### kids-songs/ (26)
 - `area-51`: The complete code behind "Area 51 Was Real… The Aliens Weren't" (Story Time with Kenji, Nov 2026; 65.99 s, 1,979 frames, 1080×1920, 30 fps).
+- `bermuda-triangle`: The complete code behind "6 Planes Vanished in the Bermuda Triangle…" (Story Time with Kenji, Nov 2026; 58.89 s, 1,766 frames, 1080×1920, 30 fps).
 - `birds-arent-real`: The complete code behind "Birds Aren't Real… Supposedly" (Story Time with Kenji, Nov 2026; 55.5 s, 1,665 frames, 1080×1920, 30 fps).
+- `conspiracy-kit`: The shared engine of the 3D Story Time with Kenji conspiracy Shorts: the evidence-board room, ready-made room shots, the render, caption and encode engine, synthesized sound effects and …
+- `dancing-plague`: The complete code behind "In 1518, 400 People Couldn't Stop Dancing…" (Story Time with Kenji, Nov 2026; 56.06 s, 1,681 frames, 1080×1920, 30 fps).
 - `dead-internet-theory`: The complete code behind "The Internet Died in 2016… and Nobody Noticed" (Story Time with Kenji, Nov 2026; 67.38 s, 2,021 frames, 1080×1920, 30 fps).
+- `dyatlov-pass`: The complete code behind "9 Hikers Cut Their Way Out of Their Tent…" (Story Time with Kenji, Nov 2026; 64.72 s, 1,941 frames, 1080×1920, 30 fps).
 - `escape-room-set`: The 14 Blender rooms of The Last Hour, pre-rendered at 1080×1920 for ../shorts-studio.
+- `hat-man`: The complete code behind "Strangers Keep Seeing the Same Man…" (Story Time with Kenji, Nov 2026; 54.42 s, 1,632 frames, 1080×1920, 30 fps).
+- `hollow-moon`: The complete code behind "The Moon Rang Like a Bell for an Hour…" (Story Time with Kenji, Nov 2026; 54.10 s, 1,623 frames, 1080×1920, 30 fps).
 - `hooded-man`: The low-poly hooded man from The Dead Internet Theory: a faceless faceted mannequin head, a grey fedora with a dark band, a black hoodie with the hood down around his neck and two …
 - `lowpoly-sets`: Reusable low-poly set pieces for the 3D Story Time with Kenji episodes, built with numpy and ../../shared/lowpoly-gl/meshkit.py and rendered with ../../shared/lowpoly-gl.
+- `mkultra`: The complete code behind "The CIA Secretly Drugged Americans… This One's Real" (Story Time with Kenji, Nov 2026; 57.33 s, 1,720 frames, 1080×1920, 30 fps).
+- `phantom-time`: The complete code behind "It's Not 2026… It's 1729" (Story Time with Kenji, Nov 2026; 57.00 s, 1,710 frames, 1080×1920, 30 fps).
+- `philadelphia-experiment`: The complete code behind "The Navy Made a Warship Vanish… Supposedly" (Story Time with Kenji, Nov 2026; 60.37 s, 1,811 frames, 1080×1920, 30 fps).
 - `shorts-studio`: The pipeline behind the 3D-rooms Story Time with Kenji Shorts: Blender rooms rendered once, outlined cartoon characters on top, a Kokoro narrator with word-timed captions and a piano bed.
 - `storytime-kit`: The flat 2D look of the Story Time with Kenji Shorts, drawn with skia-python at 1080×1920 and 30 fps.
 - `storytime-music`: The Story Time with Kenji soundtrack, synthesized with numpy and scipy from no samples.
@@ -170,6 +186,8 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `the-last-hour`: The complete code behind The Last Hour (Story Time with Kenji, 3D rooms; 89.13 s, 2,674 frames, 1080×1920, 30 fps), built with ../shorts-studio in the rooms of ../escape-room-set.
 - `the-locksmith`: The complete code behind The Locksmith (Story Time with Kenji, Nov 2026; 77.73 s, 2332 frames, 1080×1920, 30 fps).
 - `the-wax-museum`: The complete code behind The Wax Museum (Story Time with Kenji, 3D rooms; 86.97 s, 2,609 frames, 1080×1920, 30 fps), built with ../shorts-studio in the rooms of ../wax-museum-set.
+- `titanic-switch`: The complete code behind "The Titanic Never Sank… Supposedly" (Story Time with Kenji, Nov 2026; 54.53 s, 1,636 frames, 1080×1920, 30 fps).
+- `tunguska`: The complete code behind "Something Exploded Over Siberia… and Left No Crater" (Story Time with Kenji, Nov 2026; 65.57 s, 1,967 frames, 1080×1920, 30 fps).
 - `wax-museum-set`: The 9 Blender rooms of The Wax Museum, pre-rendered at 1080×1920 for ../shorts-studio.
 
 ### shared/ (5)
@@ -179,10 +197,12 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `narration-check`: Checks a narration track against its script with offline speech recognition, and finds where every phrase falls so you can cut picture to the words.
 - `stickman-style`: A bare black stick figure in a detailed, painted-looking island world, told as a "what if" survival Short: "What if you were stranded on a tiny island?", in five scenes and 14.47 s.
 
-### stickman-stories/ (7)
+### stickman-stories/ (9)
+- `ballhead-3d`: The ball-head Shorts the references' way: flat-drawn ball-head people (ink faces and outlines, painted shading) standing in lit 3D sets as cut-outs, with depth of field, a moving camera and …
 - `ballhead-kit`: The 3D-looking ball-head people, props, sets, word captions, music and renderer of the ball-head Shorts, drawn with skia-python at 1080×1920 and 30 fps, with no Blender and no GPU.
 - `channel-art`: The Sticks & Stories profile picture (800×800) and banner (2560×1440), drawn with skia-python in the channel's look (../stick-kit): stick-legged people with big round heads under warm lamp …
 - `couldnt-read`: The complete code behind Couldn't Read (Sticks & Stories, Nov 2026; 85.32 s, 2559 frames, 1080×1920, 30 fps), told in the title-bar layout of the "312" reference Short.
+- `lemon-king-3d`: The complete code behind The Lemon King in the 3D ball-head look (Nov 2026; 34.96 s, 1046 frames, 1080×1920, 30 fps), made with ../ballhead-3d: flat-drawn people standing in 3D sets as …
 - `lemon-king`: The complete code behind The Lemon King (ball-head format demo, Nov 2026; 34.96 s, 1046 frames, 1080×1920, 30 fps), told in the second person like the reference Shorts.
 - `number-301`: The complete code behind Number 301 (Sticks & Stories, Nov 2026; 81.64 s, 2449 frames, 1080×1920, 30 fps), told in the hook-card layout of the "Dead on Paper" and "Ember" reference Shorts.
 - `pico`: The complete code behind Pico (Sticks & Stories, Nov 2026; 84.75 s, 2542 frames, 1080×1920, 30 fps), in the hook-card layout.

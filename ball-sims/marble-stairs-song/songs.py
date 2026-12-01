@@ -172,7 +172,28 @@ def _merry():
     return v + v, c + c
 
 
+def _old_man():
+    """This Old Man, one beat per eighth note (the knick-knack paddywhack bars move in eighths). Quarter notes are a
+    strike plus a hold, half notes a strike plus three holds. The last bar of the coda climbs to a high C."""
+    q = lambda n: [n, -n]
+    h = lambda n: [n, -n, -n, -n]
+    C, D, E, F, G, A = C5, D5, E5, F5, G5, A5
+    man = q(G) + q(E) + h(G)                                   # this old man / he played one
+    knick = q(A) + q(G) + q(F) + q(E)                          # he played knick-knack
+    thumb = q(D) + q(E) + h(F)                                 # on my thumb
+    paddy = [E, F] + q(G) + q(C) + [C, C]                      # with a knick-knack paddy-
+    bone = q(C) + [C, D, E, F] + q(G)                          # -whack, give a dog a bone
+    home1 = q(G) + q(D) + q(D) + q(F)                          # this old man came
+    home2 = q(E) + q(D) + h(C)                                 # rolling home
+    coda = [G, -G, E, -E, G, -G, C6, -C6]
+    mel = man + man + knick + thumb + paddy + bone + home1 + home2 + coda
+    ch = (["C"] * 16 + ["F"] * 8 + ["G7"] * 8 + ["C"] * 16 + ["G7"] * 8
+          + ["C", "C", "G7", "G7", "C", "C", "C", "C"] + ["C"] * 8)
+    return mel, ch
+
+
 _tw_mel, _tw_ch = _twinkle()
+_om2_mel, _om2_ch = _old_man()
 _sn_mel, _sn_ch = _silent()
 _jb_mel, _jb_ch = _jingle()
 _ml_mel, _ml_ch = _mary()
@@ -253,6 +274,18 @@ SONGS = {
         offsets=[[0], [0, 3], [0, 2, 4], [0, 1, 3, 4, 6], [0, 1, 2, 3, 4, 5, 6, 7]],
         melody=_jw_mel,
         chords=_jw_ch,
+    ),
+    "this-old-man": dict(
+        name="This Old Man",
+        file="Marble_Staircase_This_Old_Man",
+        bpm=168.0,
+        hue=150.0,
+        sat=1.2,
+        marble_shift=8,
+        rounds=[1, 2, 3, 5, 8],
+        offsets=[[0], [0, 5], [0, 4, 8], [0, 3, 6, 9, 12], [0, 1, 2, 3, 4, 5, 6, 7]],
+        melody=_om2_mel,
+        chords=_om2_ch,
     ),
     "silent-night": dict(
         name="Silent Night",

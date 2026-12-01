@@ -18,8 +18,9 @@
 #   ./setup.sh cartoon-shorts           the cartoon Shorts engine (shared/cartoon-shorts, shared/stickman-style): the
 #                                       kids-songs set above, sherpa-onnx, Poppins + Caveat Brush + Bangers fonts,
 #                                       the Whisper checker model (~375 MB) for check_lines.py
-#   ./setup.sh stickman-stories         Sticks & Stories: everything kids-songs needs (both of its looks build on the
-#                                       Story Time pipeline), plus the Whisper speech checker (~375 MB)
+#   ./setup.sh stickman-stories         Sticks & Stories: everything kids-songs needs (all three looks build on the
+#                                       Story Time pipeline), plus the Whisper speech checker (~375 MB) and the
+#                                       Montserrat caption font of the 3D ball-head look
 #   ./setup.sh 3d-models                shared/3d-models: numpy, scipy, matplotlib, mapbox-earcut, Pillow, and
 #                                       moderngl + OpenCV for its contact sheets (shared/lowpoly-gl); --bpy adds
 #                                       bpy 5.3 for blender_import.py, test_blender.py and blender_demo.py
@@ -141,6 +142,7 @@ kids_songs() {
   run kids-songs/dead-internet-theory/get_fonts.py
   run kids-songs/area-51/get_fonts.py
   run kids-songs/birds-arent-real/get_fonts.py
+  run kids-songs/conspiracy-kit/get_fonts.py          # the ten conspiracy episodes (hat-man ... phantom-time)
   echo "-- narrator model (Kokoro v1.0 int8)"
   if [ -n "${KOKORO_DIR:-}" ] && [ -f "$KOKORO_DIR/kokoro-v1.0.int8.onnx" ]; then echo "  ok       $KOKORO_DIR"
   elif [ -f kids-songs/storytime-narrator/models/kokoro-v1.0.int8.onnx ]; then echo "  ok       kids-songs/storytime-narrator/models"
@@ -194,6 +196,8 @@ stickman_extra() {
   elif [ -f shared/narration-check/models/whisper-small.en/small.en-encoder.int8.onnx ]; then echo "  ok       shared/narration-check/models"
   elif [ "$NO_MODELS" = 1 ]; then echo "  skipped (--no-models)"
   else run shared/narration-check/get_models.py; fi
+  echo "-- fonts (Montserrat, the 3D ball-head captions: stickman-stories/ballhead-3d)"
+  run stickman-stories/ballhead-3d/get_fonts.py
 }
 
 models_3d() {
@@ -211,7 +215,7 @@ case "$CH" in
   stickman-stories) kids_songs; stickman_extra ;;
   cartoon-shorts) cartoon_shorts ;;
   3d-models) models_3d ;;
-  all) animal_docs; ball_sims; cartoon_shorts; models_3d ;;   # cartoon_shorts runs kids_songs and covers stickman_extra
+  all) animal_docs; ball_sims; cartoon_shorts; stickman_extra; models_3d ;;   # cartoon_shorts runs kids_songs
   -h|--help|"") usage; exit 0 ;;
   *) echo "unknown channel '$CH'"; usage; exit 2 ;;
 esac
