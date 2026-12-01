@@ -13,6 +13,11 @@ The complete code behind "The Navy Made a Warship Vanish… Supposedly" (Story T
 - **Verified from this folder:** the delivered video was built here, end to end: `build_all.py` (92 mesh parts, 38,019 triangles, 15 textures), `make_video.py narrate`, `make_audio.py`, `make_video.py render` (all 9 scenes), `final`, `preview` and `thumb.py`.
 - **From a fresh clone of the branch:** after `./setup.sh kids-songs` (which fetched the fonts and the Kokoro model; bpy was already installed): `build_all.py` gave identical meshes and textures; `make_audio.py`, with the delivered narration copied in, gave a byte-identical mix; `render norfolk` gave a scene file byte-identical to the delivered `s03.mp4`.
 
+## YouTube copy
+- **Title:** The Navy Made a Warship Vanish… Supposedly
+- **Description:** The legend says that in 1943 the Navy made the USS Eldridge invisible, teleported it, and left sailors stuck in the steel. Here's where the story really came from. #philadelphiaexperiment #navy #ww2 #conspiracytheory #shorts
+- **Thumbnail:** `build/thumb_a.png` from `thumb.py`: him stuck half-way out of the evidence board. No text.
+
 ## Files
 - `story.py`: the 30 caption lines, as (scene, caption[, spoken text]).
 - `layout.py`: where everything sits: the room, the dock at Philadelphia (`DOCK`) and at Norfolk (`NORF`), the deck (`DECK`) and the open sea (`OPEN`). It also holds the board items, pins and strings, the lamp and the desk.

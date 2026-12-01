@@ -13,6 +13,11 @@ The complete code behind "Strangers Keep Seeing the Same Man…" (Story Time wit
 - **Verified from this folder:** the delivered video was built here, end to end: `build_all.py` (83 mesh parts, 8,883 triangles, 18 textures), `make_video.py narrate`, `make_audio.py`, `make_video.py render` (all 11 scenes), `final`, `preview` and `thumb.py`.
 - **From a fresh clone of the branch:** after `./setup.sh kids-songs` (which fetched the fonts and the Kokoro model; bpy was already installed): `build_all.py` gave identical meshes and textures; `make_audio.py`, with the delivered narration copied in, gave a byte-identical mix; `render names` gave a scene file byte-identical to the delivered `s07.mp4`.
 
+## YouTube copy
+- **Title:** Strangers Keep Seeing the Same Man…
+- **Description:** Why do people all over the world wake up frozen and see the same faceless man in a hat? Have you ever seen him? #hatman #sleepparalysis #creepy #conspiracytheory #shorts
+- **Thumbnail:** `build/thumb_b.png` from `thumb.py`: the Hat Man standing in the corner of the dark bedroom, seen from the bed. No text.
+
 ## Files
 - `story.py`: the 31 caption lines, as (scene, caption[, spoken text]).
 - `layout.py`: where everything sits: the room at the origin and the bedroom 3 km away (`BEDROOM`), with the window above the headboard (`WINDOW`). It also holds the board items, pins and strings, the lamp and the desk.

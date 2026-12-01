@@ -13,6 +13,11 @@ The complete code behind "The Moon Rang Like a Bell for an Hour…" (Story Time 
 - **Verified from this folder:** the delivered video was built here, end to end: `build_all.py` (89 mesh parts, 45,576 triangles, 16 textures), `make_video.py narrate`, `make_audio.py`, `make_video.py render` (all 9 scenes), `final`, `preview` and `thumb.py`.
 - **From a fresh clone of the branch:** after `./setup.sh kids-songs` (which fetched the fonts and the Kokoro model; bpy was already installed): `build_all.py` gave identical meshes and textures; `make_audio.py`, with the delivered narration copied in, gave a byte-identical mix; `render core` gave a scene file byte-identical to the delivered `s07.mp4`.
 
+## YouTube copy
+- **Title:** The Moon Rang Like a Bell for an Hour…
+- **Description:** In 1969 NASA crashed a lander into the Moon on purpose, and the Moon kept shaking for almost an hour. Is it hollow? Here's what scientists found. #moon #nasa #apollo #conspiracytheory #shorts
+- **Thumbnail:** `build/thumb_a.png` from `thumb.py`: the Moon cut open, hollow and glowing inside. No text.
+
 ## Files
 - `story.py`: the 28 caption lines, as (scene, caption[, spoken text]).
 - `layout.py`: where everything sits: the room, the lunar surface 3 km away (`MOON`, the impact point and the seismometer) and space 3 km the other way (`SPACE`). It also holds the board items, pins and strings, the lamp and the desk.

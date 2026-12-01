@@ -13,6 +13,11 @@ The complete code behind "6 Planes Vanished in the Bermuda Triangle…" (Story T
 - **Verified from this folder:** the delivered video was built here, end to end: `build_all.py` (89 mesh parts, 42,733 triangles, 17 textures), `make_video.py narrate`, `make_audio.py`, `make_video.py render` (all 13 scenes), `final`, `preview` and `thumb.py`.
 - **From a fresh clone of the branch:** after `./setup.sh kids-songs` (which fetched the fonts and the Kokoro model; bpy was already installed): `build_all.py` gave identical meshes and textures; `make_audio.py`, with the delivered narration copied in, gave a byte-identical mix; `render compass` gave a scene file byte-identical to the delivered `s03.mp4`.
 
+## YouTube copy
+- **Title:** 6 Planes Vanished in the Bermuda Triangle…
+- **Description:** December 5, 1945: five Navy bombers vanished off Florida. Then the plane sent to find them vanished too. Here's what really happened. #bermudatriangle #flight19 #mystery #ocean #shorts
+- **Thumbnail:** `build/thumb_b.png` from `thumb.py`: the brass compass on his desk, needle spinning. No text.
+
 ## Files
 - `story.py`: the 28 caption lines, as (scene, caption[, spoken text]).
 - `layout.py`: where everything sits: the room (with a compass on the desk, `COMPASS_LOCAL`) and the open sea 3 km away (`SEA`). It also holds the board items, pins and strings, the lamp and the desk.

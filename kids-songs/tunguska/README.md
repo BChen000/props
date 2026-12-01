@@ -13,6 +13,11 @@ The complete code behind "Something Exploded Over Siberia… and Left No Crater"
 - **Verified from this folder:** the delivered video was built here, end to end: `build_all.py` (83 mesh parts, 230,797 triangles, 16 textures), `make_video.py narrate`, `make_audio.py`, `make_video.py render` (all 10 scenes), `final`, `preview` and `thumb.py`.
 - **From a fresh clone of the branch:** after `./setup.sh kids-songs` (which fetched the fonts and the Kokoro model; bpy was already installed): `build_all.py` gave identical meshes and textures; `make_audio.py`, with the delivered narration copied in, gave a byte-identical mix; `render aerial` gave a scene file byte-identical to the delivered `s03.mp4`.
 
+## YouTube copy
+- **Title:** Something Exploded Over Siberia… and Left No Crater
+- **Description:** In 1908 a blast flattened 80 million trees across 800 square miles of Siberia, and nobody found a crater. Aliens? A black hole? Here's what scientists think. #tunguska #space #asteroid #mystery #shorts
+- **Thumbnail:** `build/thumb_a.png` from `thumb.py`: the fireball streaking over the taiga at dawn. No text.
+
 ## Files
 - `story.py`: the 29 caption lines, as (scene, caption[, spoken text]).
 - `layout.py`: where everything sits: the room, the taiga 3 km away (`TAIGA`) with the blast point and the flattened forest (`BLAST`, `FLAT`), and Ireland (`IRELAND`). It also holds the board items, pins and strings, the lamp and the desk.

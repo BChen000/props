@@ -13,6 +13,11 @@ The complete code behind "It's Not 2026… It's 1729" (Story Time with Kenji, No
 - **Verified from this folder:** the delivered video was built here, end to end: `build_all.py` (91 mesh parts, 51,171 triangles, 17 textures), `make_video.py narrate`, `make_audio.py`, `make_video.py render` (all 10 scenes), `final`, `preview` and `thumb.py`.
 - **From a fresh clone of the branch:** after `./setup.sh kids-songs` (which fetched the fonts and the Kokoro model; bpy was already installed): `build_all.py` gave identical meshes and textures; `make_audio.py`, with the delivered narration copied in, gave a byte-identical mix; `render end` gave a scene file byte-identical to the delivered `s09.mp4`.
 
+## YouTube copy
+- **Title:** It's Not 2026… It's 1729
+- **Description:** A 1991 theory says 297 years of the Middle Ages never happened, which would make this year 1729. Here's what the sky, China and tree rings say. #history #middleages #phantomtime #conspiracytheory #shorts
+- **Thumbnail:** `build/thumb_a.png` from `thumb.py`: him at his board beside the calendar that now reads 1729. No text.
+
 ## Files
 - `story.py`: the 25 caption lines, as (scene, caption[, spoken text]).
 - `layout.py`: where everything sits: the room (the calendar is `p_year`), the hall (`HALL`), the courtyard (`COURT`), the scriptorium (`SCRIPT`), the town (`TOWN`), the pagoda (`PAGODA`) and the stump (`STUMP`). It also holds the board items, pins and strings, the lamp and the desk.

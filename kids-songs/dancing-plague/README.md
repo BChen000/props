@@ -13,6 +13,11 @@ The complete code behind "In 1518, 400 People Couldn't Stop Dancing…" (Story T
 - **Verified from this folder:** the delivered video was built here, end to end: `build_all.py` (99 mesh parts, 69,547 triangles, 14 textures), `make_video.py narrate`, `make_audio.py`, `make_video.py render` (all 10 scenes), `final`, `preview` and `thumb.py`.
 - **From a fresh clone of the branch:** after `./setup.sh kids-songs` (which fetched the fonts and the Kokoro model; bpy was already installed): `build_all.py` gave identical meshes and textures; `make_audio.py`, with the delivered narration copied in, gave a byte-identical mix; `render truth` gave a scene file byte-identical to the delivered `s07.mp4`.
 
+## YouTube copy
+- **Title:** In 1518, 400 People Couldn't Stop Dancing…
+- **Description:** July 1518, Strasbourg: one woman started dancing in the street. Within a month about 400 people had joined her, and some reportedly died. What really happened? #history #dancingplague #strasbourg #mystery #shorts
+- **Thumbnail:** `build/thumb_b.png` from `thumb.py`: the torchlit square at night, packed with dancers. No text.
+
 ## Files
 - `story.py`: the 31 caption lines, as (scene, caption[, spoken text]).
 - `layout.py`: where everything sits: the room, Strasbourg 3 km away (`CITY`, the square at `SQUARE`, the stage at `STAGE`) and the shrine (`SHRINE`). It also holds the board items, pins and strings, the lamp and the desk.

@@ -13,6 +13,11 @@ The complete code behind "9 Hikers Cut Their Way Out of Their Tent…" (Story Ti
 - **Verified from this folder:** the delivered video was built here, end to end: `build_all.py` (78 mesh parts, 86,444 triangles, 16 textures), `make_video.py narrate`, `make_audio.py`, `make_video.py render` (all 12 scenes), `final`, `preview` and `thumb.py`.
 - **From a fresh clone of the branch:** after `./setup.sh kids-songs` (which fetched the fonts and the Kokoro model; bpy was already installed): `build_all.py` gave identical meshes and textures; `make_audio.py`, with the delivered narration copied in, gave a byte-identical mix; `render cedar` gave a scene file byte-identical to the delivered `s04.mp4`.
 
+## YouTube copy
+- **Title:** 9 Hikers Cut Their Way Out of Their Tent…
+- **Description:** In 1959, nine hikers fled their tent into minus 25 degrees on a mountain the locals call Dead Mountain. Scientists think they finally know why. Yeti or avalanche? #dyatlovpass #unsolved #mystery #creepy #shorts
+- **Thumbnail:** `build/thumb_c.png` from `thumb.py`: footprints in the snow running downhill into the dark forest. No text.
+
 ## Files
 - `story.py`: the 32 caption lines, as (scene, caption[, spoken text]).
 - `layout.py`: where everything sits: the room, and the mountain 3 km away (`MOUNT`): the tent's slope, the forest below and the cedar (`CEDAR`). It also holds the board items, pins and strings, the lamp and the desk.

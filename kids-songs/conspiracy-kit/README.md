@@ -42,6 +42,12 @@ python3 make_video.py final && python3 make_video.py preview && python3 thumb.py
 - **Sets** go 3 km or more from the room (and from each other) so that nothing overlaps; each has its own sky dome.
 - **Cutting inside a scene:** the episodes' `Sub` class makes a context for the lines from one line on, so a scene can start in 3D and finish on the board.
 
+## YouTube copy
+What the ten episodes used; each episode's README has its own title, description and thumbnail.
+- **Title:** the claim plus a twist in 24 to 51 characters, often ending in "…" or "… Supposedly" ("The Titanic Never Sank… Supposedly"), or "This One's Real" when the theory is true.
+- **Description:** one or two lines on the story, a question that invites comments ("Have you ever seen him?", "Yeti or avalanche?"), then five hashtags ending in `#shorts`.
+- **Thumbnail:** one strong frame with no text, picked from the three candidates `thumb.py` renders.
+
 ## Gotchas
 - **The portrait frame is narrow:** the horizontal field of view is about 0.56 of the vertical one. A card wider than about 0.33 × its distance is cropped, so wide cards need the camera further back.
 - **Depth precision:** with the default near plane (0.02 m) and a far plane in kilometres, close surfaces z-fight. Outdoor shots set `c['near'] = 1.0` (0.3 m underwater).

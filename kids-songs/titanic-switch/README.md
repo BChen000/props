@@ -13,6 +13,11 @@ The complete code behind "The Titanic Never Sank… Supposedly" (Story Time with
 - **Verified from this folder:** the delivered video was built here, end to end: `build_all.py` (108 mesh parts, 69,250 triangles, 17 textures), `make_video.py narrate`, `make_audio.py`, `make_video.py render` (all 11 scenes), `final`, `preview` and `thumb.py`.
 - **From a fresh clone of the branch:** after `./setup.sh kids-songs` (which fetched the fonts and the Kokoro model; bpy was already installed): `build_all.py` gave identical meshes and textures; `make_audio.py`, with the delivered narration copied in, gave a byte-identical mix; `render prop` gave a scene file byte-identical to the delivered `s07.mp4`.
 
+## YouTube copy
+- **Title:** The Titanic Never Sank… Supposedly
+- **Description:** One theory says the Titanic never sank and its twin, the Olympic, went down in an insurance scam. Then divers checked the propeller. #titanic #history #conspiracytheory #olympic #shorts
+- **Thumbnail:** `build/thumb_b.png` from `thumb.py`: the liner going down at night with its lights on, a lifeboat lantern in front. No text.
+
 ## Files
 - `story.py`: the 24 caption lines, as (scene, caption[, spoken text]).
 - `layout.py`: where everything sits: the room, the open sea 3 km east (`SEA`, and the night harbour 3 km north of it), Belfast 3 km west (`YARD`) and the sea floor 3 km north (`DEEP`). It also holds the board items, pins and strings, the lamp and the desk.

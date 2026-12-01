@@ -13,6 +13,11 @@ The complete code behind "The CIA Secretly Drugged Americans… This One's Real"
 - **Verified from this folder:** the delivered video was built here, end to end: `build_all.py` (117 mesh parts, 33,343 triangles, 17 textures), `make_video.py narrate`, `make_audio.py`, `make_video.py render` (all 11 scenes), `final`, `preview` and `thumb.py`.
 - **From a fresh clone of the branch:** after `./setup.sh kids-songs` (which fetched the fonts and the Kokoro model; bpy was already installed): `build_all.py` gave identical meshes and textures; `narrate` gave a byte-identical narration and timeline; `make_audio.py` gave a byte-identical mix; `render lsd` gave a scene file byte-identical to the delivered `s03.mp4`.
 
+## YouTube copy
+- **Title:** The CIA Secretly Drugged Americans… This One's Real
+- **Description:** Project MKUltra: from 1953 the CIA tested LSD and other drugs on people who didn't know. In 1977 the Senate held hearings. It's all on the record. #mkultra #cia #history #truestory #shorts
+- **Thumbnail:** `build/thumb_b.png` from `thumb.py`: the dropper over the cocktail, one drop just landed. No text.
+
 ## Files
 - `story.py`: the 24 caption lines, as (scene, caption[, spoken text]).
 - `layout.py`: where everything sits: the room (and the coffee mug, `MUG_LOCAL`), the lab (`LAB`), the bar (`BAR`, the glass at `GLASS`), the hotel (`HOTEL`, the open window at `OPEN_WIN`), the alley (`ALLEY`) and the archive (`ARCHIVE`). It also holds the board items, pins and strings, the lamp and the desk.
