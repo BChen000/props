@@ -113,7 +113,7 @@ ball_sims() {
   echo "== ball-sims (Marble Pop)"
   echo "-- Python packages"
   pkgs numpy:numpy scipy:scipy pillow:PIL matplotlib:matplotlib skia-python==144.1:skia pycairo:cairo numba:numba \
-       opencv-python:cv2 fonttools:fontTools brotli:brotli scikit-image:skimage
+       opencv-python:cv2 fonttools:fontTools brotli:brotli scikit-image:skimage pymunk:pymunk grpcio:grpc
   if [ "$BPY" = 1 ]; then pkgs bpy==5.3.0:bpy OpenEXR:OpenEXR pybullet==3.2.7:pybullet; fi
   echo "-- fonts (Poppins, DejaVu Sans Bold, Montserrat)"
   run ball-sims/style-kit/get_fonts.py

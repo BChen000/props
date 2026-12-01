@@ -1,0 +1,83 @@
+{
+  "prop": "marble-drop-live",
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "aspect": "16:9 livestream; the whole game sits in the middle 9:16 strip (x 656-1264) that the Shorts feed shows"
+  },
+  "board": {
+    "units": "marble radius = 1 (13.07 px on screen at the board's centre)",
+    "bins": 9,
+    "values": [100, 30, 10, 5, 50, 5, 10, 30, 100],
+    "bin_width_and_peg_spacing": 4.4,
+    "row_spacing": 4.0,
+    "rows": 13,
+    "pegs": "98 brass diamonds (square posts turned 45 degrees, half side 0.62), 8 per wall row and 7 per bin-centre row",
+    "rail_bumps": "12 half-diamonds on the rails, on the bin-centre rows, half-diagonal 1.8",
+    "bin_floors": "slope 0.9 down from the walls to a 2.6-wide drain slot in each bin",
+    "sign": "navy face across the top: MARBLE DROP (Montserrat 900, gold gradient, glow) over the call to action",
+    "colours_srgb": {
+      "board_maple": [238, 192, 132],
+      "rails_walnut": [150, 96, 56],
+      "plinth": [112, 68, 38],
+      "pegs_brass": [212, 160, 48],
+      "sign_navy": [24, 30, 64],
+      "bin_panels": {"100": [232, 176, 40], "50": [226, 84, 150], "30": [140, 92, 214], "10": [62, 118, 214],
+                     "5": [46, 170, 150]}
+    },
+    "camera": "azimuth 8 deg, elevation 6 deg, vertical FOV 26 deg, 82 board units top to bottom",
+    "trace": "boxtrace (raytrace kit, copied with room for 256 boxes): 3840x2160 G-buffer, 49 key and 64 ambient samples, 379 s on 2 cores"
+  },
+  "marbles": {
+    "colours_srgb": {"red": [255, 82, 82], "orange": [255, 150, 56], "yellow": [255, 214, 64],
+                     "green": [76, 222, 128], "cyan": [64, 224, 240], "blue": [72, 140, 255],
+                     "purple": [168, 112, 255], "pink": [255, 112, 196], "white": [236, 238, 250]},
+    "look": "one 34x34 sprite per colour shaded by the kit's compositor on a plain board, plus one multiply shadow; pegs, walls and the plinth are drawn back over them"
+  },
+  "physics": {
+    "engine": "pymunk, 8 substeps a frame, physics units = 10 per marble radius",
+    "gravity": 210,
+    "drag_per_s": 6,
+    "elasticity": {"marble": 0.5, "peg": 0.2, "wall": 0.45},
+    "friction": 0.05,
+    "peg_radius_in_physics": 0.8,
+    "peg_side_keep": 0.3,
+    "peg_kick": 5.5,
+    "bump_kick": 16,
+    "stuck": "kick after 0.8 s nearly still (longer each time); after 3 kicks it passes through marbles for 0.6 s; pops after 12 s",
+    "spread_from_spot_5": [0, 5, 11, 23, 20, 15, 13, 11, 2],
+    "spread_from_spot_1": [18, 38, 28, 6, 6, 2, 2, 0, 0],
+    "median_drop_to_bin_s": 6
+  },
+  "hud": {
+    "font": "Montserrat variable (../marble-raytrace-kit/get_fonts.py), weights 700-900",
+    "left_panel": "TOP DROPPERS TODAY (top 10, gold/silver/bronze badges), marbles dropped and likes today",
+    "right_panel": "HOW TO PLAY and LAST DROPS (marble icon, name, points)",
+    "panel_style": "rounded 26 px, navy gradient (16,22,52)->(10,14,36) at ~90% alpha, 2 px white 15% stroke, glowing accent line",
+    "drop_spots": "navy badges with white numbers 1-9; a gold ring pulses on the spot a marble leaves from",
+    "effects": "peg flashes in the marble's colour (additive diamond + halo), bins light up, bumps flash white-gold, score popups (viewers and 100s only), confetti on 100 and 50, banners for JACKPOT, MARBLE RAIN, MEGA DROP, likes"
+  },
+  "sound": {
+    "source": "the kit's bells.py, baked to assets/sounds.npz (16-bit, 44.1 kHz, a short reverb on each)",
+    "pegs": "lead bells, C major pentatonic from C4 up, top rows high",
+    "landing": "wooden clunk + spark, pitched by value; jackpot: inner-bell chord and spark arpeggio",
+    "gains": {"peg": 0.20, "land": 0.42, "click": 0.10},
+    "music": "mix.m4a next to the game (not in the repo), looped at 0.18"
+  },
+  "encode": {
+    "video": "h264_videotoolbox on a Mac (else libx264 veryfast), 7000k, maxrate 7000k, bufsize 14000k, keyframe every 2 s",
+    "audio": "AAC 160k, 44.1 kHz stereo",
+    "youtube": "Studio stream latency: Ultra low-latency"
+  },
+  "copy": {
+    "title": "🔴 Marble Drop LIVE: Type in Chat to Drop Your Marble!",
+    "description": [
+      "Type anything in chat and your marble drops down the peg board. Can you hit the 100? 🎯",
+      "Pick your color 🔴🟠🟡🟢🔵🟣 and a spot from 1 to 9 in the chat",
+      "Made by Marble Pop with our own 3D physics simulation",
+      "#marbles #plinko #live #satisfying"
+    ],
+    "thumbnail": "the board a few seconds into a marble rain, no side panels (thumbnail.py)"
+  }
+}
