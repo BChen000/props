@@ -1,0 +1,162 @@
+{
+  "title": "9 Hikers Cut Their Way Out of Their Tent…",
+  "length_s": 64.725,
+  "frames": 1941,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30,
+  "lines": 32,
+  "scenes": [
+    {
+      "scene": "hook",
+      "start": 0.0,
+      "end": 6.48,
+      "lines": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "scene": "slope",
+      "start": 6.48,
+      "end": 9.96,
+      "lines": [
+        3,
+        4
+      ]
+    },
+    {
+      "scene": "tent",
+      "start": 9.96,
+      "end": 14.16,
+      "lines": [
+        5,
+        6
+      ]
+    },
+    {
+      "scene": "tracks",
+      "start": 14.16,
+      "end": 19.64,
+      "lines": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "scene": "cedar",
+      "start": 19.64,
+      "end": 23.05,
+      "lines": [
+        10,
+        11
+      ]
+    },
+    {
+      "scene": "injury",
+      "start": 23.05,
+      "end": 29.1,
+      "lines": [
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "scene": "rad",
+      "start": 29.1,
+      "end": 32.24,
+      "lines": [
+        15,
+        16
+      ]
+    },
+    {
+      "scene": "theory",
+      "start": 32.24,
+      "end": 36.71,
+      "lines": [
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "scene": "report",
+      "start": 36.71,
+      "end": 40.61,
+      "lines": [
+        20,
+        21
+      ]
+    },
+    {
+      "scene": "slab",
+      "start": 40.61,
+      "end": 53.94,
+      "lines": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ]
+    },
+    {
+      "scene": "frozen",
+      "start": 53.94,
+      "end": 57.49,
+      "lines": [
+        28,
+        29
+      ]
+    },
+    {
+      "scene": "end",
+      "start": 57.49,
+      "end": 64.72,
+      "lines": [
+        30,
+        31
+      ]
+    }
+  ],
+  "tail_extra_s": 3.0,
+  "music": {
+    "preset": "b-minor",
+    "key": "B minor",
+    "music_db": -4.0
+  },
+  "narrator": {
+    "voice": "am_michael",
+    "speed": 1.0
+  },
+  "captions": "one per spoken line (../storytime-kit)",
+  "thumbnail": {
+    "pick": "c",
+    "text": false
+  },
+  "render": {
+    "seconds": 1552,
+    "parts": 2,
+    "mb": 131,
+    "lufs": -14.6,
+    "crf": 21
+  },
+  "sources": [
+    {
+      "title": "Gaume & Puzrin, slab avalanche at Dyatlov Pass (Communications Earth & Environment, 2021)",
+      "url": "https://www.nature.com/articles/s43247-020-00081-8"
+    },
+    {
+      "title": "Dyatlov Pass incident (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Dyatlov_Pass_incident"
+    }
+  ],
+  "checked": "2026-11-28"
+}

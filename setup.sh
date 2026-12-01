@@ -12,7 +12,12 @@
 #   ./setup.sh ball-sims --bpy          also Blender 5.3 as a Python module (bpy, OpenEXR, pybullet) for the Blender props
 #   ./setup.sh kids-songs               Story Time with Kenji: skia, Kokoro, numpy/scipy audio, DejaVu fonts,
 #                                       the int8 Kokoro narrator model (~120 MB), moderngl + OpenCV and the display
-#                                       fonts for the 3D episodes (lowpoly-gl), ffmpeg check; --bpy adds bpy 5.3
+#                                       fonts for the 3D episodes (lowpoly-gl); for shorts-studio (3D rooms) also
+#                                       sherpa-onnx, playwright and the fp32 Kokoro + Zipformer models (~425 MB);
+#                                       ffmpeg and Chrome checks; --bpy adds bpy 5.3
+#   ./setup.sh cartoon-shorts           the cartoon Shorts engine (shared/cartoon-shorts, shared/stickman-style): the
+#                                       kids-songs set above, sherpa-onnx, Poppins + Caveat Brush + Bangers fonts,
+#                                       the Whisper checker model (~375 MB) for check_lines.py
 #   ./setup.sh stickman-stories         Sticks & Stories: everything kids-songs needs (all three looks build on the
 #                                       Story Time pipeline), plus the Whisper speech checker (~375 MB) and the
 #                                       Montserrat caption font of the 3D ball-head look
@@ -20,7 +25,7 @@
 #   ./setup.sh <channel> --check        only report what's missing, install nothing
 #
 # Packages install with `python3 -m pip` (PYTHON=... to use another interpreter). System tools (Blender, ffmpeg,
-# FluidSynth, xvfb, rubberband) are only checked, with an install hint, because they need apt/brew.
+# FluidSynth, xvfb, rubberband, Chrome) are only checked, with an install hint, because they need apt/brew.
 set -u
 cd "$(dirname "$0")"
 CH="${1:-}"
@@ -37,7 +42,7 @@ done
 PY="${PYTHON:-python3}"
 MISSING=()
 
-usage() { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"; }
 
 has_mod() { "$PY" -c "import $1" >/dev/null 2>&1; }
 
@@ -126,7 +131,7 @@ kids_songs() {
   echo "== kids-songs (Story Time with Kenji)"
   echo "-- Python packages"
   pkgs numpy:numpy scipy:scipy pillow:PIL soundfile:soundfile skia-python==144.1:skia kokoro-onnx:kokoro_onnx \
-       matplotlib:matplotlib moderngl:moderngl opencv-python-headless:cv2
+       matplotlib:matplotlib moderngl:moderngl opencv-python-headless:cv2 sherpa-onnx:sherpa_onnx playwright:playwright
   if [ "$BPY" = 1 ]; then pkgs bpy==5.3.0:bpy; fi
   echo "-- fonts (DejaVu 2.37: Sans, Sans Bold, Serif, Serif Bold, Serif Italic, Sans Mono Bold, Sans Condensed Bold)"
   run kids-songs/storytime-kit/get_fonts.py
@@ -134,14 +139,49 @@ kids_songs() {
   run kids-songs/dead-internet-theory/get_fonts.py
   run kids-songs/area-51/get_fonts.py
   run kids-songs/birds-arent-real/get_fonts.py
+  run kids-songs/conspiracy-kit/get_fonts.py          # the ten conspiracy episodes (hat-man ... phantom-time)
   echo "-- narrator model (Kokoro v1.0 int8)"
   if [ -n "${KOKORO_DIR:-}" ] && [ -f "$KOKORO_DIR/kokoro-v1.0.int8.onnx" ]; then echo "  ok       $KOKORO_DIR"
   elif [ -f kids-songs/storytime-narrator/models/kokoro-v1.0.int8.onnx ]; then echo "  ok       kids-songs/storytime-narrator/models"
   elif [ -f /home/claude/models/kokoro/kokoro-v1.0.int8.onnx ]; then echo "  ok       /home/claude/models/kokoro"
   elif [ "$NO_MODELS" = 1 ]; then echo "  skipped (--no-models)"
   else run kids-songs/storytime-narrator/get_models.py; fi
+  echo "-- shorts-studio voice models (Kokoro v1.0 fp32 + the Zipformer word timer, ~425 MB)"
+  if [ "$NO_MODELS" = 1 ]; then echo "  skipped (--no-models)"
+  else
+    if [ "$CHECK" = 1 ]; then "$PY" kids-songs/shorts-studio/get_models.py --check 2>&1 | sed 's/^/  /'; rc=${PIPESTATUS[0]}
+    else "$PY" kids-songs/shorts-studio/get_models.py 2>&1 | sed 's/^/  /'; rc=${PIPESTATUS[0]}; fi
+    [ "$rc" -eq 0 ] || MISSING+=("shorts-studio-models")
+  fi
   echo "-- tools"
   tool ffmpeg "apt-get install -y ffmpeg / brew install ffmpeg"
+  chrome=""
+  for c in "${CHROME:-}" /usr/bin/google-chrome /usr/bin/chromium /usr/bin/chromium-browser \
+           "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; do
+    if [ -n "$c" ] && [ -x "$c" ]; then chrome="$c"; break; fi
+  done
+  if [ -n "$chrome" ]; then echo "  ok       chrome ($chrome)"
+  elif compgen -G "$HOME/.cache/ms-playwright/chromium*" >/dev/null || compgen -G "$HOME/Library/Caches/ms-playwright/chromium*" >/dev/null; then
+    echo "  ok       playwright's chromium"
+  else
+    echo "  missing  chrome  -> shorts-studio draws sprites and overlays with it: python3 -m playwright install chromium, or CHROME=/path/to/chrome"
+    MISSING+=("chrome")
+  fi
+  if [ "$BPY" = 1 ]; then echo "  info     bpy 5.3 also re-renders the shorts-studio rooms (escape-room-set, wax-museum-set)"; fi
+}
+
+cartoon_shorts() {
+  kids_songs
+  echo "== cartoon-shorts (shared/cartoon-shorts, shared/stickman-style)"
+  echo "-- Python packages"
+  pkgs sherpa-onnx:sherpa_onnx
+  echo "-- fonts (Poppins ExtraBold, Caveat Brush, Bangers)"
+  run shared/cartoon-shorts/get_fonts.py
+  echo "-- narration checker model (Whisper small.en int8, shared/narration-check)"
+  if [ -n "${WHISPER_DIR:-}" ] && [ -f "$WHISPER_DIR/small.en-encoder.int8.onnx" ]; then echo "  ok       $WHISPER_DIR"
+  elif [ -f shared/narration-check/models/whisper-small.en/small.en-encoder.int8.onnx ]; then echo "  ok       shared/narration-check/models"
+  elif [ "$NO_MODELS" = 1 ]; then echo "  skipped (--no-models)"
+  else run shared/narration-check/get_models.py; fi
 }
 
 stickman_extra() {
@@ -162,7 +202,8 @@ case "$CH" in
   ball-sims) ball_sims ;;
   kids-songs) kids_songs ;;
   stickman-stories) kids_songs; stickman_extra ;;
-  all) animal_docs; ball_sims; kids_songs; stickman_extra ;;
+  cartoon-shorts) cartoon_shorts ;;
+  all) animal_docs; ball_sims; cartoon_shorts; stickman_extra ;;   # cartoon_shorts runs kids_songs
   -h|--help|"") usage; exit 0 ;;
   *) echo "unknown channel '$CH'"; usage; exit 2 ;;
 esac
