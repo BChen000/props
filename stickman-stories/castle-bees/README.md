@@ -1,6 +1,6 @@
 # castle-bees
 
-The complete code behind Castle Bees (Dec 1 2026; 70.2 s, 2,105 frames, 1080×1920, 30 fps). It's a practice video made to copy GJ's cheese-and-pirates reference as closely as possible, beat for beat, with bees and knights in place of cheese and pirates.
+The complete code behind Castle Bees (Dec 1 2026; 73.6 s, 2,208 frames, 1080×1920, 30 fps). It's a practice video made to copy GJ's cheese-and-pirates reference as closely as possible, beat for beat, with bees and knights in place of cheese and pirates.
 
 Enemy knights march on the castle. While everyone grabs a sword, one guard carries beehives up the wall. Then he picks the oldest hives, locks the biggest in a crate nobody may touch and slaps a hungry guard's hand. That night he lies on the crate through a blizzard to keep the bees warm. In the morning he waits until he can see the knights' mustaches, and every hive drops at once. Warm, old, packed hives: the bees crawl through every gap in the armour, and with the enemy that close, not a single one misses.
 
@@ -17,8 +17,8 @@ Enemy knights march on the castle. While everyone grabs a sword, one guard carri
   - **Shots:** every shot was looked at on a contact sheet of shot middles at 270×480, and the key frames side by side with the reference. The new crate shot was checked in stills from the camera and from the side.
   - **Narration:** Whisper heard every line as written, with two exceptions. It heard "knights" as "nights". And where a sentence runs on into the next line without a pause, one line's 50 ms check padding caught the start of the next word.
   - **Cuts:** the shot cuts land on the same words as in version 1.
-- **The render:** 56 minutes on 2 cores (1.1–2.1 s a frame, 1.6 on average). Fixing the crate shot took two more re-renders of that scene, at 3 minutes each (`--only 8`).
-- **Checked from a fresh clone of the branch:** the narration came out sample-identical to the delivered one, with an identical timeline (lines, word times and captions). Three 1080×1920 frames (6.0 s, 18.2 s in the new crate shot, and 25.0 s) were byte-identical to the working copy's.
+- **The render (version 3):** 57 minutes on 2 cores (1.0–2.0 s a frame, 1.6 on average). In version 2, fixing the crate shot took two more re-renders of that scene, at 3 minutes each (`--only 8`).
+- **Checked from a fresh clone of the branch:** the narration came out sample-identical to the delivered one, with an identical timeline (lines, word times and captions). `out/pronunciation.txt` and three 1080×1920 frames were byte-identical to the working copy's. The frames were at 6.0 s, at 47.3 s (the blanket rip) and at 72.3 s (the punchline).
 
 ## Files
 - `story.py`: the 28 narration lines (scene, caption[, what is said, dict(speed, gap)]), the voice (`am_eric:0.5+am_fenrir:0.5` at 1.11), the music level, the sound effects by shot and the thumbnail frame (scene, seconds into it).
