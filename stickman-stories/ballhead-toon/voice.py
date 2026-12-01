@@ -150,7 +150,8 @@ def say_timed(text, v=VOICE, speed=SPEED):
             cur[2] = t1
         if c not in ',.!?;:—…"“”':
             cur[3] = t1                                         # end of the last sounding phoneme
-    words = [(w, max(0.0, s0), min(e_, (a1 - a0) / SR)) for w, s0, _, e_ in words]
+    words = [(w, float(max(0.0, s0)), float(min(e_, (a1 - a0) / SR))) for w, s0, _, e_ in words]   # plain floats:
+    # numpy's round() differs from Python's at .5, so cached (JSON) and fresh word times must be the same type
     return audio[a0:a1], words
 
 
