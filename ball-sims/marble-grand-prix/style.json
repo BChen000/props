@@ -1,0 +1,210 @@
+{
+  "video": {
+    "title": "Marble F1 Grand Prix: A Finish Nobody Saw Coming (1K Special)",
+    "posted": "https://youtu.be/TCpXmE_An5U",
+    "length_s": 459.3,
+    "size": [
+      1920,
+      1080
+    ],
+    "fps": 30,
+    "loudness_lufs": -14.0,
+    "true_peak_dbfs": -1.4,
+    "segments": [
+      "tour",
+      "teams",
+      "grid",
+      "lights",
+      "race",
+      "replay",
+      "podium",
+      "girl_out"
+    ]
+  },
+  "race": {
+    "marbles": 16,
+    "laps": 16,
+    "rng_seed": 483,
+    "seed": 1,
+    "kick": {
+      "lap": 16,
+      "where": "lastchance + 3",
+      "width": 7.0,
+      "f": 0.5
+    },
+    "story": "Lime Fizz leads early, Golden Nugget takes the lead on lap 6 and leads by 5.5 s into the final lap, clips the Last Chance kerb, stalls 4 units short of the line on Summit Hill and rolls back; Ocean Wave wins, Lime Fizz 2nd, Bumblebee knocks Golden Nugget over for 3rd, the Pop marble rescues a stuck Bubblegum",
+    "finish_order": [
+      "OCN",
+      "LIM",
+      "GLD",
+      "FRS",
+      "BEE",
+      "GRP",
+      "CHR",
+      "MNT",
+      "LAV",
+      "MEL",
+      "GLX",
+      "CNC",
+      "PCK",
+      "CTN",
+      "BLZ",
+      "BUB"
+    ]
+  },
+  "look": {
+    "canvas": [
+      2880,
+      1620
+    ],
+    "samples": [
+      4,
+      4
+    ],
+    "room_wall": [
+      82,
+      58,
+      136
+    ],
+    "rug": {
+      "violet": [
+        82,
+        56,
+        134
+      ],
+      "pink": [
+        249,
+        124,
+        179
+      ],
+      "yellow": [
+        241,
+        184,
+        63
+      ]
+    },
+    "board_purple": [
+      58,
+      38,
+      118
+    ],
+    "overlay": {
+      "purple_dark": [
+        30,
+        18,
+        60
+      ],
+      "purple": [
+        92,
+        52,
+        170
+      ],
+      "yellow": [
+        255,
+        200,
+        40
+      ],
+      "pink": [
+        255,
+        104,
+        178
+      ],
+      "teal": [
+        44,
+        196,
+        196
+      ],
+      "lavender": [
+        206,
+        190,
+        255
+      ]
+    },
+    "font": "Montserrat (../marble-raytrace-kit/fonts), weights 700-900"
+  },
+  "cameras": {
+    "close": [
+      "launch_head",
+      "hairpin_head",
+      "esses_head",
+      "rainbow_tail",
+      "bowl_head",
+      "chicane_head",
+      "lastchance_head",
+      "grid_front",
+      "rainbow_headon",
+      "lastchance",
+      "summit_side",
+      "finish_headon"
+    ],
+    "far": [
+      "wide_left_t",
+      "wide_back",
+      "wide_front",
+      "top_down",
+      "room_wide"
+    ],
+    "rhythm": [
+      "far",
+      "close",
+      "close",
+      "medium",
+      "close",
+      "far",
+      "close",
+      "medium",
+      "close",
+      "close"
+    ],
+    "shot_lengths_s": {
+      "far": [
+        2.8,
+        3.8
+      ],
+      "close": [
+        1.7,
+        3.0
+      ],
+      "medium": [
+        2.2,
+        3.6
+      ]
+    },
+    "race_share_s": {
+      "close": 194.1,
+      "far": 76.4,
+      "medium": 42.5,
+      "forced_finale": 30.9
+    }
+  },
+  "music": {
+    "race_bpm": 128.79,
+    "bar_s": 1.8636,
+    "grid": "160 bars from lights out to the final lap",
+    "lofi_bpm": 88,
+    "key": "F major (Royal Road: Bbmaj9 - C9 - Am7 - Dm9), G major from the final lap",
+    "cues": [
+      "theme from frame 0",
+      "tour groove",
+      "meet-the-marbles bounce, a bell per marble",
+      "D-minor tension under the lights",
+      "race song forms with builds and drops (drop as Golden Nugget takes the lead)",
+      "key change at the final lap",
+      "cut on the kerb strike, tape stop at the stall, heartbeats",
+      "victory hit when Ocean Wave wins",
+      "waiting for Bubblegum",
+      "rescue ta-da",
+      "slow-motion replay ending on D7",
+      "podium anthem",
+      "lofi end card"
+    ]
+  },
+  "rules_from_gj": [
+    "no small section tags, no corner title pills",
+    "no captions and no AI host voice",
+    "never put words in the middle of the screen",
+    "the marble girl (his lofi stream art) only on the end card; the still intro was rejected",
+    "contrast close-ups with far-away shots",
+    "long-form copy: an F1 / milestone title and a thumbnail with a short text hook"
+  ]
+}
