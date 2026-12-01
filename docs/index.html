@@ -3,233 +3,217 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Props</title>
+<title>props</title>
+<meta name="description" content="Every prop, preview, sound and 3D model in BChen000/props.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23000'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --sweep-top: #e9eef4;
-  --sweep-bottom: #cfd8e3;
-  --ink: #1c2631;
-  --ink-soft: #566476;
-  --rule: #b9c4d1;
-  --paper: #ffffff;
-  --paper-2: #f3f6f9;
-  --focus: #1f6fe0;
-  --shadow: 0 18px 40px -18px rgba(28, 46, 70, .45);
-  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
-  --body: "Figtree", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --bg: #ffffff;
+  --fg: #000000;
+  --fg-2: #4d4d4d;
+  --fg-3: #767676;
+  --line: #e8e8e8;
+  --soft: #f4f4f4;
+  --focus: #2563eb;
+  --font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
-    --sweep-top: #222a34;
-    --sweep-bottom: #151a21;
-    --ink: #e6ebf1;
-    --ink-soft: #9aa8b8;
-    --rule: #364352;
-    --paper: #1e252e;
-    --paper-2: #252e39;
-    --focus: #7fb2ff;
-    --shadow: 0 18px 40px -18px rgba(0, 0, 0, .8);
-    color-scheme: dark;
-  }
+  :root { --bg: #131313; --fg: #f2f2f2; --fg-2: #bdbdbd; --fg-3: #8f8f8f; --line: #2a2a2a; --soft: #1d1d1d; --focus: #7aa7ff; color-scheme: dark; }
 }
 * { box-sizing: border-box; }
-html { background: var(--sweep-bottom); }
-body {
-  margin: 0;
-  min-height: 100vh;
-  color: var(--ink);
-  font: 16px/1.5 var(--body);
-  background: linear-gradient(180deg, var(--sweep-top) 0, var(--sweep-bottom) 900px) no-repeat, var(--sweep-bottom);
-}
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+body.locked { overflow: hidden; }
 a { color: inherit; }
 button, input, select { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
-.wrap { max-width: 1320px; margin: 0 auto; padding: 0 28px; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+svg.i { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
-.top { display: grid; grid-template-columns: auto 1fr minmax(220px, 360px); gap: 12px 28px; align-items: end; padding-top: 34px; }
-.mark { margin: 0; font: 800 clamp(64px, 11vw, 128px)/.8 var(--display); letter-spacing: -.045em; }
-.repo { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; padding-bottom: 8px; color: var(--ink-soft); }
-.repo a { font-weight: 600; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--rule); }
-.repo a:hover { border-color: currentColor; }
-.repo label { display: inline-flex; gap: 8px; align-items: baseline; }
-.repo select { border: 0; border-bottom: 2px solid var(--rule); background: transparent; padding: 0 2px; font-weight: 600; color: var(--ink); }
-.search { width: 100%; padding: 12px 16px; margin-bottom: 4px; border: 2px solid var(--rule); border-radius: 999px; background: var(--paper); }
-.search::placeholder { color: var(--ink-soft); }
+.page { max-width: 1320px; margin: 0 auto; padding: 28px 32px 96px; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 20px; }
+.title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+.repo { color: var(--fg-3); text-decoration: none; font-size: 14px; }
+.repo:hover { color: var(--fg); }
+.tools { display: flex; gap: 18px; align-items: center; margin-left: auto; }
+.search { width: min(300px, 60vw); padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+.search:focus { outline: none; border-color: var(--fg); }
+.search::placeholder { color: var(--fg-3); }
+.branch { padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--fg-2); max-width: 180px; }
 
-.stairs { display: flex; gap: 10px; align-items: flex-end; margin: 34px 0 0; padding-bottom: 6px; overflow-x: auto; }
-.step { flex: 1 0 104px; max-width: 220px; display: grid; grid-template-rows: 1fr auto; gap: 8px; border: 0; background: none; padding: 0; cursor: pointer; text-align: left; }
-.tile { align-self: end; height: calc(var(--h) * var(--k, 1)); border-radius: 10px 10px 4px 4px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 72%, white) 0, var(--c) 46%, color-mix(in srgb, var(--c) 78%, black) 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 10px 18px -10px var(--c); transform-origin: bottom; transition: opacity .2s, filter .2s; }
-.step-label { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; line-height: 1.25; }
-.step-label b { font-weight: 600; }
-.step-label span { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.stairs.filtered .step:not([aria-pressed="true"]) .tile { opacity: .28; filter: saturate(.4); }
-.step[aria-pressed="true"] .tile { box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 0 0 3px var(--paper), 0 0 0 6px var(--c); }
-@media (prefers-reduced-motion: no-preference) {
-  .stairs.rise .tile { animation: rise .7s cubic-bezier(.2, .9, .25, 1.15) both; animation-delay: calc(var(--i) * 70ms); }
-  @keyframes rise { from { transform: scaleY(.08); } to { transform: scaleY(1); } }
-}
+.nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin: 36px 0 8px; }
+.views, .chans { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.nav button { display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; border: 0; border-bottom: 1.5px solid transparent; background: none; color: var(--fg-3); }
+.nav button:hover { color: var(--fg); }
+.nav button[aria-pressed="true"] { color: var(--fg); border-color: var(--fg); }
+.views button { font-weight: 500; }
+.n { font-variant-numeric: tabular-nums; color: var(--fg-3); font-weight: 400; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c); flex: none; }
 
-.bar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin: 26px 0 20px; }
-.seg { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--paper); border: 2px solid var(--rule); }
-.seg button { border: 0; background: none; padding: 6px 18px; border-radius: 999px; cursor: pointer; font-weight: 600; color: var(--ink-soft); }
-.seg button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
-.count { margin: 0; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.group { margin-top: 44px; }
+.gh { display: flex; align-items: center; gap: 9px; margin: 0 0 18px; font-size: 15px; font-weight: 600; }
+.gh small { color: var(--fg-3); font-weight: 400; font-size: 14px; }
+.gh button { border: 0; background: none; padding: 0; font-weight: 600; text-align: left; }
+.gh button:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-.gallery { display: flex; gap: 26px; align-items: flex-start; padding-bottom: 80px; }
-.col { flex: 1 1 0; min-width: 0; }
-.item { display: block; width: 100%; margin: 0 0 30px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
-.frame { position: relative; display: block; border-radius: 6px; overflow: hidden; background: var(--paper-2); box-shadow: var(--shadow); border-top: 5px solid var(--c); }
-.frame img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: cover; object-position: top; transition: transform .35s ease; }
-.item:hover .frame img { transform: scale(1.025); }
-.noimg { display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 18px; color: var(--ink-soft); font: 700 28px/1 var(--display); letter-spacing: -.02em; text-align: center; }
-.item-name { display: block; margin-top: 12px; font: 700 19px/1.15 var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; }
-.item-sum { display: block; margin-top: 5px; color: var(--ink-soft); font-size: 14.5px; line-height: 1.4; }
-.item-sum:empty { display: none; }
-.facts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; font-size: 13px; color: var(--ink-soft); }
-.facts .run { color: var(--ink); font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 18px; }
+.tile { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.thumb { display: block; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 3px; background: var(--soft); }
+.thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.thumb img.fill { object-fit: cover; }
+.tname { display: block; margin-top: 9px; font-weight: 500; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.tile:hover .tname { text-decoration: underline; text-underline-offset: 3px; }
+.tmeta { display: flex; gap: 12px; margin-top: 3px; color: var(--fg-3); font-size: 13px; }
+.tmeta span { display: inline-flex; align-items: center; gap: 5px; }
 
-.board { padding-bottom: 80px; }
-.board-group { margin-bottom: 34px; }
-.board-group h2 { display: flex; gap: 12px; align-items: baseline; margin: 0 0 12px; font: 700 21px/1.2 var(--display); }
-.board-group h2 button { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 3px; text-underline-offset: 5px; }
-.board-group h2 small { font: 500 14px var(--body); color: var(--ink-soft); }
-.pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-.pad { position: relative; overflow: hidden; min-height: 82px; padding: 12px 14px; border: 0; border-radius: 12px; text-align: left; cursor: pointer; background: var(--paper); box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--c) 55%, transparent), 0 8px 18px -14px rgba(20, 40, 70, .6); }
-.pad::before { content: ""; position: absolute; inset: 0; transform: scaleX(var(--p, 0)); transform-origin: left; background: color-mix(in srgb, var(--c) 26%, transparent); pointer-events: none; }
-.pad > * { position: relative; }
-.pad b { display: block; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
-.pad span { display: block; margin-top: 6px; font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.pad[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 14%, var(--paper)); }
+.hint { margin: 28px 0 0; color: var(--fg-3); font-size: 14px; }
+.models { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 36px 24px; margin-top: 24px; }
+.mv { display: block; width: 100%; aspect-ratio: 1; border-radius: 3px; background: var(--soft); --poster-color: transparent; }
+.mcap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 10px; }
+.mcap .tname { margin: 0; }
+.link { border: 0; background: none; padding: 0; color: var(--fg-2); font-size: 14px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; white-space: nowrap; }
+.link:hover { color: var(--fg); text-decoration-color: currentColor; }
 
-.status { margin: 40px 0; color: var(--ink-soft); font-size: 17px; max-width: 64ch; }
+.snd { display: grid; grid-template-columns: 30px minmax(100px, 220px) 1fr 58px; align-items: center; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.snd:first-of-type { border-top: 1px solid var(--line); }
+.play { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: none; }
+.play:hover, .snd.on .play { border-color: var(--fg); }
+.play svg { width: 11px; height: 11px; fill: currentColor; stroke: none; }
+.sname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.wave { width: 100%; height: 28px; display: block; cursor: pointer; }
+.sdur { text-align: right; color: var(--fg-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.status { margin: 48px 0; color: var(--fg-3); max-width: 60ch; }
 .status:empty { display: none; }
+.foot { margin-top: 72px; color: var(--fg-3); font-size: 13px; }
+.foot a { color: inherit; }
 
-.scrim { position: fixed; inset: 0; background: rgba(15, 25, 38, .38); opacity: 0; transition: opacity .25s; }
-.scrim.on { opacity: 1; }
-.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(760px, 100%); overflow-y: auto; background: var(--paper); box-shadow: -30px 0 60px -30px rgba(10, 20, 35, .6); transform: translateX(102%); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
-.drawer.on { transform: none; }
-@media (prefers-reduced-motion: reduce) { .drawer, .scrim, .frame img { transition: none; } }
-.d-head { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 14px 28px; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
-.d-head .chan { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
-.d-head .chan i { width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
-.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 2px solid var(--rule); border-radius: 999px; background: var(--paper); cursor: pointer; font-weight: 600; font-size: 14px; text-decoration: none; }
-.btn:hover { border-color: var(--ink); }
-.d-body { padding: 22px 28px 60px; }
-.d-title { margin: 0; font: 800 clamp(30px, 5vw, 44px)/1 var(--display); letter-spacing: -.03em; overflow-wrap: anywhere; }
-.d-sum { margin: 10px 0 0; color: var(--ink-soft); font-size: 17px; max-width: 62ch; }
-.d-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
-.d-preview { display: block; border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); border-top: 5px solid var(--c); }
-.d-preview { background: var(--paper-2); }
-.d-preview img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; }
-.d-sec { margin-top: 34px; }
-.d-sec > h3 { margin: 0 0 12px; font: 700 20px/1.2 var(--display); }
-.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 10px; }
-.sw { border-radius: 10px; overflow: hidden; background: var(--paper-2); font-size: 12.5px; line-height: 1.3; }
-.sw i { display: block; height: 46px; background: var(--v); }
-.sw span { display: block; padding: 6px 8px; overflow-wrap: anywhere; }
-.sw span b { display: block; font-weight: 600; }
-.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.thumbs a { display: block; border-radius: 6px; overflow: hidden; background: var(--paper-2); }
-.thumbs img { display: block; width: 100%; height: 130px; object-fit: cover; }
-.thumbs small { display: block; padding: 4px 8px; font-size: 12px; color: var(--ink-soft); overflow-wrap: anywhere; }
-.files { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
-.files li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 2px; border-bottom: 1px solid var(--rule); font-size: 14.5px; }
-.files button { border: 0; background: none; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; overflow-wrap: anywhere; }
-.files button:hover { text-decoration-color: currentColor; }
-.files a { overflow-wrap: anywhere; text-decoration-color: var(--rule); text-underline-offset: 3px; }
-.files span { color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.code { margin: 0; padding: 14px 0; overflow: auto; max-height: 70vh; border-radius: 8px; background: var(--paper-2); font: 13px/1.55 var(--mono); counter-reset: ln; }
-.code span { display: block; padding: 0 16px 0 0; white-space: pre; }
-.code span::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 4.2em; padding-right: 1.2em; text-align: right; color: var(--ink-soft); opacity: .6; user-select: none; }
-.code-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.code-head b { overflow-wrap: anywhere; }
-.md { max-width: 70ch; font-size: 15.5px; }
-.md h4, .md h5, .md h6 { margin: 26px 0 8px; font: 700 17px/1.25 var(--display); }
-.md p, .md ul, .md ol, .md blockquote, .md table, .md pre { margin: 0 0 12px; }
-.md ul, .md ol { padding-left: 22px; }
-.md li { margin: 3px 0; }
-.md code { font: 13.5px var(--mono); padding: 1px 5px; border-radius: 4px; background: var(--paper-2); }
-.md pre { padding: 12px 14px; border-radius: 8px; background: var(--paper-2); overflow: auto; }
-.md pre code { padding: 0; background: none; font-size: 13px; }
-.md blockquote { padding-left: 14px; border-left: 4px solid var(--rule); color: var(--ink-soft); }
-.md table { border-collapse: collapse; display: block; overflow-x: auto; font-size: 14px; }
-.md th, .md td { padding: 5px 10px; border: 1px solid var(--rule); text-align: left; vertical-align: top; }
-.md img { max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 6px; }
-model-viewer { width: 100%; height: 380px; border-radius: 8px; background: var(--paper-2); }
+.scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .2); }
+.sheet { position: fixed; top: 0; right: 0; bottom: 0; width: min(720px, 100%); overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border-left: 1px solid var(--line); }
+.sheet-in { padding: 24px 36px 80px; }
+.sbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.chan { display: inline-flex; align-items: center; gap: 8px; color: var(--fg-2); font-size: 14px; }
+.close { border: 0; background: none; padding: 4px 0; color: var(--fg-2); }
+.close:hover { color: var(--fg); }
+.dname { margin: 16px 0 0; font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere; outline: none; }
+.dsum { margin: 10px 0 0; color: var(--fg-2); max-width: 62ch; }
+.dsum:empty { display: none; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 14px; }
+.links a { color: var(--fg-2); font-size: 14px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.links a:hover { color: var(--fg); text-decoration-color: currentColor; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 26px 0 22px; border-bottom: 1px solid var(--line); }
+.tabs button { padding: 8px 0; margin-bottom: -1px; border: 0; border-bottom: 1.5px solid transparent; background: none; color: var(--fg-3); }
+.tabs button:hover { color: var(--fg); }
+.tabs button[aria-selected="true"] { color: var(--fg); border-color: var(--fg); }
+.pv img { display: block; max-width: 100%; max-height: 78vh; margin: 0 auto; border-radius: 3px; }
+.more { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin-top: 18px; }
+.more img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; background: var(--soft); }
+.sw { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 20px; }
+.sw i { width: 20px; height: 20px; border-radius: 50%; background: var(--v); box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .25); }
+.viewer .mv { aspect-ratio: auto; height: min(66vh, 600px); }
+.note { margin: 8px 0 20px; color: var(--fg-3); font-size: 13px; }
+.files { list-style: none; margin: 0; padding: 0; }
+.files li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.files button, .files a { border: 0; background: none; padding: 0; text-align: left; text-decoration: none; overflow-wrap: anywhere; }
+.files button:hover, .files a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.files span { color: var(--fg-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.codehead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.code { margin: 0; padding: 12px 0; overflow: auto; max-height: 72vh; background: var(--soft); border-radius: 3px; font: 12.5px/1.6 var(--mono); counter-reset: ln; }
+.code span { display: block; padding-right: 16px; white-space: pre; }
+.code span::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 3.6em; padding-right: 1.2em; text-align: right; color: var(--fg-3); user-select: none; }
+.md { max-width: 68ch; font-size: 14.5px; }
+.md h4, .md h5, .md h6 { margin: 24px 0 6px; font-size: 15px; font-weight: 600; }
+.md p, .md ul, .md ol, .md pre, .md table, .md blockquote { margin: 0 0 12px; }
+.md ul, .md ol { padding-left: 20px; }
+.md code { font: 12.5px var(--mono); background: var(--soft); padding: 1px 4px; border-radius: 3px; }
+.md pre { background: var(--soft); padding: 10px 12px; border-radius: 3px; overflow: auto; }
+.md pre code { background: none; padding: 0; }
+.md blockquote { padding-left: 12px; border-left: 2px solid var(--line); color: var(--fg-2); }
+.md table { border-collapse: collapse; display: block; overflow-x: auto; font-size: 13px; }
+.md th, .md td { padding: 4px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.md img { max-width: 100%; max-height: 60vh; border-radius: 3px; }
 
-@media (max-width: 760px) {
-  .wrap { padding: 0 16px; }
-  .top { grid-template-columns: 1fr; padding-top: 22px; }
-  .repo { padding-bottom: 0; }
-  .gallery { gap: 14px; }
-  .stairs { --k: .5; }
-  .step { flex-basis: 92px; }
-  .item-name { font-size: 16px; }
-  .d-head, .d-body { padding-left: 18px; padding-right: 18px; }
+@media (max-width: 700px) {
+  .page { padding: 20px 16px 72px; }
+  .tools { margin-left: 0; width: 100%; }
+  .search { flex: 1; width: auto; }
+  .nav { margin-top: 24px; }
+  .group { margin-top: 32px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+  .snd { grid-template-columns: 30px 1fr 52px; row-gap: 4px; }
+  .snd .wave { grid-column: 2 / 4; grid-row: 2; }
+  .sheet-in { padding: 18px 16px 64px; }
+  .dname { font-size: 24px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet { transition: transform .2s ease, opacity .2s ease; }
+  .sheet.enter { transform: translateX(28px); opacity: 0; }
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <h1 class="mark">props</h1>
-    <div class="repo">
-      <a id="repoLink" href="https://github.com/BChen000/props">BChen000/props</a>
-      <label>Branch <select id="branch" aria-label="Branch"><option>main</option></select></label>
-      <a id="guideLink" href="https://github.com/BChen000/props/blob/main/CLAUDE.md">Guide</a>
+<div class="page">
+  <header class="head">
+    <h1 class="title">props</h1>
+    <a id="repoLink" class="repo" href="https://github.com/BChen000/props">BChen000/props</a>
+    <div class="tools">
+      <input id="q" class="search" type="search" placeholder="Search" aria-label="Search props, files and sounds" autocomplete="off" spellcheck="false">
+      <select id="branch" class="branch" aria-label="Branch" hidden></select>
     </div>
-    <input id="q" class="search" type="search" placeholder="Search props, sounds and files" aria-label="Search props, sounds and files" autocomplete="off">
   </header>
 
-  <nav id="stairs" class="stairs" aria-label="Filter by channel"></nav>
-
-  <div class="bar">
-    <div class="seg" role="tablist" aria-label="View">
-      <button role="tab" id="tabProps" aria-selected="true" aria-controls="gallery">Props</button>
-      <button role="tab" id="tabSounds" aria-selected="false" aria-controls="board">Sounds</button>
+  <nav class="nav">
+    <div class="views" aria-label="View">
+      <button id="vProps" aria-pressed="true">Props <span class="n" id="nProps"></span></button>
+      <button id="vSounds" aria-pressed="false">Sounds <span class="n" id="nSounds"></span></button>
+      <button id="v3d" aria-pressed="false">3D <span class="n" id="n3d"></span></button>
     </div>
-    <p id="count" class="count" aria-live="polite"></p>
-  </div>
+    <div id="chans" class="chans" aria-label="Channel"></div>
+  </nav>
 
-  <main>
-    <p id="status" class="status">Loading the repo…</p>
-    <section id="gallery" class="gallery" aria-label="Props"></section>
-    <section id="board" class="board" aria-label="Sounds" hidden></section>
-  </main>
+  <main id="main"></main>
+  <p id="status" class="status">Loading…</p>
+  <p class="foot"><a id="guideLink" href="https://github.com/BChen000/props/blob/main/CLAUDE.md">How the repo works</a></p>
 </div>
 
 <div id="scrim" class="scrim" hidden></div>
-<aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden></aside>
+<aside id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="dName" hidden></aside>
 
 <script>
 const REPO = 'BChen000/props';
 const API = 'https://api.github.com/repos/' + REPO;
-const RAW = (branch, path) => 'https://raw.githubusercontent.com/' + REPO + '/' + encodeURIComponent(branch).replace(/%2F/g, '/') + '/' + path.split('/').map(encodeURIComponent).join('/');
-const GH = (kind, branch, path) => 'https://github.com/' + REPO + '/' + kind + '/' + branch + (path ? '/' + path : '');
-
+const enc = (p) => p.split('/').map(encodeURIComponent).join('/');
+const RAW = (b, p) => 'https://raw.githubusercontent.com/' + REPO + '/' + enc(b) + '/' + enc(p);
+const GH = (kind, b, p) => 'https://github.com/' + REPO + '/' + kind + '/' + enc(b) + (p ? '/' + enc(p) : '');
+const MV = ['https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js', 'https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js'];
 const CHANNELS = {
-  'ball-sims': { name: 'Marble Pop', color: '#2f80ed' },
-  'kids-songs': { name: 'Story Time with Kenji', color: '#8e5bd6' },
-  'animal-docs': { name: 'Wildlore', color: '#2e9e6a' },
-  'stickman-stories': { name: 'Sticks & Stories', color: '#e4572e' },
-  'shared': { name: 'Shared', color: '#e0a013' },
+  'ball-sims': ['Marble Pop', '#2f80ed'],
+  'kids-songs': ['Story Time with Kenji', '#8e5bd6'],
+  'animal-docs': ['Wildlore', '#2e9e6a'],
+  'stickman-stories': ['Sticks & Stories', '#e4572e'],
+  'shared': ['Shared', '#d99a0b'],
 };
 const EXTRA = ['#14a3b8', '#d6457f', '#7a8b1f', '#c2702a'];
-const AUDIO = /\.(wav|mp3|ogg|m4a|flac|aac)$/i;
+const AUDIO = /\.(wav|mp3|ogg|oga|m4a|flac|aac)$/i;
 const IMAGE = /\.(png|jpe?g|gif|webp|svg)$/i;
 const MODEL = /\.(glb|gltf)$/i;
-const TEXT = /(\.(py|sh|c|h|cpp|js|mjs|ts|json|md|txt|glsl|frag|vert|html|css|ya?ml|toml|cfg|ini|csv|osl)|\/\.gitignore|^\.gitignore)$/i;
-const RUNNABLE = /^(make_[\w-]+\.py|build\.(py|sh)|run\.sh|render\.sh)$/;
+const TEXT = /(\.(py|sh|c|h|cpp|js|mjs|ts|json|md|txt|glsl|frag|vert|html|css|ya?ml|toml|cfg|ini|csv|osl)|(^|\/)\.gitignore)$/i;
 const TTL = 10 * 60 * 1000;
+const ICON = {
+  sound: '<path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5"/>',
+  cube: '<path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z"/><path d="M2.5 5 8 8.2 13.5 5M8 8.2v6"/>',
+  play: '<path d="M4 2.2v11.6L13.6 8z"/>',
+  pause: '<path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/>',
+};
 
-const S = { branch: 'main', props: [], byPath: new Map(), channels: [], channel: null, q: '', tab: 'props', readmes: new Map(), source: '' };
+const S = { branch: 'main', props: [], byPath: new Map(), chans: [], chan: null, q: '', view: 'props', readmes: new Map() };
 const $ = (id) => document.getElementById(id);
-const el = (tag, attrs, ...kids) => {
+function el(tag, attrs, ...kids) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
     if (v === null || v === undefined || v === false) continue;
@@ -240,25 +224,36 @@ const el = (tag, attrs, ...kids) => {
   }
   for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
   return n;
-};
-const size = (b) => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(b < 10240 ? 1 : 0) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
-const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
-const pretty = (name) => name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+}
+function icon(name) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = ICON[name];
+  return s;
+}
+const size = (b) => (b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(b < 10240 ? 1 : 0) + ' KB' : (b / 1048576).toFixed(1) + ' MB');
+const base = (rel) => rel.split('/').pop().replace(/\.[^.]+$/, '');
+const fmtDur = (s) => (s < 0.1 ? Math.round(s * 1000) + ' ms' : s < 60 ? s.toFixed(s < 10 ? 1 : 0) + ' s' : Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0'));
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
+function chanInfo(c) {
+  if (CHANNELS[c]) return { name: CHANNELS[c][0], color: CHANNELS[c][1] };
+  const others = S.chans.filter((x) => !CHANNELS[x]);
+  return { name: c, color: EXTRA[Math.max(0, others.indexOf(c)) % EXTRA.length] };
+}
 
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
-  return { branch: p.get('branch') || 'main', prop: p.get('prop'), file: p.get('file'), ch: p.get('channel'), q: p.get('q') || '', tab: p.get('tab') || 'props' };
+  return { branch: p.get('branch') || 'main', prop: p.get('prop'), tab: p.get('tab'), file: p.get('file'), chan: p.get('channel'), q: p.get('q') || '', view: p.get('view') };
 }
 function writeHash(extra) {
   const p = new URLSearchParams();
   if (S.branch !== 'main') p.set('branch', S.branch);
-  if (S.channel) p.set('channel', S.channel);
+  if (S.view !== 'props') p.set('view', S.view);
+  if (S.chan) p.set('channel', S.chan);
   if (S.q) p.set('q', S.q);
-  if (S.tab !== 'props') p.set('tab', S.tab);
   for (const [k, v] of Object.entries(extra || {})) if (v) p.set(k, v);
   const h = p.toString();
   history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
@@ -269,23 +264,19 @@ async function getJSON(url) {
   if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
   return r.json();
 }
-
 async function loadBranches() {
-  const cached = store.get('props:branches');
-  if (cached && Date.now() - cached.t < TTL) return cached.v;
+  const c = store.get('props:branches');
+  if (c && Date.now() - c.t < TTL) return c.v;
   try {
-    const list = await getJSON(API + '/branches?per_page=100');
-    const names = list.map((b) => b.name).sort((a, b) => (a === 'main' ? -1 : b === 'main' ? 1 : a.localeCompare(b)));
-    store.set('props:branches', { t: Date.now(), v: names });
-    return names;
+    const v = (await getJSON(API + '/branches?per_page=100')).map((b) => b.name).sort((a, b) => (a === 'main' ? -1 : b === 'main' ? 1 : a.localeCompare(b)));
+    store.set('props:branches', { t: Date.now(), v });
+    return v;
   } catch { return ['main']; }
 }
-
 async function loadTree(branch) {
-  const key = 'props:tree:' + branch;
-  const cached = store.get(key);
-  if (cached && Date.now() - cached.t < TTL) { S.source = cached.s; return cached.v; }
-  let files, source = 'GitHub';
+  const key = 'props:tree:' + branch, c = store.get(key);
+  if (c && Date.now() - c.t < TTL) return c.v;
+  let files;
   try {
     const t = await getJSON(API + '/git/trees/' + encodeURIComponent(branch) + '?recursive=1');
     files = t.tree.filter((x) => x.type === 'blob').map((x) => ({ path: x.path, size: x.size || 0 }));
@@ -293,13 +284,9 @@ async function loadTree(branch) {
     try {
       const j = await getJSON('https://data.jsdelivr.com/v1/packages/gh/' + REPO + '@' + encodeURIComponent(branch) + '?structure=flat');
       files = j.files.map((f) => ({ path: f.name.replace(/^\//, ''), size: f.size || 0 }));
-      source = 'jsDelivr';
-    } catch {
-      throw err;
-    }
+    } catch { throw err; }
   }
-  S.source = source;
-  store.set(key, { t: Date.now(), s: source, v: files });
+  store.set(key, { t: Date.now(), v: files });
   return files;
 }
 
@@ -311,12 +298,10 @@ function buildProps(files) {
     const [ch, name] = parts;
     if (ch.startsWith('.') || ch === 'docs' || name.startsWith('.')) continue;
     const key = ch + '/' + name;
-    if (!map.has(key)) map.set(key, { path: key, channel: ch, name, files: [], size: 0 });
-    const p = map.get(key);
-    const rel = parts.slice(2).join('/');
-    p.files.push({ path: f.path, rel, size: f.size });
-    p.size += f.size;
+    if (!map.has(key)) map.set(key, { path: key, chan: ch, name, files: [] });
+    map.get(key).files.push({ path: f.path, rel: parts.slice(2).join('/'), size: f.size });
   }
+  const order = Object.keys(CHANNELS);
   const props = [...map.values()];
   for (const p of props) {
     p.files.sort((a, b) => a.rel.localeCompare(b.rel));
@@ -327,206 +312,242 @@ function buildProps(files) {
     p.sounds = p.files.filter((f) => AUDIO.test(f.rel));
     p.images = p.files.filter((f) => IMAGE.test(f.rel) && f !== p.preview);
     p.models = p.files.filter((f) => MODEL.test(f.rel));
-    p.entry = top.find((f) => RUNNABLE.test(f.rel));
   }
-  const order = Object.keys(CHANNELS);
-  props.sort((a, b) => ((order.indexOf(a.channel) + 1 || 99) - (order.indexOf(b.channel) + 1 || 99)) || a.channel.localeCompare(b.channel) || a.name.localeCompare(b.name));
-  return props;
-}
-
-function channelInfo(ch) {
-  if (CHANNELS[ch]) return CHANNELS[ch];
-  const known = S.channels.filter((c) => !CHANNELS[c]);
-  const i = Math.max(0, known.indexOf(ch));
-  return { name: ch, color: EXTRA[i % EXTRA.length] };
+  return props.sort((a, b) => ((order.indexOf(a.chan) + 1 || 99) - (order.indexOf(b.chan) + 1 || 99)) || a.chan.localeCompare(b.chan) || a.name.localeCompare(b.name));
 }
 
 function summaryOf(md) {
   const lines = md.split(/\r?\n/);
   const head = lines.find((l) => l.startsWith('# ')) || '';
   if (head.includes(': ')) return head.split(': ').slice(1).join(': ').trim();
-  const start = head ? lines.indexOf(head) + 1 : 0;
   const para = [];
-  for (const l of lines.slice(start)) {
+  for (const l of lines.slice(head ? lines.indexOf(head) + 1 : 0)) {
     const s = l.trim();
     if (!s) { if (para.length) break; continue; }
-    if (/^(!|#|\||```|- |\* )/.test(s) || /^\d+\. /.test(s)) { if (para.length) break; continue; }
+    if (/^(!|#|\||```|- |\* |\*\*For )/.test(s) || /^\d+\. /.test(s)) { if (para.length) break; continue; }
     para.push(s);
   }
   const text = para.join(' ').replace(/\*\*|`/g, '');
   const m = text.match(/^(.+?[.!?])(\s|$)/);
   return (m ? m[1] : text).replace(/:$/, '').trim();
 }
-
-async function readme(p) {
-  if (!p.readme) return '';
+function readme(p) {
+  if (!p.readme) return Promise.resolve('');
   const k = S.branch + ':' + p.path;
-  if (!S.readmes.has(k)) {
-    S.readmes.set(k, fetch(RAW(S.branch, p.readme.path)).then((r) => (r.ok ? r.text() : '')).catch(() => ''));
-  }
+  if (!S.readmes.has(k)) S.readmes.set(k, fetch(RAW(S.branch, p.readme.path)).then((r) => (r.ok ? r.text() : '')).catch(() => ''));
   return S.readmes.get(k);
 }
-
+async function summarise(p) {
+  if (p.summary === undefined) p.summary = summaryOf(await readme(p));
+  return p.summary;
+}
 function matches(p) {
-  if (S.channel && p.channel !== S.channel) return false;
+  if (S.chan && p.chan !== S.chan) return false;
+  if (S.view === 'sounds' && !p.sounds.length) return false;
+  if (S.view === '3d' && !p.models.length) return false;
   if (!S.q) return true;
   const hay = (p.path + ' ' + (p.summary || '') + ' ' + p.files.map((f) => f.rel).join(' ')).toLowerCase();
   return S.q.toLowerCase().split(/\s+/).filter(Boolean).every((t) => hay.includes(t));
 }
 
-function renderStairs(first) {
-  const nav = $('stairs');
-  const counts = S.channels.map((c) => [c, S.props.filter((p) => p.channel === c).length]);
-  const max = Math.max(1, ...counts.map((c) => c[1]));
-  nav.replaceChildren(...counts.sort((a, b) => b[1] - a[1]).map(([c, n], i) => {
-    const info = channelInfo(c);
-    return el('button', {
-      class: 'step', 'aria-pressed': String(S.channel === c), style: '--c:' + info.color + ';--h:' + Math.round(26 + 118 * n / max) + 'px;--i:' + i,
-      title: 'Show only ' + info.name,
-      onclick: () => { S.channel = S.channel === c ? null : c; writeHash(); renderStairs(); render(); },
-    }, el('span', { class: 'tile' }), el('span', { class: 'step-label' }, el('b', {}, info.name), el('span', {}, String(n))));
+function renderNav() {
+  const scope = S.props.filter((p) => !S.chan || p.chan === S.chan);
+  $('nProps').textContent = scope.length;
+  $('nSounds').textContent = scope.reduce((n, p) => n + p.sounds.length, 0);
+  $('n3d').textContent = scope.reduce((n, p) => n + p.models.length, 0);
+  for (const [id, v] of [['vProps', 'props'], ['vSounds', 'sounds'], ['v3d', '3d']]) $(id).setAttribute('aria-pressed', String(S.view === v));
+  const all = el('button', { 'aria-pressed': String(!S.chan), onclick: () => setChan(null) }, 'All channels');
+  $('chans').replaceChildren(all, ...S.chans.map((c) => {
+    const info = chanInfo(c);
+    return el('button', { 'aria-pressed': String(S.chan === c), style: '--c:' + info.color, onclick: () => setChan(S.chan === c ? null : c) },
+      el('span', { class: 'dot' }), info.name);
   }));
-  nav.classList.toggle('filtered', !!S.channel);
-  if (first) { nav.classList.add('rise'); setTimeout(() => nav.classList.remove('rise'), 1600); }
 }
+function setChan(c) { S.chan = c; writeHash(); renderNav(); render(); }
+function setView(v) { if (S.view === v) return; S.view = v; stopSound(); writeHash(); renderNav(); render(); }
+$('vProps').addEventListener('click', () => setView('props'));
+$('vSounds').addEventListener('click', () => setView('sounds'));
+$('v3d').addEventListener('click', () => setView('3d'));
 
-let observer;
 function render() {
+  const main = $('main');
+  unwatch(main);
   const shown = S.props.filter(matches);
-  const sounds = shown.reduce((n, p) => n + p.sounds.length, 0);
-  $('count').textContent = S.tab === 'props'
-    ? plural(shown.length, 'prop') + (S.props.length !== shown.length ? ' of ' + S.props.length : '') + ' on ' + S.branch
-    : plural(sounds, 'sound') + ' in ' + plural(shown.filter((p) => p.sounds.length).length, 'prop') + ' on ' + S.branch;
-  $('gallery').hidden = S.tab !== 'props';
-  $('board').hidden = S.tab !== 'sounds';
-  if (S.tab === 'props') renderGallery(shown); else renderBoard(shown);
-  $('status').textContent = (S.tab === 'props' ? shown.length : sounds) ? '' : (S.q ? 'Nothing matches "' + S.q + '". Try a prop name, a file name or a channel.' : 'Nothing here yet.');
+  const groups = S.chans.map((c) => [c, shown.filter((p) => p.chan === c)]).filter((g) => g[1].length);
+  if (S.view === 'props') {
+    main.replaceChildren(...groups.map(([c, ps]) => {
+      const info = chanInfo(c);
+      return el('section', { class: 'group' }, el('h2', { class: 'gh', style: '--c:' + info.color }, el('span', { class: 'dot' }), info.name, el('small', {}, String(ps.length))), el('div', { class: 'grid' }, ps.map(tile)));
+    }));
+  } else if (S.view === 'sounds') {
+    main.replaceChildren(...shown.map((p) => {
+      const info = chanInfo(p.chan);
+      return el('section', { class: 'group' },
+        el('h2', { class: 'gh', style: '--c:' + info.color }, el('span', { class: 'dot', title: info.name }), el('button', { onclick: () => openProp(p, 'sounds') }, p.name), el('small', {}, p.sounds.length + (p.sounds.length === 1 ? ' sound' : ' sounds'))),
+        el('div', {}, p.sounds.map(soundRow)));
+    }));
+  } else {
+    const cards = shown.flatMap((p) => p.models.map((f) => modelCard(p, f)));
+    main.replaceChildren(...(cards.length ? [el('p', { class: 'hint' }, 'Drag a model to turn it. Scroll or pinch to zoom.'), el('div', { class: 'models' }, cards)] : []));
+  }
+  const empty = S.view === 'sounds' ? 'No sounds here yet.' : S.view === '3d' ? 'No 3D models here yet. A prop shows up here once its folder has a .glb file.' : 'No props here yet.';
+  $('status').textContent = shown.length ? '' : S.q ? 'Nothing matches "' + S.q + '". Try a prop, file or sound name.' : empty;
 }
 
-function columnCount() {
-  const w = $('gallery').clientWidth || window.innerWidth;
-  return w < 560 ? 2 : Math.max(1, Math.floor((w + 26) / 276));
+function fitImage(img) {
+  const r = img.naturalWidth / img.naturalHeight;
+  if (r > 0.5 && r < 0.62) img.classList.add('fill');
 }
-function renderGallery(shown) {
-  if (observer) observer.disconnect();
-  S.cols = columnCount();
-  observer = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      observer.unobserve(e.target);
-      fillSummary(S.byPath.get(e.target.dataset.path), e.target);
-    }
-  }, { rootMargin: '400px' });
-  const cols = Array.from({ length: S.cols }, () => el('div', { class: 'col' }));
-  shown.map((p) => {
-    const info = channelInfo(p.channel);
-    const facts = [];
-    if (p.entry) facts.push(el('span', { class: 'run' }, 'Runs with ' + p.entry.rel));
-    if (p.sounds.length) facts.push(el('span', {}, plural(p.sounds.length, 'sound')));
-    facts.push(el('span', {}, plural(p.files.length, 'file')));
-    facts.push(el('span', {}, size(p.size)));
-    const item = el('button', { class: 'item', style: '--c:' + info.color, 'data-path': p.path, onclick: () => openProp(p) },
-      el('span', { class: 'frame' }, p.preview
-        ? el('img', { src: RAW(S.branch, p.preview.path), alt: '', loading: 'lazy', decoding: 'async' })
-        : el('span', { class: 'noimg' }, pretty(p.name))),
-      el('span', { class: 'item-name' }, p.name),
-      el('span', { class: 'item-sum' }, p.summary || ''),
-      el('span', { class: 'facts' }, facts));
-    if (p.summary === undefined) observer.observe(item);
-    return item;
-  }).forEach((item, i) => cols[i % cols.length].append(item));
-  $('gallery').replaceChildren(...cols);
+function tile(p) {
+  const meta = [];
+  if (p.sounds.length) meta.push(el('span', { title: p.sounds.length + (p.sounds.length === 1 ? ' sound' : ' sounds') }, icon('sound'), String(p.sounds.length)));
+  if (p.models.length) meta.push(el('span', { title: '3D model' }, icon('cube'), '3D'));
+  const img = p.preview ? el('img', { src: RAW(S.branch, p.preview.path), alt: '', loading: 'lazy', decoding: 'async' }) : null;
+  if (img) img.addEventListener('load', () => fitImage(img), { once: true });
+  return el('button', { class: 'tile', onclick: () => openProp(p) },
+    el('span', { class: 'thumb' }, img),
+    el('span', { class: 'tname' }, p.name),
+    meta.length ? el('span', { class: 'tmeta' }, meta) : null);
 }
-let resizeTimer;
-window.addEventListener('resize', () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => { if (S.tab === 'props' && S.props.length && columnCount() !== S.cols) render(); }, 150);
-});
 
-async function fillSummary(p, node) {
-  if (!p) return;
-  if (p.summary === undefined) p.summary = summaryOf(await readme(p));
-  const s = node && node.querySelector('.item-sum');
-  if (s) s.textContent = p.summary;
+let mvState = 0;
+function needModelViewer() {
+  if (mvState || customElements.get('model-viewer')) return;
+  mvState = 1;
+  const tryLoad = (i) => {
+    const s = el('script', { type: 'module', src: MV[i] });
+    s.onerror = () => { s.remove(); if (i + 1 < MV.length) tryLoad(i + 1); };
+    document.head.append(s);
+  };
+  tryLoad(0);
+}
+function viewer(p, f) {
+  needModelViewer();
+  return el('model-viewer', { class: 'mv', src: RAW(S.branch, f.path), alt: '3D model of ' + p.name, 'camera-controls': true, 'auto-rotate': true, 'auto-rotate-delay': '0', 'rotation-per-second': '20deg', 'interaction-prompt': 'none', 'shadow-intensity': '0.7', exposure: '1.05', 'touch-action': 'pan-y', loading: 'lazy' });
+}
+function modelCard(p, f) {
+  const info = chanInfo(p.chan);
+  return el('div', {}, viewer(p, f),
+    el('div', { class: 'mcap' }, el('span', { class: 'tname' }, p.models.length > 1 ? base(f.rel) : p.name), el('button', { class: 'link', onclick: () => openProp(p, '3d') }, 'Details')),
+    el('div', { class: 'tmeta' }, el('span', { style: '--c:' + info.color }, el('span', { class: 'dot' }), p.models.length > 1 ? p.name : info.name), el('span', {}, size(f.size))));
 }
 
 const player = new Audio();
-let playing = null;
-function renderBoard(shown) {
-  const groups = shown.filter((p) => p.sounds.length);
-  $('board').replaceChildren(...groups.map((p) => {
-    const info = channelInfo(p.channel);
-    return el('div', { class: 'board-group', style: '--c:' + info.color },
-      el('h2', {}, el('button', { onclick: () => openProp(p) }, p.name), el('small', {}, info.name)),
-      el('div', { class: 'pads' }, p.sounds.map((f) => pad(f, info.color))));
-  }));
+player.preload = 'auto';
+const waves = new Map(), peaks = new Map(), queue = [];
+let current = null, raf = 0, active = 0, io = null;
+const rows = (path) => document.querySelectorAll('.snd[data-path="' + CSS.escape(path) + '"]');
+function soundRow(f) {
+  const name = base(f.rel);
+  const cv = el('canvas', { class: 'wave', 'aria-hidden': 'true' });
+  const btn = el('button', { class: 'play', 'aria-label': 'Play ' + name }, icon('play'));
+  const dur = el('span', { class: 'sdur' }, peaks.has(f.path) ? fmtDur(peaks.get(f.path).duration) : size(f.size));
+  const row = el('div', { class: 'snd' + (current && current.path === f.path ? ' on' : ''), 'data-path': f.path }, btn, el('span', { class: 'sname', title: f.rel }, name), cv, dur);
+  btn.addEventListener('click', () => toggleSound(f.path));
+  cv.addEventListener('click', (e) => seekSound(f.path, e));
+  if (current && current.path === f.path && !player.paused) btn.replaceChildren(icon('pause'));
+  watch(row);
+  return row;
 }
-
-const fmtDur = (sec) => (sec < 0.1 ? Math.round(sec * 1000) + ' ms' : sec.toFixed(sec < 10 ? 1 : 0) + ' s');
-const durations = new Map();
-const durQueue = [];
-let durActive = 0;
-function wavSeconds(buf, total) {
-  const v = new DataView(buf);
-  const tag = (o) => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
-  if (v.byteLength < 44 || tag(0) !== 'RIFF' || tag(8) !== 'WAVE') return null;
-  let o = 12, byteRate = 0;
-  while (o + 8 <= v.byteLength) {
-    const id = tag(o), len = v.getUint32(o + 4, true);
-    if (id === 'fmt ' && o + 16 <= v.byteLength) byteRate = v.getUint32(o + 16, true);
-    if (id === 'data') return byteRate ? Math.min(len, total - o - 8) / byteRate : null;
-    o += 8 + len + (len % 2);
-  }
-  return byteRate ? (total - 44) / byteRate : null;
+function watch(row) {
+  if (!io) io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); queue.push(e.target); }
+    pump();
+  }, { rootMargin: '240px' });
+  io.observe(row);
 }
-function pumpDurations() {
-  while (durActive < 4 && durQueue.length) {
-    const f = durQueue.shift();
-    durActive++;
-    fetch(RAW(S.branch, f.path), { headers: { Range: 'bytes=0-511' } })
-      .then((r) => (r.ok ? r.arrayBuffer() : null))
-      .then((buf) => { const sec = buf ? wavSeconds(buf, f.size) : null; durations.set(f.path, sec); if (sec) document.querySelectorAll('[data-dur="' + CSS.escape(f.path) + '"]').forEach((n) => { n.textContent = fmtDur(sec); }); })
-      .catch(() => durations.set(f.path, null))
-      .finally(() => { durActive--; pumpDurations(); });
+function unwatch(root) { if (io) root.querySelectorAll('.snd').forEach((r) => io.unobserve(r)); }
+function pump() {
+  while (active < 3 && queue.length) {
+    const row = queue.shift();
+    if (!row.isConnected) continue;
+    active++;
+    loadWave(row.dataset.path).finally(() => { active--; pump(); });
   }
 }
-function pad(f, color) {
-  const known = durations.get(f.path);
-  const dur = el('span', { 'data-dur': f.path }, known ? fmtDur(known) : size(f.size));
-  const b = el('button', { class: 'pad', style: '--c:' + color, 'aria-pressed': String(!!(playing && playing.path === f.path && !player.paused)), 'data-src': f.path, onclick: () => toggle(f, b) },
-    el('b', {}, pretty(f.rel.split('/').pop())), dur);
-  if (/\.wav$/i.test(f.rel) && !durations.has(f.path)) { durations.set(f.path, undefined); durQueue.push(f); pumpDurations(); }
-  return b;
+function decode(path) {
+  return (async () => {
+    const buf = await (await fetch(RAW(S.branch, path))).arrayBuffer();
+    const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const audio = await new Ctx(1, 1, 22050).decodeAudioData(buf);
+    const data = audio.getChannelData(0), n = 120, step = Math.max(1, Math.floor(data.length / n)), out = [];
+    let top = 0;
+    for (let i = 0; i < n; i++) {
+      let m = 0;
+      for (let j = i * step, e = Math.min(data.length, j + step); j < e; j += 2) { const v = Math.abs(data[j]); if (v > m) m = v; }
+      out.push(m); if (m > top) top = m;
+    }
+    return { peaks: out.map((v) => v / (top || 1)), duration: audio.duration };
+  })().catch(() => null);
 }
-
-function toggle(f, b) {
-  if (playing && playing.path === f.path && !player.paused) { player.pause(); return; }
-  document.querySelectorAll('.pad[aria-pressed="true"]').forEach((x) => { x.setAttribute('aria-pressed', 'false'); x.style.removeProperty('--p'); });
-  playing = { path: f.path, btn: b };
-  b.setAttribute('aria-pressed', 'true');
-  player.src = RAW(S.branch, f.path);
+async function loadWave(path) {
+  if (!waves.has(path)) waves.set(path, decode(path).then((w) => { if (w) peaks.set(path, w); return w; }));
+  const w = await waves.get(path);
+  if (!w) return;
+  const prog = current && current.path === path && player.duration ? player.currentTime / player.duration : 0;
+  rows(path).forEach((r) => { r.querySelector('.sdur').textContent = fmtDur(w.duration); drawWave(r, prog); });
+}
+function drawWave(row, progress) {
+  const cv = row.querySelector('.wave'), d = peaks.get(row.dataset.path);
+  if (!cv || !d) return;
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const cs = getComputedStyle(document.documentElement);
+  const on = cs.getPropertyValue('--fg').trim(), off = cs.getPropertyValue('--fg-3').trim();
+  const n = d.peaks.length, bw = W / n;
+  for (let i = 0; i < n; i++) {
+    const played = (i + 0.5) / n <= progress;
+    const h = Math.max(1.5, d.peaks[i] * (H - 2));
+    g.fillStyle = played ? on : off;
+    g.globalAlpha = played ? 1 : 0.5;
+    g.fillRect(i * bw + bw * 0.2, (H - h) / 2, Math.max(1, bw * 0.6), h);
+  }
+}
+function select(path) {
+  if (current && current.path === path) return;
+  stopSound();
+  current = { path };
+  player.src = RAW(S.branch, path);
+}
+function toggleSound(path) {
+  if (current && current.path === path && !player.paused) { player.pause(); return; }
+  select(path);
   player.play().catch(() => {});
 }
-function tick() {
-  if (playing && player.duration) {
-    document.querySelectorAll('.pad[data-src="' + CSS.escape(playing.path) + '"]').forEach((x) => x.style.setProperty('--p', String(player.currentTime / player.duration)));
-  }
-  requestAnimationFrame(tick);
+function seekSound(path, e) {
+  const r = e.currentTarget.getBoundingClientRect(), frac = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  select(path);
+  const go = () => { if (player.duration) player.currentTime = frac * player.duration; player.play().catch(() => {}); };
+  if (player.readyState >= 1) go(); else player.addEventListener('loadedmetadata', go, { once: true });
 }
-player.addEventListener('ended', () => document.querySelectorAll('.pad[aria-pressed="true"]').forEach((x) => { x.setAttribute('aria-pressed', 'false'); x.style.removeProperty('--p'); }));
-player.addEventListener('pause', () => { if (player.ended) return; document.querySelectorAll('.pad[aria-pressed="true"]').forEach((x) => x.setAttribute('aria-pressed', 'false')); });
-requestAnimationFrame(tick);
+function stopSound() {
+  player.pause();
+  if (current) rows(current.path).forEach((r) => { r.classList.remove('on'); setIcon(r, 'play'); drawWave(r, 0); });
+  current = null;
+}
+function setIcon(r, name) {
+  const b = r.querySelector('.play');
+  b.replaceChildren(icon(name));
+  b.setAttribute('aria-label', (name === 'play' ? 'Play ' : 'Pause ') + r.querySelector('.sname').textContent);
+}
+function tick() {
+  if (current && player.duration) rows(current.path).forEach((r) => drawWave(r, player.currentTime / player.duration));
+  raf = player.paused ? 0 : requestAnimationFrame(tick);
+}
+player.addEventListener('play', () => { if (!current) return; rows(current.path).forEach((r) => { r.classList.add('on'); setIcon(r, 'pause'); }); if (!raf) raf = requestAnimationFrame(tick); });
+player.addEventListener('pause', () => { if (current) rows(current.path).forEach((r) => setIcon(r, 'play')); });
+player.addEventListener('ended', () => { if (current) rows(current.path).forEach((r) => { r.classList.remove('on'); setIcon(r, 'play'); drawWave(r, 0); }); current = null; });
 
-function resolve(base, href) {
-  const out = base.split('/');
-  for (const part of href.split('/')) {
-    if (part === '..') out.pop();
-    else if (part && part !== '.') out.push(part);
-  }
+function resolve(dir, href) {
+  const out = dir.split('/');
+  for (const part of href.split('/')) { if (part === '..') out.pop(); else if (part && part !== '.') out.push(part); }
   return out.join('/');
 }
-
-function inline(text, base) {
+function inline(text, dir) {
   const frag = document.createDocumentFragment();
   const re = /(`[^`]+`)|(!\[[^\]]*\]\([^)\s]+\))|(\[[^\]]+\]\([^)\s]+\))|(\*\*[^*]+\*\*)|((?<![\w*])\*[^*\s][^*]*\*(?![\w*])|(?<!\w)_[^_\s][^_]*_(?!\w))/g;
   let last = 0, m;
@@ -535,20 +556,13 @@ function inline(text, base) {
     const t = m[0];
     if (m[1]) frag.append(el('code', {}, t.slice(1, -1)));
     else if (m[2] || m[3]) {
-      const img = !!m[2];
-      const mm = t.match(/^!?\[([^\]]*)\]\(([^)\s]+)\)$/);
-      const label = mm[1], href = mm[2];
-      const abs = /^https?:\/\//i.test(href);
-      const local = !abs && !/^[a-z]+:/i.test(href) && !href.startsWith('#');
-      const path = local ? resolve(base, href.split('#')[0]) : null;
-      if (img) {
-        if (abs || local) frag.append(el('img', { src: abs ? href : RAW(S.branch, path), alt: label, loading: 'lazy' }));
-        else frag.append(label);
-      } else if (abs) {
-        frag.append(el('a', { href, target: '_blank', rel: 'noopener' }, label.replace(/`/g, '')));
-      } else if (local) {
-        frag.append(el('a', { href: GH(/\.[a-z0-9]+$/i.test(path) ? 'blob' : 'tree', S.branch, path), target: '_blank', rel: 'noopener' }, label.replace(/`/g, '')));
-      } else frag.append(label);
+      const mm = t.match(/^!?\[([^\]]*)\]\(([^)\s]+)\)$/), label = mm[1], href = mm[2];
+      const abs = /^https?:\/\//i.test(href), local = !abs && !/^[a-z]+:/i.test(href) && !href.startsWith('#');
+      const path = local ? resolve(dir, href.split('#')[0]) : null;
+      if (m[2]) { if (abs || local) frag.append(el('img', { src: abs ? href : RAW(S.branch, path), alt: label, loading: 'lazy' })); else frag.append(label); }
+      else if (abs) frag.append(el('a', { href, target: '_blank', rel: 'noopener' }, label.replace(/`/g, '')));
+      else if (local) frag.append(el('a', { href: GH(/\.[a-z0-9]+$/i.test(path) ? 'blob' : 'tree', S.branch, path), target: '_blank', rel: 'noopener' }, label.replace(/`/g, '')));
+      else frag.append(label);
     } else if (m[4]) frag.append(el('strong', {}, t.slice(2, -2)));
     else if (m[5]) frag.append(el('em', {}, t.slice(1, -1)));
     last = m.index + t.length;
@@ -556,267 +570,205 @@ function inline(text, base) {
   if (last < text.length) frag.append(text.slice(last));
   return frag;
 }
-
-function markdown(src, base) {
+function markdown(src, dir) {
   const out = el('div', { class: 'md' });
   const lines = src.replace(/\r\n?/g, '\n').split('\n');
+  const first = lines.findIndex((l) => /^# /.test(l));
   let i = 0;
-  const firstTitle = lines.findIndex((l) => /^# /.test(l));
   while (i < lines.length) {
     const line = lines[i];
-    if (i === firstTitle) { i++; continue; }
+    if (i === first) { i++; continue; }
     if (/^\s*```/.test(line)) {
-      const buf = [];
-      i++;
+      const buf = []; i++;
       while (i < lines.length && !/^\s*```/.test(lines[i])) buf.push(lines[i++]);
-      i++;
-      out.append(el('pre', {}, el('code', {}, buf.join('\n'))));
-      continue;
+      i++; out.append(el('pre', {}, el('code', {}, buf.join('\n')))); continue;
     }
     const h = line.match(/^(#{1,6})\s+(.*)$/);
-    if (h) { out.append(el('h' + Math.min(6, h[1].length + 3), {}, inline(h[2], base))); i++; continue; }
+    if (h) { out.append(el('h' + Math.min(6, h[1].length + 3), {}, inline(h[2], dir))); i++; continue; }
     if (/^\s*\|/.test(line)) {
-      const rows = [];
-      while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const block = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) block.push(lines[i++]);
       const cells = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
       const isSep = (r) => cells(r).every((c) => /^:?-{2,}:?$/.test(c));
-      const head = rows.length > 1 && isSep(rows[1]) ? rows[0] : null;
-      const rest = rows.filter((r, k) => !(head && k < 2) && !isSep(r));
-      out.append(el('table', {},
-        head ? el('thead', {}, el('tr', {}, cells(head).map((c) => el('th', {}, inline(c, base))))) : null,
-        el('tbody', {}, rest.map((r) => el('tr', {}, cells(r).map((c) => el('td', {}, inline(c, base))))))));
+      const head = block.length > 1 && isSep(block[1]) ? block[0] : null;
+      const rest = block.filter((r, k) => !(head && k < 2) && !isSep(r));
+      out.append(el('table', {}, head ? el('thead', {}, el('tr', {}, cells(head).map((c) => el('th', {}, inline(c, dir))))) : null,
+        el('tbody', {}, rest.map((r) => el('tr', {}, cells(r).map((c) => el('td', {}, inline(c, dir))))))));
       continue;
     }
     if (/^\s*>/.test(line)) {
       const buf = [];
       while (i < lines.length && /^\s*>/.test(lines[i])) buf.push(lines[i++].replace(/^\s*>\s?/, ''));
-      out.append(el('blockquote', {}, inline(buf.join(' '), base)));
-      continue;
+      out.append(el('blockquote', {}, inline(buf.join(' '), dir))); continue;
     }
     if (/^\s*([-*+]|\d+[.)])\s+/.test(line)) {
-      const ordered = /^\s*\d+[.)]\s+/.test(line);
-      const list = el(ordered ? 'ol' : 'ul');
+      const list = el(/^\s*\d+[.)]\s+/.test(line) ? 'ol' : 'ul');
       let cur = null;
       while (i < lines.length && (/^\s*([-*+]|\d+[.)])\s+/.test(lines[i]) || (cur && /^\s{2,}\S/.test(lines[i])))) {
-        const m = lines[i].match(/^\s*(?:[-*+]|\d+[.)])\s+(.*)$/);
-        if (m) { cur = el('li', {}, inline(m[1], base)); list.append(cur); }
-        else { cur.append(' ', inline(lines[i].trim(), base)); }
+        const mm = lines[i].match(/^\s*(?:[-*+]|\d+[.)])\s+(.*)$/);
+        if (mm) { cur = el('li', {}, inline(mm[1], dir)); list.append(cur); } else cur.append(' ', inline(lines[i].trim(), dir));
         i++;
       }
-      out.append(list);
-      continue;
+      out.append(list); continue;
     }
     if (!line.trim()) { i++; continue; }
     const buf = [];
     while (i < lines.length && lines[i].trim() && !/^\s*(```|#{1,6}\s|\||>|[-*+]\s|\d+[.)]\s)/.test(lines[i])) buf.push(lines[i++].trim());
-    if (!buf.length) { buf.push(lines[i++].trim()); }
-    out.append(el('p', {}, inline(buf.join(' '), base)));
+    if (!buf.length) buf.push(lines[i++].trim());
+    out.append(el('p', {}, inline(buf.join(' '), dir)));
   }
   return out;
 }
-
 function palette(obj) {
-  const found = [];
-  const seen = new Set();
-  const walk = (v, key) => {
-    if (found.length >= 60) return;
-    if (typeof v === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v.trim())) {
-      const id = key + v;
-      if (!seen.has(id)) { seen.add(id); found.push({ key, css: v.trim(), label: v.trim() }); }
-    } else if (Array.isArray(v)) {
-      if ((v.length === 3 || v.length === 4) && v.every((x) => typeof x === 'number')) {
-        const ints = v.slice(0, 3).every((x) => Number.isInteger(x) && x >= 0 && x <= 255) && v.slice(0, 3).some((x) => x > 1);
-        const unit = v.slice(0, 3).every((x) => x >= 0 && x <= 1);
-        if (ints || unit) {
-          const rgb = v.slice(0, 3).map((x) => Math.round(ints ? x : x * 255));
-          found.push({ key, css: 'rgb(' + rgb.join(',') + ')', label: '[' + v.join(', ') + ']' });
-          return;
-        }
-      }
-      v.forEach((x, k) => walk(x, key + '[' + k + ']'));
-    } else if (v && typeof v === 'object') {
-      for (const [k, x] of Object.entries(v)) walk(x, key ? key + '.' + k : k);
-    }
+  const found = [], rgbs = [];
+  const add = (c) => {
+    const v = c[0] === '#' ? (c.length === 4 ? [...c.slice(1)].map((h) => parseInt(h + h, 16)) : [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16))) : c.match(/\d+/g).map(Number);
+    if (found.length >= 24 || rgbs.some((u) => Math.abs(u[0] - v[0]) + Math.abs(u[1] - v[1]) + Math.abs(u[2] - v[2]) < 36)) return;
+    rgbs.push(v); found.push(c);
   };
-  walk(obj, '');
+  const walk = (v) => {
+    if (found.length >= 24) return;
+    if (typeof v === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v.trim())) add(v.trim().toLowerCase());
+    else if (Array.isArray(v)) {
+      if (v.length >= 3 && v.length <= 4 && v.every((x) => typeof x === 'number')) {
+        const rgb = v.slice(0, 3);
+        const ints = rgb.every((x) => Number.isInteger(x) && x >= 0 && x <= 255) && rgb.some((x) => x > 1);
+        const unit = rgb.every((x) => x >= 0 && x <= 1);
+        if (ints || unit) { add('rgb(' + rgb.map((x) => Math.round(ints ? x : x * 255)).join(',') + ')'); return; }
+      }
+      v.forEach(walk);
+    } else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+  };
+  walk(obj);
   return found;
 }
 
-let lastFocus = null;
-async function openProp(p, file) {
-  lastFocus = lastFocus || document.activeElement;
-  const info = channelInfo(p.channel);
-  const d = $('drawer');
-  d.style.setProperty('--c', info.color);
-  writeHash({ prop: p.path, file: file || null });
-  const body = el('div', { class: 'd-body' });
-  d.replaceChildren(
-    el('div', { class: 'd-head' },
-      el('span', { class: 'chan' }, el('i'), info.name),
-      el('button', { class: 'btn', onclick: closeDrawer }, 'Close')),
-    body);
-  showDrawer();
-  if (file) return showFile(p, p.files.find((f) => f.path === file) || p.files[0], body);
-  const sumNode = el('p', { class: 'd-sum' }, p.summary || '');
-  const copy = el('button', { class: 'btn', onclick: async () => {
-    try { await navigator.clipboard.writeText(p.path); copy.textContent = 'Copied'; } catch { copy.textContent = p.path; }
-    setTimeout(() => { copy.textContent = 'Copy path'; }, 1600);
-  } }, 'Copy path');
-  body.append(
-    el('h2', { class: 'd-title', id: 'dTitle', tabindex: '-1' }, p.name),
-    sumNode,
-    el('div', { class: 'd-actions' },
-      el('a', { class: 'btn', href: GH('tree', S.branch, p.path), target: '_blank', rel: 'noopener' }, 'Open on GitHub'),
-      copy,
-      p.entry ? el('button', { class: 'btn', onclick: () => openProp(p, p.entry.path) }, 'View ' + p.entry.rel) : null),
-    p.preview ? el('a', { class: 'd-preview', href: RAW(S.branch, p.preview.path), target: '_blank', rel: 'noopener' }, el('img', { src: RAW(S.branch, p.preview.path), alt: 'Preview of ' + p.name })) : null);
-  $('dTitle').focus({ preventScroll: true });
+let lastFocus = null, openPath = null;
+async function openProp(p, tab, file) {
+  const sheet = $('sheet'), wasOpen = !sheet.hidden && openPath === p.path;
+  if (sheet.hidden) lastFocus = document.activeElement;
+  openPath = p.path;
+  const info = chanInfo(p.chan);
+  const tabs = [['preview', 'Preview', p.preview || p.images.length], ['3d', '3D', p.models.length], ['sounds', 'Sounds', p.sounds.length], ['readme', 'README', p.readme], ['files', 'Files', true]].filter((t) => t[2]);
+  tab = file ? 'files' : tabs.some((t) => t[0] === tab) ? tab : tabs[0][0];
+  unwatch(sheet);
+  const sum = el('p', { class: 'dsum' }, p.summary || '');
+  const body = el('div');
+  sheet.replaceChildren(el('div', { class: 'sheet-in' },
+    el('div', { class: 'sbar' }, el('span', { class: 'chan', style: '--c:' + info.color }, el('span', { class: 'dot' }), info.name), el('button', { class: 'close', onclick: closeSheet }, 'Close')),
+    el('h2', { class: 'dname', id: 'dName', tabindex: '-1' }, p.name), sum,
+    el('div', { class: 'links' }, el('a', { href: GH('tree', S.branch, p.path), target: '_blank', rel: 'noopener' }, 'Open on GitHub')),
+    el('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, label]) => el('button', { role: 'tab', id: 'tab-' + id, 'aria-selected': String(id === tab), onclick: () => openProp(p, id) }, label))),
+    body));
+  if (wasOpen) $('tab-' + tab).focus({ preventScroll: true }); else showSheet();
+  writeHash({ prop: p.path, tab: tab === 'preview' ? null : tab, file });
+  if (p.summary === undefined) summarise(p).then((s) => { sum.textContent = s; });
 
-  if (p.sounds.length) body.append(el('section', { class: 'd-sec' }, el('h3', {}, 'Sounds'), el('div', { class: 'pads' }, p.sounds.map((f) => pad(f, info.color)))));
-  const palSec = el('section', { class: 'd-sec', hidden: true });
-  if (p.style) body.append(palSec);
-  if (p.models.length) body.append(el('section', { class: 'd-sec' }, el('h3', {}, '3D model'), p.models.map((f) => modelViewer(f))));
-  if (p.images.length) body.append(el('section', { class: 'd-sec' }, el('h3', {}, 'Images'),
-    el('div', { class: 'thumbs' }, p.images.slice(0, 60).map((f) => el('a', { href: RAW(S.branch, f.path), target: '_blank', rel: 'noopener' },
-      el('img', { src: RAW(S.branch, f.path), alt: f.rel, loading: 'lazy' }), el('small', {}, f.rel))))));
-  const mdSec = el('section', { class: 'd-sec' }, el('h3', {}, 'README'), el('p', { class: 'd-sum' }, p.readme ? 'Loading…' : 'This prop has no README.'));
-  body.append(mdSec);
-  body.append(el('section', { class: 'd-sec' }, el('h3', {}, 'Files'), el('ul', { class: 'files' }, p.files.map((f) => el('li', {},
-    TEXT.test(f.rel) && f.size < 600000
-      ? el('button', { onclick: () => openProp(p, f.path) }, f.rel)
-      : el('a', { href: GH('blob', S.branch, f.path), target: '_blank', rel: 'noopener' }, f.rel),
-    el('span', {}, size(f.size)))))));
-
-  if (p.readme) {
+  if (tab === 'preview') {
+    if (p.style) {
+      const sw = el('div', { class: 'sw', title: 'Colours in style.json', hidden: true });
+      body.append(sw);
+      fetch(RAW(S.branch, p.style.path)).then((r) => r.json()).then((j) => {
+        const cols = palette(j);
+        if (cols.length) { sw.append(...cols.map((c) => el('i', { style: '--v:' + c, title: c }))); sw.hidden = false; }
+      }).catch(() => {});
+    }
+    body.append(el('div', { class: 'pv' },
+      p.preview ? el('a', { href: RAW(S.branch, p.preview.path), target: '_blank', rel: 'noopener' }, el('img', { src: RAW(S.branch, p.preview.path), alt: 'Preview of ' + p.name })) : null,
+      p.images.length ? el('div', { class: 'more' }, p.images.slice(0, 60).map((f) => el('a', { href: RAW(S.branch, f.path), target: '_blank', rel: 'noopener', title: f.rel }, el('img', { src: RAW(S.branch, f.path), alt: f.rel, loading: 'lazy' })))) : null));
+  } else if (tab === '3d') {
+    body.append(el('div', { class: 'viewer' }, p.models.flatMap((f) => [viewer(p, f), el('p', { class: 'note' }, f.rel + ', ' + size(f.size) + '. Drag to turn it, scroll or pinch to zoom.')])));
+  } else if (tab === 'sounds') {
+    body.append(...p.sounds.map(soundRow));
+  } else if (tab === 'readme') {
     const md = await readme(p);
-    if (p.summary === undefined) p.summary = summaryOf(md);
-    sumNode.textContent = p.summary;
-    mdSec.replaceChildren(el('h3', {}, 'README'), md ? markdown(md, p.path) : el('p', { class: 'd-sum' }, 'The README could not load. Open it on GitHub instead.'));
-  }
-  if (p.style) {
-    try {
-      const j = await (await fetch(RAW(S.branch, p.style.path))).json();
-      const sw = palette(j);
-      palSec.hidden = false;
-      palSec.append(el('h3', {}, 'Style'),
-        sw.length ? el('div', { class: 'swatches' }, sw.map((s) => el('div', { class: 'sw', style: '--v:' + s.css }, el('i'), el('span', {}, el('b', {}, s.key || 'colour'), s.label)))) : null,
-        el('details', { class: 'd-sec' }, el('summary', {}, 'style.json'), el('pre', { class: 'code' }, JSON.stringify(j, null, 2).split('\n').map((l) => el('span', {}, l)))));
-    } catch { palSec.remove(); }
+    if (openPath !== p.path) return;
+    body.append(md ? markdown(md, p.path) : el('p', { class: 'dsum' }, 'The README could not load. Open it on GitHub instead.'));
+  } else {
+    const f = file && p.files.find((x) => x.path === file);
+    if (f) return showFile(p, f, body);
+    body.append(el('ul', { class: 'files' }, p.files.map((x) => el('li', {},
+      TEXT.test(x.rel) && x.size < 600000 ? el('button', { onclick: () => openProp(p, 'files', x.path) }, x.rel) : el('a', { href: GH('blob', S.branch, x.path), target: '_blank', rel: 'noopener' }, x.rel),
+      el('span', {}, size(x.size))))));
   }
 }
-
-function modelViewer(f) {
-  if (!customElements.get('model-viewer') && !document.querySelector('script[data-mv]')) {
-    document.head.append(el('script', { type: 'module', src: 'https://unpkg.com/@google/model-viewer@3/dist/model-viewer.min.js', 'data-mv': '1' }));
-  }
-  return el('div', {}, el('model-viewer', { src: RAW(S.branch, f.path), alt: f.rel, 'camera-controls': true, 'auto-rotate': true, 'shadow-intensity': '1' }), el('p', { class: 'd-sum' }, f.rel));
-}
-
 async function showFile(p, f, body) {
-  body.append(
-    el('div', { class: 'code-head' },
-      el('button', { class: 'btn', onclick: () => openProp(p) }, 'Back to ' + p.name),
-      el('b', { id: 'dTitle', tabindex: '-1' }, f.rel),
-      el('a', { class: 'btn', href: GH('blob', S.branch, f.path), target: '_blank', rel: 'noopener' }, 'Open on GitHub')));
-  $('dTitle').focus({ preventScroll: true });
+  body.append(el('div', { class: 'codehead' }, el('button', { class: 'link', onclick: () => openProp(p, 'files') }, 'All files'), el('a', { class: 'link', href: GH('blob', S.branch, f.path), target: '_blank', rel: 'noopener' }, f.rel)));
   const pre = el('pre', { class: 'code' }, el('span', {}, 'Loading…'));
   body.append(pre);
   try {
     const r = await fetch(RAW(S.branch, f.path));
     if (!r.ok) throw new Error();
     const text = await r.text();
-    if (/\.md$/i.test(f.rel)) pre.replaceWith(markdown(text, p.path + '/' + f.rel.split('/').slice(0, -1).join('/')));
+    if (/\.md$/i.test(f.rel)) pre.replaceWith(markdown(text, f.path.split('/').slice(0, -1).join('/')));
     else pre.replaceChildren(...text.replace(/\n$/, '').split('\n').map((l) => el('span', {}, l)));
-  } catch {
-    pre.replaceChildren(el('span', {}, 'This file could not load. Open it on GitHub instead.'));
-  }
+  } catch { pre.replaceChildren(el('span', {}, 'This file could not load. Open it on GitHub instead.')); }
 }
-
-function showDrawer() {
-  const d = $('drawer'), s = $('scrim');
-  if (!d.hidden) return;
-  d.hidden = false; s.hidden = false;
-  requestAnimationFrame(() => { d.classList.add('on'); s.classList.add('on'); });
+function showSheet() {
+  const sh = $('sheet');
+  sh.hidden = false; $('scrim').hidden = false; document.body.classList.add('locked');
+  sh.scrollTop = 0;
+  sh.classList.add('enter');
+  requestAnimationFrame(() => requestAnimationFrame(() => sh.classList.remove('enter')));
+  $('dName').focus({ preventScroll: true });
 }
-function closeDrawer() {
-  const d = $('drawer'), s = $('scrim');
-  d.classList.remove('on'); s.classList.remove('on');
-  setTimeout(() => { d.hidden = true; s.hidden = true; }, 300);
+function closeSheet() {
+  const sh = $('sheet');
+  if (sh.hidden) return;
+  unwatch(sh);
+  sh.hidden = true; $('scrim').hidden = true; document.body.classList.remove('locked');
+  if (current && !document.querySelector('#main .snd[data-path="' + CSS.escape(current.path) + '"]')) stopSound();
+  sh.replaceChildren();
+  openPath = null;
   writeHash();
   if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
   lastFocus = null;
 }
-$('scrim').addEventListener('click', closeDrawer);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('drawer').hidden) closeDrawer(); });
-
-function setTab(t) {
-  S.tab = t;
-  $('tabProps').setAttribute('aria-selected', String(t === 'props'));
-  $('tabSounds').setAttribute('aria-selected', String(t === 'sounds'));
-  writeHash();
-  render();
-}
-$('tabProps').addEventListener('click', () => setTab('props'));
-$('tabSounds').addEventListener('click', () => setTab('sounds'));
-
-let qTimer;
-$('q').addEventListener('input', (e) => {
-  clearTimeout(qTimer);
-  qTimer = setTimeout(() => { S.q = e.target.value.trim(); writeHash(); render(); }, 120);
+$('scrim').addEventListener('click', closeSheet);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('sheet').hidden) closeSheet();
+  else if (e.key === '/' && document.activeElement === document.body) { e.preventDefault(); $('q').focus(); }
 });
 
-$('branch').addEventListener('change', (e) => { S.branch = e.target.value; S.channel = null; load(); });
+let qt;
+$('q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value.trim(); writeHash(); render(); }, 120); });
+$('branch').addEventListener('change', (e) => { S.branch = e.target.value; S.chan = null; stopSound(); closeSheet(); load(); });
 
-async function prefetchSummaries() {
-  const queue = S.props.filter((p) => p.summary === undefined && p.readme);
-  const branch = S.branch;
-  const worker = async () => {
-    while (queue.length && branch === S.branch) {
-      const p = queue.shift();
-      await fillSummary(p, document.querySelector('.item[data-path="' + CSS.escape(p.path) + '"]'));
-    }
-  };
-  await Promise.all([worker(), worker(), worker(), worker()]);
+async function prefetch() {
+  const todo = S.props.filter((p) => p.summary === undefined && p.readme), b = S.branch;
+  const work = async () => { while (todo.length && b === S.branch) await summarise(todo.shift()); };
+  await Promise.all([work(), work(), work(), work()]);
+  if (S.q && b === S.branch) render();
 }
-
 async function load(first) {
-  $('status').textContent = 'Loading ' + S.branch + '…';
-  $('gallery').replaceChildren(); $('board').replaceChildren();
+  $('status').textContent = 'Loading…';
+  $('main').replaceChildren();
   $('guideLink').href = GH('blob', S.branch, 'CLAUDE.md');
-  $('repoLink').href = 'https://github.com/' + REPO + (S.branch === 'main' ? '' : '/tree/' + S.branch);
+  $('repoLink').href = 'https://github.com/' + REPO + (S.branch === 'main' ? '' : '/tree/' + enc(S.branch));
   try {
-    const files = await loadTree(S.branch);
-    S.props = buildProps(files);
+    S.props = buildProps(await loadTree(S.branch));
     S.byPath = new Map(S.props.map((p) => [p.path, p]));
-    S.channels = [...new Set(S.props.map((p) => p.channel))];
-    if (S.channel && !S.channels.includes(S.channel)) S.channel = null;
-    $('status').textContent = '';
-    renderStairs(first);
-    render();
+    S.chans = [...new Set(S.props.map((p) => p.chan))];
+    if (S.chan && !S.chans.includes(S.chan)) S.chan = null;
+    renderNav(); render();
     const h = readHash();
-    if (first && h.prop && S.byPath.has(h.prop)) openProp(S.byPath.get(h.prop), h.file);
-    prefetchSummaries();
+    if (first && h.prop && S.byPath.has(h.prop)) openProp(S.byPath.get(h.prop), h.tab, h.file);
+    prefetch();
   } catch (err) {
-    S.props = [];
-    $('stairs').replaceChildren();
-    $('count').textContent = '';
+    S.props = []; $('main').replaceChildren(); $('chans').replaceChildren();
     $('status').textContent = err.status === 403 || err.status === 429
-      ? 'GitHub limits how often this page can list the repo (60 times an hour per network). Wait a few minutes, then reload.'
-      : err.status === 404
-        ? 'There is no branch called "' + S.branch + '". Pick another branch above.'
-        : 'The repo could not load. Check your connection, then reload the page.';
+      ? 'GitHub lets this page list the repo 60 times an hour per network, and that limit is used up. Wait a few minutes, then reload.'
+      : err.status === 404 ? 'There is no branch called "' + S.branch + '". Pick another branch.' : 'The repo could not load. Check your connection, then reload.';
   }
 }
-
 (async function init() {
   const h = readHash();
-  S.branch = h.branch; S.channel = h.ch; S.q = h.q; S.tab = h.tab === 'sounds' ? 'sounds' : 'props';
+  S.branch = h.branch; S.chan = h.chan; S.q = h.q; S.view = ['sounds', '3d'].includes(h.view) ? h.view : 'props';
   $('q').value = S.q;
-  $('tabProps').setAttribute('aria-selected', String(S.tab === 'props'));
-  $('tabSounds').setAttribute('aria-selected', String(S.tab === 'sounds'));
   const branches = await loadBranches();
   if (!branches.includes(S.branch)) branches.push(S.branch);
   $('branch').replaceChildren(...branches.map((b) => el('option', { value: b, selected: b === S.branch }, b)));
+  $('branch').hidden = branches.length < 2;
   load(true);
 })();
 </script>
