@@ -1,0 +1,609 @@
+{
+  "conventions": {
+    "units": "metres",
+    "up": "+Z",
+    "front": "-Y",
+    "origin": "bottom centre, unless the model's description says otherwise (wall pieces: back on the wall at y = 0; hanging_bulb: the ceiling mount; track pieces: the floor under socket in)",
+    "glb": "glTF 2.0 binary, +Y up (x, z, -y); Blender's importer turns it back to +Z up",
+    "parts": "one node per part at its pivot; anchors and sockets are empty nodes (anchor_<name>, socket_<name>); the catalog entry is in the root node's extras",
+    "uvs": "only photos, labels, screens and posters carry TEXCOORD_0"
+  },
+  "marble_kit": {
+    "marble_radius_m": 0.008,
+    "block_m": 0.0512,
+    "groove_radius_m": 0.0096,
+    "hole_radius_m": 0.01,
+    "rail_width_m": 0.0288,
+    "rail_height_m": 0.0256,
+    "grade": 0.07,
+    "path_step_m": 0.004,
+    "start_z_m": 0.12,
+    "post_every_m": 0.09,
+    "woods": {
+      "track": "wood_maple",
+      "posts": "wood_walnut",
+      "blocks": "wood_pine"
+    }
+  },
+  "colours": {
+    "team": {
+      "red": "#f33027",
+      "blue": "#3073f9",
+      "green": "#38dd45",
+      "yellow": "#fddd27",
+      "purple": "#9530ed",
+      "orange": "#f98619",
+      "pink": "#f959aa",
+      "cyan": "#27cbe7"
+    },
+    "rainbow": [
+      "#ee3434",
+      "#fa8a1c",
+      "#face26",
+      "#96d630",
+      "#24be60",
+      "#1cc4cc",
+      "#2c76ee",
+      "#9852e4"
+    ],
+    "crown": {
+      "gold": "#ffd646",
+      "red": "#ff505a",
+      "blue": "#50aaff"
+    }
+  },
+  "materials": {
+    "wood_pine": {
+      "color": "#e0c8a6",
+      "rough": 0.55,
+      "metal": 0.0
+    },
+    "wood_maple": {
+      "color": "#dcb47e",
+      "rough": 0.5,
+      "metal": 0.0
+    },
+    "wood_oak": {
+      "color": "#b88a55",
+      "rough": 0.55,
+      "metal": 0.0
+    },
+    "wood_walnut": {
+      "color": "#6e4a30",
+      "rough": 0.5,
+      "metal": 0.0
+    },
+    "wood_mahogany": {
+      "color": "#5a2a1e",
+      "rough": 0.4,
+      "metal": 0.0
+    },
+    "wood_dark": {
+      "color": "#3d2a1f",
+      "rough": 0.5,
+      "metal": 0.0
+    },
+    "wood_painted_white": {
+      "color": "#ece8e0",
+      "rough": 0.6,
+      "metal": 0.0
+    },
+    "brass": {
+      "color": "#d4a94a",
+      "rough": 0.28,
+      "metal": 1.0
+    },
+    "gold": {
+      "color": "#ffd646",
+      "rough": 0.22,
+      "metal": 1.0
+    },
+    "chrome": {
+      "color": "#e8eaee",
+      "rough": 0.06,
+      "metal": 1.0
+    },
+    "steel": {
+      "color": "#b8bcc2",
+      "rough": 0.3,
+      "metal": 1.0
+    },
+    "steel_brushed": {
+      "color": "#a8adb4",
+      "rough": 0.45,
+      "metal": 1.0
+    },
+    "iron_dark": {
+      "color": "#3a3c40",
+      "rough": 0.5,
+      "metal": 1.0
+    },
+    "copper": {
+      "color": "#c87850",
+      "rough": 0.3,
+      "metal": 1.0
+    },
+    "silver": {
+      "color": "#d8dce2",
+      "rough": 0.18,
+      "metal": 1.0
+    },
+    "metal_painted_green": {
+      "color": "#2f5d45",
+      "rough": 0.45,
+      "metal": 0.3
+    },
+    "metal_painted_red": {
+      "color": "#b8262a",
+      "rough": 0.4,
+      "metal": 0.3
+    },
+    "metal_painted_grey": {
+      "color": "#7d8288",
+      "rough": 0.5,
+      "metal": 0.3
+    },
+    "metal_painted_black": {
+      "color": "#1d1f22",
+      "rough": 0.45,
+      "metal": 0.3
+    },
+    "plastic_white": {
+      "color": "#f2f2f0",
+      "rough": 0.35,
+      "metal": 0.0
+    },
+    "plastic_black": {
+      "color": "#1c1c1e",
+      "rough": 0.35,
+      "metal": 0.0
+    },
+    "plastic_red": {
+      "color": "#f33027",
+      "rough": 0.3,
+      "metal": 0.0
+    },
+    "plastic_blue": {
+      "color": "#3073f9",
+      "rough": 0.3,
+      "metal": 0.0
+    },
+    "plastic_green": {
+      "color": "#38dd45",
+      "rough": 0.3,
+      "metal": 0.0
+    },
+    "plastic_yellow": {
+      "color": "#fddd27",
+      "rough": 0.3,
+      "metal": 0.0
+    },
+    "rubber_black": {
+      "color": "#18181a",
+      "rough": 0.85,
+      "metal": 0.0
+    },
+    "bakelite_black": {
+      "color": "#141414",
+      "rough": 0.25,
+      "metal": 0.0
+    },
+    "glass_clear": {
+      "color": "#ffffff",
+      "rough": 0.02,
+      "metal": 0.0,
+      "glass": 1.0
+    },
+    "glass_frosted": {
+      "color": "#eef3f6",
+      "rough": 0.35,
+      "metal": 0.0,
+      "glass": 0.9
+    },
+    "glass_green": {
+      "color": "#3f8f5a",
+      "rough": 0.05,
+      "metal": 0.0,
+      "glass": 0.85
+    },
+    "plastic_clear": {
+      "color": "#f4f8ff",
+      "rough": 0.08,
+      "metal": 0.0,
+      "glass": 0.95
+    },
+    "felt_green": {
+      "color": "#2f7a46",
+      "rough": 0.95,
+      "metal": 0.0
+    },
+    "felt_red": {
+      "color": "#9c2228",
+      "rough": 0.95,
+      "metal": 0.0
+    },
+    "felt_blue": {
+      "color": "#284c8c",
+      "rough": 0.95,
+      "metal": 0.0
+    },
+    "fabric_grey": {
+      "color": "#6e6e70",
+      "rough": 0.9,
+      "metal": 0.0
+    },
+    "fabric_beige": {
+      "color": "#b9a888",
+      "rough": 0.9,
+      "metal": 0.0
+    },
+    "fabric_trench": {
+      "color": "#a8875a",
+      "rough": 0.85,
+      "metal": 0.0
+    },
+    "fabric_navy": {
+      "color": "#26304a",
+      "rough": 0.9,
+      "metal": 0.0
+    },
+    "fabric_red": {
+      "color": "#a8302e",
+      "rough": 0.85,
+      "metal": 0.0
+    },
+    "leather_brown": {
+      "color": "#6a3f24",
+      "rough": 0.55,
+      "metal": 0.0
+    },
+    "leather_black": {
+      "color": "#1e1a18",
+      "rough": 0.5,
+      "metal": 0.0
+    },
+    "paper": {
+      "color": "#f4f1e8",
+      "rough": 0.8,
+      "metal": 0.0
+    },
+    "paper_manila": {
+      "color": "#e3c98f",
+      "rough": 0.75,
+      "metal": 0.0
+    },
+    "cardboard": {
+      "color": "#b88b58",
+      "rough": 0.85,
+      "metal": 0.0
+    },
+    "cork": {
+      "color": "#b98d5a",
+      "rough": 0.9,
+      "metal": 0.0
+    },
+    "photo": {
+      "color": "#7f8a96",
+      "rough": 0.35,
+      "metal": 0.0
+    },
+    "chalk": {
+      "color": "#f2f2ee",
+      "rough": 0.95,
+      "metal": 0.0
+    },
+    "tape_yellow": {
+      "color": "#f2c81e",
+      "rough": 0.5,
+      "metal": 0.0
+    },
+    "string_red": {
+      "color": "#c8191e",
+      "rough": 0.7,
+      "metal": 0.0
+    },
+    "leather_green": {
+      "color": "#2f5a3e",
+      "rough": 0.5,
+      "metal": 0.0
+    },
+    "leather_red": {
+      "color": "#7a2420",
+      "rough": 0.5,
+      "metal": 0.0
+    },
+    "felt_charcoal": {
+      "color": "#3a3b3f",
+      "rough": 0.9,
+      "metal": 0.0
+    },
+    "fabric_black": {
+      "color": "#151517",
+      "rough": 0.8,
+      "metal": 0.0
+    },
+    "paint_yellow": {
+      "color": "#f2c230",
+      "rough": 0.4,
+      "metal": 0.0
+    },
+    "rubber_pink": {
+      "color": "#e88a9a",
+      "rough": 0.8,
+      "metal": 0.0
+    },
+    "ink_black": {
+      "color": "#121214",
+      "rough": 0.6,
+      "metal": 0.0
+    },
+    "ink_red": {
+      "color": "#b81e24",
+      "rough": 0.6,
+      "metal": 0.0
+    },
+    "ink_gold": {
+      "color": "#d9b04a",
+      "rough": 0.3,
+      "metal": 0.8
+    },
+    "sticky_yellow": {
+      "color": "#f7e26b",
+      "rough": 0.8,
+      "metal": 0.0
+    },
+    "mud": {
+      "color": "#3b2a20",
+      "rough": 0.95,
+      "metal": 0.0
+    },
+    "metal_painted_olive": {
+      "color": "#5d6b4a",
+      "rough": 0.45,
+      "metal": 0.3
+    },
+    "enamel_black": {
+      "color": "#141416",
+      "rough": 0.15,
+      "metal": 0.2
+    },
+    "enamel_cream": {
+      "color": "#ece3cc",
+      "rough": 0.2,
+      "metal": 0.0
+    },
+    "stone_grey": {
+      "color": "#8a8a86",
+      "rough": 0.85,
+      "metal": 0.0
+    },
+    "concrete": {
+      "color": "#a4a29c",
+      "rough": 0.9,
+      "metal": 0.0
+    },
+    "brick": {
+      "color": "#9a4a36",
+      "rough": 0.85,
+      "metal": 0.0
+    },
+    "mortar": {
+      "color": "#c9c2b4",
+      "rough": 0.9,
+      "metal": 0.0
+    },
+    "asphalt": {
+      "color": "#3c3d40",
+      "rough": 0.95,
+      "metal": 0.0
+    },
+    "bark": {
+      "color": "#5e4430",
+      "rough": 0.9,
+      "metal": 0.0
+    },
+    "leaf_green": {
+      "color": "#4f9a3e",
+      "rough": 0.7,
+      "metal": 0.0
+    },
+    "leaf_dark": {
+      "color": "#2f6b34",
+      "rough": 0.7,
+      "metal": 0.0
+    },
+    "pine_needles": {
+      "color": "#2c5e3a",
+      "rough": 0.75,
+      "metal": 0.0
+    },
+    "grass": {
+      "color": "#64aa48",
+      "rough": 0.8,
+      "metal": 0.0
+    },
+    "soil": {
+      "color": "#5a4030",
+      "rough": 0.95,
+      "metal": 0.0
+    },
+    "petal_red": {
+      "color": "#e8484c",
+      "rough": 0.6,
+      "metal": 0.0
+    },
+    "petal_yellow": {
+      "color": "#ffd23c",
+      "rough": 0.6,
+      "metal": 0.0
+    },
+    "cloud_white": {
+      "color": "#f6f8fb",
+      "rough": 0.9,
+      "metal": 0.0
+    },
+    "mushroom_red": {
+      "color": "#d63a30",
+      "rough": 0.5,
+      "metal": 0.0
+    },
+    "ceramic_white": {
+      "color": "#f3f1ec",
+      "rough": 0.25,
+      "metal": 0.0
+    },
+    "ceramic_black": {
+      "color": "#202022",
+      "rough": 0.25,
+      "metal": 0.0
+    },
+    "coffee": {
+      "color": "#3a2216",
+      "rough": 0.15,
+      "metal": 0.0
+    },
+    "cake_sponge": {
+      "color": "#e9c88a",
+      "rough": 0.85,
+      "metal": 0.0
+    },
+    "frosting_pink": {
+      "color": "#f6a6c4",
+      "rough": 0.45,
+      "metal": 0.0
+    },
+    "frosting_white": {
+      "color": "#fbf6ee",
+      "rough": 0.45,
+      "metal": 0.0
+    },
+    "cherry_red": {
+      "color": "#c8102e",
+      "rough": 0.2,
+      "metal": 0.0
+    },
+    "wax_white": {
+      "color": "#f6efe0",
+      "rough": 0.6,
+      "metal": 0.0
+    },
+    "ribbon_gold": {
+      "color": "#ffd646",
+      "rough": 0.35,
+      "metal": 0.6
+    },
+    "ribbon_red": {
+      "color": "#d42a32",
+      "rough": 0.4,
+      "metal": 0.0
+    },
+    "wrap_red": {
+      "color": "#d42a32",
+      "rough": 0.45,
+      "metal": 0.0
+    },
+    "wrap_blue": {
+      "color": "#3073f9",
+      "rough": 0.45,
+      "metal": 0.0
+    },
+    "balloon_red": {
+      "color": "#f33027",
+      "rough": 0.2,
+      "metal": 0.0
+    },
+    "gem_red": {
+      "color": "#ff505a",
+      "rough": 0.05,
+      "metal": 0.0,
+      "glass": 0.6
+    },
+    "gem_blue": {
+      "color": "#50aaff",
+      "rough": 0.05,
+      "metal": 0.0,
+      "glass": 0.6
+    },
+    "gem_green": {
+      "color": "#2ecf7a",
+      "rough": 0.05,
+      "metal": 0.0,
+      "glass": 0.6
+    },
+    "bulb_warm": {
+      "color": "#ffd9a0",
+      "rough": 0.3,
+      "metal": 0.0,
+      "emit": 6.0
+    },
+    "bulb_white": {
+      "color": "#ffffff",
+      "rough": 0.3,
+      "metal": 0.0,
+      "emit": 6.0
+    },
+    "lamp_glow": {
+      "color": "#ffe2b0",
+      "rough": 0.4,
+      "metal": 0.0,
+      "emit": 2.0
+    },
+    "screen_glow": {
+      "color": "#8fc8ff",
+      "rough": 0.2,
+      "metal": 0.0,
+      "emit": 1.5
+    },
+    "led_red": {
+      "color": "#ff2a2a",
+      "rough": 0.3,
+      "metal": 0.0,
+      "emit": 4.0
+    },
+    "black_matte": {
+      "color": "#101012",
+      "rough": 0.9,
+      "metal": 0.0
+    },
+    "white_matte": {
+      "color": "#f4f4f2",
+      "rough": 0.9,
+      "metal": 0.0
+    },
+    "eye_white": {
+      "color": "#fbfbfb",
+      "rough": 0.15,
+      "metal": 0.0
+    },
+    "eye_black": {
+      "color": "#0c0c0e",
+      "rough": 0.1,
+      "metal": 0.0
+    }
+  },
+  "sheets": {
+    "renderer": "../lowpoly-gl",
+    "cell_px": [
+      360,
+      360
+    ],
+    "supersample": 2,
+    "camera_az_deg": 32.0,
+    "camera_el_deg": 24.0,
+    "fov_deg": 30.0,
+    "glass_mix": 0.38,
+    "post": {
+      "exposure": 1.05,
+      "bloom": 0.18,
+      "vignette": 0.18,
+      "grain": 0.0,
+      "sat": 1.0
+    }
+  },
+  "timings_2core": {
+    "build_all": "about 1 min (glb 6 s, sheets 45 s)",
+    "check": "7 s",
+    "test_blender": "15 s for 147 files",
+    "blender_demo": "1.5 min for two 540x960 Cycles stills"
+  }
+}

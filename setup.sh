@@ -21,6 +21,9 @@
 #   ./setup.sh stickman-stories         Sticks & Stories: everything kids-songs needs (all three looks build on the
 #                                       Story Time pipeline), plus the Whisper speech checker (~375 MB) and the
 #                                       Montserrat caption font of the 3D ball-head look
+#   ./setup.sh 3d-models                shared/3d-models: numpy, scipy, matplotlib, mapbox-earcut, Pillow, and
+#                                       moderngl + OpenCV for its contact sheets (shared/lowpoly-gl); --bpy adds
+#                                       bpy 5.3 for blender_import.py, test_blender.py and blender_demo.py
 #   ./setup.sh all                      every channel
 #   ./setup.sh <channel> --check        only report what's missing, install nothing
 #
@@ -197,13 +200,22 @@ stickman_extra() {
   run stickman-stories/ballhead-3d/get_fonts.py
 }
 
+models_3d() {
+  echo "== 3d-models (shared/3d-models)"
+  echo "-- Python packages"
+  pkgs numpy:numpy scipy:scipy matplotlib:matplotlib mapbox-earcut:mapbox_earcut pillow:PIL moderngl:moderngl \
+       opencv-python-headless:cv2
+  if [ "$BPY" = 1 ]; then pkgs bpy==5.3.0:bpy; fi
+}
+
 case "$CH" in
   animal-docs) animal_docs ;;
   ball-sims) ball_sims ;;
   kids-songs) kids_songs ;;
   stickman-stories) kids_songs; stickman_extra ;;
   cartoon-shorts) cartoon_shorts ;;
-  all) animal_docs; ball_sims; cartoon_shorts; stickman_extra ;;   # cartoon_shorts runs kids_songs
+  3d-models) models_3d ;;
+  all) animal_docs; ball_sims; cartoon_shorts; stickman_extra; models_3d ;;   # cartoon_shorts runs kids_songs
   -h|--help|"") usage; exit 0 ;;
   *) echo "unknown channel '$CH'"; usage; exit 2 ;;
 esac
