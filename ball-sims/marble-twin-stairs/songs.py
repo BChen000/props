@@ -119,7 +119,26 @@ def _canon():
             ch * 4 + ["C"] * 4)
 
 
+def _jingle():
+    """Jingle Bells (the chorus twice, in C), the same melody as ../marble-stairs-song's jingle-bells, with a
+    harmony line for the back stairs: mostly a third or sixth below the tune. This template has no rests (a 0 would
+    play MIDI note 0), so the end of a phrase is held instead."""
+    E5, F5, G5, C5, D5 = 76, 77, 79, 72, 74
+    p1 = [E5, E5, E5, -E5, E5, E5, E5, -E5, E5, G5, C5, D5, E5, -E5, -E5, -E5]
+    p2 = [F5, F5, F5, F5, F5, E5, E5, E5, E5, D5, D5, E5, D5, -D5, G5, -G5]
+    p4 = [F5, F5, F5, F5, F5, E5, E5, E5, G5, G5, F5, D5, C5, -C5, -C5, -C5]
+    h1 = [72, 72, 72, -72, 72, 72, 72, -72, 72, 76, 67, 71, 72, -72, -72, -72]
+    h2 = [69, 69, 69, 69, 69, 72, 72, 72, 72, 71, 71, 72, 71, -71, 71, -71]
+    h4 = [69, 69, 69, 69, 69, 72, 72, 72, 71, 71, 74, 71, 64, -64, -64, -64]
+    c1 = ["C"] * 10 + ["C", "G"] + ["C"] * 4
+    c2 = ["F"] * 4 + ["C"] * 4 + ["C", "G", "G", "C"] + ["G"] * 4
+    c4 = ["F"] * 4 + ["C"] * 4 + ["G"] * 4 + ["C"] * 4
+    return (p1 + p2 + p1 + p4 + [79, 84, 88, 91], h1 + h2 + h1 + h4 + [76, 79, 84, 88],
+            c1 + c2 + c1 + c4 + ["C"] * 4)
+
+
 _mel, _har, _chd = _ode()
+_jb_mel, _jb_har, _jb_chd = _jingle()
 _cn_mel, _cn_har, _cn_chd = _canon()
 
 SONGS = {
@@ -181,6 +200,23 @@ SONGS = {
         melody=_elise()[0],
         harmony=_elise()[1],
         chords=_elise()[2],
+    ),
+    "jingle-bells": dict(
+        name="Jingle Bells",
+        file="Marble_Twin_Stairs_Jingle_Bells",
+        bpm=126.0,
+        hue=-120.0,
+        sat=1.3,
+        bright=0.5,
+        rounds=[
+            [(MEL_LANE, 0)],
+            [(MEL_LANE, 0), (HAR_LANE, 0)],
+            [(MEL_LANE, 0), (HAR_LANE, 0), (MEL_LANE, 1), (HAR_LANE, 1)],
+            [(MEL_LANE, i // 2) if i % 2 == 0 else (HAR_LANE, i // 2) for i in range(8)],
+        ],
+        melody=_jb_mel,
+        harmony=_jb_har,
+        chords=_jb_chd,
     ),
     "canon-in-d": dict(
         name="Canon in D",

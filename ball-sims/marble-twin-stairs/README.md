@@ -13,6 +13,8 @@ One command for a twin-staircase marble music Short: two rainbow staircases of 1
 
 `canon-in-d` (Pachelbel's *Canon in D*, played in C, Nov 28 2026) is a real canon: the back lane plays the front lane's line one 16-beat phrase later. One beat is an eighth note at 132 bpm: 68 beats, 34.70 s, 1041 frames. Round 1 is the first line alone; from round 2 the back stairs echo it while the front stairs play the next line, over the ground bass C G Am Em F C F G (two beats per chord, so one cycle per phrase). For that, `VOICING` gained Am, Em and F, and a song can now set `hue`, `sat` and `bright` like the staircase template: they recolour the studio, and each look's static set is cached as `build/g_hue…` with its own scene file. The look is lavender (`hue` 60, `sat` 0.8, `bright` 0.6). Verified on a 2-core cloud session: stills 100, 500, 750 and 850 were looked at, the full build took about 5 minutes after the stills run (which traced the new look's set in about 2.5 minutes), the mp4 measures −13.1 LUFS, and the automatic thumbnail is frame 837. A song without `hue` still writes `build/scene.txt` and `build/g`, as before.
 
+`jingle-bells` (*Jingle Bells*, the chorus twice in C, Nov 28 2026) brings the staircase template's melody to the twin stairs with a harmony line for the back stairs, mostly a third or sixth below the tune: 126 bpm, 68 beats, 36.27 s, 1088 frames. This template has no rests (a 0 in a line would play MIDI note 0), so the end of each phrase is held instead. The look is a pine-green studio (`hue` −120, `sat` 1.3, `bright` 0.5). Verified on a 2-core cloud session: stills 120, 420, 760 and 960 were looked at before the full render, the stills run (which traced the new look's set) and the full build took 6.3 minutes together, the mp4 measures −13.0 LUFS, and the automatic thumbnail is frame 875.
+
 ## Files
 | file | what |
 |---|---|
@@ -29,6 +31,7 @@ One command for a twin-staircase marble music Short: two rainbow staircases of 1
 ./setup.sh ball-sims                        # or: pip install numpy scipy pillow && python3 ../marble-raytrace-kit/get_fonts.py
 python3 make_video.py ode-to-joy            # -> build/ode-to-joy/Marble_Twin_Stairs_Ode_to_Joy.mp4 + thumbnail.png
 python3 make_video.py canon-in-d            # -> build/canon-in-d/Marble_Twin_Stairs_Canon_in_D.mp4 (lavender studio)
+python3 make_video.py jingle-bells          # -> build/jingle-bells/Marble_Twin_Stairs_Jingle_Bells.mp4 (pine green)
 python3 make_video.py ode-to-joy --stills 300,840     # PNG stills only
 python3 make_video.py ode-to-joy --thumb-only --thumb-title
 # 16:9 (also: london-bridge, fur-elise, happy-birthday, good-king, frere-jacques)
@@ -49,6 +52,7 @@ On a 2-core cloud session, *Ode to Joy* takes 3.9 minutes once the static set is
 
 ## Gotchas
 - **The two lines must fit 16-beat phrases.** A marble crosses one staircase in 16 beats, so a round with one marble per lane plays exactly 16 beats of melody and harmony together.
+- **No rests.** `music.py` plays any value that isn't negative as a note, so a 0 in `melody` or `harmony` plays MIDI note 0. Hold the previous note (a negative number) where the song rests.
 - **Several marbles on the same lane and beat** stack voices: octave sparkles on the melody lane, bass and chord tones on the harmony lane. Keep the line itself on the marble highest up the stairs.
 - **`MARBLE_BPM`** (default: the song's `bpm`) changes the hop physics: gravity is solved so each hop lasts exactly one beat. A new tempo means a new static render.
 - The thumbnail uses the video camera. By default it's the busiest beat of the last round, with no text.

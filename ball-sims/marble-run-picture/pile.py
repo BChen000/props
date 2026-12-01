@@ -40,8 +40,30 @@ def present_boundary(n=20000):
     return np.concatenate([box] + loops)
 
 
+def tree_boundary(n=20000):
+    """A Christmas tree seen from above: the tip sits at the notch (the top of the picture), the tree widens toward
+    the camera, and the trunk sticks out below the middle of its base. Every point is visible from the notch, so the
+    picture can grow as a scaled copy. Sizes in marble radii (TREE)."""
+    T = C.TREE
+    h, w, tw, tl = T["height"], T["half_w"], T["trunk_half"], T["trunk_len"]
+    k = n // 7
+    t = np.linspace(0, 1, k, endpoint=False)
+    edges = [np.stack([w * t, h * t], 1),                               # right side, tip to base corner
+             np.stack([w - (w - tw) * t, np.full(k, h)], 1),           # base, right corner to trunk
+             np.stack([np.full(k, tw), h + tl * t], 1),                 # trunk, right side
+             np.stack([tw * (1 - 2 * t), np.full(k, h + tl)], 1),       # trunk, bottom
+             np.stack([np.full(k, -tw), h + tl * (1 - t)], 1),          # trunk, left side
+             np.stack([-tw - (w - tw) * t, np.full(k, h)], 1),          # base, trunk to left corner
+             np.stack([-w * (1 - t), h * (1 - t)], 1)]                  # left side, base corner to tip
+    return np.concatenate(edges)
+
+
 def boundary():
-    return present_boundary() if C.SHAPE == "present" else heart_boundary()
+    if C.SHAPE == "present":
+        return present_boundary()
+    if C.SHAPE == "tree":
+        return tree_boundary()
+    return heart_boundary()
 
 
 def _radius_table(nb=7200):
@@ -126,9 +148,34 @@ def n_marbles():
     return C.N_MARBLES or sum(b[2] for b in C.BATCHES)
 
 
+def tree_region_names(rel):
+    """Colour names of the tree's final spots (u, v) relative to the notch: the STAR_N spots nearest the tip, the
+    trunk below the base, ornaments spread evenly over the inside of the tree (never on its outline, so the
+    silhouette stays green) and the tree itself."""
+    T = C.TREE
+    u, v = rel[:, 0], rel[:, 1]
+    d = 2 * C.R + C.LATTICE_GAP
+    names = np.full(len(u), "tree", dtype=object)
+    names[v > T["height"] * SCALE + 0.35 * d] = "trunk"
+    names[np.argsort(np.hypot(u, v), kind="stable")[:T["star_n"]]] = "star"
+    dist = np.hypot(u[:, None] - u[None], v[:, None] - v[None])
+    inner = (dist < 1.15 * d).sum(1) - 1 >= 6
+    cand = [i for i in np.lexsort((u, v)) if names[i] == "tree" and inner[i] and v[i] > T["clear_top"] * d]
+    picked = []
+    for i in cand:
+        if all(dist[i, j] >= T["ornament_gap"] * d for j in picked):
+            picked.append(i)
+    cyc = T["ornaments"]
+    for k, i in enumerate(sorted(picked, key=lambda i: (round(v[i], 2), u[i]))):
+        names[i] = cyc[k % len(cyc)]
+    return list(names)
+
+
 def region_names(rel):
     """Colour names of the final spots (u, v) relative to the notch, for pictures coloured by region: the present's
     bow (behind the notch), its ribbon (a vertical strip and the two lattice rows nearest RIBBON_AT) and its box."""
+    if C.SHAPE == "tree":
+        return tree_region_names(rel)
     P = C.PRESENT
     u, v = rel[:, 0], rel[:, 1]
     rows = np.unique(np.round(v[v >= 0], 3))

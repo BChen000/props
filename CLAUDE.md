@@ -34,11 +34,11 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
     | `cloth-faces` | 1 Face vs 1,000,000 Faces Blanket | `HERO=duck ./make_video.sh` (`--bpy`) | ~2.5 h |
     | `glass-shatter` | 1 KG vs 1,000 KG ball smashing glass | `./make_video.sh` (`--bpy`) | ~2 h |
     | `marble-song-battle` | Naughty or Nice? marble song battle; Fire or Ice?: `EPISODE=fire-or-ice` | `./make_video.sh` (Blender 4.0) | ~1 h 50 min |
-    | `marble-stairs-song` | 3D rainbow staircase (Twinkle, Jingle Bells, Mary Had a Little Lamb, Old MacDonald, Frère Jacques, Joy to the World, Silent Night; the long-form's arrangements: Deck the Halls, We Wish You a Merry Christmas and three `-longform` keys); 16:9 with `MARBLE_CAM=wide` | `python3 make_video.py twinkle` | ~8.5 min first, ~5.5 min per song |
+    | `marble-stairs-song` | 3D rainbow staircase (Twinkle, Jingle Bells, Mary Had a Little Lamb, Old MacDonald, Frère Jacques, Joy to the World, Silent Night, This Old Man in eighth-note beats; the long-form's arrangements: Deck the Halls, We Wish You a Merry Christmas and three `-longform` keys); 16:9 with `MARBLE_CAM=wide` | `python3 make_video.py twinkle` | ~8.5 min first, ~5.5 min per song |
     | `marble-spiral-round` | 3D spiral round (Row Row Row Your Boat) | `python3 make_video.py row-row-row` | ~7 min first, ~3.5 min after |
-    | `marble-twin-stairs` | 3D twin staircases (Ode to Joy; Canon in D as a real canon, back stairs one phrase behind; London Bridge, Für Elise, Happy Birthday, Good King Wenceslas, Frère Jacques); studio colour per song (`hue`); 16:9 with `MARBLE_CAM=wide` | `python3 make_video.py ode-to-joy` | ~6.5 min first, ~4 min after |
-    | `marble-funnel-drain` | Last Marble Left WINS (480 chrome marbles drain into a hole; glossy 3D, zooms, loop); episode 2: `EPISODE=ep2`, all marbles in team colours: `EPISODE=ep2-teams`; episode 3 (purple/orange/pink/cyan teams): `EPISODE=ep3`; episode 4, eight teams of 60: `EPISODE=ep4` (`MORE_OUT_AT`); new races: `pick_race.py` | `python3 make_video.py` | ~19 min |
-    | `marble-run-picture` | Wooden marble run that ends in a picture (130 marbles wind down carved blocks and push into a gold, white and red heart on a felt mat); new colours: `EPISODE`; a gift box coloured by region (red box, gold ribbon and bow): `EPISODE=present` | `python3 make_video.py` | ~22 min first, ~16 min after |
+    | `marble-twin-stairs` | 3D twin staircases (Ode to Joy; Canon in D as a real canon, back stairs one phrase behind; London Bridge, Für Elise, Happy Birthday, Good King Wenceslas, Frère Jacques; Jingle Bells with a harmony line); studio colour per song (`hue`); 16:9 with `MARBLE_CAM=wide` | `python3 make_video.py ode-to-joy` | ~6.5 min first, ~4 min after |
+    | `marble-funnel-drain` | Last Marble Left WINS (480 chrome marbles drain into a hole; glossy 3D, zooms, loop); episode 2: `EPISODE=ep2`, all marbles in team colours: `EPISODE=ep2-teams`; episode 3 (purple/orange/pink/cyan teams): `EPISODE=ep3`; episode 4, eight teams of 60: `EPISODE=ep4` (`MORE_OUT_AT`); episode 5, Red vs Green, two teams of 240: `EPISODE=ep5`; new races: `pick_race.py` | `python3 make_video.py` | ~19 min |
+    | `marble-run-picture` | Wooden marble run that ends in a picture (130 marbles wind down carved blocks and push into a gold, white and red heart on a felt mat); new colours: `EPISODE`; a gift box coloured by region (red box, gold ribbon and bow): `EPISODE=present`; a Christmas tree on red felt (ornaments, trunk, and a gold star made by the last marbles): `EPISODE=tree` | `python3 make_video.py` | ~22 min first, ~16 min after |
     | `marble-hide-seek` | Marble Hide and Seek (a googly-eyed seeker finds five of six hiders; the one at the tower wins); who hides where: `HIDE_AT` in an `EPISODE` | `python3 make_video.py` | ~8 min first, ~3 min after |
     | `marble-spin-dish` | Last One Spinning Wins (8 marbles in a wooden dish, pegs light up, the hole glows, slow-mo close-up of the last drop); new races: `sim.py --search`, then `SEED` | `python3 make_video.py` | ~4.5 min first, ~1.5 min after |
     | `marble-balance` | 30 Glass vs 10 Steel balance (glass shelf vs steel zigzag, the lead changes 7 times, the 10th steel ball tips it); new matchups: `EPISODE` + `schedule.py` | `python3 make_video.py` | ~30 min first, ~3.5 min after |
@@ -46,6 +46,7 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
     | `marble-hourglass` | Which Color Falls Last? (144 marbles in six colours pour through a wooden hourglass, counters tick down, colours go OUT, the last colour up top wins); new races: `sim.py --search`, then `SEED` | `python3 make_video.py` | ~36 min, measured while a Blender render shared the cores; half-size stills in under a minute |
     | `longform-compilation` | full-screen 16:9 long-form "Guess the Marble Song": 14 songs re-rendered at 16:9 + 7 reframed Shorts as 20 game rounds and a bonus | `python3 build.py --render-wide` | ~1.5 h of 16:9 renders, then ~25 min |
     | `marble-olympics` | Marble Olympics: 500-sub long-form special, 1920×1080 (5 events from the templates above, standings, champion) | `python3 make_special.py` | ~25 min from a fresh clone (16 of them for the 500-marble final), ~4 min after |
+    | `marble-table-games` | Felt-table games with real physics: Closest to the Center Wins (curling: 8 marbles take turns at a painted target, knock-aways, a measuring ring), Last Marble on the Table Wins (`EPISODE=pool`: a cue marble pots until one colour is left) and First Marble in the Hole Wins (`EPISODE=golf`: one putt each past a wooden wall); new games: `sim.py --search`, then `SEED` | `python3 make_video.py` | ~3–6 min |
   - Livestreams (16:9, streamed from GJ's Mac): `marble-spiral-loop` (a 24 s music-box loop and a bell mix), `marble-live-streams` (three streams built from finished Shorts, plus `streams.sh`, which runs all three at once and stops them at 11 h) and `marble-stairs-loops` (endless staircase loops whose marbles play public-domain medleys, plus a table-driven `streams.sh`).
     - Most live views come from the Shorts feed, which shows only the middle 9:16 strip of the stream: keep that strip a clean, full scene and put panels outside it.
   - YouTube copy: titles short and easy for young kids, built on suspense or what's unique; descriptions are a one-line premise, a "Pick your … in the comments" line with coloured circles, `Made with …` and a few hashtags; thumbnails have no text unless GJ asks (his best Shorts had none).
@@ -96,7 +97,7 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `wildlore-narrator`: The Wildlore documentary voice: an older British male narrator, unhurried and warm, made offline with Kokoro v1.0 (ONNX).
 - `wildlore-title`: The Wildlore Shorts thumbnail title, drawn over any 1080×1920 still.
 
-### ball-sims/ (54)
+### ball-sims/ (55)
 - `ability-battle-template`: POWER BALLS game template
 - `ability-fighters`: POWER BALLS fighters and ability visuals
 - `ability-sfx`: POWER BALLS sound set (synthesized)
@@ -135,6 +136,7 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `marble-spiral-round`: One command for a spiral marble music Short: marbles roll down a rainbow helix around a pole, and each colored segment plays its own note as a marble rolls onto it.
 - `marble-stairs-loops`: Two endless 16:9 marble-music loops for 24/7 YouTube livestreams, built from the staircase Shorts.
 - `marble-stairs-song`: One command for a rainbow-staircase marble music Short, in the "Satisfying 3D Sims" format.
+- `marble-table-games`: One engine for "pick your colour" marble games on a flat felt table, with three complete games: curling (eight marbles take turns rolling at a painted target and knock each other around …
 - `marble-twin-stairs`: One command for a twin-staircase marble music Short: two rainbow staircases of 16 tiles side by side.
 - `neon-fx`: The particle and camera effects of the navy-and-neon look, drawn with skia-python
 - `neon-hud`: The on-screen overlay of the navy-and-neon look, drawn with skia-python
