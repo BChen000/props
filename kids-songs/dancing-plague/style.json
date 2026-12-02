@@ -1,0 +1,143 @@
+{
+  "title": "In 1518, 400 People Couldn't Stop Dancing…",
+  "length_s": 56.064,
+  "frames": 1681,
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30,
+  "lines": 31,
+  "scenes": [
+    {
+      "scene": "hook",
+      "start": 0.0,
+      "end": 5.18,
+      "lines": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "scene": "street",
+      "start": 5.18,
+      "end": 14.89,
+      "lines": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "scene": "square",
+      "start": 14.89,
+      "end": 19.84,
+      "lines": [
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "scene": "doctors",
+      "start": 19.84,
+      "end": 23.01,
+      "lines": [
+        12,
+        13
+      ]
+    },
+    {
+      "scene": "stage",
+      "start": 23.01,
+      "end": 27.76,
+      "lines": [
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "scene": "collapse",
+      "start": 27.76,
+      "end": 33.48,
+      "lines": [
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "scene": "theory",
+      "start": 33.48,
+      "end": 36.17,
+      "lines": [
+        20,
+        21
+      ]
+    },
+    {
+      "scene": "truth",
+      "start": 36.17,
+      "end": 41.89,
+      "lines": [
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "scene": "shrine",
+      "start": 41.89,
+      "end": 46.6,
+      "lines": [
+        25,
+        26,
+        27
+      ]
+    },
+    {
+      "scene": "end",
+      "start": 46.6,
+      "end": 56.06,
+      "lines": [
+        28,
+        29,
+        30
+      ]
+    }
+  ],
+  "tail_extra_s": 3.4,
+  "music": {
+    "preset": "e-minor",
+    "key": "E minor",
+    "music_db": -4.0
+  },
+  "narrator": {
+    "voice": "am_michael",
+    "speed": 1.0
+  },
+  "captions": "one per spoken line (../storytime-kit)",
+  "thumbnail": {
+    "pick": "b",
+    "text": false
+  },
+  "render": {
+    "seconds": 1335,
+    "parts": 2,
+    "mb": 108,
+    "lufs": -14.7,
+    "crf": 21
+  },
+  "sources": [
+    {
+      "title": "Dancing plague of 1518 (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Dancing_plague_of_1518"
+    }
+  ],
+  "checked": "2026-11-28"
+}

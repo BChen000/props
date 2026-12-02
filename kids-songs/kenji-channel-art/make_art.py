@@ -1,4 +1,4 @@
-"""make_art: the Story Time with Kenji channel art, in the look of the channel's Dec 2026 Shorts: Kenji drawn flat
+"""make_art: the Story Time with Kenji channel art, in the look of the Dec 2026 ball-head Shorts: Kenji drawn flat
 with heavy outlines (kenji.py) over a Blender library (library.py), and the name in the captions' Montserrat ExtraBold.
 
   python library.py         the Blender plates, once (out/plates; ~25 min on 2 cores, see README)

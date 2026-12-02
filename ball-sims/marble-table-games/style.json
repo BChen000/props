@@ -1,0 +1,556 @@
+{
+  "prop": "marble-table-games",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "aspect": "9:16 Short"
+  },
+  "units": "marble radius R = 1; y up, x right, z toward the camera",
+  "marbles": [
+    {
+      "name": "RED",
+      "srgb": "#EC4144"
+    },
+    {
+      "name": "BLUE",
+      "srgb": "#3D83F7"
+    },
+    {
+      "name": "GREEN",
+      "srgb": "#32C664"
+    },
+    {
+      "name": "YELLOW",
+      "srgb": "#FBC932"
+    },
+    {
+      "name": "PURPLE",
+      "srgb": "#A75BED"
+    },
+    {
+      "name": "ORANGE",
+      "srgb": "#F78B2C"
+    },
+    {
+      "name": "PINK",
+      "srgb": "#FF69B4"
+    },
+    {
+      "name": "CYAN",
+      "srgb": "#28CDDC"
+    }
+  ],
+  "loudness": "-13 LUFS from the kit's mux; a second mux with a limiter when the AAC true peak is above -1 dBFS",
+  "games": {
+    "curling": {
+      "video": {
+        "seed": 142,
+        "length_s": 21.8,
+        "frames": 654,
+        "winner": "PURPLE",
+        "lufs": -13.1,
+        "story": "RED, BLUE, then GREEN (YELLOW knocks BLUE away), YELLOW, GREEN again; CYAN's last shot knocks GREEN away and PURPLE wins by 0.88 radii",
+        "copy": {
+          "title": "Closest to the Center Wins 🎯 Pick Your Color",
+          "description": [
+            "8 marbles take turns rolling at the target and knock each other away. The one closest to the center wins!",
+            "Pick your color in the comments 🔴🔵🟢🟡🟣🟠🩷🩵",
+            "#marbles #satisfying #pickyourcolor #curling #3d",
+            "Made with a 3D physics simulation by Marble Pop"
+          ]
+        }
+      },
+      "settings": {
+        "game": "curling",
+        "file": "Marble_Curling",
+        "shipped_seed": 142,
+        "r": 1.0,
+        "felt_y": 1.2,
+        "x0": -11.0,
+        "x1": 11.0,
+        "z0": -17.0,
+        "z1": 30.0,
+        "open_front": true,
+        "rail_h": 1.5,
+        "rail_t": 1.8,
+        "frame_t": 0.0,
+        "pockets": [],
+        "pocket_r": 2.0,
+        "pocket_draw_r": 2.05,
+        "pocket_max_v": 1000000000.0,
+        "bumpers": [],
+        "target": [
+          0.0,
+          -4.0
+        ],
+        "rings": [
+          [
+            8.0,
+            "blue"
+          ],
+          [
+            5.8,
+            "white"
+          ],
+          [
+            3.6,
+            "red"
+          ],
+          [
+            1.5,
+            "button"
+          ]
+        ],
+        "crr": 14.0,
+        "gam": 0.05,
+        "ball_e": 0.92,
+        "rail_e": 0.6,
+        "v_stop": 0.35,
+        "gap_after_stop": 0.35,
+        "first_shot": 0.8,
+        "aim_sigma": 1.5,
+        "dist_sigma": 1.9,
+        "entry_x": 3.5,
+        "entry_z": 24.0,
+        "aim_err_deg": 2.0,
+        "fast": 2.2,
+        "slowmo": 0.6,
+        "hold_s": 3.4,
+        "intro_s": 1.2,
+        "felt_srgb": [
+          204,
+          218,
+          232
+        ],
+        "ring_srgb": {
+          "blue": [
+            40,
+            96,
+            200
+          ],
+          "white": [
+            240,
+            244,
+            248
+          ],
+          "red": [
+            214,
+            40,
+            48
+          ],
+          "button": [
+            240,
+            244,
+            248
+          ]
+        },
+        "rail_srgb": [
+          150,
+          98,
+          58
+        ],
+        "frame_srgb": [
+          96,
+          60,
+          36
+        ],
+        "pocket_srgb": [
+          8,
+          7,
+          6
+        ],
+        "floor_srgb": [
+          214,
+          196,
+          168
+        ],
+        "cam_target": [
+          0.0,
+          0.0,
+          -2.6
+        ],
+        "cam_dist": 72.0,
+        "exposure": 0.86,
+        "title1": "CLOSEST TO THE",
+        "title2": "CENTER WINS",
+        "status_y": 0.8,
+        "watermark_y": 0.972,
+        "button_glow": [
+          0.5,
+          0.45
+        ],
+        "glow_hold": 0.3,
+        "cam_el_deg": 60.0,
+        "cam_fovy_deg": 31.0
+      }
+    },
+    "pool": {
+      "video": {
+        "seed": 139,
+        "length_s": 21.83,
+        "frames": 655,
+        "winner": "CYAN",
+        "lufs": -14.3,
+        "story": "10 shots: the break pots RED and YELLOW, then ORANGE, PURPLE, BLUE, GREEN; PINK and CYAN duel for three shots",
+        "copy": {
+          "title": "Last Marble on the Table Wins 🎱 Pick Your Color",
+          "description": [
+            "The white marble keeps shooting until only one color is left on the table. Who survives?",
+            "Pick your color in the comments 🔴🔵🟢🟡🟣🟠🩷🩵",
+            "#marbles #pool #satisfying #pickyourcolor #3d",
+            "Made with a 3D physics simulation by Marble Pop"
+          ]
+        }
+      },
+      "settings": {
+        "game": "pool",
+        "file": "Marble_Pool",
+        "shipped_seed": 139,
+        "r": 1.0,
+        "felt_y": 1.2,
+        "x0": -8.5,
+        "x1": 8.5,
+        "z0": -16.0,
+        "z1": 16.0,
+        "open_front": false,
+        "rail_h": 1.3,
+        "rail_t": 1.6,
+        "frame_t": 1.4,
+        "pockets": [
+          [
+            -7.05,
+            -14.55
+          ],
+          [
+            7.05,
+            -14.55
+          ],
+          [
+            -7.4125,
+            0.0
+          ],
+          [
+            7.4125,
+            0.0
+          ],
+          [
+            -7.05,
+            14.55
+          ],
+          [
+            7.05,
+            14.55
+          ]
+        ],
+        "pocket_r": 1.8,
+        "pocket_draw_r": 1.8,
+        "pocket_max_v": 1000000000.0,
+        "bumpers": [],
+        "target": [
+          0.0,
+          -4.0
+        ],
+        "rings": [
+          [
+            8.0,
+            "blue"
+          ],
+          [
+            5.8,
+            "white"
+          ],
+          [
+            3.6,
+            "red"
+          ],
+          [
+            1.5,
+            "button"
+          ]
+        ],
+        "crr": 6.5,
+        "gam": 0.08,
+        "ball_e": 0.92,
+        "rail_e": 0.72,
+        "v_stop": 0.4,
+        "gap_after_stop": 0.35,
+        "first_shot": 0.9,
+        "aim_sigma": 1.5,
+        "dist_sigma": 1.9,
+        "entry_x": 3.5,
+        "entry_z": 24.0,
+        "aim_err_deg": 2.3,
+        "fast": 2.4,
+        "slowmo": 0.6,
+        "hold_s": 3.2,
+        "intro_s": 1.3,
+        "felt_srgb": [
+          28,
+          128,
+          74
+        ],
+        "ring_srgb": {
+          "blue": [
+            40,
+            96,
+            200
+          ],
+          "white": [
+            240,
+            244,
+            248
+          ],
+          "red": [
+            214,
+            40,
+            48
+          ],
+          "button": [
+            240,
+            244,
+            248
+          ]
+        },
+        "rail_srgb": [
+          124,
+          78,
+          44
+        ],
+        "frame_srgb": [
+          74,
+          46,
+          28
+        ],
+        "pocket_srgb": [
+          6,
+          6,
+          6
+        ],
+        "floor_srgb": [
+          214,
+          196,
+          168
+        ],
+        "cam_target": [
+          0.0,
+          0.0,
+          0.6
+        ],
+        "cam_dist": 88.0,
+        "exposure": 0.86,
+        "title1": "LAST MARBLE ON",
+        "title2": "THE TABLE WINS",
+        "status_y": 0.865,
+        "watermark_y": 0.975,
+        "cue": [
+          "WHITE",
+          [
+            246,
+            246,
+            246
+          ]
+        ],
+        "foot_spot": [
+          0.0,
+          -7.0
+        ],
+        "head_spot": [
+          0.0,
+          9.0
+        ],
+        "rack_rows": [
+          1,
+          2,
+          3,
+          2
+        ],
+        "rack_jitter": 0.04,
+        "break_err_deg": 2.5,
+        "break_v": 56.0,
+        "max_cut": 62.0,
+        "pot_spare": 5.0,
+        "v_max": 52.0,
+        "max_shots": 14,
+        "cam_el_deg": 66.0,
+        "cam_fovy_deg": 31.0
+      }
+    },
+    "golf": {
+      "video": {
+        "seed": 143,
+        "length_s": 21.53,
+        "frames": 646,
+        "winner": "ORANGE",
+        "lufs": -14.3,
+        "story": "RED, BLUE and GREEN just miss (SO CLOSE!), YELLOW and PURPLE stop short, ORANGE holes it on putt 6",
+        "copy": {
+          "title": "First Marble in the Hole Wins ⛳ Pick Your Color",
+          "description": [
+            "8 marbles get one putt each, and misses stay on the course in the way. Who gets a hole in one?",
+            "Pick your color in the comments 🔴🔵🟢🟡🟣🟠🩷🩵",
+            "#marbles #minigolf #satisfying #pickyourcolor #3d",
+            "Made with a 3D physics simulation by Marble Pop"
+          ]
+        }
+      },
+      "settings": {
+        "game": "golf",
+        "file": "Marble_Mini_Golf",
+        "shipped_seed": 143,
+        "r": 1.0,
+        "felt_y": 1.2,
+        "x0": -10.0,
+        "x1": 10.0,
+        "z0": -18.0,
+        "z1": 20.0,
+        "open_front": false,
+        "rail_h": 1.4,
+        "rail_t": 1.6,
+        "frame_t": 0.0,
+        "pockets": [
+          [
+            0.0,
+            -10.0
+          ]
+        ],
+        "pocket_r": 1.05,
+        "pocket_draw_r": 1.4,
+        "pocket_max_v": 13.0,
+        "bumpers": [
+          [
+            -10.0,
+            -0.9,
+            -2.4,
+            0.9
+          ],
+          [
+            2.4,
+            -0.9,
+            10.0,
+            0.9
+          ],
+          [
+            3.2,
+            -14.6,
+            5.6,
+            -12.6
+          ]
+        ],
+        "target": [
+          0.0,
+          -4.0
+        ],
+        "rings": [
+          [
+            8.0,
+            "blue"
+          ],
+          [
+            5.8,
+            "white"
+          ],
+          [
+            3.6,
+            "red"
+          ],
+          [
+            1.5,
+            "button"
+          ]
+        ],
+        "crr": 6.5,
+        "gam": 0.08,
+        "ball_e": 0.92,
+        "rail_e": 0.62,
+        "v_stop": 0.35,
+        "gap_after_stop": 0.35,
+        "first_shot": 0.9,
+        "aim_sigma": 1.5,
+        "dist_sigma": 1.9,
+        "entry_x": 3.5,
+        "entry_z": 24.0,
+        "aim_err_deg": 2.4,
+        "fast": 2.2,
+        "slowmo": 0.6,
+        "hold_s": 3.4,
+        "intro_s": 1.2,
+        "felt_srgb": [
+          44,
+          152,
+          72
+        ],
+        "ring_srgb": {
+          "blue": [
+            40,
+            96,
+            200
+          ],
+          "white": [
+            240,
+            244,
+            248
+          ],
+          "red": [
+            214,
+            40,
+            48
+          ],
+          "button": [
+            240,
+            244,
+            248
+          ]
+        },
+        "rail_srgb": [
+          150,
+          98,
+          58
+        ],
+        "frame_srgb": [
+          92,
+          58,
+          34
+        ],
+        "pocket_srgb": [
+          8,
+          8,
+          8
+        ],
+        "floor_srgb": [
+          214,
+          196,
+          168
+        ],
+        "cam_target": [
+          0.0,
+          0.0,
+          -0.5
+        ],
+        "cam_dist": 92.0,
+        "exposure": 0.86,
+        "title1": "FIRST MARBLE IN",
+        "title2": "THE HOLE WINS",
+        "status_y": 0.865,
+        "watermark_y": 0.975,
+        "tee": [
+          0.0,
+          14.5
+        ],
+        "tee_spread": 1.6,
+        "putt_spare": [
+          1.5,
+          7.5
+        ],
+        "near_hole": 1.9,
+        "flag_srgb": [
+          230,
+          36,
+          44
+        ],
+        "cam_el_deg": 60.0,
+        "cam_fovy_deg": 31.0
+      }
+    }
+  }
+}

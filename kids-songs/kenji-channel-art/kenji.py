@@ -1,5 +1,5 @@
 """Kenji, the Story Time with Kenji storyteller, as a ball-head cut-out from ../../stickman-stories/ballhead-toon in
-the look of the channel's Dec 2026 Shorts (The Pearl Vase, The Thump-Thump Road): a flat drawing with heavy outlines,
+the look of the Dec 2026 ball-head Shorts (The Pearl Vase, The Thump-Thump Road): a flat drawing with heavy outlines,
 drawn over a 3D Blender world.
 
   lib = make_lib(w, h)

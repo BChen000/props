@@ -19,6 +19,15 @@ One command for a wooden marble run Short that ends in a picture: 130 glossy mar
 - The heart is unchanged: with the default settings, `python3 pile.py` gives the same 130 spots in the same three bands (55 gold, 45 white, 30 red).
 - A first try that coloured spots by region but kept per-colour matching left red marbles stranded inside the ribbon, because marbles can't swap places through the crowd. That's why region colours use one group.
 
+**The Christmas tree** (`EPISODE=tree`, Nov 28 2026, "Can 96 Marbles Make a Christmas Tree?"; 23.60 s, 708 frames, 1080×1920, 30 fps, −13.3 LUFS) is the third outline: a green tree with ornaments, a brown trunk and a gold star, on red felt.
+- `SHAPE = "tree"` gives the outline (`tree_boundary()`): a triangle whose tip sits at the notch, so the picture grows downward from the exit hole, with the trunk below the middle of its base. Every point is visible from the notch, so it still grows as a scaled copy.
+- `tree_region_names()` colours the spots: the `star_n` spots nearest the tip are gold, spots below the base are the trunk, and ornaments are spread evenly over the inside of the tree (a greedy spacing of `ornament_gap` marbles, never on the outline, so the silhouette stays green) in a cycle of red, gold, blue and white.
+- The spots nearest the notch are filled last, so the gold star is made by the last marbles off the run and is the final thing to drop into place.
+- `N_MARBLES` 96 fills the tree's rows completely (13 rows of 1 to 13 marbles plus a 5-marble trunk); counts in between leave a half-filled bottom row with stray marbles at its corners.
+- The tree is deeper than the heart, so the episode moves the camera back and down a little (`CAM_TARGET` z −2, `CAM_DIST` 128) and puts the notch closer to the exit (`CUSP_Z` 2.3). The felt is red (`MAT_SRGB`), so the green tree stands out, and fewer marbles come a little slower (`RATE` 5.6).
+- Verified on a 2-core cloud session: `EPISODE=tree python3 pile.py` (plan view: 76 green, 5 trunk and 6 star spots, and 9 ornaments: 3 red, 3 gold, 2 blue, 1 white), `PREVIEW=1` stills 200, 400, 560, 640 and 700, then the full render, which took 19.0 minutes with no cached set: about 6 to trace the set (the new camera), the rest for the frames, the mux and the thumbnail (the finished tree, frame 707).
+- The heart and the present are unchanged: `pile.picture()` gives the same spots, colours and matching groups as the code before the tree for both (`boundary()` and `region_names()` only branch for `SHAPE = "tree"`).
+
 ## How it works
 1. **Set.** `layout.py` places 40 pieces: plain cubes, the rail, the wave piece, the end blocks that carry the U-turns, and the groove blocks. `mesh.py` turns every carved piece into triangles with marching cubes on a signed distance field (a rounded box minus the groove, hole and tunnel tubes from `layout.carves()`), so a groove that crosses several blocks lines up across the seams, and a groove under a stacked block becomes a tunnel through both. Plain cubes are analytic rounded boxes. With the wall, baseboard and mat that's 1.06 million triangles.
 2. **Static render, once.** `meshtrace` path-traces the set at 2160×3840 (25 key-light and 36 ambient samples per pixel). Then `bake.py` paints the wood grain (a different log for every block), the floor boards, the felt and the wall into the key and ambient layers. Every textured surface is traced with gloss 0, so those layers are exactly albedo × light and multiplying them by a texture is the same as tracing it.
@@ -36,7 +45,8 @@ One command for a wooden marble run Short that ends in a picture: 130 glossy mar
 | `scene.py` | camera, light and look in the form the kit's compositor reads; writes the tracer's scene file |
 | `bake.py` | wood grain, floor boards, felt and wall texture baked into the G-buffer |
 | `timeline.py` | where every marble is in every frame → `build/timeline.json`, `build/marbles.npz` |
-| `pile.py` | the heart's lattice points, banding, and the growing-picture physics; `python3 pile.py` draws a plan view |
+| `pile.py` | the outlines (heart, present, tree), the lattice points, banding or region colours, and the growing-picture physics; `python3 pile.py` draws a plan view |
+| `episodes/present.py`, `episodes/tree.py` | the gift box and the Christmas tree |
 | `audio.py` | rolling, ticks, clonks, felt thuds, clacks and the finishing sparkle |
 | `make_video.py` | the whole pipeline; also `--stills`, `--thumb-only`, `--max-frames`, `PREVIEW=1` |
 | `style.json` | every value, plus the YouTube copy |
@@ -52,6 +62,8 @@ python3 make_video.py                                 # -> build/Marble_Run_Hear
 python3 make_video.py --thumb-only --thumb-frame 600
 EPISODE=present python3 pile.py                       # plan view of the gift box -> build/present_plan.png
 EPISODE=present python3 make_video.py                 # -> build/Marble_Run_Present.mp4 + thumbnail
+EPISODE=tree python3 pile.py                          # plan view of the tree -> build/tree_plan.png
+EPISODE=tree python3 make_video.py                    # -> build/Marble_Run_Christmas_Tree.mp4 + thumbnail
 ```
 The first full build takes about 22 minutes on a 2-core cloud session: about 5.5 to trace the set, which is then cached, and about 16 to render the frames. Early frames take about 1 s each and frames with 100+ marbles on the mat about 3.8 s.
 
@@ -74,7 +86,7 @@ The first full build takes about 22 minutes on a 2-core cloud session: about 5.5
 - Render time grows with the marbles on the mat: the last third of the video costs several times as much per frame as the first (see the timing above). Don't commit `build/`.
 
 ## What it can't do
-- Two outlines are built in, the heart and the gift box. Another needs a boundary function in `pile.py` (see `present_boundary()`), star-shaped as seen from its notch, and a branch in `boundary()`.
+- Three outlines are built in: the heart, the gift box and the tree. Another needs a boundary function in `pile.py` (see `present_boundary()` and `tree_boundary()`), star-shaped as seen from its notch, and a branch in `boundary()`. Nothing can sit behind the notch on the marbles' way in, so a tree's star has to be its tip.
 - Region colours fit pictures whose parts are big blobs or strips (a ribbon, a bow). The colours only show up as the last marbles settle, so the picture can't be read halfway.
 - The course is fixed in `layout.py` (4 columns, 5 rows, these pieces). Moving pieces means checking `marble_path()`, `covered()` and the camera.
 - Marbles on the course follow a scripted path, not physics: they never bump into each other there.

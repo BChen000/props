@@ -1,0 +1,32 @@
+"""The Titanic Switch: the script. Lines are (scene, caption) or (scene, caption, what the narrator says)."""
+TITLE = 'The Titanic Never Sank?'
+STORY = {
+    'name': 'titanic_switch',
+    'hook': ("The Titanic never sank...", "at least, that's the theory"),
+    'lines': [
+        ('hook', "The Titanic never sank."),
+        ('hook', "At least, that's the theory."),
+        ('sisters', "Titanic had a near-identical sister:", "Titanic had a near-identical sister,"),
+        ('sisters', "the Olympic."),
+        ('hawke', "In 1911, the Olympic hit a warship.", "In nineteen eleven, the Olympic hit a warship."),
+        ('hawke', "Olympic got the blame,"),
+        ('hawke', "and the insurers wouldn't pay."),
+        ('switch', "So, the theory goes,"),
+        ('switch', "they secretly swapped the two ships,"),
+        ('switch', "and sank the damaged one on purpose,"),
+        ('switch', "for the insurance money."),
+        ('ice', "More than 1,500 people died.", "More than fifteen hundred people died."),
+        ('book', "A 1998 book made the theory famous.", "A nineteen ninety-eight book made the theory famous."),
+        ('numbers', "But every ship had a number"),
+        ('numbers', "from the shipyard."),
+        ('numbers', "Olympic was 400.", "Olympic was four hundred."),
+        ('numbers', "Titanic was 401.", "Titanic was four oh one."),
+        ('prop', "And on a propeller at the bottom of the ocean:", "And on a propeller at the bottom of the ocean,"),
+        ('prop', "401.", "Four oh one."),
+        ('money', "Titanic wasn't even fully insured."),
+        ('money', "Sinking it would've cost them millions."),
+        ('olympic', "The Olympic kept sailing until 1935.", "The Olympic kept sailing until nineteen thirty-five."),
+        ('end', "So the Titanic really sank."),
+        ('end', "Case closed."),
+    ],
+}

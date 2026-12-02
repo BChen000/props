@@ -1,6 +1,6 @@
 # kenji-channel-art
 
-The Story Time with Kenji profile pictures and banner in the look of the channel's ball-head Shorts (Dec 2026): Kenji, the channel's storyteller, drawn flat with heavy outlines by `../../stickman-stories/ballhead-toon`, standing in a library at night that Blender renders with Cycles.
+The Story Time with Kenji profile pictures and banner in the look of the ball-head Shorts (`../../stickman-stories`, Dec 2026): Kenji, the channel's storyteller, drawn flat with heavy outlines by `../../stickman-stories/ballhead-toon`, standing in a library at night that Blender renders with Cycles.
 
 ![preview](preview.png)
 
