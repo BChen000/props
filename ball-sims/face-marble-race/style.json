@@ -1,6 +1,11 @@
 {
   "prop": "face-marble-race",
-  "canvas": {"width": 1080, "height": 1920, "fps": 30, "aspect": "9:16 Short"},
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "aspect": "9:16 Short"
+  },
   "reference": {
     "title": "Who Wins the Jupiter Marble Race?",
     "length_s": 65.9,
@@ -8,21 +13,223 @@
     "hud": "timer pill top centre with a cream-to-orange progress bar, ticker under it, portraits in running order in a dark pill bottom left"
   },
   "shipped": {
-    "seed": 35, "track_seed": 3, "racers": 5, "faces": "built-in cartoon faces (Pip Marlow, Juno Hart, Rex Fable, Ivy Quill, Otto Blaze)",
-    "winner": "Ivy Quill 49.97 s, Juno Hart +0.05 s, 9 lead changes",
-    "timeline_s": {"intro": 2.8, "countdown": 1.5, "after_winner": 2.4, "podium": 8.0},
+    "seed": 35,
+    "track_seed": 3,
+    "racers": 5,
+    "faces": "built-in cartoon faces (Pip Marlow, Juno Hart, Rex Fable, Ivy Quill, Otto Blaze)",
+    "winner": "Ivy Quill 49.97 s, Juno Hart +0.05 s, 8 lead changes",
+    "timeline_s": {
+      "intro": 2.8,
+      "countdown": 1.5,
+      "after_winner": 2.4,
+      "podium": 8.0
+    },
     "mid_text": false
   },
   "palette": {
-    "sky": "#06050A", "road": "#2E263C", "dash": "#E24828", "wall": "#D6C6AC", "wall_edge": "#F6F0E4",
-    "arch": "#FCDCBA", "text": "#F6E8D6", "bar_start": "#F4BA92", "bar_end": "#E85434", "panel": "#121016 @ 75%"
+    "sky": "#06050A",
+    "road": "#2E263C",
+    "dash": "#E24828",
+    "wall": "#D6C6AC",
+    "wall_edge": "#F6F0E4",
+    "arch": "#FCDCBA",
+    "text": "#F6E8D6",
+    "bar_start": "#F4BA92",
+    "bar_end": "#E85434",
+    "panel": "#121016 @ 75%"
   },
-  "fonts": {"all": "Chakra Petch (Medium, SemiBold, Bold), OFL, get_fonts.py"},
+  "fonts": {
+    "all": "Chakra Petch (Medium, SemiBold, Bold), OFL, get_fonts.py"
+  },
   "layout_px": {
-    "timer_pill": [396, 16, 684, 118], "progress_bar": [420, 94, 660, 101], "ticker_baseline": 172,
-    "rank_column": {"x": 62, "slot_gap": 72, "portrait_r": 28, "bottom_slot_y": 1770},
-    "intro": {"title_baselines": [230, 314], "portrait_r": 152, "row_y": [560, 1030], "col_gap": 350},
-    "podium": {"title_baseline": 500, "blocks": {"1": [464, 840, 632, 1140], "2": [240, 912, 408, 1140], "3": [688, 976, 856, 1140]}, "rows_from": 1222}
+    "timer_pill": [
+      396,
+      16,
+      684,
+      118
+    ],
+    "progress_bar": [
+      420,
+      94,
+      660,
+      101
+    ],
+    "ticker_baseline": 172,
+    "rank_column": {
+      "x": 62,
+      "slot_gap": 72,
+      "portrait_r": 28,
+      "bottom_slot_y": 1770
+    },
+    "intro": {
+      "title_baselines": [
+        230,
+        314
+      ],
+      "portrait_r": 152,
+      "row_y": [
+        560,
+        1030
+      ],
+      "col_gap": 350
+    },
+    "podium": {
+      "title_baseline": 500,
+      "blocks": {
+        "1": [
+          464,
+          840,
+          632,
+          1140
+        ],
+        "2": [
+          240,
+          912,
+          408,
+          1140
+        ],
+        "3": [
+          688,
+          976,
+          856,
+          1140
+        ]
+      },
+      "rows_from": 1222
+    }
   },
-  "audio": {"music": "118 BPM synth-pop, A minor (Am F C G), A major on the podium", "loudness_lufs": -14.8}
+  "audio": {
+    "music": "118 BPM synth-pop, A minor (Am F C G), A major on the podium",
+    "loudness_lufs": -14.8
+  },
+  "race": {
+    "seed": 35,
+    "track_seed": 3,
+    "racers": 5,
+    "finish_line_units": 1500,
+    "track_units_total": 1760,
+    "story": "Otto Blaze leads early, Juno Hart takes over at 14 s, Otto Blaze and Ivy Quill trade the lead through the middle, Juno Hart and Otto Blaze swap twice at 38 s, Juno Hart leads with 4 s to go, Ivy Quill's jet stream at 45.9 s takes her from 3rd to the front and she holds Juno Hart off by 0.05 s",
+    "lead_changes": [
+      [
+        3.5,
+        "Otto Blaze"
+      ],
+      [
+        14.43,
+        "Juno Hart"
+      ],
+      [
+        22.87,
+        "Otto Blaze"
+      ],
+      [
+        27.83,
+        "Ivy Quill"
+      ],
+      [
+        38.27,
+        "Juno Hart"
+      ],
+      [
+        38.3,
+        "Otto Blaze"
+      ],
+      [
+        46.33,
+        "Juno Hart"
+      ],
+      [
+        47.23,
+        "Ivy Quill"
+      ]
+    ],
+    "finish_order": [
+      [
+        "Ivy Quill",
+        49.97
+      ],
+      [
+        "Juno Hart",
+        50.02
+      ],
+      [
+        "Otto Blaze",
+        51.41
+      ],
+      [
+        "Pip Marlow",
+        52.63
+      ],
+      [
+        "Rex Fable",
+        54.17
+      ]
+    ],
+    "jet_streams": 18,
+    "physics": {
+      "marble_radius": 1.0,
+      "gravity": 60.0,
+      "drag": 0.0052,
+      "draft_saving": 0.12,
+      "bank_pull": 4.0,
+      "pass_push": 16.0,
+      "form": 2.0,
+      "jet_rate_per_s": 0.0909,
+      "jet_len_s": 2.6,
+      "jet_push": 5.0,
+      "substeps_per_frame": 8
+    }
+  },
+  "edit": {
+    "shots": "grid (0-2.4 s of race) then pack 6 s / lead 4.5 s / side 3 s / pack 5 s / lead 5 s on a loop, lead from 7 s before the winner, finish from 1.4 s before",
+    "rigs_back_y_h_ahead_ty_th_tilt": {
+      "grid": [
+        8.5,
+        1.0,
+        2.3,
+        7.0,
+        4.4,
+        0.9,
+        0.15
+      ],
+      "pack": [
+        14.0,
+        -6.5,
+        5.0,
+        6.0,
+        1.5,
+        0.6,
+        0.35
+      ],
+      "lead": [
+        8.5,
+        -4.5,
+        3.2,
+        7.0,
+        1.2,
+        0.8,
+        0.25
+      ],
+      "side": [
+        2.5,
+        -8.0,
+        2.2,
+        3.0,
+        3.0,
+        0.9,
+        0.05
+      ]
+    },
+    "lane_follow": "rig y and ty are offsets from the focus marble's lane, smoothed over 0.6 s",
+    "fov_deg": 62.0
+  },
+  "thumbnail": {
+    "default": "start grid, faces to camera, no text (Marble Pop rule for Shorts)",
+    "text": "WHO / WINS? in Chakra Petch Bold 230 px, white and #FFBA78, dark stroke",
+    "alt": "THUMB_SHOT=finish: photo finish under the arch"
+  },
+  "copy": {
+    "title": "Which Face Wins the Jupiter Marble Race? 🪐",
+    "description": "one-line premise, Pick your face in the comments with a coloured circle per racer, Made with ..., #marblerace #marblerun #jupiter #shorts"
+  }
 }
