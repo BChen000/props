@@ -18,6 +18,10 @@ The story keeps the reference's beats. A young engineer cuts a finger-wide gap i
     - **Small things:** the fork's signs had their words inside the boards, the newspaper's masthead ran off the page, and the engineer was out of frame on the planks.
   - **Narration** (spoken before the pictures, in the same session): Whisper (`../../shared/narration-check`) heard every line as written in context. `out/pronunciation.txt` lists "perfect" twice (the adjective) and "close" (forced to the verb).
   - **Pitch** (librosa pyin on the final narration): "*wrecking*" peaks at 244 Hz and "highway!" falls to 94 Hz. The sarcastic "See." falls from 197 to 140 Hz, and "wrong." ends at 82 Hz from 113.
+- **Checked from a fresh clone of the branch:**
+  - **The sound:** the narration and the mix came out sample-identical to the delivered ones. The timeline (lines, word times and captions), `out/pronunciation.txt`, `out/script.txt` and the cut times were byte-identical.
+  - **The picture:** five 1080×1920 frames (at 6.2, 21.3, 33.3, 44.9 and 71.6 s), rendered over the delivered plates, were byte-identical. The town banner plate, rendered again, was pixel-identical.
+  - **The other episodes:** The Pearl Vase's narration (pinned to `'v2'`) and Castle Bees' (delivery off) rebuilt sample-identical. The Pearl Vase's mix still matches the audio of the delivered version 2.
 - **The render:** the plates took about 2 h on 2 cores: 29 plates at 1.5–6 min each (most 3.5–4.5 min) and 6 layers at 0.7–3 min. The picture took about 16 min, 0.06–0.85 s a frame (people cost most). Both were measured while the other ran on the same cores.
 
 ## Files
