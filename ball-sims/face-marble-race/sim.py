@@ -124,7 +124,9 @@ def leaders(frames):
 
 def lead_changes(res):
     fr = res["frames"]
-    lead = [int(np.argmax(f[0])) for f in fr[int(3 * C.FPS):]]
+    end = int(np.nanmin(np.where(np.isnan(res["finish"]), np.inf, res["finish"])) * C.FPS) if np.isfinite(
+        np.nanmin(np.where(np.isnan(res["finish"]), np.inf, res["finish"]))) else len(fr)
+    lead = [int(np.argmax(f[0])) for f in fr[int(3 * C.FPS):end]]   # until the winner crosses the line
     return sum(1 for a, b in zip(lead, lead[1:]) if a != b)
 
 
