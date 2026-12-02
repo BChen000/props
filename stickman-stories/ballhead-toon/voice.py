@@ -49,6 +49,11 @@ PROSODY = dict(comma=0.2, comma_quote=0.28, sentence=0.36,       # silence at a 
                peak=4.0, peak_over=1.0, peak_narr=3.0, peak_over_narr=0.5, peak_cap=7.0, fall=8.0)
 #   peak: st over the syllable's own pitch, and at least peak_over st over the sentence's 85th percentile, capped at
 #   peak_cap st over its median. GJ heard v2's long, high, slowly falling exclamations as "moaning".
+PROSODY_V2 = dict(PROSODY)                # The Pearl Vase v2 (no statement endings): its story.py pins this
+PROSODY.update(settle=True, fall_min=3.0, fall_to=5.0,           # statements end lower: from the last stressed
+               floor_hz=85.0, floor_st=8.0, tail_n=3.0)          # syllable down >= 3 st (else reshaped to 5 st),
+#   and no voiced pitch under max(85 Hz, the sentence's median - 8 st): Kokoro drops into creak there, a groan. Under
+#   the floor, a point whose energy is below tail_n (a fading tail) is made unvoiced instead.
 
 
 def model_dir():
@@ -176,7 +181,7 @@ def say_timed(text, v=VOICE, speed=SPEED, prosody=None, commas=None):
 # Kokoro's graph is cut at three tensors, so the durations of each phoneme, the pitch curve (Hz, two points a
 # 25 ms frame) and the energy curve can be changed and the decoder still renders the voice itself: a pause is
 # silence in the energy, not a gap spliced into the audio, and a question rise is the model's own voice going up.
-DELIVERY_REV = 'd3'                       # part of the cache key: bump it when delivery() changes
+DELIVERY_REV = 'd5'                       # part of the cache key: bump it when delivery() changes
 _CUT = {'dur': '/encoder/Clip_output_0', 'f0': '/encoder/F0_proj/Conv_output_0', 'n': '/encoder/N_proj/Conv_output_0'}
 _V = {}
 HOP = 600 / SR                             # one duration frame
@@ -326,6 +331,8 @@ def _plan(text, chars, P, commas):
                 kind = 'q'
         elif s['end'] == '!':
             kind = '!'
+        if kind is None and P.get('settle') and s['end'] in '.?':
+            kind = '.'                         # a statement (or a wh-question): it ends lower
         kinds.append(kind)
     return S, pz, kinds
 
@@ -412,6 +419,34 @@ def _exclaim(f, chars, fr, s, P, emph_j=None):
     f[r0:ve] = np.where(f[r0:ve] > 30, out, f[r0:ve])
 
 
+def _settle(f, nn, chars, fr, s, P, reshape=True):
+    """A statement ends lower: from its last stressed syllable the pitch falls at least fall_min st (else that stretch
+    is reshaped into a smooth fall of fall_to st), and no voiced point sits under the floor, where Kokoro's voice
+    turns to creak: a low point with the voice still strong goes up to the floor, and one in a fading tail (the
+    pitch sliding to nothing under a final 's') is made unvoiced, so the tail is breath, not a groan."""
+    a, b = fr(s['j0'])[0], fr(s['j1'] - 1)[1]
+    seg = f[a:b]
+    if (seg > 60).sum() < 6:
+        return
+    floor = max(P['floor_hz'], np.median(seg[seg > 60]) * 2 ** (-P['floor_st'] / 12))
+    if reshape:
+        v, _ = _stressed(chars, s)
+        r0 = fr(v)[0]
+        vo = np.nonzero(f[r0:b] > 30)[0]
+        if len(vo) >= 4:
+            r1 = r0 + vo[-1] + 1
+            hd, tl = f[r0:r0 + 4], f[r1 - 4:r1]
+            p0, pe = np.median(hd[hd > 30]), np.median(tl[tl > 30])
+            if 12 * np.log2(max(pe, 1.0) / p0) > -P['fall_min']:
+                end = max(floor, p0 * 2 ** (-P['fall_to'] / 12))
+                u = (np.arange(r0, r1) - r0) / max(1, r1 - r0 - 1)
+                tgt = np.exp(np.log(p0) + (np.log(end) - np.log(p0)) * u ** 1.2)
+                f[r0:r1] = np.where(f[r0:r1] > 30, tgt, f[r0:r1])
+    seg, en = f[a:b], nn[a:b]
+    low = (seg > 0.5) & (seg < floor)
+    f[a:b] = np.where(low & (en >= P['tail_n']), floor, np.where(low, 0.0, seg))
+
+
 def delivery(text, chars, toks, sty, speed, P, commas=None, emph=None):
     """(audio, durations) with real pauses, question rises and exclamations, all rendered by Kokoro itself."""
     kd, kf = _variant('kd'), _variant('kf')
@@ -448,6 +483,10 @@ def delivery(text, chars, toks, sty, speed, P, commas=None, emph=None):
             _rise(f, nn, chars, fr, s, P)
         elif kind == '!':
             _exclaim(f, chars, fr, s, P, emph_j if emph_j is not None and s['j0'] <= emph_j < s['j1'] else None)
+        elif kind == '.':
+            _settle(f, nn, chars, fr, s, P)
+        if P.get('settle') and kind in ('!', None):
+            _settle(f, nn, chars, fr, s, P, reshape=False)  # the floor only: no creak anywhere
     out = kf.run(None, dict(tokens=T, style=sty, speed=sp, dur_in=d, f0_in=f.reshape(r['f0_out'].shape),
                             n_in=nn.reshape(r['n_out'].shape)))[0]
     return out.ravel(), d
@@ -619,6 +658,8 @@ def narrate(story, out_dir, voice=VOICE, speed=SPEED, gaps=None, polish=True, lo
     [caption word, start, end] from the model's phoneme durations. prosody: the delivery settings (PROSODY: real
     pauses at commas, rising yes/no questions, exclamations), or None for the plain model (Castle Bees v3)."""
     g = dict(GAPS, **(gaps or {}))
+    if isinstance(prosody, str):
+        prosody = {'v2': PROSODY_V2}[prosody]        # a story can pin an earlier delivery by name
     os.makedirs(os.path.join(out_dir, 'lines'), exist_ok=True)
     lines = story['lines']
     parts, timeline, t = [np.zeros(int(g['LEAD_IN'] * SR), np.float32)], [], g['LEAD_IN']

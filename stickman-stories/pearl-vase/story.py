@@ -23,6 +23,7 @@ TITLE = 'The Pearl Vase'
 THUMB_T = ('all', 0.9)                 # out/thumb.png: all eight pearls falling, without the caption
 VOICE = ('am_eric:0.5+am_fenrir:0.5', 1.11)   # GJ's pick for the ball-head Shorts (Dec 1)
 MUSIC_DB = -18.0
+PROSODY = 'v2'                         # the delivery of version 2 (before falling statement endings)
 STORY = {
     'name': 'pearl_vase',
     'hook': ('', ''),
