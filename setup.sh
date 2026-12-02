@@ -19,8 +19,9 @@
 #                                       kids-songs set above, sherpa-onnx, Poppins + Caveat Brush + Bangers fonts,
 #                                       the Whisper checker model (~375 MB) for check_lines.py
 #   ./setup.sh stickman-stories         Sticks & Stories: everything kids-songs needs (all three looks build on the
-#                                       Story Time pipeline), plus the Whisper speech checker (~375 MB) and the
-#                                       Montserrat caption font of the 3D ball-head look
+#                                       Story Time pipeline), plus the Whisper speech checker (~375 MB), the caption
+#                                       fonts of the 3D and toon ball-head looks, and the toon look's narrator
+#                                       (misaki, spaCy's small English model, Kokoro v1.0 full precision, ~354 MB)
 #   ./setup.sh 3d-models                shared/3d-models: numpy, scipy, matplotlib, mapbox-earcut, Pillow, and
 #                                       moderngl + OpenCV for its contact sheets (shared/lowpoly-gl); --bpy adds
 #                                       bpy 5.3 for blender_import.py, test_blender.py and blender_demo.py
@@ -43,6 +44,7 @@ for a in "$@"; do
   esac
 done
 PY="${PYTHON:-python3}"
+SPACY_SM="https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl"
 MISSING=()
 
 usage() { awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"; }
@@ -200,6 +202,19 @@ stickman_extra() {
   else run shared/narration-check/get_models.py; fi
   echo "-- fonts (Montserrat, the 3D ball-head captions: stickman-stories/ballhead-3d)"
   run stickman-stories/ballhead-3d/get_fonts.py
+  echo "-- fonts (Komika Axis + Montserrat, the toon ball-head look: stickman-stories/ballhead-toon)"
+  run stickman-stories/ballhead-toon/get_fonts.py
+  echo "-- the toon ball-head narrator (stickman-stories/ballhead-toon/voice.py): misaki G2P, spaCy, onnx, polish"
+  pkgs misaki==0.7.4:misaki num2words:num2words spacy:spacy onnx:onnx pedalboard:pedalboard pyloudnorm:pyloudnorm
+  if has_mod en_core_web_sm; then echo "  ok       en_core_web_sm"
+  elif [ "$CHECK" = 1 ]; then echo "  missing  en_core_web_sm"; MISSING+=("en_core_web_sm")
+  else
+    echo "  install  en_core_web_sm 3.8.0 (spaCy's GitHub release wheel)"
+    "$PY" -m pip install -q --break-system-packages "$SPACY_SM" >/dev/null 2>&1 || "$PY" -m pip install -q "$SPACY_SM" >/dev/null 2>&1
+    if has_mod en_core_web_sm; then echo "  ok       en_core_web_sm"; else echo "  FAILED   en_core_web_sm"; MISSING+=("en_core_web_sm"); fi
+  fi
+  echo "-- narrator model (Kokoro v1.0 full precision, ~354 MB, stickman-stories/ballhead-toon/get_voice.py)"
+  if [ "$NO_MODELS" = 1 ]; then echo "  skipped (--no-models)"; else run stickman-stories/ballhead-toon/get_voice.py; fi
 }
 
 models_3d() {

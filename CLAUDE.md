@@ -65,16 +65,35 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
   - **3D rooms + cartoon characters** (merged from matthewL687/shorts-studio-kenji): pre-rendered Blender rooms with flat, outlined "big head" characters on top, 1–3 word captions timed to each word, and a piano bed. The pipeline is `shorts-studio`, and the rooms are in `escape-room-set` and `wax-museum-set`.
     - Complete templates: `the-last-hour` and `the-wax-museum`. Copy one and run `python build.py`: under 3 min from scratch on 2 cores, because the rooms are reused. A new room takes about 1.5 min to render (`./setup.sh kids-songs --bpy`).
     - The voice is the fp32 Kokoro model at speed 1.04, one take per shot, so it sounds slightly different from `storytime-narrator`.
+  - **Channel art in the ball-head look** (Dec 2, 2026): `kenji-channel-art`. Kenji, a ball-head in the hooded man's fedora holding a glowing storybook, is drawn over a Blender library at night.
+    - It makes two profile pictures (Kenji, and a logo: his fedora on a storybook) and the banner.
+    - `--title` puts any name on the banner. GJ is starting a new channel, so the name is open: "Fedora Fables" was suggested.
+    - `python library.py` renders the plates once (~30 min on 2 cores); `python make_art.py` then takes ~10 s.
 - **`stickman-stories/`: Sticks & Stories** (new channel, Nov 2026; GJ hasn't confirmed the name). Story Shorts in two looks, with made-up people and companies only (no real people, logos or brands):
   - **Stickman stories**, in the look of the reference Shorts "312 out of 312", "Dead on Paper" and "Ember": big round heads on stick legs in warm lamp-lit rooms, with Story Time's narrator and organ music.
     - Start from `stick-kit` and copy an episode: `couldnt-read` for the title-bar layout (the hook stays in a black bar on top, whole-sentence captions low), or `number-301` / `pico` for the hook-card layout (short phrase captions, a new shot every few lines).
     - `python build.py` takes 5.5–7 min from scratch on a 2-core cloud session (about 2 min of that speaks the lines); `LAYOUT` in story.py switches the layout.
-  - **Ball-head format** ("an aesthetic to copy; different ideas, same format"): white ball heads, one-to-three-word captions, quick second-person narration, no title card.
-    - **Use `ballhead-3d`, the references' method** GJ asked to perfect (Nov 28–30, 2026): flat-drawn people (ink faces and outlines, painted upper-left shading, no shadows) standing in lit 3D sets as camera-facing cut-outs, with depth of field and a new camera set-up every 1–1.5 s. It was matched frame by frame to 8 reference recordings; `ballhead-3d/STYLE.md` has the rules.
-      - Props a person holds or wears go into their cut-out with `stage.attach(items, anchors)`.
-      - Copy `lemon-king-3d` and run `python build.py`: about 25 min on 2 cores for 35 s (about 1.4 s a 1080×1920 frame).
-      - Check stills at `RES=540x960` first.
-    - `ballhead-kit` and `lemon-king` are the older 2D approximation (fast: 2.5 min for 35 s), kept for quick drafts.
+  - **Ball-head format** ("an aesthetic to copy; different ideas, same format"): white ball heads, one-to-three-word captions, quick narration, no title card.
+    - **Use `ballhead-toon`, GJ's cheese-and-pirates reference** (Dec 1, 2026; "this is the style I want you to use"): real 3D toon people (cream heads shading to light blue underneath, black bar brows and pupils, pill bodies, pants with pale cuffs, thick outlines) in warm painted 3D sets, Komika Axis captions one or two words at a time, third-person narration (`ballhead-toon/voice.py`: Kokoro's `am_eric` + `am_fenrir` blend at full precision, GJ's pick, ~205 wpm), a new camera set-up about every second. `ballhead-toon/STYLE.md` has the measurements.
+      - Copy `castle-bees` (the practice video: bees vs knights, 74 s) and run `python build.py`: about 58 min on 2 cores (1.0–2.0 s a 1080×1920 frame; the narration takes about a minute of that).
+      - Check a contact sheet of every shot at 270×480 first. The tall frame is narrow: two-shots need people ~0.9 m apart.
+      - GJ's notes on the practice video (Dec 1): "almost perfect", but the voice was holding it back (now `voice.py`) and a hive clipped into the crate (now `crate(hollow=True)`).
+      - **Then:** dramatic beats need their own pause and speed ("That's when he acts" was too quick), and pronunciations must be right ("that close" came out as the verb). Before any render:
+        - read `out/pronunciation.txt`
+        - run `shared/narration-check`
+        - listen through `out/mix.wav` for pace
+    - **The cut-out look, GJ's dragon-jar reference** (Dec 1, 2026; "There's a 2D people / stickmen and there's 3D stuff in the world"): the same kit, with drawn people (heavy outlines) standing in a soft-lit 3D world that has no outlines, and white Montserrat captions in the words' own case.
+      - Copy `pearl-vase` (a king laughs off an inventor's earthquake vase, 72 s; its `look.py` switches the kit) and run `python build.py`: about 41 min on 2 cores (1.1 s a frame on average).
+    - **GJ's voice notes on The Pearl Vase** (Dec 1): every comma needs a real pause, a question must rise, and an exclamation must sound like one. `voice.py`'s delivery controls (`PROSODY`, on by default) do all three. Check new questions and exclamations by pitch as well as by ear.
+    - **The Blender-world look, GJ's railroad reference** (Dec 1, 2026, the third: "the background to be very high quality and there to be an outline for the characters, which should appear 2D… The background should be 3D in blender while the stick figures contrast by being distinctly 2D"): the cut-out look's outlined 2D people drawn over Cycles plates (bpy 5.3) of sets built from code.
+      - Copy `thump-road` (a young engineer's gapped highway against a seamless rival road, 72 s), run `./setup.sh stickman-stories --bpy`, then `python build.py`. The 29 plates and 6 moving layers take about 2 h on 2 cores and are rendered once; the picture over them takes about 16 min.
+      - Draft new cameras first (`PLATE_SCALE=0.3 PLATE_SAMPLES=8`, 10–20 s a plate) and look at composited frames before the full plates.
+      - **GJ's voice notes for it** (Dec 1): sarcasm must never sound like a real question (keep the "?" in the caption, say it with a period), statements end lower, and nothing may sound like moaning. `voice.py` now ends every statement on a fall and keeps the voice out of creak.
+    - The earlier attempts: `ballhead-3d` + `lemon-king-3d` (Nov 30, flat cut-out people in 3D sets) and `ballhead-kit` + `lemon-king` (2D, fast: 2.5 min for 35 s, fine for quick drafts).
+    - **YouTube copy**, the way the reference channel (Ricks Clips) does it, from GJ's screenshots (Dec 2):
+      - **Titles:** one curious line about the key object: "Why Perfect Railroads Don't Work", "The Ancient Jar That Warned an Empire", "How One Cart Stopped an Entire Army". Ours: "Why Perfect Highways Don't Work", "The Pearl Vase That Warned a Kingdom", "How Old Beehives Stopped an Entire Army".
+      - **Description:** the title again, nothing else.
+      - **Thumbnail:** a frame of the video with its caption word on it, showing the main characters and the key prop. In story.py, `THUMB_T` picks the frame, `THUMB_CAPTION = True` keeps the caption and `YOUTUBE` holds the title and description; `python build.py --thumb` writes `out/thumb.png`.
   - `channel-art`: the profile picture and banner (`--name` redraws them).
 - **`shared/cartoon-shorts`: motivational Shorts and five cartoon looks** (for a new channel GJ is testing, and for any channel).
   - It renders narrated, captioned 1080×1920 Shorts at 30 fps in skia-python, with no Blender: `python make_short.py <episode>`.
@@ -169,7 +188,7 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `xylophone-ramp`: The 3D set from the marble xylophone Shorts: a 22-bar aluminum glockenspiel ramp on red felt and wooden rails, a black stand, a coiled seagrass basket that catches the marbles, a gray …
 - `xylophone-song-template`: One command for a whole marble-xylophone Short.
 
-### kids-songs/ (26)
+### kids-songs/ (27)
 - `area-51`: The complete code behind "Area 51 Was Real… The Aliens Weren't" (Story Time with Kenji, Nov 2026; 65.99 s, 1,979 frames, 1080×1920, 30 fps).
 - `bermuda-triangle`: The complete code behind "6 Planes Vanished in the Bermuda Triangle…" (Story Time with Kenji, Nov 2026; 58.89 s, 1,766 frames, 1080×1920, 30 fps).
 - `birds-arent-real`: The complete code behind "Birds Aren't Real… Supposedly" (Story Time with Kenji, Nov 2026; 55.5 s, 1,665 frames, 1080×1920, 30 fps).
@@ -181,6 +200,7 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `hat-man`: The complete code behind "Strangers Keep Seeing the Same Man…" (Story Time with Kenji, Nov 2026; 54.42 s, 1,632 frames, 1080×1920, 30 fps).
 - `hollow-moon`: The complete code behind "The Moon Rang Like a Bell for an Hour…" (Story Time with Kenji, Nov 2026; 54.10 s, 1,623 frames, 1080×1920, 30 fps).
 - `hooded-man`: The low-poly hooded man from The Dead Internet Theory: a faceless faceted mannequin head, a grey fedora with a dark band, a black hoodie with the hood down around his neck and two …
+- `kenji-channel-art`: The Story Time with Kenji profile pictures and banner in the look of the ball-head Shorts (../../stickman-stories, Dec 2026): Kenji, the channel's storyteller, drawn flat with heavy …
 - `lowpoly-sets`: Reusable low-poly set pieces for the 3D Story Time with Kenji episodes, built with numpy and ../../shared/lowpoly-gl/meshkit.py and rendered with ../../shared/lowpoly-gl.
 - `mkultra`: The complete code behind "The CIA Secretly Drugged Americans… This One's Real" (Story Time with Kenji, Nov 2026; 57.33 s, 1,720 frames, 1080×1920, 30 fps).
 - `phantom-time`: The complete code behind "It's Not 2026… It's 1729" (Story Time with Kenji, Nov 2026; 57.00 s, 1,710 frames, 1080×1920, 30 fps).
@@ -204,16 +224,20 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `narration-check`: Checks a narration track against its script with offline speech recognition, and finds where every phrase falls so you can cut picture to the words.
 - `stickman-style`: A bare black stick figure in a detailed, painted-looking island world, told as a "what if" survival Short: "What if you were stranded on a tiny island?", in five scenes and 14.47 s.
 
-### stickman-stories/ (9)
+### stickman-stories/ (13)
 - `ballhead-3d`: The ball-head Shorts the references' way: flat-drawn ball-head people (ink faces and outlines, painted shading) standing in lit 3D sets as cut-outs, with depth of field, a moving camera and …
 - `ballhead-kit`: The 3D-looking ball-head people, props, sets, word captions, music and renderer of the ball-head Shorts, drawn with skia-python at 1080×1920 and 30 fps, with no Blender and no GPU.
+- `ballhead-toon`: The ball-head Shorts in the look of GJ's cheese-and-pirates reference (Dec 1, 2026), which he called "the style I want you to use".
+- `castle-bees`: The complete code behind Castle Bees (Dec 1 2026; 73.6 s, 2,208 frames, 1080×1920, 30 fps).
 - `channel-art`: The Sticks & Stories profile picture (800×800) and banner (2560×1440), drawn with skia-python in the channel's look (../stick-kit): stick-legged people with big round heads under warm lamp …
 - `couldnt-read`: The complete code behind Couldn't Read (Sticks & Stories, Nov 2026; 85.32 s, 2559 frames, 1080×1920, 30 fps), told in the title-bar layout of the "312" reference Short.
 - `lemon-king-3d`: The complete code behind The Lemon King in the 3D ball-head look (Nov 2026; 34.96 s, 1046 frames, 1080×1920, 30 fps), made with ../ballhead-3d: flat-drawn people standing in 3D sets as …
 - `lemon-king`: The complete code behind The Lemon King (ball-head format demo, Nov 2026; 34.96 s, 1046 frames, 1080×1920, 30 fps), told in the second person like the reference Shorts.
 - `number-301`: The complete code behind Number 301 (Sticks & Stories, Nov 2026; 81.64 s, 2449 frames, 1080×1920, 30 fps), told in the hook-card layout of the "Dead on Paper" and "Ember" reference Shorts.
+- `pearl-vase`: The complete code behind The Pearl Vase (Dec 1 2026; version 2: 72.1 s, 2,161 frames, 1080×1920, 30 fps).
 - `pico`: The complete code behind Pico (Sticks & Stories, Nov 2026; 84.75 s, 2542 frames, 1080×1920, 30 fps), in the hook-card layout.
 - `stick-kit`: The stick-legged people, animals, lighting and set pieces of the Sticks & Stories story Shorts, drawn with skia-python at 1080×1920 and 30 fps on top of ../../kids-songs/storytime-kit.
+- `thump-road`: The complete code behind The Thump-Thump Road (Dec 2 2026; 72.3 s, 2,169 frames, 1080×1920, 30 fps).
 <!-- index:end -->
 
 ## Rules for props

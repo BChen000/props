@@ -1,0 +1,37 @@
+{
+  "prop": "kenji-channel-art",
+  "channel": "Story Time with Kenji (kids-songs/)",
+  "look": "Kenji drawn flat with heavy outlines (stickman-stories/ballhead-toon, cut-out look, outline x1.8, 'sunny' drawing light) over Cycles plates of a library at night (AgX Punchy, exposure +0.25)",
+  "title": ["Story Time", "with Kenji"],
+  "title_font": "Montserrat ExtraBold (wght 800), the cut-out look's captions",
+  "title_colors": ["#FFFFFF", "#FFC94A"],
+  "title_px": [182, 150],
+  "title_centre_px": [1452, 720],
+  "title_outline": "black, 0.17 x the size, round joins; soft drop shadow",
+  "kenji": {
+    "hat": "fedora #5C5F68, band #1D1B21",
+    "hoodie": "#343842",
+    "pants": "#6B5440",
+    "expression": "smug, eyes on the viewer",
+    "book": {"cover": "#8E2430", "pages": "#F4E7C6", "size_m": [0.33, 0.24]}
+  },
+  "library": {
+    "wallpaper": "#2A4438",
+    "walnut": ["#5C3520", "#33190E"],
+    "leather_chair": "#6E2A1C",
+    "velvet_curtains": "#5A0F1C",
+    "book_spines": ["#6E1E22", "#7E2A1E", "#2E4A36", "#22384E", "#4A2E1E", "#8A6A2E", "#1E2A2E", "#5A1E34",
+                    "#3E5A4A", "#B08A4E", "#2A2A30", "#6A4A2A", "#9A3A26", "#38425E", "#D8C8A0", "#4E6A3A", "#A8763A"],
+    "gold": "#D9A94E"
+  },
+  "logo": {"disc": ["#1E5566", "#123742"], "ring": "#E8B850"},
+  "book_glow": "#FFC46E",
+  "avatar_px": 800,
+  "banner_px": [2560, 1440],
+  "banner_safe_area_xywh": [507, 508, 1546, 423],
+  "banner_desktop_strip_xywh": [0, 508, 2560, 423],
+  "cameras": {
+    "banner": {"eye": [0.0, -7.0, 1.2], "target": [0.0, 2.6, 1.2], "fov_v_deg": 32.6, "fstop": 0.45},
+    "avatar": {"eye": [-0.35, -1.75, 1.24], "target": [-1.62, 0.52, 1.16], "fov_v_deg": 21.0, "fstop": 0.5}
+  }
+}
