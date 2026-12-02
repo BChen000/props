@@ -15,7 +15,11 @@ build.py then splits the lines into the reference's one- or two-word captions.
 """
 
 TITLE = 'Castle Bees'
-THUMB_T = ('now', 0.4)                 # out/thumb.png: 0.4 s into the 'Now!' shout, without its caption
+THUMB_T = ('stairs', 0.922)    # out/thumb.png: this frame, caption and all
+THUMB_CAPTION = True              # like the reference channel's thumbnails: a frame with its word on it
+# YouTube copy, in the reference channel's way (Ricks Clips: "Why Perfect Railroads Don't Work", "The Ancient Jar
+# That Warned an Empire", "How One Cart Stopped an Entire Army"): the description is the title, nothing else
+YOUTUBE = dict(title='How Old Beehives Stopped an Entire Army', description='How Old Beehives Stopped an Entire Army')
 VOICE = ('am_eric:0.5+am_fenrir:0.5', 1.11)   # GJ's pick (Dec 1): ~205 wpm, ~160 Hz, ~11 semitones of movement
 MUSIC_DB = -18.0                       # the reference's bed sits ~18 dB under the voice, mostly below 300 Hz
 PROSODY = None                         # v3 was spoken before voice.PROSODY (real comma pauses, question rises) existed

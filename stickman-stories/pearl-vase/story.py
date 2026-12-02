@@ -20,7 +20,11 @@ is now two sentences: the pause falls between them.
 """
 
 TITLE = 'The Pearl Vase'
-THUMB_T = ('all', 0.9)                 # out/thumb.png: all eight pearls falling, without the caption
+THUMB_T = ('hook', 1.05)    # out/thumb.png: this frame, caption and all
+THUMB_CAPTION = True              # like the reference channel's thumbnails: a frame with its word on it
+# YouTube copy, in the reference channel's way (Ricks Clips: "Why Perfect Railroads Don't Work", "The Ancient Jar
+# That Warned an Empire", "How One Cart Stopped an Entire Army"): the description is the title, nothing else
+YOUTUBE = dict(title='The Pearl Vase That Warned a Kingdom', description='The Pearl Vase That Warned a Kingdom')
 VOICE = ('am_eric:0.5+am_fenrir:0.5', 1.11)   # GJ's pick for the ball-head Shorts (Dec 1)
 MUSIC_DB = -18.0
 PROSODY = 'v2'                         # the delivery of version 2 (before falling statement endings)

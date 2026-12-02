@@ -21,7 +21,7 @@ Enemy knights march on the castle. While everyone grabs a sword, one guard carri
 - **Checked from a fresh clone of the branch:** the narration came out sample-identical to the delivered one, with an identical timeline (lines, word times and captions). `out/pronunciation.txt` and three 1080×1920 frames were byte-identical to the working copy's. The frames were at 6.0 s, at 47.3 s (the blanket rip) and at 72.3 s (the punchline).
 
 ## Files
-- `story.py`: the 28 narration lines (scene, caption[, what is said, dict(speed, gap)]), the voice (`am_eric:0.5+am_fenrir:0.5` at 1.11), the music level, the sound effects by shot and the thumbnail frame (scene, seconds into it).
+- `story.py`: the 28 narration lines (scene, caption[, what is said, dict(speed, gap)]), the voice (`am_eric:0.5+am_fenrir:0.5` at 1.11), the music level, the sound effects by shot, the thumbnail frame (scene, seconds into it; `THUMB_CAPTION` keeps its caption) and the YouTube title and description (`YOUTUBE`).
   - **The dramatic beats:** their own speeds and pauses. "That's when he acts." is said at 0.95 with 0.5 s after it, there's a beat after each "closer", "Now!" is at 0.9, and the punchline is at 0.95 after a 0.45 s pause.
   - **The forced pronunciations:** `[close](/klˈOs/)`.
   - **Scenes with several lines:** `closer`, `acts` and `end` are split into lines so they can pause. Their shots still cut on the same words.

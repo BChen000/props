@@ -71,6 +71,10 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
       - Draft new cameras first (`PLATE_SCALE=0.3 PLATE_SAMPLES=8`, 10–20 s a plate) and look at composited frames before the full plates.
       - **GJ's voice notes for it** (Dec 1): sarcasm must never sound like a real question (keep the "?" in the caption, say it with a period), statements end lower, and nothing may sound like moaning. `voice.py` now ends every statement on a fall and keeps the voice out of creak.
     - The earlier attempts: `ballhead-3d` + `lemon-king-3d` (Nov 30, flat cut-out people in 3D sets) and `ballhead-kit` + `lemon-king` (2D, fast: 2.5 min for 35 s, fine for quick drafts).
+    - **YouTube copy**, the way the reference channel (Ricks Clips) does it, from GJ's screenshots (Dec 2):
+      - **Titles:** one curious line about the key object: "Why Perfect Railroads Don't Work", "The Ancient Jar That Warned an Empire", "How One Cart Stopped an Entire Army". Ours: "Why Perfect Highways Don't Work", "The Pearl Vase That Warned a Kingdom", "How Old Beehives Stopped an Entire Army".
+      - **Description:** the title again, nothing else.
+      - **Thumbnail:** a frame of the video with its caption word on it, showing the main characters and the key prop. In story.py, `THUMB_T` picks the frame, `THUMB_CAPTION = True` keeps the caption and `YOUTUBE` holds the title and description; `python build.py --thumb` writes `out/thumb.png`.
   - `channel-art`: the profile picture and banner (`--name` redraws them).
 - **`shared/`**: tools for any channel. `narration-check` checks a voice-over against its script and lists phrase timings for cutting. `lowpoly-gl` renders flat-shaded low-poly 3D scenes on a CPU in about 1 s a 1080×1920 frame.
 

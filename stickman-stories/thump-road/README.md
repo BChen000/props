@@ -25,7 +25,7 @@ The story keeps the reference's beats. A young engineer cuts a finger-wide gap i
 - **The render:** the plates took about 2 h on 2 cores: 29 plates at 1.5–6 min each (most 3.5–4.5 min) and 6 layers at 0.7–3 min. The picture took about 16 min, 0.06–0.85 s a frame (people cost most). Both were measured while the other ran on the same cores.
 
 ## Files
-- `story.py`: the 26 narration lines (scene, caption[, what is said, dict(speed, gap)]), the voice (`am_eric:0.5+am_fenrir:0.5` at 1.11, the delivery controls on), the music level, the sound effects by shot (with the four thumps where his car's wheels cross the gaps) and the thumbnail frame.
+- `story.py`: the 26 narration lines (scene, caption[, what is said, dict(speed, gap)]), the voice (`am_eric:0.5+am_fenrir:0.5` at 1.11, the delivery controls on), the music level, the sound effects by shot (with the four thumps where his car's wheels cross the gaps), the thumbnail frame (`THUMB_CAPTION` keeps its caption) and the YouTube title and description (`YOUTUBE`).
   - **Said differently from the caption:** `"You're *wrecking* my highway!"` (the accent on "wrecking"), `"See. Even your gaps know you were wrong."` under "See?", and `[close](/klˈOz/)`, because misaki read "his gaps finally close." as the adjective.
 - `shots.py`: the plates: one camera each (eye, target, vertical field of view), depth of field, a state of the set, objects to hide and layers to render alone. Pure Python, read by Blender and by the compositor.
   - **Overscan:** plates are 12% larger than the frame each way (1210×2150), so the compositor can push in and pan.

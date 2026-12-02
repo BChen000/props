@@ -8,7 +8,7 @@
   python build.py --audio-only    -> narration, captions and mix, no picture
   python build.py --thumb         -> out/thumb.png only
 story.py sets VOICE = (kokoro voice or blend, speed), MUSIC_DB, EVENTS (sound effects by shot) and THUMB_T (the frame
-used, with no captions, for out/thumb.png). The narration is ../ballhead-toon/voice.py: whole sentences with short gaps
+used for out/thumb.png; THUMB_CAPTION = True keeps its caption). The narration is ../ballhead-toon/voice.py: whole sentences with short gaps
 between them (this format runs quicker than Story Time), cut back into lines, cached in out/lines/, polished. The picture comes from ../ballhead-toon (episode3d.render); RES=540x960 renders stills and drafts at half
 size. Captions are chunked like the reference (../ballhead-toon/words.py); the sound is ../ballhead-toon/sound.py.
 """
@@ -56,7 +56,7 @@ def thumb(story, tl, scenes):
         scenes = dict(scenes)
         scenes[name] = dict(scenes[name], cam=lambda t, x, v=tuple(story.THUMB_CAM): v)
     path = os.path.join(OUT, 'thumb.png')
-    Image.fromarray(episode3d.render(tl, scenes, None, frames_at=[tt], captions=False)[0]).save(path)
+    Image.fromarray(episode3d.render(tl, scenes, None, frames_at=[tt], captions=getattr(story, 'THUMB_CAPTION', False))[0]).save(path)
     return path
 
 

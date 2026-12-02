@@ -36,7 +36,7 @@ The story follows the reference's beats with new things in it. An inventor bring
 - **The sound effects:** a fresh-clone check of version 1 showed that `../ballhead-toon/sound.py` seeded the thud's and the wind's noise from Python's `hash()`, which changes every run. It now uses `zlib.crc32`, and the mix repeats exactly. Version 2 was mixed after the fix.
 
 ## Files
-- `story.py`: the 28 narration lines (scene, caption[, what is said, dict(speed, gap, commas)]), the voice (`am_eric:0.5+am_fenrir:0.5` at 1.11), the music level, the sound effects by shot and the thumbnail frame (scene, seconds into it). The narrator's delivery controls are on (the default).
+- `story.py`: the 28 narration lines (scene, caption[, what is said, dict(speed, gap, commas)]), the voice (`am_eric:0.5+am_fenrir:0.5` at 1.11), the music level, the sound effects by shot, the thumbnail frame (scene, seconds into it; `THUMB_CAPTION` keeps its caption) and the YouTube title and description (`YOUTUBE`). The narrator's delivery controls are on (the default).
   - **The dramatic beats:** "A month later, a pearl dropped… and nothing happened." pauses 0.4 s and slows to 1.0; "Then one night, a pearl dropped. Then a second. Then all eight at once!" steps at 1.0 with 0.3–0.4 s between; "By morning, the castle was nothing but rubble." has 0.45 s on each side; the last line, "And it was right under their feet.", comes 0.45 s after "…history." at 0.95.
   - **The guard's line:** spoken as `"Hey, it's the *fish* guy! Are your clams hungry again?"`. The stars put the exclamation's peak on "fish", the compound's stress.
 - `look.py`: the reference's look on top of `../ballhead-toon`. Import it before anything that imports the kit's `stage`.

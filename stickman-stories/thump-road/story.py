@@ -10,7 +10,11 @@ is a real pause, statements end lower, sarcasm is never said as a real question 
 """
 
 TITLE = 'The Thump-Thump Road'
-THUMB_T = ('car', 1.95)                # out/thumb.png: the car in the air over the burst road, without the caption
+THUMB_T = ('see', 1.326)    # out/thumb.png: this frame, caption and all
+THUMB_CAPTION = True              # like the reference channel's thumbnails: a frame with its word on it
+# YouTube copy, in the reference channel's way (Ricks Clips: "Why Perfect Railroads Don't Work", "The Ancient Jar
+# That Warned an Empire", "How One Cart Stopped an Entire Army"): the description is the title, nothing else
+YOUTUBE = dict(title="Why Perfect Highways Don't Work", description="Why Perfect Highways Don't Work")
 VOICE = ('am_eric:0.5+am_fenrir:0.5', 1.11)   # GJ's pick for the ball-head Shorts (Dec 1)
 MUSIC_DB = -18.0
 STORY = {

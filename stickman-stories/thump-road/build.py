@@ -8,7 +8,7 @@ them -> one mp4 (1080x1920, 30 fps, AAC 192k).
   python build.py --audio-only    -> narration, captions and mix, no picture
   python build.py --thumb         -> out/thumb.png only
 story.py sets VOICE = (kokoro voice or blend, speed), MUSIC_DB, EVENTS (sound effects by shot) and THUMB_T (the frame
-used, with no captions, for out/thumb.png). The narration is ../ballhead-toon/voice.py with its delivery controls on.
+used for out/thumb.png; THUMB_CAPTION = True keeps its caption). The narration is ../ballhead-toon/voice.py with its delivery controls on.
 The backgrounds are Blender plates (blend_sets.py, rendered when missing: about 2.5-3 min each on 2 cores); the
 picture is hybrid.render: each plate pushed in and panned, the kit's 2D people drawn over it from the same camera.
 Captions are chunked like the reference (../ballhead-toon/words.py); the sound is ../ballhead-toon/sound.py.
@@ -62,7 +62,7 @@ def thumb(story, tl, scenes):
         scenes = dict(scenes)
         scenes[name] = dict(scenes[name], cam=lambda t, x, v=tuple(story.THUMB_CAM): v)
     path = os.path.join(OUT, 'thumb.png')
-    Image.fromarray(hybrid.render(tl, scenes, None, frames_at=[tt], captions=False)[0]).save(path)
+    Image.fromarray(hybrid.render(tl, scenes, None, frames_at=[tt], captions=getattr(story, 'THUMB_CAPTION', False))[0]).save(path)
     return path
 
 
