@@ -1,8 +1,8 @@
 {
   "prop": "kenji-channel-art",
-  "channel": "Story Time with Kenji (kids-songs/)",
+  "channel": "Fedora Fables, GJ's channel for the ball-head Shorts (Dec 2026); first asked for as Story Time with Kenji art, so the prop is in kids-songs/",
   "look": "Kenji drawn flat with heavy outlines (stickman-stories/ballhead-toon, cut-out look, outline x1.8, 'sunny' drawing light) over Cycles plates of a library at night (AgX Punchy, exposure +0.25)",
-  "title": ["Story Time", "with Kenji"],
+  "title": ["Fedora", "Fables"],
   "title_font": "Montserrat ExtraBold (wght 800), the cut-out look's captions",
   "title_colors": ["#FFFFFF", "#FFC94A"],
   "title_px": [182, 150],

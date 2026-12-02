@@ -1,17 +1,17 @@
 # kenji-channel-art
 
-The Story Time with Kenji profile pictures and banner in the look of the ball-head Shorts (`../../stickman-stories`, Dec 2026): Kenji, the channel's storyteller, drawn flat with heavy outlines by `../../stickman-stories/ballhead-toon`, standing in a library at night that Blender renders with Cycles.
+The profile pictures and banner of Fedora Fables, GJ's channel for the ball-head Shorts (`../../stickman-stories`, Dec 2026): Kenji, the channel's storyteller, drawn flat with heavy outlines by `../../stickman-stories/ballhead-toon`, standing in a library at night that Blender renders with Cycles.
 
 ![preview](preview.png)
 
-**Used in:** the channel art GJ asked for on Dec 2, 2026: "a new profile picture with this style for storytime with kenji and banner as well. It could be stickman or just a logo". He was also choosing a name for a new channel, so `--title` puts any name on the banner. "Fedora Fables" was suggested alongside "Story Time with Kenji".
-- **Kenji:** a ball-head in the grey fedora and dark hoodie of the hooded man from the channel's 3D episodes, with brown pants and a knowing smile. He holds an open storybook whose pages glow.
+**Used in:** the channel art GJ asked for on Dec 2, 2026: "a new profile picture with this style for storytime with kenji and banner as well. It could be stickman or just a logo". He then started a new channel for the ball-head Shorts and named it Fedora Fables, the name suggested for it, and posted The Thump-Thump Road, The Pearl Vase and Castle Bees there the same day. That name is the banner's default, and `--title` puts any other on it. The prop stays in kids-songs, where it started.
+- **Kenji:** a ball-head in the grey fedora and dark hoodie of the hooded man from Story Time with Kenji's 3D episodes, with brown pants and a knowing smile. He holds an open storybook whose pages glow.
 - **`avatar.png` (the stickman option):** Kenji close up, with the fireplace and the shelves soft behind him.
 - **`avatar_logo.png` (the logo option):** his fedora on an open storybook, outlined like a sticker, on a teal disc with a gold ring. It still reads at 48 px.
 - **`banner.png`:** the whole library. Kenji stands at the left of the part every device shows, with the name in two lines beside him: white, then gold, in the captions' Montserrat ExtraBold. The fireplace and the armchair with its lamp and window only show on desktop and TV. On TV the floor, the rug and the tops of the shelves show too.
 - **A few things on the shelves and the mantel come from the channel's stories:** a castle at dusk in the painting and a straw beehive (Castle Bees), a pearl vase (The Pearl Vase), a little red car on the side table (The Thump-Thump Road). There are also an hourglass, a globe and a small skull.
 - **Checked:**
-  - **Fresh clone of the branch:** `get_fonts.py` fetched the kit's fonts. Given the shipped run's plates, `make_art.py --preview` and `--title "Fedora|Fables"` rebuilt all seven images byte-identical.
+  - **Fresh clone of the branch:** `get_fonts.py` fetched the kit's fonts. Given the shipped run's plates, `make_art.py --preview` and `--title "Story Time|with Kenji"` rebuilt all seven images byte-identical.
   - **`library.py` from the clone:** its draft plates (`PLATE_SCALE=0.2 PLATE_SAMPLES=8`) matched the original folder's to within 6/255 on a few pixels (Cycles threads), and its five textures were byte-identical.
   - **Full plates:** at 128 samples on 2 cores, the banner took 21 min and the avatar 9 min.
   - **Looked at:** both avatars as circles at 240, 98 and 48 px, and the banner against YouTube's crops (`banner_check.png`).
@@ -41,7 +41,7 @@ The Story Time with Kenji profile pictures and banner in the look of the ball-he
 ./setup.sh stickman-stories --bpy --no-models   # the kit's fonts, moderngl, and Blender 5.3 as a Python module
 python library.py                    # the two plates: ~30 min on 2 cores (banner 21, avatar 9)
 python make_art.py --preview         # the art and preview.png, ~10 s
-python make_art.py --title "Fedora|Fables" --tag fedora   # another name: out/banner_fedora.png, out/banner_check_fedora.png
+python make_art.py --title "Story Time|with Kenji" --tag kenji   # another name: out/banner_kenji.png, out/banner_check_kenji.png
 PLATE_SCALE=0.3 PLATE_SAMPLES=24 python library.py --force   # draft plates, ~45 s; make_art blows them up to size
 ```
 - **Upload:** YouTube Studio → Customization → Branding. The banner is exactly 2560×1440. The avatars are square, and YouTube crops them round.

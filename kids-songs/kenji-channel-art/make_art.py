@@ -1,4 +1,4 @@
-"""make_art: the Story Time with Kenji channel art, in the look of the Dec 2026 ball-head Shorts: Kenji drawn flat
+"""make_art: the Fedora Fables channel art, in the look of the Dec 2026 ball-head Shorts: Kenji drawn flat
 with heavy outlines (kenji.py) over a Blender library (library.py), and the name in the captions' Montserrat ExtraBold.
 
   python library.py         the Blender plates, once (out/plates; ~25 min on 2 cores, see README)
@@ -7,7 +7,7 @@ with heavy outlines (kenji.py) over a Blender library (library.py), and the name
                             out/banner.png        2560 x 1440
                             out/banner_check.png  the banner with YouTube's crops marked, and the avatars as circles
   python make_art.py --preview     also writes preview.png (the README image)
-  python make_art.py --title "Fedora|Fables" --tag fedora      another name on the banner (out/banner_fedora.png)
+  python make_art.py --title "Story Time|with Kenji" --tag kenji   another name (out/banner_kenji.png)
 """
 import math
 import os
@@ -27,7 +27,7 @@ OUT = os.environ.get('KENJI_OUT', os.path.join(HERE, 'out'))
 PLATES = os.path.join(OUT, 'plates')
 
 # --------------------------------------------------------------------------- settings
-TITLE = ('Story Time', 'with Kenji')     # the banner's two lines; --title "Fedora|Fables" changes them
+TITLE = ('Fedora', 'Fables')             # the channel's name (GJ, Dec 2 2026), in two lines; --title changes it
 TITLE_COL = ('#FFFFFF', '#FFC94A')       # white, then the warm gold of the book's glow
 TITLE_SIZE = (190, 165)                  # px on the 2560-wide banner, at most
 TITLE_MAX_W = 1000                       # px: a longer line shrinks to fit (the safe area ends at x = 2053)
