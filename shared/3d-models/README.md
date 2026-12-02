@@ -1,14 +1,15 @@
 # 3d-models
 
-119 procedural 3D models as .glb files that Blender imports directly: a wooden marble-run kit and Marble Pop game pieces, a detective's office, a street, a home, nature and rewards. They're built in numpy, so making or changing one needs no Blender, and `build.py` rebuilds every file byte for byte. All models share one set of conventions: metres, Z up, the front facing -Y, the origin at the bottom centre, and one material library, so props from different packs match in one scene. Each model is a set of parts at their pivots, so drawers slide, lids lift, clock hands turn and a marble buddy's pupils look around. Models also carry named anchors (where the lamp's bulb is, where a hat sits on a head). Track pieces add sockets and the marble's centre line.
+123 procedural 3D models as .glb files that Blender imports directly: a wooden marble-run kit and Marble Pop game pieces, the sets of three Marble Pop game Shorts (the Marble Jukebox, Musical Chairs and Red Light, Green Light) for games, a detective's office, a street, a home, nature and rewards. They're built in numpy, so making or changing one needs no Blender, and `build.py` rebuilds every file byte for byte. All models share one set of conventions: metres, Z up, the front facing -Y, the origin at the bottom centre, and one material library, so props from different packs match in one scene. Each model is a set of parts at their pivots, so drawers slide, lids lift, clock hands turn and a marble buddy's pupils look around. Models also carry named anchors (where the lamp's bulb is, where a hat sits on a head). Track pieces add sockets and the marble's centre line.
 
 ![preview](preview.png)
 
 **Used in:** made in Nov 2026 for future 3D animations on any channel (Marble Pop's 3D marble Shorts, the detective look of Story Time with Kenji's 3D episodes); not in a posted video yet. Verified:
-- **glTF:** all 147 files (119 models + 28 variants) pass the Khronos glTF validator (2.0.0-dev.3.10) with 0 errors and 0 warnings.
-- **Blender:** `python3 test_blender.py` imports all 147 into Blender 5.3 (bpy) in 15 s. Each one has one object per part, the right materials and every anchor and socket. Its triangles equal the model's, and its bounds in Blender equal the model's (largest difference 0.000 mm).
+- **glTF:** all 147 files of the first 119 models (119 models + 28 variants) pass the Khronos glTF validator (2.0.0-dev.3.10) with 0 errors and 0 warnings, and so do the 10 files of the four game sets added on Dec 2 2026 (4 models + 6 variants).
+- **Blender:** `python3 test_blender.py` imports all 147 into Blender 5.3 (bpy) in 15 s, and `--only marble_jukebox,musical_chairs_table,red_light_green_light,traffic_light` imports the game sets' 10 files in 16 s (10 ok, largest bounds difference 0.000 mm). Each one has one object per part, the right materials and every anchor and socket. Its triangles equal the model's, and its bounds in Blender equal the model's (largest difference 0.000 mm).
 - **Cycles:** `python3 blender_demo.py` renders the two stills below in 1.5 min on 2 cores. Its follow-path check puts a marble's centre exactly on the run's path (0.00 mm off at the halfway frame).
-- **Rebuild:** `python3 build.py --check` rebuilds all 147 files and gets the same bytes.
+- **Rebuild:** `python3 build.py --check` rebuilds all 147 files and gets the same bytes (but see the float-rounding gotcha for some machines).
+- **three.js:** the game sets load with three.js r180's `GLTFLoader` (in Node 22): every mesh and triangle, the materials, the anchors as `anchor_<name>` nodes, the emission on the neon tubes and on the lit lamp (red by default, green in the `_green` files, none in `_off`), and sizes equal to the catalog's.
 - **Snippets:** every snippet under Reuse was run: the lamp sits on the desk's `top_center` anchor, a drawer moved 0.25 m slides out of the front, and a turned desk's anchors turn with it.
 - **Other renderers:** every pack's contact sheet was rendered with `../lowpoly-gl` and checked by eye. One marble run was also written with `adapters.write_meshtrace` and rendered by `../../ball-sims/marble-raytrace-kit/meshtrace.c` (a 270×480 test G-buffer, every material's object id in frame).
 
@@ -24,7 +25,7 @@
   - `gltf.py`: the .glb writer and reader
   - `adapters.py`: `lowpoly_parts` / `lowpoly_items` for `../lowpoly-gl`, and `write_meshtrace` for the marble path tracer
   - `shapes.py`: shared furniture parts (frames, pulls, knobs, legs, casters, cords, screw heads)
-  - the packs: `marble.py` (38 models, with `assemble()` and `blocks()`), `detective.py` (29), `street.py` (15), `home.py` (16), `nature.py` (9), `rewards.py` (12)
+  - the packs: `marble.py` (38 models, with `assemble()` and `blocks()`), `marble_sets.py` (4 more in the marble pack: the game Shorts' sets), `detective.py` (29), `street.py` (15), `home.py` (16), `nature.py` (9), `rewards.py` (12)
 - `build.py`: exports every model (`assets/glb/<pack>/<name>.glb` plus variants) and writes `catalog.json`, `MODELS.md`, `style.json`, the contact sheets and `preview.png`
 - `sheet.py`: contact sheets with `../lowpoly-gl`
 - `blender_import.py`: Blender helpers: `load()`, `find()`, `anchor()`, `path_curve()`, `follow_path()` and `add_grain()`
@@ -32,7 +33,7 @@
 - `blender_demo.py`: the two Cycles stills (into `build/blender/`)
 - `catalog.json`: every model's file, size, bounds, triangles, parts (pivot, parent, materials, motion), materials, anchors, sockets and options
 - `MODELS.md`: every model with its size, options, moving parts and anchors, pack by pack (generated)
-- `assets/glb/`: the 147 .glb files, 13.7 MB in all; the largest is `detective_desk_set` (1.2 MB, 38k triangles)
+- `assets/glb/`: the 157 .glb files, 14.9 MB in all; the largest is `detective_desk_set` (1.2 MB, 38k triangles)
 - `assets/sheets/<pack>.png`: a contact sheet per pack; `assets/blender_demo.png`: the Cycles stills
 - `style.json`: the conventions, the marble kit's measurements, the colours, every material and the sheet camera (generated)
 
@@ -86,7 +87,23 @@ frame = post.finish(img, dict(exposure=1.1, bloom=0.3, vignette=0.4))   # uint8 
 
 **A new model:** write a function in the pack it belongs to, decorated with `@model(name, pack, desc, tags, variants)`, that builds and returns a `Model`. Then run `python3 build.py` and look at the pack's sheet. Keyword arguments become its options, and `variants={"suffix": dict(...)}` exports extra files. Glass, emission and two-sided sheets come from the material.
 
+## Sets from the game Shorts (for games)
+`marble_sets.py` turns the sets of three Marble Pop game Shorts into models: `marble_jukebox`, `musical_chairs_table`, `red_light_green_light` and `traffic_light` (the board's light on its own). Each one is built from its Short's own `scene.py` in `../../ball-sims/` (`marble-jukebox`, `marble-musical-chairs`, `marble-red-light-green-light`), so the model is exactly the set in the video. What's made for games:
+- **Parts that light up** are parts of their own, so a game can light them: the jukebox's `bar_1`..`bar_9` (F#4 to G5, left to right), `ray_1..9` and `neon_1..9`; the table's `cup_1..cup_5` and `music_post_dome`; the board's `lamp_red` and `lamp_green`. Variant files hold the other states: `marble_jukebox_dark` (neon off), `musical_chairs_table_lit` (cups and dome glowing), and `_green` and `_off` for the board and the light.
+- **Anchors where the marbles go** (marble centres): the jukebox's `drop_in`, `hub`, `ray_end_1..9`, `strike_1..9` (where a marble hits each bar), `lift_bottom`, `lift_top`, `rail_start` and `rail_end`; the table's `seat_1..5`, `bench_1..5` (in the order they fill), `gap` and `post_top`, with the ring the marbles circle as the model's path; and the board's `start_<colour>`, `finish_<colour>` (where a marble crosses the line) and `lane_end_<colour>` for red, blue, green, yellow, purple and orange. Every set's `jar` anchor is where the Short's marble jar stands: load `marble_jar` there (the sets leave it out).
+- **Real toy scale,** in metres: the jukebox is 40 cm wide and 68 cm tall. Scale the root for a game (×20 makes a marble about 32 cm).
+- **Faces turned outward,** for engines that cull back faces: the Shorts' path tracer ignores winding, so some scene pieces were inside out (tubes, hoods and the musical chairs table's turned profiles). The converter turns closed pieces by their volume and open ones toward the side that rays escape from, and drops the stands' tops that lay level with the brass plates on them (they flickered in a rasterizer).
+```python
+import sys; sys.path.insert(0, "props/shared/3d-models")
+import models3d as M3
+board = M3.build("red_light_green_light", light="green")       # or open assets/glb/marble/red_light_green_light_green.glb
+board.anchors["start_yellow"], board.anchors["finish_yellow"]   # where Yellow starts and crosses, in metres
+```
+In three.js, a lamp is `scene.getObjectByName("lamp_red")`: set its material's `emissiveIntensity` to light it, or swap in the mesh from the `_green` or `_off` file.
+
 ## Gotchas
+- **The game sets come from `../../ball-sims`.** `build.py` imports each Short's `scene.py` (numpy only), so changing one of those sets changes its model on the next build. Keep the `M.mark()` calls in their `build_mesh()`: they name the parts.
+- **Float rounding on some machines:** on the 2-core cloud session of Dec 2 2026, `build.py --check` found 8 files different by 20–353 bytes even on an untouched main (`case_file`, `chalk_outline`, `desk_chair`, `detective_desk_set`, `wooden_chair`, `catcher`, `loop`, `start_hopper`), with the same package versions. It's the machine's floating point, not a change: don't commit those 8 from such a build unless their code changed.
 - **Axes:** the code and `catalog.json` are Z up; the .glb files are Y up, as glTF requires (x, z, -y). Blender's importer turns them back, so Blender sizes and positions equal the catalog's. three.js, Godot and Unity read glTF's Y up natively.
 - **Origins:** the origin is the bottom centre, except where a description says otherwise. Wall pieces (`window_blinds`, `office_door`, `wall_clock`, `wall_poster`, `picture_frame`) have their back on the wall at y = 0, and `brick_wall` has its face there. `hanging_bulb` hangs from its ceiling mount, and a track piece's origin is the floor under its `in` socket.
 - **Real-world scale:** marbles are 16 mm (radius 8 mm), so a straight rail is 20 cm and the whole demo run is 56 cm across. Scale the root, not the parts, for close-ups.
@@ -104,7 +121,7 @@ frame = post.finish(img, dict(exposure=1.1, bloom=0.3, vignette=0.4))   # uint8 
 - **No textures:** materials are flat PBR colours (plus the Blender grain). Photos, notes and posters are coloured cards with UVs, not pictures.
 - **No characters or rigs:** parts move as rigid objects, and the only "character" is `marble_buddy`'s eyes.
 - **No physics:** a track piece knows the marble's centre line, but not its speed, jumps or collisions. `follow_path` slides a marble at an even speed without rolling it, so a loop-the-loop needs real speed in the video.
-- **No LODs and no game-engine tuning:** nothing was tested in three.js, Godot, Unity or Roblox, though the files are valid glTF.
+- **No LODs and no game-engine tuning:** only the four game sets were loaded in three.js (see above); nothing was tested in Godot, Unity or Roblox, though the files are valid glTF.
 - **Blender 4.0 untested:** only bpy 5.3 was tested, not the Blender 4.0 of the Wildlore stack.
 
 ## Dependencies (tested)
