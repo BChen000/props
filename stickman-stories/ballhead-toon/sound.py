@@ -14,6 +14,7 @@ ones (boom, click, clink, whoosh...). Everything is synthesized; there are no sa
 import os
 import subprocess
 import sys
+import zlib
 
 import numpy as np
 import soundfile as sf
@@ -137,7 +138,7 @@ def fx(kind):
         t = np.arange(int(1.4 * SR)) / SR
         return sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in ((1568, 0.5, 0.6), (3136, 0.25, 0.3),
                                                                                (4704, 0.1, 0.15)))
-    rng = np.random.default_rng(abs(hash(kind)) % 1000)
+    rng = np.random.default_rng(zlib.crc32(kind.encode()) % 1000)   # not hash(): Python salts it per run
     if kind == 'slap':                 # a sharp crack with a meaty thump under it
         t = np.arange(int(0.35 * SR)) / SR
         x = stm.bp(rng.standard_normal(len(t)), 1200, 7000) * np.exp(-t / 0.018) * 1.6

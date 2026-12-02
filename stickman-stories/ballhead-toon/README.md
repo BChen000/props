@@ -85,6 +85,7 @@ It is a fork of `../ballhead-3d` (the Nov 30 cut-out method), changed to match t
     - **Bed:** a D-minor adventure groove at 96 BPM, mostly under 300 Hz and ~18 dB under the voice, like the reference's.
     - **Effects:** `slap`, `buzz`, `horn`, `lock`, `thud`, `rip`, `puff`, `wind`, `yell`, `boing`.
     - **Mix:** a whoosh on every cut (`cuts=`), and events timed in scene seconds (line index -1).
+    - **Repeatable:** each effect's noise is seeded from its name with `zlib.crc32`, so a mix comes out the same on every run. It used Python's `hash()` until Dec 1, which changes every run.
   - `get_fonts.py`: downloads Komika Axis (captions) and Montserrat (labels), pinned and SHA-256-checked.
 
 ## Reuse
