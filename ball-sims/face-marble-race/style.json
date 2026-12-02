@@ -1,0 +1,28 @@
+{
+  "prop": "face-marble-race",
+  "canvas": {"width": 1080, "height": 1920, "fps": 30, "aspect": "9:16 Short"},
+  "reference": {
+    "title": "Who Wins the Jupiter Marble Race?",
+    "length_s": 65.9,
+    "structure": "2.8 s title card with five face portraits over a banded planet; 3-2-1 on the grid with big marbles in the foreground; GO!; ~49.5 s race down a ribbon in space (chase cams over the road side, the cream wall corner to corner, jet-stream glows and a ticker line); 'Photo finish...' under a cream arch; ~12 s podium card",
+    "hud": "timer pill top centre with a cream-to-orange progress bar, ticker under it, portraits in running order in a dark pill bottom left"
+  },
+  "shipped": {
+    "seed": 35, "track_seed": 3, "racers": 5, "faces": "built-in cartoon faces (Pip Marlow, Juno Hart, Rex Fable, Ivy Quill, Otto Blaze)",
+    "winner": "Ivy Quill 49.97 s, Juno Hart +0.05 s, 9 lead changes",
+    "timeline_s": {"intro": 2.8, "countdown": 1.5, "after_winner": 2.4, "podium": 8.0},
+    "mid_text": false
+  },
+  "palette": {
+    "sky": "#06050A", "road": "#2E263C", "dash": "#E24828", "wall": "#D6C6AC", "wall_edge": "#F6F0E4",
+    "arch": "#FCDCBA", "text": "#F6E8D6", "bar_start": "#F4BA92", "bar_end": "#E85434", "panel": "#121016 @ 75%"
+  },
+  "fonts": {"all": "Chakra Petch (Medium, SemiBold, Bold), OFL, get_fonts.py"},
+  "layout_px": {
+    "timer_pill": [396, 16, 684, 118], "progress_bar": [420, 94, 660, 101], "ticker_baseline": 172,
+    "rank_column": {"x": 62, "slot_gap": 72, "portrait_r": 28, "bottom_slot_y": 1770},
+    "intro": {"title_baselines": [230, 314], "portrait_r": 152, "row_y": [560, 1030], "col_gap": 350},
+    "podium": {"title_baseline": 500, "blocks": {"1": [464, 840, 632, 1140], "2": [240, 912, 408, 1140], "3": [688, 976, 856, 1140]}, "rows_from": 1222}
+  },
+  "audio": {"music": "118 BPM synth-pop, A minor (Am F C G), A major on the podium", "loudness_lufs": -14.8}
+}
