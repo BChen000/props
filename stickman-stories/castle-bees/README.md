@@ -25,6 +25,7 @@ Enemy knights march on the castle. While everyone grabs a sword, one guard carri
   - **The dramatic beats:** their own speeds and pauses. "That's when he acts." is said at 0.95 with 0.5 s after it, there's a beat after each "closer", "Now!" is at 0.9, and the punchline is at 0.95 after a 0.45 s pause.
   - **The forced pronunciations:** `[close](/klˈOs/)`.
   - **Scenes with several lines:** `closer`, `acts` and `end` are split into lines so they can pause. Their shots still cut on the same words.
+  - **`PROSODY = None`:** v3 was spoken before `../ballhead-toon/voice.py` got its delivery controls (real comma pauses, rising questions, lifted exclamations). With it off, the narration still rebuilds sample-identical to v3's (checked after the change).
 - `scenes.py`: one scene per line, with 2–5 shots each. `beats(x, *words)` cuts on word positions in the line (each at the start of the caption showing that word), so the cuts follow any voice.
   - **The cast:** the hero in a yellow "B" cap, the captain, the guards, the knights and their general.
   - **Camera helpers:** `inner()` / `imove()` put the camera on the courtyard side of the wall walk.

@@ -5,7 +5,7 @@
   "reference": "GJ's dragon-jar earthquake-detector Short (screen recording, 2026-12-01): same beats, new things in it",
   "swaps": {"emperor": "king", "palace": "castle", "dragons": "eight golden fish", "balls": "pearls", "frogs": "clams",
             "jar": "copper vase"},
-  "frame": {"w": 1080, "h": 1920, "fps": 30, "length_s": 68.21, "frames": 2046},
+  "frame": {"w": 1080, "h": 1920, "fps": 30, "length_s": 72.06, "frames": 2161},
   "narration": {"voice": "am_eric:0.5+am_fenrir:0.5", "speed": 1.11, "model": "kokoro-v1.0.onnx (fp32)", "g2p": "misaki",
                 "narrator": "../ballhead-toon/voice.py",
                 "beats": {"warn": {"gap": 0.3}, "laugh": {"gap": 0.3}, "nope": {"gap": 0.35},
@@ -14,8 +14,10 @@
                           "night": {"speed": 1.0, "gap": 0.4}, "another": {"speed": 1.0, "gap": 0.3},
                           "all": {"gap": 0.35}, "guard": {"gap": 0.3}, "laughed": {"gap": 0.45},
                           "rubble": {"speed": 1.0, "gap": 0.45}, "mouth": {"gap": 0.3}, "far": {"gap": 0.35},
-                          "eight": {"gap": 0.35}, "under": {"speed": 0.95}},
-                "heteronyms": {"mouth": "mˈWθ (noun), twice"}, "lines": 28, "words": 242},
+                          "eight": {"gap": 0.45}, "under": {"speed": 0.95}},
+                "delivery": "voice.PROSODY (on): comma pauses 0.2 s (0.28 s in quotes), rising yes/no question, lifted exclamations",
+                "emphasis": {"guard": "*fish* (FISH guy)"},
+                "heteronyms": {"mouth": "mˈWθ (noun), twice"}, "lines": 28, "words": 244},
   "music_db": -18.0,
   "shots": 54,
   "captions": {"font": "Montserrat ExtraBold", "case": "as written", "size_px": 66, "outline_px": 11,
@@ -29,5 +31,5 @@
     "guards": {"outfit": "tabard #B8222A", "count": 3},
     "courtiers": {"outfit": "robes", "count": 4}
   },
-  "render": {"s_per_frame_by_scene": [0.82, 1.68], "s_per_frame_avg": 1.2, "picture_min": 41}
+  "render": {"s_per_frame_by_scene": [0.79, 1.49], "s_per_frame_avg": 1.08, "picture_min": 39}
 }

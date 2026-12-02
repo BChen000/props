@@ -18,6 +18,7 @@ TITLE = 'Castle Bees'
 THUMB_T = ('now', 0.4)                 # out/thumb.png: 0.4 s into the 'Now!' shout, without its caption
 VOICE = ('am_eric:0.5+am_fenrir:0.5', 1.11)   # GJ's pick (Dec 1): ~205 wpm, ~160 Hz, ~11 semitones of movement
 MUSIC_DB = -18.0                       # the reference's bed sits ~18 dB under the voice, mostly below 300 Hz
+PROSODY = None                         # v3 was spoken before voice.PROSODY (real comma pauses, question rises) existed
 STORY = {
     'name': 'castle_bees',
     'hook': ('', ''),                  # no title card, as in the reference

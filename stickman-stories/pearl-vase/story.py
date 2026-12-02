@@ -10,7 +10,13 @@ him off. By morning the castle is rubble. Inside the vase, a pendulum swings int
 pops a fish's mouth open: one pearl is a far-off quake, all eight is the biggest one ever, right under their feet.
 
 STORY lines are (scene, caption), (scene, caption, what the narrator says) or (scene, caption, what he says,
-dict(speed=, gap=)), in screen order (../ballhead-toon/voice.py). Each dramatic beat has its own pause and speed.
+dict(speed=, gap=, commas=)), in screen order (../ballhead-toon/voice.py). Each dramatic beat has its own pause and
+speed. The narrator's delivery (voice.PROSODY) gives every comma a real pause, makes the guard's question rise and
+lifts the exclamations; *word* marks the word an exclamation peaks on.
+
+GJ's notes on the first cut (Dec 1): no pause at "drops, run!", "Hey, it's the fish guy!" didn't sound like an
+exclamation, the question didn't rise, and "...history [pause] was right beneath their feet" was unnatural. The ending
+is now two sentences: the pause falls between them.
 """
 
 TITLE = 'The Pearl Vase'
@@ -44,7 +50,7 @@ STORY = {
         ('all', "Then all eight at once!", "Then all eight at once!", dict(gap=0.35)),
         ('gates', "He sprinted down to the city gates, yelling at everyone to get out!"),
         ('guard', "\"Hey, it's the fish guy! Are your clams hungry again?\"",
-         "\"Hey, it's the fish guy! Are your clams hungry again?\"", dict(gap=0.3)),
+         "\"Hey, it's the *fish* guy! Are your clams hungry again?\"", dict(gap=0.3)),   # FISH guy: compound stress
         ('laughed', "The guards just laughed and sent him back up the hill.",
          "The guards just laughed and sent him back up the hill.", dict(gap=0.45)),
         ('rubble', "By morning, the castle was nothing but rubble.", "By morning, the castle was nothing but rubble.",
@@ -55,9 +61,9 @@ STORY = {
          "That rod popped the fish's mouth open, and out fell the pearl.", dict(gap=0.3)),
         ('far', "One pearl meant a small quake somewhere far away.",
          "One pearl meant a small quake somewhere far away.", dict(gap=0.35)),
-        ('eight', "All eight meant the biggest earthquake in the kingdom's history",
-         "All eight meant the biggest earthquake in the kingdom's history...", dict(gap=0.35)),
-        ('under', "was right beneath their feet.", "was right beneath their feet.", dict(speed=0.95)),
+        ('eight', "All eight meant the biggest earthquake in the kingdom's history.",
+         "All eight meant the biggest earthquake in the kingdom's history.", dict(gap=0.45)),
+        ('under', "And it was right under their feet.", "And it was right under their feet.", dict(speed=0.95)),
     ],
 }
 

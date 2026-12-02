@@ -111,7 +111,7 @@ def main():
     story = load('story')
     os.makedirs(OUT, exist_ok=True)
     vname, vspeed = getattr(story, 'VOICE', (voice.VOICE, voice.SPEED))
-    tl = voice.narrate(story.STORY, OUT, voice=vname, speed=vspeed)
+    tl = voice.narrate(story.STORY, OUT, voice=vname, speed=vspeed, prosody=getattr(story, 'PROSODY', voice.PROSODY))
     with open(os.path.join(OUT, 'script.txt'), 'w') as fh:      # what was spoken, for shared/narration-check
         fh.write('\n'.join(voice.plain(voice.spoken(ln)) for ln in story.STORY['lines']) + '\n')
     with open(os.path.join(OUT, 'pronunciation.txt'), 'w') as fh:   # every heteronym as said: check each one

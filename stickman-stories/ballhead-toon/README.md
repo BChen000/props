@@ -71,14 +71,22 @@ It is a fork of `../ballhead-3d` (the Nov 30 cut-out method), changed to match t
     - **Model:** Kokoro v1.0 at full precision, not the int8 model Story Time uses. The phonemes come from misaki, the G2P Kokoro was trained on, instead of raw espeak.
     - **Voice:** `am_eric:0.5+am_fenrir:0.5` at speed 1.11, ~205 words a minute. A voice can be a name, a blend `a:0.6+b:0.4`, or `timbre|prosody` (one voice's decoder half with another's prosody half).
     - **Whole sentences:** lines that don't end a sentence are spoken with the lines after them, then cut apart again. The cut uses the model's duration output, which `kokoro()` adds to the ONNX graph as `duration`, so every word has a time.
-    - **Delivery per line:** `(scene, caption, text, dict(speed=0.95, gap=0.5))` gives a line its own speed and the pause after it. A `gap` also ends the sentence, so a beat can split one sentence in two.
+    - **Delivery per line:** `(scene, caption, text, dict(speed=0.95, gap=0.5))` gives a line its own speed and the pause after it. A `gap` also ends the sentence, so a beat can split one sentence in two. `commas=0.3` (or a list, in order) sets the line's comma pauses.
+    - **Delivery inside a sentence** (`PROSODY`, on by default; added after GJ's notes on The Pearl Vase, Dec 1). `delivery()` cuts Kokoro's graph at three tensors: the phoneme durations, the pitch curve (Hz, two points a 25 ms frame) and the energy curve. It edits them, and the decoder renders the result, so the pauses and pitch moves are the model's own voice:
+      - **Commas pause:** every comma gets 0.2 s of real silence (0.28 s inside quotes), and a sentence end inside one clip gets 0.36 s. The vowel before decays over 50 ms, and the word after starts at normal strength.
+      - **Yes/no questions rise:** a question that starts with an auxiliary ("Are your clams hungry again?") goes low on its last stressed syllable and then up ~10 semitones to the end. That vowel is 50 ms longer and stays voiced 75 ms longer. Wh-questions keep the model's fall.
+      - **Exclamations peak:** a sentence ending in "!" goes up 1.5 semitones in quotes (1 in narration), and the stressed syllable of its last stressed word gets a short, sharp accent. The pitch rises into the vowel, peaks 50 ms into it, and falls 8 semitones by the end of the word's voicing.
+        - **The peak:** 4 semitones over the syllable's own pitch (3 in narration) and at least 1 over the sentence's 85th percentile (0.5 in narration), but at most 7 over its median.
+        - **Moving it:** `*word*` in the spoken text moves the accent ("the *fish* guy": compound stress).
+      - **Off:** `narrate(..., prosody=None)` (a story's `PROSODY = None`) is the plain model; Castle Bees v3 uses it, and its narration rebuilds sample-identical.
+      - **Settings:** `PROSODY` holds every number above. The line cache is keyed on them and on `DELIVERY_REV`.
     - **Pronunciation:** the spoken text can force phonemes with misaki markup, e.g. `[close](/klˈOs/)`. `pronunciation_report(story)` lists every heteronym in the script (close, lead, live, read, wind and about 150 more) with the part of speech and phonemes it got; `castle-bees/build.py` writes it to `out/pronunciation.txt`.
     - **Polish:** at 48 kHz.
       - **Tone:** an 80 Hz high-pass, the vocoder's heavy fundamental turned down 5 dB at the voice's own pitch, -1.5 dB at 300 Hz and +2 dB at 3.5 kHz.
       - **Dynamics:** 2:1 compression (2–3 dB on vowels).
       - **Sibilance and air:** the 4.5–10 kHz band is set to the reference's level and de-essed, plus a touch of harmonics above the model's 12 kHz ceiling.
       - **Level:** -16 LUFS under a -1.5 dBFS look-ahead limiter.
-    - `python voice.py --say "..." [--voice ...] [--speed ...]` auditions a line.
+    - `python voice.py --say "..." [--voice ...] [--speed ...] [--plain]` auditions a line, with the delivery controls unless `--plain`.
   - `get_voice.py`: downloads the full-precision model and voice pack (354 MB), pinned and SHA-256-checked. It reuses a checked copy in `KOKORO_DIR` or `/home/claude/models/kokoro`.
   - `words.py`: the reference's caption chunks. Captions show one word at a time; a short word rides with its neighbour ("FOR HIS", "THE OLDEST"), and two words spoken within 0.3 s share a caption. Words are timed by the narrator's word times when the timeline has them (`voice.py`), else by syllables.
   - `sound.py`: the music bed and effects.
@@ -124,6 +132,12 @@ The sets are built once per process and reused.
   - **The punchline:** a 0.45 s pause before it, spoken at 0.95.
   - **Exclamations:** use "!".
 - **Ellipses don't make pauses:** Kokoro reads "…" as a short break of only ~0.1 s. For a real pause, end the line there and give it a `gap`.
+- **Commas need real silence** (GJ: "if this ever drops run has no pause"). At 1.11 Kokoro gives a comma one or two 25 ms frames.
+  - **Lengthening the comma alone doesn't work:** the model fills the extra frames by holding the vowel ("Heyyy"). `delivery()` also takes the energy down to silence.
+  - **The word after a pause:** it had been planned as a reduced word run on from the one before, so "it's" after "Hey," came out too weak and Whisper heard "Hate is". Its first vowel is now longer and at full strength.
+- **Don't lift a whole exclamation** (GJ: "why does if this ever drops run sound like he is moaning?"). The first version raised the line 2.5 semitones and took back half of its fall, which put "If this ever drops, run!" about 6 semitones above his normal voice. It held "drops" on one high note and let "run" sink slowly from its peak. Keep the line at its own pitch and put the excitement in one short accent.
+- **Questions and exclamations:** Kokoro ended "Are your clams hungry again?" on a fall (108 → 83 Hz), like a statement, and ran "guy! Are" together with 50 ms between them. Both are fixed by `PROSODY`; check new ones with a pitch track (`librosa.pyin`) as well as by ear.
+- **"..." is three tokens:** misaki writes an ellipsis as three periods. `delivery()` treats the run as one mark; when the code changes, bump `DELIVERY_REV` so cached lines are spoken again.
 - **Reaching into a box:** stand the person close behind it and give the hands `('world', point)` targets. The arms reached half a metre from the shoulder with no lean.
   - **Lean direction:** a negative `lean` tips the body forward (`-0.2` puts the head 0.13 m further over the box).
   - **Positive lean tips it back,** and swings what hangs below the hips (sash ends) forward, through the box wall.
