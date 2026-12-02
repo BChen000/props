@@ -3,7 +3,8 @@
 Put your own images in faces/ (gitignored): one per racer, named after the racer ("Case Baker.jpg" ->
 "Case Baker"), optionally with a number prefix to fix the order ("1_Case Baker.jpg"). Square crops centred on the
 face work best; they're resized to 512x512. With no faces/ folder, built-in cartoon faces with made-up names are
-drawn, so the repo never needs photos of real people.
+drawn, so the repo never needs photos of real people. With MARBLE_POP=1 the racers are ../marble-grand-prix's
+patterned team marbles instead (settings.GP_TEAMS), named after their teams.
 """
 import glob
 import os
@@ -13,6 +14,9 @@ import numpy as np
 import skia
 
 import settings as C
+
+MARBLE_POP = C.MARBLE_POP
+GP_DIR = C.env("GP_DIR", os.path.join(C.HERE, "..", "marble-grand-prix"))   # the team marbles of the Grand Prix
 
 NAMES = ["Pip Marlow", "Juno Hart", "Rex Fable", "Ivy Quill", "Otto Blaze", "Mira Vale", "Bo Tumble", "Zed Rook"]
 SKINS = [(242, 196, 160), (196, 140, 100), (120, 80, 56), (232, 176, 140), (170, 112, 80), (250, 214, 186),
@@ -114,8 +118,34 @@ def cartoon_face(i, n=512):
     return arr[:, :, :3].copy()
 
 
+def gp():
+    import sys
+    if GP_DIR not in sys.path:
+        sys.path.insert(0, GP_DIR)
+    import marbles as MB
+    return MB
+
+
+def marble_portrait(team, n=512, bg=C.PANEL):
+    """The Grand Prix team marble as a square RGB portrait on the panel colour."""
+    MB = gp()
+    icon = MB.render_icon(team, n, rot=0.6).astype(np.float32) / 255.0
+    a = icon[..., 3:4]
+    base = np.array(bg, np.float32)[None, None] / 255.0
+    rgb = icon[..., :3] * a + base * (1 - a)
+    return (rgb * 255 + 0.5).clip(0, 255).astype(np.uint8)
+
+
+def team_ids():
+    """With MARBLE_POP, the Grand Prix team numbers of the racers (settings.GP_TEAMS), else []."""
+    return C.GP_TEAMS if MARBLE_POP else []
+
+
 def load(n=512):
     """[(name, rgb uint8 n x n x 3)], in racing order."""
+    if MARBLE_POP:
+        MB = gp()
+        return [(MB.TEAMS[t]["name"], marble_portrait(t, n)) for t in C.GP_TEAMS]
     files = sorted(f for f in glob.glob(os.path.join(C.FACES_DIR, "*"))
                    if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp")))
     out = []

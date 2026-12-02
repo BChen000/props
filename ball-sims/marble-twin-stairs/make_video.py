@@ -8,8 +8,9 @@ Usage:
   python3 make_video.py ode-to-joy --thumb-only              # just the thumbnail
 Options: --thumb-frame N (default: the busiest beat of the last round), --thumb-title (draw the round title on the
 thumbnail; off by default), --no-thumb.
-Environment: WATERMARK (default "Marble Pop", empty for none), WORKERS (2), CRF (17), SPLIT (balanced | even),
-MARBLE_BPM (song's bpm).
+Environment: WATERMARK (default "Marble Pop", empty for none), NO_WORDS (1: no round titles and no watermark; a song
+with words=False always), WORKERS (2), CRF (17), SPLIT (balanced | even), MARBLE_BPM (song's bpm), CAM_TARGET, CAM_AZ,
+CAM_EL, CAM_DIST (the camera; a song's cam sets them).
 
 Steps: path-trace the static set once (cached by scene hash) -> choreography + tray physics -> music -> marbles
 composited per frame in WORKERS processes -> concat -> AAC at -13 LUFS -> thumbnail (same camera).
@@ -27,6 +28,7 @@ sys.path.insert(0, KIT)
 # ===================================================================== SETTINGS (shipped values)
 BUILD = os.environ.get("BUILD_DIR", os.path.join(HERE, "build"))
 WATERMARK = os.environ.get("WATERMARK", "Marble Pop")
+NO_WORDS = os.environ.get("NO_WORDS", "") not in ("", "0")   # Marble Pop's rule since Dec 2026: no words on screen
 WORKERS = int(os.environ.get("WORKERS", "2"))
 CRF = int(os.environ.get("CRF", "17"))
 STATIC_SAMPLES = (49, 64)       # key-light / ambient samples per pixel of the static path trace
@@ -47,6 +49,12 @@ ap.add_argument("--worker", nargs=3, metavar=("F0", "F1", "OUT"))
 args = ap.parse_args()
 SONG = SONGS[args.song]
 os.environ.setdefault("MARBLE_BPM", str(SONG["bpm"]))
+for _k, _v in SONG.get("cam", {}).items():     # a song can move the camera (read by scene.py)
+    os.environ.setdefault(_k, str(_v))
+if not SONG.get("words", True):
+    NO_WORDS = True
+if NO_WORDS:
+    WATERMARK = ""
 
 import numpy as np
 from PIL import Image
@@ -92,7 +100,7 @@ def compositor(watermark):
         return np.array([min(max(c[0], tx - S.TILE_HX), tx + S.TILE_HX), ty,
                          min(max(c[2], tz - S.TILE_HZ), tz + S.TILE_HZ)])
 
-    return C.Compositor(GPREFIX, m["pos"], m["vis"], tl["colors"], glows, titles=tl["titles"],
+    return C.Compositor(GPREFIX, m["pos"], m["vis"], tl["colors"], glows, titles=[] if NO_WORDS else tl["titles"],
                         watermark=watermark or None, spill_fn=spill), tl, m
 
 

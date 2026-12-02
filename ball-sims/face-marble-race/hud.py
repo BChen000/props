@@ -6,10 +6,13 @@
   mid_text        3-2-1, GO! and "Photo finish..." (only with MID_TEXT=1; Marble Pop's rule keeps the middle clear)
   intro_card      "Which face wins the <planet> marble race?" over a banded planet, portraits with name tags
   podium_card     "<name> takes the Grand Prix", a 2-1-3 podium with portraits and times, then the rest with gaps
+With NO_WORDS the cards keep only the planet, the portraits and the podium blocks: no title, names, numbers or
+times, a crown (../crown-icon) over the winner, and the rest in a row. The race HUD is left out (make_video.py).
 """
 import functools
 import math
 import os
+import sys
 
 import numpy as np
 import skia
@@ -17,6 +20,7 @@ import skia
 import settings as C
 
 S = C.S
+CROWN_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "crown-icon")
 
 
 @functools.lru_cache(None)
@@ -65,6 +69,8 @@ def register_faces(faces):
 
 
 def portrait(canvas, i, x, y, r, a=255, ring=C.CREAM, ring_w=None):
+    if C.MARBLE_POP:
+        ring_w = 0                  # the team marbles are round already: no cream ring
     img = face_image(None, i)
     canvas.save()
     path = skia.Path()
@@ -74,8 +80,9 @@ def portrait(canvas, i, x, y, r, a=255, ring=C.CREAM, ring_w=None):
     canvas.drawImageRect(img, skia.Rect(x - r, y - r, x + r, y + r), skia.SamplingOptions(skia.FilterMode.kLinear), p)
     canvas.restore()
     rw = ring_w if ring_w is not None else max(2.0, r * 0.06)
-    canvas.drawCircle(x, y, r, skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=rw,
-                                          Color=rgb(ring, a)))
+    if rw > 0:
+        canvas.drawCircle(x, y, r, skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=rw,
+                                              Color=rgb(ring, a)))
 
 
 def panel(canvas, rect, rad, a=1.0):
@@ -181,8 +188,9 @@ def intro_card(canvas, t, names, title=C.TITLE):
         canvas.drawPath(path, p)
     canvas.drawPaint(skia.Paint(Color=skia.Color(0, 0, 0, 70)))
     # title
-    for j, line in enumerate(title.split("\n")):
-        text(canvas, line, C.W / 2, (230 + j * 84) * S, 70, "SemiBold", C.CREAM)
+    if not C.NO_WORDS:
+        for j, line in enumerate(title.split("\n")):
+            text(canvas, line, C.W / 2, (230 + j * 84) * S, 70, "SemiBold", C.CREAM)
     # portraits: rows of three, centred, popping in one after another
     n = len(names)
     rad = 152 * S
@@ -196,6 +204,8 @@ def intro_card(canvas, t, names, title=C.TITLE):
         if k <= 0:
             continue
         portrait(canvas, i, x, y, rad * (0.8 + 0.2 * k), 255 * k, ring=(244, 230, 212), ring_w=7 * S)
+        if C.NO_WORDS:
+            continue
         f = font("SemiBold", 30.0)
         w = f.measureText(name) + 40 * S
         r = skia.Rect(x - w / 2, y + rad + 26 * S, x + w / 2, y + rad + 80 * S)
@@ -219,7 +229,8 @@ def podium_card(canvas, t, names, finish, bg=None, line=C.WIN_LINE):
     order = list(np.argsort(finish))
     win = order[0]
     k0 = float(np.clip(t / 0.4, 0, 1))
-    text(canvas, line.format(name=names[win]), C.W / 2, 500 * S, 58, "SemiBold", C.CREAM, 255 * k0)
+    if not C.NO_WORDS:
+        text(canvas, line.format(name=names[win]), C.W / 2, 500 * S, 58, "SemiBold", C.CREAM, 255 * k0)
     # blocks: 2nd left, 1st centre, 3rd right
     spots = [(1, 324 * S, 912 * S, 168 * S), (0, 548 * S, 840 * S, 168 * S), (2, 772 * S, 976 * S, 168 * S)]
     base = 1140 * S
@@ -236,13 +247,37 @@ def podium_card(canvas, t, names, finish, bg=None, line=C.WIN_LINE):
                                             [rgb((246, 226, 196)), rgb((196, 160, 120))])
         canvas.drawRoundRect(skia.Rect(cx - w / 2, ytop, cx + w / 2, base), 6 * S, 6 * S,
                              skia.Paint(AntiAlias=True, Shader=sh))
-        text(canvas, str(rank + 1), cx, ytop + (base - ytop) * 0.5 + 14 * S, 40, "Bold", (70, 50, 36), 255 * k,
-             shadow=False)
+        if not C.NO_WORDS:
+            text(canvas, str(rank + 1), cx, ytop + (base - ytop) * 0.5 + 14 * S, 40, "Bold", (70, 50, 36), 255 * k,
+                 shadow=False)
         r = (92 if rank == 0 else 68) * S
         py = ytop - r - 70 * S
         portrait(canvas, i, cx, py, r, 255 * k, ring=(246, 232, 212), ring_w=5 * S)
+        if rank == 0 and C.NO_WORDS:
+            kc = float(np.clip((t - 0.55) / 0.35, 0, 1))
+            if kc > 0:
+                if CROWN_DIR not in sys.path:
+                    sys.path.append(CROWN_DIR)
+                from crown_icon import draw_crown
+                sc = 1.5 * S * (0.6 + 0.4 * (1 - (1 - kc) ** 3))
+                canvas.save()
+                canvas.translate(cx, py - r - 40 * S - 6 * S * math.sin(t * 5.0))
+                draw_crown(canvas, 0, 0, s=sc, glow=1.0)
+                canvas.restore()
+        if C.NO_WORDS:
+            continue
         text(canvas, names[i], cx, ytop - 38 * S, 24, "SemiBold", C.CREAM, 255 * k)
         text(canvas, f"{finish[i]:.2f}s", cx, ytop - 12 * S, 20, "Medium", (210, 196, 180), 255 * k)
+    if C.NO_WORDS:
+        rest = order[3:]
+        for j, i in enumerate(rest):
+            k = float(np.clip((t - 0.9 - 0.12 * j) / 0.3, 0, 1))
+            k = 1 - (1 - k) ** 3
+            if k <= 0:
+                continue
+            x = C.W / 2 + (j - (len(rest) - 1) / 2) * 150 * S
+            portrait(canvas, i, x, 1290 * S, 52 * S * (0.8 + 0.2 * k), 230 * k)
+        return
     for j, i in enumerate(order[3:]):
         k = float(np.clip((t - 0.9 - 0.12 * j) / 0.3, 0, 1))
         y = (1222 + 64 * j) * S

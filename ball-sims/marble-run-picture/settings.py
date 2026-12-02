@@ -19,6 +19,7 @@ R = 1.0
 FILE = "Marble_Run_Heart"
 WATERMARK = os.environ.get("WATERMARK", "Marble Pop")
 WATERMARK_Y = 0.962              # under the picture, near the bottom edge
+NO_WORDS = os.environ.get("NO_WORDS", "") not in ("", "0")   # 1: no watermark either (Marble Pop's rule since Dec 2026)
 WORKERS = int(os.environ.get("WORKERS", "2"))
 CRF = int(os.environ.get("CRF", "17"))
 HOLD_S = 2.6                     # picture held after the last marble settles
@@ -120,3 +121,5 @@ if EPISODE:
     for _k, _v in runpy.run_path(_ep, init_globals=dict(globals())).items():
         if not _k.startswith("_") and _k.isupper():
             globals()[_k] = _v
+if NO_WORDS:
+    WATERMARK = ""

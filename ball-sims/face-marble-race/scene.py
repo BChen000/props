@@ -267,14 +267,23 @@ def draw_marble(arr, cam, centre, Q, rot, tex, up):
     nw = nc[..., 0:1] * cam.r + nc[..., 1:2] * cam.u + nc[..., 2:3] * cam.f
     dw = d[..., 0:1] * cam.r + d[..., 1:2] * cam.u + d[..., 2:3] * cam.f
     loc = nw @ rot          # rot^T applied to row vectors
-    lon = np.arctan2(loc[..., 1], loc[..., 0])
-    lat = np.arcsin(np.clip(loc[..., 2], -1, 1))
-    u = 0.5 + lon / 3.9
-    u = 1 - np.abs((u % 2) - 1)                          # mirror-repeat round the back
-    v = np.clip(0.5 - lat / 2.7, 0, 1)
-    th, tw = tex.shape[:2]
-    col = cv2.remap(tex, (u * (tw - 1)).astype(np.float32), (v * (th - 1)).astype(np.float32),
-                    cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT).astype(np.float32)
+    team = tex[1] if isinstance(tex, tuple) else None
+    if team is not None:
+        import faces as _F
+        MB = _F.gp()
+        flat = loc.reshape(-1, 3)
+        alb = MB.pattern_fast(team, flat).reshape(loc.shape)
+        col = np.power(np.clip(alb, 0, 1), 1 / 2.2) * 255.0
+        col = col.astype(np.float32)
+    else:
+        lon = np.arctan2(loc[..., 1], loc[..., 0])
+        lat = np.arcsin(np.clip(loc[..., 2], -1, 1))
+        u = 0.5 + lon / 3.9
+        u = 1 - np.abs((u % 2) - 1)                          # mirror-repeat round the back
+        v = np.clip(0.5 - lat / 2.7, 0, 1)
+        th, tw = tex.shape[:2]
+        col = cv2.remap(tex, (u * (tw - 1)).astype(np.float32), (v * (th - 1)).astype(np.float32),
+                        cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT).astype(np.float32)
     ndl = np.clip(nw @ LIGHT, 0, 1)
     ndu = nw @ up
     ao = 0.55 + 0.45 * np.clip(ndu + 0.6, 0, 1)
@@ -285,7 +294,14 @@ def draw_marble(arr, cam, centre, Q, rot, tex, up):
     spec = np.clip((nw * h).sum(-1), 0, 1) ** 90 * 1.1 + np.clip((nw * h).sum(-1), 0, 1) ** 12 * 0.12
     fres = (1 - np.clip((nw * vv).sum(-1), 0, 1)) ** 3
     refl = np.where((ndu < 0)[..., None], np.array(C.ROAD, np.float32) * 1.4, np.array([60, 56, 70], np.float32))
-    out = col * diffuse[..., None] * (1 - 0.45 * fres[..., None]) + refl * fres[..., None] * 0.6 + 255 * spec[..., None]
+    if team is not None and MB.is_metal(team):
+        f0 = (MB.metal_f0(team) * 255.0).astype(np.float32)
+        rd = dw - 2 * (dw * nw).sum(-1, keepdims=True) * nw
+        ru = np.clip(rd @ up, -1, 1)[..., None]
+        env = np.where(ru > 0, 0.55 + 0.5 * ru, 0.32 + 0.25 * (1 + ru))
+        out = f0 * env * (0.55 + 0.55 * ndl[..., None]) * ao[..., None] + f0 * 1.6 * spec[..., None]
+    else:
+        out = col * diffuse[..., None] * (1 - 0.45 * fres[..., None]) + refl * fres[..., None] * 0.6 + 255 * spec[..., None]
     out = _fog(out, np.linalg.norm(centre - cam.pos))
     a = alpha[..., None]
     region = arr[y0:y1, x0:x1, :3].astype(np.float32)

@@ -99,7 +99,9 @@ def race_frame(k):
     r = g["race"]
     pos, tgt, up, s_cam, name = g["cams"][k]
     cam = scene.Camera(pos, tgt, up)
-    marbles = [(r["s"][k, i], r["y"][k, i], r["rot"][k, i], g["faces"][i][1]) for i in range(r["s"].shape[1])]
+    teams = faces_mod.team_ids()          # MARBLE_POP: patterned team marbles instead of wrapped faces
+    marbles = [(r["s"][k, i], r["y"][k, i], r["rot"][k, i], ("team", teams[i]) if teams else g["faces"][i][1])
+               for i in range(r["s"].shape[1])]
     glows = [(r["s"][k, i], g["jet_env"][k, i] * 0.8) for i in range(r["s"].shape[1]) if g["jet_env"][k, i] > 0.01]
     return scene.render(cam, g["track"], marbles, glows, s_cam=s_cam)
 
@@ -115,6 +117,8 @@ def ticker_line(k):
 
 
 def overlay_race(arr, k, count_t=None, hud_a=1.0):
+    if C.NO_WORDS:                        # no clock, ticker or running order: the race tells itself
+        return
     surf = skia.Surface(arr, colorType=skia.kRGBA_8888_ColorType)
     c = surf.getCanvas()
     r = G["race"]
@@ -250,7 +254,25 @@ def main():
     final = os.path.join(C.BUILD, "face_marble_race.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", silent, "-i", wav, "-c:v", "copy", "-c:a", "aac",
                     "-b:a", "192k", "-shortest", "-movflags", "+faststart", final], check=True)
+    if C.LOUDNESS:
+        master(final, C.LOUDNESS)
     print(f"done in {time.time() - t0:.0f} s -> {final}")
+
+
+def master(path, lufs, tp=-1.5, lra=11):
+    """Two-pass ffmpeg loudnorm in linear mode (a plain gain), so the whole Short measures `lufs` integrated."""
+    import json
+    flt = f"loudnorm=I={lufs:g}:TP={tp:g}:LRA={lra:g}"
+    err = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", path, "-af", flt + ":print_format=json",
+                          "-f", "null", "-"], capture_output=True, text=True, check=True).stderr
+    m = json.loads(err[err.rindex("{"):err.rindex("}") + 1])
+    flt += (f":measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+            f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    tmp = path[:-4] + ".master.mp4"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path, "-c:v", "copy", "-af", flt, "-ar", "48000",
+                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", tmp], check=True)
+    os.replace(tmp, path)
+    print(f"mastered: {m['input_i']} -> {lufs:g} LUFS")
 
 
 if __name__ == "__main__":

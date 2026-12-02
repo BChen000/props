@@ -2,6 +2,8 @@
 the title, the status line (countdown, READY OR NOT!, how many are still hiding, TIME'S UP!, the winner box), a row
 of colour chips that get an X when that marble is found, FOUND! pops above found marbles, a ? over the seeker when
 a spot is empty, and confetti for the winner.
+With NO_WORDS (settings.py) none of that text: a white ring bursts round each found marble, and the winner gets the
+channel's crown (../crown-icon) and the confetti.
 """
 import math
 import os
@@ -88,6 +90,8 @@ class Overlay:
 
     def draw(self, img, f, pos):
         t = f / C.FPS
+        if C.NO_WORDS:
+            return self.draw_clean(img, f, pos, t)
         im = Image.fromarray(img).convert("RGBA")
         lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
         dr = ImageDraw.Draw(lay)
@@ -114,6 +118,43 @@ class Overlay:
         if t >= self.t_win:
             self.win_box(dr, t - self.t_win)
             self.confetti(dr, t - self.t_win)
+        im = Image.alpha_composite(im, lay)
+        return np.asarray(im.convert("RGB"))
+
+    def draw_clean(self, img, f, pos, t):
+        """No words at all: a white ring bursts round each marble as it's found, and the winner gets the crown and the
+        confetti. The countdown, READY OR NOT!, the empty spot and TIME'S UP! are carried by the eyes and the sound."""
+        im = Image.fromarray(img).convert("RGBA")
+        lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        dr = ImageDraw.Draw(lay)
+        names = [h[0] for h in C.HIDERS]
+
+        def radius_px(c):
+            x0, y0 = self.project(c)
+            x1, _ = self.project(c + np.array([C.R, 0, 0]))
+            return x0, y0, abs(x1 - x0)
+
+        for tf, nm in self.found:
+            dt = t - tf
+            if 0 <= dt < 0.7:
+                x, y, pr = radius_px(pos[f, 1 + names.index(nm)])
+                u = dt / 0.7
+                for j, (grow, wid) in enumerate(((1.0, 7.0), (0.6, 4.0))):
+                    rad = pr * (1.15 + 1.9 * grow * (1 - (1 - u) ** 2))
+                    a = int(235 * (1 - u) ** 1.3)
+                    dr.ellipse([x - rad, y - rad, x + rad, y + rad], outline=(255, 255, 255, a),
+                               width=max(2, int(wid * self.k * (1 - 0.6 * u))))
+        if t >= self.t_win:
+            dt = t - self.t_win
+            x0, y0, pr = radius_px(pos[f, 1 + names.index(self.winner)])
+            sc = 1.0 if dt > 0.35 else max(0.01, 1 - (1 - dt / 0.35) ** 3) * 1.1
+            spr = crown_sprite()
+            w = 4.4 * pr * sc
+            h = w * spr.height / spr.width
+            spr = spr.resize((max(2, int(w)), max(2, int(h))), Image.LANCZOS)
+            cy = y0 - pr * (1.95 + 0.12 * math.sin(dt * 5.0))
+            lay.alpha_composite(spr, (int(x0 - spr.width / 2), max(0, int(cy - spr.height / 2))))
+            self.confetti(dr, dt)
         im = Image.alpha_composite(im, lay)
         return np.asarray(im.convert("RGB"))
 
@@ -168,3 +209,26 @@ class Overlay:
             pts = [(x[i] + ca * px - sa * py, y[i] + sa * px + ca * py) for px, py in
                    ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2))]
             dr.polygon(pts, fill=(*c["col"][i], 255))
+
+
+_CROWN = []
+
+
+def crown_sprite():
+    """The channel's gold crown (../crown-icon), drawn once at a large size with its soft glow."""
+    if not _CROWN:
+        import sys
+        import skia
+        sys.path.append(os.path.join(HERE, "..", "crown-icon"))
+        from crown_icon import draw_crown
+        s = 5.0
+        w, h = int(112 * s), int(86 * s)
+        surf = skia.Surface.MakeRaster(skia.ImageInfo.Make(w, h, skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType))
+        cv = surf.getCanvas()
+        cv.clear(skia.ColorTRANSPARENT)
+        draw_crown(cv, w / 2, h / 2 + 4 * s, s=s, glow=1.0)
+        a = surf.makeImageSnapshot().toarray().astype(np.float32)
+        al = a[..., 3:4]
+        a[..., :3] = np.where(al > 0, a[..., :3] * 255.0 / np.maximum(al, 1), 0)
+        _CROWN.append(Image.fromarray(np.clip(a + 0.5, 0, 255).astype(np.uint8), "RGBA"))
+    return _CROWN[0]

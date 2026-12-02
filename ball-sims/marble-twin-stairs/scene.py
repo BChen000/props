@@ -49,10 +49,10 @@ OID_PILLAR0 = 40
 OID_TRAY = 60
 OID_SKY = 255
 
-CAM_TARGET = np.array([26.0, 10.0, 0.0])
-CAM_AZ = math.radians(72.0)
-CAM_EL = math.radians(17.0)
-CAM_DIST = 140.0
+CAM_TARGET = np.array([float(v) for v in os.environ.get("CAM_TARGET", "26.0,10.0,0.0").split(",")])
+CAM_AZ = math.radians(float(os.environ.get("CAM_AZ", "72.0")))
+CAM_EL = math.radians(float(os.environ.get("CAM_EL", "17.0")))
+CAM_DIST = float(os.environ.get("CAM_DIST", "140.0"))
 CAM_FOVY = math.radians(28.0)
 CAM_SHIFT = (0.0, 0.0)
 FOG_START = 200.0
