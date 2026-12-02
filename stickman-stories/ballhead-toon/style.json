@@ -34,5 +34,14 @@
   },
   "sky": {"top": "#2D63C8", "horizon": "#A9CFF2", "cloud_top": "#FFFFFF", "cloud_under": "#A9C0DE"},
   "cutting": {"shot_s": [0.5, 1.5], "cut_on": "caption beats"},
-  "render": {"s_per_frame_1080x1920_2cores": [1.2, 2.1], "s_per_frame_540x960": [0.3, 0.6]}
+  "render": {"s_per_frame_1080x1920_2cores": [1.2, 2.1], "s_per_frame_540x960": [0.3, 0.6]},
+  "looks": {
+    "toon": "the default: 3D toon people with ink outlines, an inked set, Komika Axis captions (GJ's cheese-and-pirates reference)",
+    "cutout": {"reference": "GJ's dragon-jar earthquake-detector Short (screen recording, 2026-12-01)",
+               "switch": "../pearl-vase/look.py", "people": {"CUTOUTS": 1, "CUT_INK": 1.8},
+               "set": {"set_ink": 0.0, "edge_amt": 0.0, "ramp": [-0.45, 0.85]},
+               "captions": {"CAP_LOOK": "sans", "font": "Montserrat ExtraBold (wght 800)", "case": "as written",
+                            "size_px": 66, "outline_px": 11, "centre_y": 0.705,
+                            "shadow": "soft: blur 6 px, offset (2, 5) px", "pop_s": 0.1}}
+  }
 }

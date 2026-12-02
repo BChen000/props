@@ -382,6 +382,26 @@ def outfit_tex(kind='tee', top='#3C7AD8', bottom='#3A3A44', trim='#C8343A', extr
         c.drawRect(skia.Rect.MakeLTRB(0, 640, N, 690), P('#2A1E1A'))
         c.drawRect(skia.Rect.MakeXYWH(CX - 32, 634, 64, 62), P(gold))
         c.drawRect(skia.Rect.MakeXYWH(CX - 32, 634, 64, 62), P(INK, stroke=4))
+    elif kind == 'robe':
+        # the dragon-jar reference's robes: a plain robe, a crossed collar (an X over the chest), a belt and a hem band.
+        # extra: collar (colour or None), belt (colour or None), hem (colour or None), sash (a royal sash, colour)
+        col = ex.get('collar', '#F4F0E6')
+        if col:
+            for sx in (-1, 1):
+                pth = path([(CX - sx * 150, 0), (CX - sx * 95, 0), (CX + sx * 70, 330), (CX + sx * 15, 330)])
+                c.drawPath(pth, P(col))
+                _ink(c, pth, 6)
+        if ex.get('sash'):
+            pth = path([(CX - 300, 40), (CX - 200, 40), (CX + 300, 600), (CX + 200, 600)])
+            c.drawPath(pth, P(ex['sash']))
+            _ink(c, pth, 6)
+        if ex.get('belt'):
+            c.drawRect(skia.Rect.MakeLTRB(0, 470, N, 530), P(ex['belt']))
+            c.drawLine(0, 470, N, 470, P(INK, stroke=5))
+            c.drawLine(0, 530, N, 530, P(INK, stroke=5))
+        if ex.get('hem'):
+            c.drawRect(skia.Rect.MakeLTRB(0, N - 70, N, N), P(ex['hem']))
+            c.drawLine(0, N - 70, N, N - 70, P(INK, stroke=5))
     elif kind == 'sweater':
         for y in range(120, pants_y, 90):
             c.drawLine(0, y, N, y, P(dk(top, 0.85), stroke=14))

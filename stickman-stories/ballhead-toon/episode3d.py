@@ -156,6 +156,8 @@ def frame(lib, scenes, sp, tl, t, captions=True):
         cam['target'] = (ex + dx * c_ - dy * s_, ey + dx * s_ + dy * c_, tz)
         s = dict(s, whip=max(s.get('whip', 0.0), u))
     env = s.get('env') or dict(stage.LIGHT[s.get('light', st[1].get('light', 'sunny'))])
+    if stage.LOOK_ENV:
+        env = dict(env, **stage.LOOK_ENV)
     if s.get('env_mod'):
         env = dict(env)
         env.update(s['env_mod'])

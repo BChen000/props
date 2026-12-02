@@ -38,6 +38,9 @@ CAP_STROKE = 8                # black outline (centred stroke: 4 px shows outsid
 CAP_SHADOW = (4.0, 6.5)       # a hard black copy of the words, down and right (px at 1080)
 CAP_GLOW = (7.0, 0.42)        # and a soft dark glow round all of it: blur sigma (px at 1080), opacity
 CAP_Y = 0.6664                # centre of the caps, as a fraction of the frame height
+LOOK_ENV = {}                 # merged into every frame's light: dict(set_ink=0, edge_amt=0, ramp=...) for a soft CG set
+CAP_LOOK = os.environ.get('CAP_LOOK', 'komika')   # 'sans': the cut-out references' captions (see caption_sans)
+SANS_WGHT, SANS_SIZE, SANS_STROKE, SANS_Y = 800, 66, 11, 0.705   # Montserrat ExtraBold, mixed case, at 70% height
 CAP_MAX_W = 0.86              # longer captions shrink to fit this fraction of the width
 
 # the heads' key light (toon3d): linear colours that post3d turns into the reference's cream and light blue in daylight
@@ -93,6 +96,7 @@ CUT_BIAS_SIT = 0.4             # sitting: in front of the chair or bench too
 CUT_PAD = 0.035                # metres of margin round a drawing
 CUT_SS = (1.5, 1.25, 450, 1300) # supersampling: 1.5x for drawings under 450 px tall, 1.25x over 1300 px
 CUT_MARGIN = 12                # px beyond the frame edge a drawing is kept (for blur)
+CUT_INK = 1.0                  # outline width multiplier for the drawings (the dragon-jar reference: ~1.8)
 
 
 # ---------------------------------------------------------------- the asset library
@@ -390,6 +394,10 @@ def plan_cutouts(lib, groups, cam, env, lamps, view=None):
         hpx = (v1 - v0) * ppm
         s0, s1, h0, h1 = CUT_SS
         ss = s0 + (s1 - s0) * min(1.0, max(0.0, (hpx - h0) / (h1 - h0)))
+        if CUT_INK != 1.0:
+            its = [(mm, MM, dict(mt, ink=mt['ink'] * CUT_INK, ink_px=mt.get('ink_px', 2.2) * CUT_INK,
+                                 ink_max=mt.get('ink_max', 22.0) * CUT_INK)) if mt.get('ink') else (mm, MM, mt)
+                   for mm, MM, mt in its]
         plans.append(dict(cut=cut, items=its, F=F, A=A, k=k, ppm=ppm, ss=ss, crop=(cu0, cu1, cv0, cv1), zc=zc))
 
         def mapper(p, F=F, A=A, k=k):
@@ -500,6 +508,9 @@ def shoot(lib, items, cam, env, post=None, sprites=(), lamps=(), view=None):
                 spr.append((mesh, M, sp))
             sprites = spr
         items = scene
+    k = env.get('set_ink', 1.0)                  # 0: the set has no ink hulls (a soft CG world behind 2D people)
+    if k != 1.0:
+        items = [(m, M, dict(mt, ink=mt.get('ink', 0.0) * k)) if mt.get('ink') else (m, M, mt) for m, M, mt in items]
     img = lib.r.render(items, cam, env, sprites=sprites, lamps=lamps, cutouts=cutouts)
     lib._limb_n = 0
     return post3d.finish(img, post)
@@ -519,10 +530,52 @@ def _cap_typeface():
     return _CAPTF[0]
 
 
+def caption_sans(frame, text, age=1.0, y=None, size=None, pop=True):
+    """The cut-out references' captions (GJ's dragon-jar reference, Dec 1 2026, like ../ballhead-3d's): white
+    Montserrat ExtraBold in the words' own case, a heavy black outline and a soft drop shadow, centred at 70% of the
+    height, popping in over 3 frames."""
+    if age < 0 or not text:
+        return frame
+    h, w = frame.shape[:2]
+    k = w / 1080.0
+    size = (SANS_SIZE if size is None else size) * k
+    yc = (SANS_Y if y is None else y) * h
+    f = skia.Font(_typeface(SANS_WGHT), size)
+    tw = f.measureText(text)
+    while tw > w - 90 * k:
+        size *= 0.93
+        f.setSize(size)
+        tw = f.measureText(text)
+    sc = 1.0
+    if pop:
+        u = min(1.0, age / 0.1)
+        sc = 0.86 + 0.14 * (1 - (1 - u) ** 3)
+    rgba = np.dstack([frame, np.full(frame.shape[:2], 255, np.uint8)])
+    surf = skia.Surface(rgba)
+    c = surf.getCanvas()
+    c.save()
+    c.translate(w / 2, yc)
+    c.scale(sc, sc)
+    x, yb = -tw / 2, size * 0.36
+    sh = skia.Paint(AntiAlias=True, Color=skia.Color(0, 0, 0, 110), Style=skia.Paint.kStroke_Style,
+                    StrokeWidth=SANS_STROKE * k * 1.6, StrokeJoin=skia.Paint.kRound_Join,
+                    MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 6 * k))
+    c.drawString(text, x + 2 * k, yb + 5 * k, f, sh)
+    st = skia.Paint(AntiAlias=True, Color=skia.Color(0, 0, 0, 255), Style=skia.Paint.kStroke_Style,
+                    StrokeWidth=SANS_STROKE * k, StrokeJoin=skia.Paint.kRound_Join)
+    c.drawString(text, x, yb, f, st)
+    c.drawString(text, x, yb, f, skia.Paint(AntiAlias=True, Color=skia.Color(255, 255, 255, 255)))
+    c.restore()
+    frame[...] = rgba[..., :3]
+    return frame
+
+
 def caption(frame, text, age=1.0, y=None, size=CAP_SIZE, pop=False):
     """The reference's captions: one or two words in white Komika Axis capitals with a thin black outline, a hard
     black shadow down and to the right and a soft dark glow, centred at two thirds of the height. They cut in at full
     size (no pop), as on the reference. Draws onto the frame in place."""
+    if CAP_LOOK == 'sans':
+        return caption_sans(frame, text, age, y)
     if age < 0 or not text:
         return frame
     h, w = frame.shape[:2]

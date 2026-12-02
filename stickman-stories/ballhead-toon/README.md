@@ -20,6 +20,7 @@ It is a fork of `../ballhead-3d` (the Nov 30 cut-out method), changed to match t
   - **Body proportions.**
   - **Narration:** pitch and pace.
 - **Checked from a fresh clone of the branch:** `get_fonts.py` downloaded both fonts and their SHA-256 matched. `preview.py` then redrew `preview.png` byte-identical.
+- **A second look, The Pearl Vase (`../pearl-vase`, Dec 1 2026):** GJ's dragon-jar reference ("There's a 2D people / stickmen and there's 3D stuff in the world"). The same kit draws the people as cut-outs with heavier outlines, takes the outlines off the set and switches to sans captions. Every frame of that episode came from this kit, switched by `../pearl-vase/look.py`.
 - **The voice (Dec 1, after GJ said the voice was "what's still holding it back"):** GJ picked sample B from four 16 s samples of the opening. Plain `am_eric` moved through ~9 semitones; the blend sits at ~160 Hz and moves through ~11, like the reference's ~12. Whisper heard every line of the new narration as written, with two exceptions: it heard "knights" as its homophone "nights", and one line's 50 ms padding caught the start of the next word where the sentence runs on without a pause.
 
 ## Files
@@ -34,6 +35,11 @@ It is a fork of `../ballhead-3d` (the Nov 30 cut-out method), changed to match t
     - **`head_key(env)`:** scales the head key for other lights.
     - **`LIGHT` presets:** adds `castle_day`, `castle_dawn`, `castle_night` and `cellar`.
     - **`caption()`:** white Komika Axis capitals with a thin black outline, a hard black shadow down and to the right, and a soft dark glow, centred at 66.6% of the height. Captions cut in at full size.
+    - **The cut-out look** (the dragon-jar reference; `../pearl-vase/look.py` sets all of these):
+      - **`CAP_LOOK = 'sans'`:** `caption()` hands over to `caption_sans()`: white Montserrat ExtraBold in the words' own case, a heavy black outline and a soft shadow, centred at 70.5% of the height, popping in over 3 frames (`SANS_*`).
+      - **`LOOK_ENV`:** merged into every frame's light by `episode3d.py`. In it, `set_ink=0` drops the set's ink hulls (`shoot()`), `edge_amt=0` drops the edge lines (`toon3d.py`), and `ramp` sets the shading.
+      - **`CUT_INK`:** the cut-out drawings' outline width, as a multiple (1.8 in the reference's look).
+      - **`CUTOUTS=1`** in the environment before `stage` is imported makes every person a cut-out.
   - `episode3d.py`: scenes to frames and mp4s, as in `../ballhead-3d`. Its `X` also gives `x.W`: for each word of the scene's line, the start of the caption that shows it, so shots can cut on words (`beats()` in `castle-bees/scenes.py`).
 - **People:**
   - `people.py`: the reference's proportions in head radii.
@@ -46,7 +52,7 @@ It is a fork of `../ballhead-3d` (the Nov 30 cut-out method), changed to match t
   - `faces.py`: the face decals.
     - **Measured on the reference hero:** lid lines just below the middle of the head, half-oval pupils, thick arched bar brows, a small mouth, all in warm dark-brown ink.
     - **New styles:** `stung` (red bee-sting bumps), `drool`, and the `stubble` and `goatee` mustaches.
-  - `outfits.py`: painted torsos. New ones are `open_vest` (an open vest over a drawn chest, gold buttons), `tabard` (a guard's mail and tabard with a crest), `plate` (a knight's plate under a tabard) and `captain`. Torso textures run by height, so y = 0 is under the chin.
+  - `outfits.py`: painted torsos. New ones are `open_vest` (an open vest over a drawn chest, gold buttons), `tabard` (a guard's mail and tabard with a crest), `plate` (a knight's plate under a tabard), `captain` and `robe` (a crossed collar, with an optional royal `sash`, `belt` and `hem` in `extra`). Torso textures run by height, so y = 0 is under the chin.
 - **Sets and props:**
   - `castle3d.py`: a fairy-tale castle and its props.
     - **The castle:** the wall walk with merlons, two towers, a gate, stairs, a courtyard, a field with trees and hills, and snow for the night version.
@@ -83,7 +89,7 @@ It is a fork of `../ballhead-3d` (the Nov 30 cut-out method), changed to match t
 
 ## Reuse
 1. Run `python3 get_fonts.py` and `python3 get_voice.py` once (or `../../setup.sh stickman-stories`).
-2. Copy `../castle-bees`, write a new `story.py` (lines, voice, events) and `scenes.py`.
+2. Copy `../castle-bees`, write a new `story.py` (lines, voice, events) and `scenes.py`. For the cut-out look, copy `../pearl-vase` instead.
 3. Run `RES=540x960 python build.py --stills` and look at every shot before the full `python build.py`.
 4. A contact sheet of the middle frame of every shot is the fastest check. The episode's README shows how.
 
