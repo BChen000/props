@@ -49,12 +49,16 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
     | `marble-table-games` | Felt-table games with real physics: Closest to the Center Wins (curling: 8 marbles take turns at a painted target, knock-aways, a measuring ring), Last Marble on the Table Wins (`EPISODE=pool`: a cue marble pots until one colour is left) and First Marble in the Hole Wins (`EPISODE=golf`: one putt each past a wooden wall); new games: `sim.py --search`, then `SEED` | `python3 make_video.py` | ~3–6 min |
     | `marble-grand-prix` | Marble F1 Grand Prix: 1K-sub long-form special, 1920×1080, 7:39 (16 marbles, 16 laps on a path-traced track in the marble girl's bedroom, close-ups cut against far views, leaderboard and mini-map, an original synthesized score, a last-hill twist, the marble girl end card) | `./make_video.sh` | ~3 h to path-trace 28 cameras, then ~45 min for the race shots (production times) |
     | `face-marble-race` | Which face wins the Jupiter marble race? (5 face-wrapped marbles race down a ribbon in space: timer, running-order column, jet streams, photo finish under an arch, podium, thumbnails and YouTube copy); your faces in `faces/`, new races: `sim.py --search`, then `SEED` | `./make_video.sh` | ~2.5 min on 4 cores |
+    | `marble-jukebox` | Music machine: the Marble Jukebox (a red coin marble starts it, then every note is a marble from the jar that rides a glowing ray, strikes one of nine glockenspiel bars and rides a lift tube back up; Minuet in G; no words on screen); a new song in `timeline.py`, a new studio colour with `HUE` | `python3 make_video.py` | ~11 min first, ~5.5 min after |
+    | `marble-musical-chairs` | Marble Musical Chairs (six marbles circle a felt ring while Turkish March plays on bells; when it stops they race for five glowing cups, the one left out rolls to the bench and a cup goes dark; five rounds, a crown; no words on screen) | `python3 make_video.py` | ~7.5 min first, ~2.5 min after |
+    | `marble-red-light-green-light` | Marble Red Light, Green Light (six lanes and a traffic light: roll on green while Jingle Bells plays, freeze on red; a marble still rolling flashes red and goes back to its start pad; first over the checkered line wins; no words on screen); new games: `ROUNDS` in `timeline.py` | `python3 make_video.py` | ~4.5 min first, ~1.7 min after |
   - Livestreams (16:9, streamed from GJ's Mac): `marble-spiral-loop` (a 24 s music-box loop and a bell mix), `marble-live-streams` (three streams built from finished Shorts, plus `streams.sh`, which runs all three at once and stops them at 11 h) and `marble-stairs-loops` (endless staircase loops whose marbles play public-domain medleys, plus a table-driven `streams.sh`). `marble-drop-live` is Marble Drop HQ, the interactive stream: chat drops named marbles down a path-traced peg board, live on the Mac.
     - Most live views come from the Shorts feed, which shows only the middle 9:16 strip of the stream: keep that strip a clean, full scene and put panels outside it.
-  - 3D models for new sets: `shared/3d-models` has a wooden marble-run kit as .glb files. Its rails, curves, spirals, a loop, a funnel and carved blocks snap together with `assemble()` and `blocks()`. It also has marbles in the team colours and game pieces (pegs, bins, a bell, a seesaw, a finish arch, the rainbow stairs). `blender_import.py` loads them into Blender, and `models3d.adapters.write_meshtrace` hands them to `marble-raytrace-kit`'s path tracer.
+  - 3D models for new sets: `shared/3d-models` has a wooden marble-run kit as .glb files. Its rails, curves, spirals, a loop, a funnel and carved blocks snap together with `assemble()` and `blocks()`. It also has marbles in the team colours and game pieces (pegs, bins, a bell, a seesaw, a finish arch, the rainbow stairs), and the sets of the jukebox, musical chairs and red light, green light Shorts as models for games, with the parts that light up and anchors where the marbles go. `blender_import.py` loads them into Blender, and `models3d.adapters.write_meshtrace` hands them to `marble-raytrace-kit`'s path tracer.
   - YouTube copy: titles short and easy for young kids, built on suspense or what's unique; descriptions are a one-line premise, a "Pick your … in the comments" line with coloured circles, `Made with …` and a few hashtags; thumbnails have no text unless GJ asks (his best Shorts had none).
     - Long-form specials are different: GJ wanted an F1/milestone title and a thumbnail with a short text hook ("SO CLOSE" and an arrow); he called the no-text one "too shorts like". See `marble-grand-prix`.
-  - In Marble Pop videos, never put words in the middle of the screen (viewers can see what's happening), and skip small section tags, captions and an AI host voice (Dec 2026).
+  - In Marble Pop videos, put no words on screen at all: no titles, captions, callouts, colour names, counter badges, scoreboards, timer pills, chips or tabs, and no AI host voice. GJ (Dec 2 2026): "sell the format through imagery and sounds, not text bubbles and tabs". The set, glows, a crown on the winner, confetti and sound have to show the game; thumbnails have no text either.
+  - Don't make behind-the-scenes Shorts: the first one got 1.3K views, near the bottom of every format (Dec 2026).
 - **`kids-songs/`: Story Time with Kenji** (formerly Rabbit Rhymes, now for adults). Short stories with a sinister twist, in the style of Zack D. Films: vertical 1080×1920 at 30 fps, flat 2D drawings in skia-python, a calm American narrator with one caption per spoken line, and a slow organ melody underneath.
   - Start from `storytime-kit`, `storytime-narrator` and `storytime-music`.
   - Complete video templates: `the-locksmith` and `the-hero`. Copy one for a new episode and run `python build.py`: 5–6 min from scratch on a 2-core cloud session (about 2.5 min to speak the lines, then 2–3 min of picture).
@@ -106,7 +110,7 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
   - `shared/stickman-style` is the bare black stick figure on a painted island ("What if you were stranded on a tiny island?").
   - Setup: `./setup.sh cartoon-shorts`. Skill: `cartoon-short`.
 - **`shared/`**: tools for any channel. `narration-check` checks a voice-over against its script and lists phrase timings for cutting. `lowpoly-gl` renders flat-shaded low-poly 3D scenes on a CPU in about 1 s a 1080×1920 frame.
-  - `3d-models`: 119 procedural 3D models (marble-run kit and Marble Pop game pieces, detective's office, street, home, nature, rewards) as .glb files for Blender, with adapters for lowpoly-gl and the marble path tracer. They're in metres, Z up, with movable parts and named anchors; `MODELS.md` lists every model and `./setup.sh 3d-models` installs what they need.
+  - `3d-models`: 123 procedural 3D models (marble-run kit, Marble Pop game pieces and the sets of three game Shorts for games, detective's office, street, home, nature, rewards) as .glb files for Blender, with adapters for lowpoly-gl and the marble path tracer. They're in metres, Z up, with movable parts and named anchors; `MODELS.md` lists every model and `./setup.sh 3d-models` installs what they need.
 
 ## Prop index
 Generated by `python update_index.py` from each README; don't edit this list by hand.
@@ -127,7 +131,7 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `wildlore-narrator`: The Wildlore documentary voice: an older British male narrator, unhurried and warm, made offline with Kokoro v1.0 (ONNX).
 - `wildlore-title`: The Wildlore Shorts thumbnail title, drawn over any 1080×1920 still.
 
-### ball-sims/ (58)
+### ball-sims/ (61)
 - `ability-battle-template`: POWER BALLS game template
 - `ability-fighters`: POWER BALLS fighters and ability visuals
 - `ability-sfx`: POWER BALLS sound set (synthesized)
@@ -156,12 +160,15 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `marble-grand-prix`: The complete code behind Marble Pop's 1K-subscriber special "Marble F1 Grand Prix: A Finish Nobody Saw Coming" (Dec 2026; 7:39, 1920×1080, 30 fps): 16 patterned marbles race 16 F1-style …
 - `marble-hide-seek`: One command for a 3D marble hide-and-seek Short: six marbles race off to hide around a wooden playground on a green felt mat while a white seeker with big googly eyes counts down against a …
 - `marble-hourglass`: One command for a "Which color falls last?" Short: 144 glossy marbles in six colours fill the top half of a tall wooden hourglass in rainbow patches, a red pin slides out of the neck after …
+- `marble-jukebox`: One command for a Marble Pop music-machine Short: the Marble Jukebox, an arched wooden jukebox that runs on marbles.
 - `marble-live-streams`: Three 16:9 YouTube livestreams built from finished marble Shorts, plus the script that runs all three at once from a Mac and ends each one after 11 hours.
 - `marble-milestone-post`: A square post image of glossy team-colour marbles spelling a number on the lacquered hardwood funnel board of ../marble-funnel-drain, rendered with that prop's ray-caster, made for Marble …
+- `marble-musical-chairs`: One command for a Marble Musical Chairs Short: six marbles circle a felt ring on a round wooden table while Turkish March plays on bells, and when the music cuts they dash for the glowing …
 - `marble-olympics`: The long-form "Marble Olympics" special for Marble Pop's 500 subscribers (Nov 2026; 5:56, 1920×1080, 30 fps): red, blue, green and yellow play five events made from the repo's game …
 - `marble-peg-board`: One command for a peg-board challenge Short where viewers pick the bin that gets the most marbles: 72 glossy marbles drop one by one from a hopper at the top of an upright maple board …
 - `marble-plate-compositor`: A fast renderer for glossy and metal marbles on a Blender set.
 - `marble-raytrace-kit`: The rendering and sound engine of the 3D marble music Shorts: C path tracers render the set once, and numpy paints the marbles onto it frame by frame, with no Blender and no GPU.
+- `marble-red-light-green-light`: One command for a Marble Red Light, Green Light Short: six marbles in six felt lanes roll toward a checkered finish while a big traffic light at the far end is green, and must freeze when …
 - `marble-run-picture`: One command for a wooden marble run Short that ends in a picture: 130 glossy marbles roll off a rail, wind down a staircase of carved wooden blocks (U-turns, a wave piece, a meander and …
 - `marble-song-battle`: Blender marble-music Shorts in the "X or Y?" song-battle format (modeled on the viral "Backrooms or Dreamcore?" marble videos).
 - `marble-spin-dish`: One command for a "Last One Spinning Wins" Short: eight marbles spin around a turned wooden dish, bounce off the rim, three walnut pegs and each other, slow down and spiral in, and drop …
@@ -217,7 +224,7 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `wax-museum-set`: The 9 Blender rooms of The Wax Museum, pre-rendered at 1080×1920 for ../shorts-studio.
 
 ### shared/ (5)
-- `3d-models`: 119 procedural 3D models as .glb files that Blender imports directly: a wooden marble-run kit and Marble Pop game pieces, a detective's office, a street, a home, nature and rewards.
+- `3d-models`: 123 procedural 3D models as .glb files that Blender imports directly: a wooden marble-run kit and Marble Pop game pieces, the sets of three Marble Pop game Shorts (the Marble Jukebox …
 - `cartoon-shorts`: One engine for narrated, captioned vertical cartoon Shorts (1080×1920, 30 fps) in seven looks: the motivational white bean and stick figure, and five cartoon looks with six props each.
 - `lowpoly-gl`: A small OpenGL 3.3 renderer for flat-shaded low-poly 3D scenes that runs headless on a CPU (moderngl over EGL, on Mesa's llvmpipe), at about 1 s a frame for 1080×1920 including the post …
 - `narration-check`: Checks a narration track against its script with offline speech recognition, and finds where every phrase falls so you can cut picture to the words.

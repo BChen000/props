@@ -1,0 +1,111 @@
+{
+ "prop": "marble-jukebox",
+ "canvas": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "aspect": "9:16 Short"
+ },
+ "video": {
+  "file": "Marble_Jukebox_Minuet.mp4",
+  "length_s": 29.4,
+  "frames": 882,
+  "loudness_lufs": -13.0,
+  "true_peak_dbfs": -1.9,
+  "made": "Dec 2 2026, Marble Pop's first music machine; uploaded the same day",
+  "structure": "a red coin marble drops into the hub at 0.3 s and the machine powers up; the melody starts at 2.7 s; every note is a marble from the jar that drops into the hub, shoots down the ray of its bar, falls through a funnel, strikes the bar on the beat, bounces into the trough, rides the lift and rolls back into the jar; harmony joins in bars 9-15; a final chord and a sparkle run",
+  "rules": "No words, chips, counters or tabs on screen: the set, glows, a crown, confetti and sound tell the story (Marble Pop rule, Dec 2026)."
+ },
+ "studio": {
+  "hue": 118,
+  "sat": 1.05,
+  "bright": 0.75
+ },
+ "music": {
+  "song": "Minuet in G (Anh. 114, public domain)",
+  "quarter_bpm": 116,
+  "first_strike_s": 2.7,
+  "bars": [
+   {
+    "note": "F#4",
+    "srgb": "#EE3434"
+   },
+   {
+    "note": "G4",
+    "srgb": "#FA8A1C"
+   },
+   {
+    "note": "A4",
+    "srgb": "#FACE26"
+   },
+   {
+    "note": "B4",
+    "srgb": "#96D630"
+   },
+   {
+    "note": "C5",
+    "srgb": "#24BE60"
+   },
+   {
+    "note": "D5",
+    "srgb": "#1CC4CC"
+   },
+   {
+    "note": "E5",
+    "srgb": "#2C76EE"
+   },
+   {
+    "note": "F#5",
+    "srgb": "#9852E4"
+   },
+   {
+    "note": "G5",
+    "srgb": "#F959AA"
+   }
+  ],
+  "sound": "mallet bells from ../marble-raytrace-kit/bells.py (lead for the melody, inner for the harmony), a coin clink and power-up sparkle, a sparkle run on the last chord, soft clacks into the trough and the jar"
+ },
+ "set": {
+  "units": "marble radius = 1 (the 3D model is in metres: 1 unit = 8 mm)",
+  "arch_centre": [
+   0.0,
+   44.0
+  ],
+  "arch_radius_in_out": [
+   15.0,
+   19.0
+  ],
+  "hub": [
+   0.0,
+   46.5
+  ],
+  "hub_radius": 6.2,
+  "ray_radius": 21.5,
+  "bar_y": 15.0,
+  "bar_tilt_deg": 18.0,
+  "lift_x": 23.6,
+  "jar_y": 63.6,
+  "camera": {
+   "target": [
+    2.6,
+    42.6,
+    0.0
+   ],
+   "az_deg": 11,
+   "el_deg": 9,
+   "dist": 198,
+   "fovy_deg": 30
+  }
+ },
+ "copy": {
+  "title": "This Jukebox Runs on Marbles 🎶",
+  "description": [
+   "A red marble drops into the jukebox, and every note after that is a marble hitting a bar. Song: Minuet in G.",
+   "Which colour marble should go in next? Pick in the comments 🔴🟠🟡🟢🔵🟣",
+   "#marbles #marblemusic #satisfying #jukebox",
+   "Made by Marble Pop with our own 3D animation"
+  ],
+  "thumbnail": "a frame of the video, no text"
+ },
+ "model_3d": "shared/3d-models: marble_jukebox (and marble_jukebox_dark), built from this scene"
+}
