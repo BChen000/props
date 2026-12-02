@@ -47,7 +47,7 @@ It is a fork of `../ballhead-3d` (the Nov 30 cut-out method), changed to match t
     - **Pants:** pant-leg tubes that follow the legs and end in a pale rolled cuff.
     - **Legs and feet:** bare stick legs below the pants, little black oval feet.
     - **Builds:** `regular`, `slim`, `big`, `round`, `tall`, `coat` (long coat, no pants), `kid`, `short`.
-    - **Extras:** a 3D sash with a knot and tails, a baseball `cap` with a darker band and the visor turned to the side, spiky hair `spikes`, `knight` and `general` helmets with feather plumes and cheek guards. The older hats are kept.
+    - **Extras:** a 3D sash with a knot and tails, a baseball `cap` with a darker band and the visor turned to the side, spiky hair `spikes`, `knight` and `general` helmets with feather plumes and cheek guards, and a `fedora` (an oval crown with a centre crease and two front pinches, a band in `hat_trim`, a snap brim: Kenji's hat in `../../kids-songs/kenji-channel-art`). The older hats are kept.
     - `look=dict(cutout=True)` brings back a `../ballhead-3d` cut-out.
   - `faces.py`: the face decals.
     - **Measured on the reference hero:** lid lines just below the middle of the head, half-oval pupils, thick arched bar brows, a small mouth, all in warm dark-brown ink.

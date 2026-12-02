@@ -219,6 +219,31 @@ def hat_mesh(kind, col='#2A2A30', trim=None):
     elif kind == 'bucket':
         out.append((geo.lathe([(0, 1.24), (0.7, 1.2), (0.9, 0.72), (1.24, 0.5), (1.24, 0.44), (0.86, 0.6), (0, 0.6)],
                               n=48), c, {}))
+    elif kind == 'fedora':    # Story Time's hooded man's hat: an oval crown with a centre crease, a band, a snap brim
+        crown = geo.lathe([(0, 1.36), (0.3, 1.35), (0.56, 1.31), (0.72, 1.22), (0.8, 1.04), (0.84, 0.84), (0.87, 0.62),
+                           (0, 0.62)], n=64, sx=0.9)
+        p = crown['pos'].astype(np.float64)
+        top = np.clip((p[:, 2] - 0.98) / 0.34, 0, 1) ** 1.5
+        fade = np.clip(1 - (p[:, 1] / 0.95) ** 4, 0, 1)
+        p[:, 2] -= 0.22 * np.exp(-(p[:, 0] / 0.2) ** 2) * top * fade          # the crease, front to back
+        pinch = np.exp(-((p[:, 1] + 0.55) / 0.26) ** 2) * np.exp(-((p[:, 2] - 1.12) / 0.14) ** 2)
+        p[:, 0] *= 1 - 0.16 * pinch                                           # the two pinches at the front
+        crown['pos'] = p.astype(np.float32)
+        out.append((_weld(crown), c, dict(spec=0.25, shin=30)))
+        out.append((geo.lathe([(0.87, 0.845), (0.893, 0.835), (0.9, 0.79), (0.9, 0.67), (0.885, 0.62), (0.87, 0.615)],
+                              n=64, sx=0.9),
+                    trim or '#1E1C20', dict(spec=0.2)))
+        brim = geo.lathe([(0.86, 0.69), (1.16, 0.675), (1.4, 0.7), (1.44, 0.67), (1.4, 0.63), (1.16, 0.625),
+                          (0.86, 0.6)], n=72, sx=0.92)
+        p = brim['pos'].astype(np.float64)
+        rr = np.hypot(p[:, 0] / 0.92, p[:, 1])
+        w = np.clip((rr - 0.86) / 0.58, 0, 1)
+        cx, cy = p[:, 0] / 0.92 / np.maximum(rr, 1e-6), p[:, 1] / np.maximum(rr, 1e-6)
+        p[:, 2] += 0.11 * w ** 2 * cx ** 2                                    # the sides curl up
+        p[:, 2] -= 0.12 * w * np.clip(-cy, 0, 1) ** 2                         # the front snaps down
+        p[:, 2] += 0.05 * w * np.clip(cy, 0, 1) ** 2
+        brim['pos'] = p.astype(np.float32)
+        out.append((_weld(brim), c, dict(spec=0.25, shin=30)))
     elif kind == 'emperor':   # a flat board crown with bead strings
         out.append((geo.cylinder(0.8, 0.5, 40, z0=0.62, r2=0.78), '#1E1E28', {}))
         out.append((geo.xform(geo.rbox(1.9, 0.9, 0.08, 0.03), chain(T(0, 0, 1.18), Rx(0.08))), '#1E1E28', {}))
@@ -230,6 +255,20 @@ def hat_mesh(kind, col='#2A2A30', trim=None):
                 out.append((geo.xform(geo.sphere(0.05, 8, 6), T(x, side * 0.44, 0.88)),
                             ['#D83A4A', '#3AB86A', '#3A6ED8'][k % 3], dict(spec=0.8)))
     return out
+
+
+def _weld(m):
+    """Normals for a displaced lathe: recomputed from the triangles, then averaged over vertices that share a place
+    (the seam and the poles), so no seam line shows in the shading."""
+    m = geo.recompute_normals(m)
+    key = np.round(m['pos'] / 1e-4).astype(np.int64)
+    _, inv = np.unique(key, axis=0, return_inverse=True)
+    inv = inv.reshape(-1)
+    acc = np.zeros((inv.max() + 1, 3))
+    np.add.at(acc, inv, m['nrm'].astype(np.float64))
+    n = acc[inv]
+    m['nrm'] = (n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)).astype(np.float32)
+    return m
 
 
 def plume_mesh(k=1.0, n=14):
