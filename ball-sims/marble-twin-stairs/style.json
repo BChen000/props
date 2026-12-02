@@ -69,6 +69,25 @@
       "beats": 72,
       "song": "written from the public-domain tune, one note per beat; rendered only at 16:9 so far",
       "rounds": [1, 2, 4, 8]
+    },
+    "deck-the-halls": {
+      "posted": "Dec 2 2026 on Marble Pop as \"Deck the Halls on Two Marble Staircases 🎄\"",
+      "length_s": 38.0,
+      "frames": 1140,
+      "marbles": 15,
+      "bpm": 120.0,
+      "beats": 68,
+      "song": "A A B A phrases of 18 notes (B: 'Don we now our gay apparel' and the fa-la-las that climb through F sharp); back stairs from harmonize()",
+      "rounds": [1, 2, 4, 8],
+      "look": {"hue": -28.0, "sat": 1.25, "bright": 0.55},
+      "camera": {"target": [24.0, 12.0, 0.0], "azimuth_deg": 58.0, "elevation_deg": 30.0, "distance": 168.0},
+      "words": false,
+      "loudness_lufs": -13.0,
+      "youtube": {
+        "title": "Deck the Halls on Two Marble Staircases 🎄",
+        "description": ["One marble plays the tune, then the second staircase joins in with the harmony, until eight marbles play together.", "Which round sounds best? Tell us in the comments 🎶", "#marbles #marblemusic #christmas #satisfying", "Made by Marble Pop with our own 3D animation"],
+        "thumbnail": "build/deck-the-halls/thumbnail.png (the default frame), no text, saved as a quality-92 JPEG"
+      }
     }
   },
   "hook": "the first marble drops into view at 0.65 s and hits the top tile at 1.5 s",

@@ -231,5 +231,33 @@
   "copy": {
     "title": "Which Face Wins the Jupiter Marble Race? 🪐",
     "description": "one-line premise, Pick your face in the comments with a coloured circle per racer, Made with ..., #marblerace #marblerun #jupiter #shorts"
+  },
+  "marble_pop": {
+    "env": "MARBLE_POP=1",
+    "made": "Dec 2 2026, Marble Pop's Space Race; 50.8 s, 1,525 frames, -13.0 LUFS",
+    "racers": "../marble-grand-prix team marbles 16, 2, 1, 3, 0, 14: Pop Marble, Ocean Wave, Lime Fizz, Golden Nugget (metal), Grape Soda, Blaze",
+    "no_words": "no title, names, clock, ticker, running order, place numbers or times; a crown over the podium winner, the rest of the field in a row",
+    "intro_s": 2.0,
+    "podium_s": 4.5,
+    "track_len": 1200.0,
+    "seed": 30,
+    "result": "Blaze 40.42 s, Lime Fizz 40.46 s, Golden Nugget 40.57 s, Grape Soda 41.61 s, Pop Marble 42.20 s, Ocean Wave 46.83 s",
+    "loudness": "two-pass ffmpeg loudnorm I=-13 TP=-1.5 LRA=11, linear, AAC 192k at 48 kHz",
+    "youtube": {
+      "title": "Which Marble Wins the Space Race? 🪐",
+      "description": [
+        "Six Marble Pop marbles race down a road through space. Who crosses the line first?",
+        "Pick your marble in the comments 👇",
+        "🔴 Pop Marble",
+        "🔵 Ocean Wave",
+        "🟢 Lime Fizz",
+        "🟡 Golden Nugget",
+        "🟣 Grape Soda",
+        "🟠 Blaze",
+        "#marblerace #marbles #space #satisfying",
+        "Made by Marble Pop with our own 3D physics simulation"
+      ],
+      "thumbnail": "build/thumbnail.jpg: the start grid, no text"
+    }
   }
 }

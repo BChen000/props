@@ -28,6 +28,12 @@ One command for a wooden marble run Short that ends in a picture: 130 glossy mar
 - Verified on a 2-core cloud session: `EPISODE=tree python3 pile.py` (plan view: 76 green, 5 trunk and 6 star spots, and 9 ornaments: 3 red, 3 gold, 2 blue, 1 white), `PREVIEW=1` stills 200, 400, 560, 640 and 700, then the full render, which took 19.0 minutes with no cached set: about 6 to trace the set (the new camera), the rest for the frames, the mux and the thumbnail (the finished tree, frame 707).
 - The heart and the present are unchanged: `pile.picture()` gives the same spots, colours and matching groups as the code before the tree for both (`boundary()` and `region_names()` only branch for `SHAPE = "tree"`).
 
+**The snowman** (`EPISODE=snowman`, Dec 2 2026, "121 Marbles Roll Down and Build a Snowman ⛄"; 23.73 s, 712 frames, 1080×1920, 30 fps, −13.2 LUFS) is a face: a round white head with coal eyes, a carrot nose, a coal smile, rosy cheeks and a red hat with a white pompom, on the green mat, with no words on screen (`NO_WORDS`, so no watermark).
+- `SHAPE = "snowman"` gives a circle whose top touches the notch (`circle_boundary()`, radius `SNOWMAN["r"]`), so it grows as a scaled copy like the other outlines.
+- `snowman_region_names()` colours the spots: the hat above `hat_y`, the `pompom_n` spots nearest the notch (filled last, so the pompom is made by the last marbles), and for each feature point in `SNOWMAN` (face units: x right, y down, the face spans −1..1) the nearest free face spot: two eyes, two nose spots, five for the smile, two cheeks. `EPISODE=snowman python3 pile.py` shows 84 face, 23 hat, 3 pompom, 2 eye, 2 nose, 5 mouth and 2 cheek spots.
+- The round face reaches further toward the camera than the tree, so the episode moves the camera back again (`CAM_TARGET` (−2.4, 7, 0), `CAM_DIST` 134) to keep the smile clear of the bottom of the frame, with the notch at `CUSP_Z` 2.6.
+- Verified from a fresh clone of this branch on 2 cores: `EPISODE=snowman python3 make_video.py` traced the set and rebuilt the posted mp4 byte for byte (same MD5) in 14 min 30 s, and `build/thumbnail.jpg` is the posted thumbnail byte for byte. Without an episode, and with `EPISODE=present` or `EPISODE=tree`, `timeline.json` and `marbles.npz` are byte-identical to the ones the code wrote before the snowman.
+
 ## How it works
 1. **Set.** `layout.py` places 40 pieces: plain cubes, the rail, the wave piece, the end blocks that carry the U-turns, and the groove blocks. `mesh.py` turns every carved piece into triangles with marching cubes on a signed distance field (a rounded box minus the groove, hole and tunnel tubes from `layout.carves()`), so a groove that crosses several blocks lines up across the seams, and a groove under a stacked block becomes a tunnel through both. Plain cubes are analytic rounded boxes. With the wall, baseboard and mat that's 1.06 million triangles.
 2. **Static render, once.** `meshtrace` path-traces the set at 2160×3840 (25 key-light and 36 ambient samples per pixel). Then `bake.py` paints the wood grain (a different log for every block), the floor boards, the felt and the wall into the key and ambient layers. Every textured surface is traced with gloss 0, so those layers are exactly albedo × light and multiplying them by a texture is the same as tracing it.
@@ -45,8 +51,8 @@ One command for a wooden marble run Short that ends in a picture: 130 glossy mar
 | `scene.py` | camera, light and look in the form the kit's compositor reads; writes the tracer's scene file |
 | `bake.py` | wood grain, floor boards, felt and wall texture baked into the G-buffer |
 | `timeline.py` | where every marble is in every frame → `build/timeline.json`, `build/marbles.npz` |
-| `pile.py` | the outlines (heart, present, tree), the lattice points, banding or region colours, and the growing-picture physics; `python3 pile.py` draws a plan view |
-| `episodes/present.py`, `episodes/tree.py` | the gift box and the Christmas tree |
+| `pile.py` | the outlines (heart, present, tree, snowman), the lattice points, banding or region colours, and the growing-picture physics; `python3 pile.py` draws a plan view |
+| `episodes/present.py`, `episodes/tree.py`, `episodes/snowman.py` | the gift box, the Christmas tree and the snowman |
 | `audio.py` | rolling, ticks, clonks, felt thuds, clacks and the finishing sparkle |
 | `make_video.py` | the whole pipeline; also `--stills`, `--thumb-only`, `--max-frames`, `PREVIEW=1` |
 | `style.json` | every value, plus the YouTube copy |
@@ -64,6 +70,9 @@ EPISODE=present python3 pile.py                       # plan view of the gift bo
 EPISODE=present python3 make_video.py                 # -> build/Marble_Run_Present.mp4 + thumbnail
 EPISODE=tree python3 pile.py                          # plan view of the tree -> build/tree_plan.png
 EPISODE=tree python3 make_video.py                    # -> build/Marble_Run_Christmas_Tree.mp4 + thumbnail
+EPISODE=snowman python3 pile.py                       # plan view of the snowman -> build/snowman_plan.png
+EPISODE=snowman python3 make_video.py                 # -> build/Marble_Run_Snowman.mp4 + thumbnail (no words)
+NO_WORDS=1 python3 make_video.py                      # any episode without the watermark (Marble Pop's no-words rule)
 ```
 The first full build takes about 22 minutes on a 2-core cloud session: about 5.5 to trace the set, which is then cached, and about 16 to render the frames. Early frames take about 1 s each and frames with 100+ marbles on the mat about 3.8 s.
 
@@ -75,18 +84,20 @@ The first full build takes about 22 minutes on a 2-core cloud session: about 5.5
 
 **Copy** (Marble Pop rules in the repo's `CLAUDE.md`): title `Can 130 Marbles Make a Heart? ❤️`; description `130 marbles race down a wooden marble run and build a heart, one marble at a time ❤️` / `Pick your color in the comments 🟡⚪🔴` / `Made with a 3D physics simulation` / `#marbles #marblerun #satisfying #pickyourcolor #asmr`. The thumbnail is the finished heart with no text.
 
+The snowman went out as title `121 Marbles Roll Down and Build a Snowman ⛄`; description `121 marbles wind down a wooden marble run, and each one pushes the picture a little further until a snowman smiles back.` / `What should the marbles build next? Tell us in the comments 🎄` / `#marbles #marblerun #snowman #satisfying` / `Made by Marble Pop with our own 3D animation`, with `build/thumbnail.jpg` as made (the finished snowman, no text).
+
 ## Gotchas
-- **Bands, not pixel art.** Marbles of one colour are interchangeable (the physics re-matches them), so a picture has to be made of colour bands that follow the outline. A face with eyes in exact places would need per-marble targets, which jam.
+- **Bands, or colours by region.** With `BATCHES`, marbles of one colour are interchangeable (the physics re-matches them), so a picture has to be made of colour bands that follow the outline; per-marble targets jam. With `REGION_COLOURS` (the present, the tree, the snowman) every marble wears the colour of the spot it settles on, so small features land exactly (the snowman's eyes and smile), but they only read once the last marbles settle.
 - **The bands are thin near the notch.** The picture grows from one point, so every band is a scaled copy of the outline: thick toward the tip, about 2 marbles at the sides, and squeezed where the lobes come back toward the notch.
 - **Lone marbles get swapped.** Hex rows near the heart's tip can put a single marble of one colour inside the next band; `fix_strays()` swaps it with a marble on the edge of its own band.
 - **Hidden means really inside.** `layout.covered()` hides a marble only once it's more than 1.15 radii inside a block, so marbles visibly sink into holes and come out of tunnel mouths. The depth test does the rest.
 - **The static set is cached** by the scene file and mesh hash; the bake reruns whenever `bake.py` is newer than the baked layers. `PREVIEW=1` has its own `build_preview/` folder, so it never overwrites the full-size cache.
 - **Textured surfaces must stay gloss 0.** The bake multiplies the key and ambient layers; a glossy surface's reflection layer wouldn't get the texture.
-- **The watermark sits at the bottom** (`WATERMARK_Y` 0.962) because the picture fills the middle of the frame.
+- **The watermark sits at the bottom** (`WATERMARK_Y` 0.962) because the picture fills the middle of the frame. `NO_WORDS=1` (or `NO_WORDS = True` in an episode, which wins over the environment) leaves it off; it's the only text this Short draws.
 - Render time grows with the marbles on the mat: the last third of the video costs several times as much per frame as the first (see the timing above). Don't commit `build/`.
 
 ## What it can't do
-- Three outlines are built in: the heart, the gift box and the tree. Another needs a boundary function in `pile.py` (see `present_boundary()` and `tree_boundary()`), star-shaped as seen from its notch, and a branch in `boundary()`. Nothing can sit behind the notch on the marbles' way in, so a tree's star has to be its tip.
+- Four outlines are built in: the heart, the gift box, the tree and the snowman's round face. Another needs a boundary function in `pile.py` (see `present_boundary()`, `tree_boundary()` and `circle_boundary()`), star-shaped as seen from its notch, and a branch in `boundary()`. Nothing can sit behind the notch on the marbles' way in, so a tree's star has to be its tip.
 - Region colours fit pictures whose parts are big blobs or strips (a ribbon, a bow). The colours only show up as the last marbles settle, so the picture can't be read halfway.
 - The course is fixed in `layout.py` (4 columns, 5 rows, these pieces). Moving pieces means checking `marble_path()`, `covered()` and the camera.
 - Marbles on the course follow a scripted path, not physics: they never bump into each other there.
