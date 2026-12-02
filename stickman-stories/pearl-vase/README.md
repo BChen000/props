@@ -15,8 +15,9 @@ The story follows the reference's beats with new things in it. An inventor bring
   - **Shots:** all 54 shots, looked at on contact sheets of shot middles at 270×480 (`--stills` gives one frame a scene). The cameras inside the vase, on the wall walk and in the far shot were fixed from those sheets, and so were the wide court shots and which way the inventor faced.
   - **Narration:** Whisper heard every line as written, with three exceptions that aren't errors. It heard "eight" as "ate". Where a sentence runs on into the next line, one line's 50 ms padding caught the next word. And on the lines cut apart, it heard "warned the" and "kicked the" as "warn the" and "kick the"; on the whole sentences, cut from the same track, it heard both as written.
   - **Heteronyms:** `out/pronunciation.txt` lists "mouth" twice, both said as the noun.
-- **The render:** 41 minutes on 2 cores for the picture (1.2 s a frame on average, 0.8–1.7 s by scene), with the narration already spoken.
-- **Checked from a fresh clone of the branch:** FRESH_CLONE.
+- **The render:** 41 minutes on 2 cores for the picture (1.2 s a frame on average, 0.8–1.7 s by scene). Narration, captions and mix from scratch take another 71 s.
+- **Checked from a fresh clone of the branch:** the narration came out sample-identical to the delivered one. The timeline (lines, word times and captions), `out/pronunciation.txt`, the cut times, the mix and three 1080×1920 frames (at 6.4 s, 37.2 s and 51.5 s) were byte-identical to the working copy's.
+- **The sound effects:** the fresh clone first showed that `../ballhead-toon/sound.py` seeded the thud's and the wind's noise from Python's `hash()`, which changes every run. It now uses `zlib.crc32`, and the mix repeats exactly. The delivered video's thud and wind came from a run before the fix, so a rebuild's thud and wind run different random noise through the same filters.
 
 ## Files
 - `story.py`: the 28 narration lines (scene, caption[, what is said, dict(speed, gap)]), the voice (`am_eric:0.5+am_fenrir:0.5` at 1.11), the music level, the sound effects by shot and the thumbnail frame (scene, seconds into it).
