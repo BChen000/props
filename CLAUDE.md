@@ -65,15 +65,11 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
   - **3D rooms + cartoon characters** (merged from matthewL687/shorts-studio-kenji): pre-rendered Blender rooms with flat, outlined "big head" characters on top, 1–3 word captions timed to each word, and a piano bed. The pipeline is `shorts-studio`, and the rooms are in `escape-room-set` and `wax-museum-set`.
     - Complete templates: `the-last-hour` and `the-wax-museum`. Copy one and run `python build.py`: under 3 min from scratch on 2 cores, because the rooms are reused. A new room takes about 1.5 min to render (`./setup.sh kids-songs --bpy`).
     - The voice is the fp32 Kokoro model at speed 1.04, one take per shot, so it sounds slightly different from `storytime-narrator`.
-  - **Channel art in the ball-head look** (Dec 2, 2026): `kenji-channel-art`. Kenji, a ball-head in the hooded man's fedora holding a glowing storybook, is drawn over a Blender library at night.
-    - It makes two profile pictures (Kenji, and a logo: his fedora on a storybook) and the banner.
-    - `--title` puts any name on the banner. GJ is starting a new channel, so the name is open: "Fedora Fables" was suggested.
-    - `python library.py` renders the plates once (~30 min on 2 cores); `python make_art.py` then takes ~10 s.
 - **`stickman-stories/`: Sticks & Stories** (new channel, Nov 2026; GJ hasn't confirmed the name). Story Shorts in two looks, with made-up people and companies only (no real people, logos or brands):
   - **Stickman stories**, in the look of the reference Shorts "312 out of 312", "Dead on Paper" and "Ember": big round heads on stick legs in warm lamp-lit rooms, with Story Time's narrator and organ music.
     - Start from `stick-kit` and copy an episode: `couldnt-read` for the title-bar layout (the hook stays in a black bar on top, whole-sentence captions low), or `number-301` / `pico` for the hook-card layout (short phrase captions, a new shot every few lines).
     - `python build.py` takes 5.5–7 min from scratch on a 2-core cloud session (about 2 min of that speaks the lines); `LAYOUT` in story.py switches the layout.
-  - **Ball-head format** ("an aesthetic to copy; different ideas, same format"): white ball heads, one-to-three-word captions, quick narration, no title card.
+  - **Ball-head format** ("an aesthetic to copy; different ideas, same format"): white ball heads, one-to-three-word captions, quick narration, no title card. They're posted on **Fedora Fables**, GJ's new channel for them. On Dec 2, 2026 he posted The Thump-Thump Road, The Pearl Vase and Castle Bees there.
     - **Use `ballhead-toon`, GJ's cheese-and-pirates reference** (Dec 1, 2026; "this is the style I want you to use"): real 3D toon people (cream heads shading to light blue underneath, black bar brows and pupils, pill bodies, pants with pale cuffs, thick outlines) in warm painted 3D sets, Komika Axis captions one or two words at a time, third-person narration (`ballhead-toon/voice.py`: Kokoro's `am_eric` + `am_fenrir` blend at full precision, GJ's pick, ~205 wpm), a new camera set-up about every second. `ballhead-toon/STYLE.md` has the measurements.
       - Copy `castle-bees` (the practice video: bees vs knights, 74 s) and run `python build.py`: about 58 min on 2 cores (1.0–2.0 s a 1080×1920 frame; the narration takes about a minute of that).
       - Check a contact sheet of every shot at 270×480 first. The tall frame is narrow: two-shots need people ~0.9 m apart.
@@ -94,6 +90,9 @@ Reusable props for GJ's animated YouTube Shorts: the code, settings and styles b
       - **Titles:** one curious line about the key object: "Why Perfect Railroads Don't Work", "The Ancient Jar That Warned an Empire", "How One Cart Stopped an Entire Army". Ours: "Why Perfect Highways Don't Work", "The Pearl Vase That Warned a Kingdom", "How Old Beehives Stopped an Entire Army".
       - **Description:** the title again, nothing else.
       - **Thumbnail:** a frame of the video with its caption word on it, showing the main characters and the key prop. In story.py, `THUMB_T` picks the frame, `THUMB_CAPTION = True` keeps the caption and `YOUTUBE` holds the title and description; `python build.py --thumb` writes `out/thumb.png`.
+    - **Channel art** (Dec 2, 2026): `kids-songs/kenji-channel-art`, which sits in kids-songs because GJ first asked for it as Story Time with Kenji art. Kenji, a ball-head in the hooded man's fedora holding a glowing storybook, is drawn over a Blender library at night.
+      - It makes two profile pictures (Kenji, and a logo: his fedora on a storybook) and the "Fedora Fables" banner. `--title` draws another name.
+      - `python library.py` renders the plates once (~30 min on 2 cores); `python make_art.py` then takes ~10 s.
   - `channel-art`: the profile picture and banner (`--name` redraws them).
 - **`shared/cartoon-shorts`: motivational Shorts and five cartoon looks** (for a new channel GJ is testing, and for any channel).
   - It renders narrated, captioned 1080×1920 Shorts at 30 fps in skia-python, with no Blender: `python make_short.py <episode>`.
@@ -200,7 +199,7 @@ Generated by `python update_index.py` from each README; don't edit this list by 
 - `hat-man`: The complete code behind "Strangers Keep Seeing the Same Man…" (Story Time with Kenji, Nov 2026; 54.42 s, 1,632 frames, 1080×1920, 30 fps).
 - `hollow-moon`: The complete code behind "The Moon Rang Like a Bell for an Hour…" (Story Time with Kenji, Nov 2026; 54.10 s, 1,623 frames, 1080×1920, 30 fps).
 - `hooded-man`: The low-poly hooded man from The Dead Internet Theory: a faceless faceted mannequin head, a grey fedora with a dark band, a black hoodie with the hood down around his neck and two …
-- `kenji-channel-art`: The Story Time with Kenji profile pictures and banner in the look of the ball-head Shorts (../../stickman-stories, Dec 2026): Kenji, the channel's storyteller, drawn flat with heavy …
+- `kenji-channel-art`: The profile pictures and banner of Fedora Fables, GJ's channel for the ball-head Shorts (../../stickman-stories, Dec 2026): Kenji, the channel's storyteller, drawn flat with heavy outlines …
 - `lowpoly-sets`: Reusable low-poly set pieces for the 3D Story Time with Kenji episodes, built with numpy and ../../shared/lowpoly-gl/meshkit.py and rendered with ../../shared/lowpoly-gl.
 - `mkultra`: The complete code behind "The CIA Secretly Drugged Americans… This One's Real" (Story Time with Kenji, Nov 2026; 57.33 s, 1,720 frames, 1080×1920, 30 fps).
 - `phantom-time`: The complete code behind "It's Not 2026… It's 1729" (Story Time with Kenji, Nov 2026; 57.00 s, 1,710 frames, 1080×1920, 30 fps).

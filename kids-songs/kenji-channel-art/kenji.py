@@ -1,6 +1,6 @@
-"""Kenji, the Story Time with Kenji storyteller, as a ball-head cut-out from ../../stickman-stories/ballhead-toon in
-the look of the Dec 2026 ball-head Shorts (The Pearl Vase, The Thump-Thump Road): a flat drawing with heavy outlines,
-drawn over a 3D Blender world.
+"""Kenji, the storyteller of Fedora Fables (first drawn as Story Time with Kenji's), as a ball-head cut-out from
+../../stickman-stories/ballhead-toon in the look of the Dec 2026 ball-head Shorts (The Pearl Vase, The Thump-Thump
+Road): a flat drawing with heavy outlines, drawn over a 3D Blender world.
 
   lib = make_lib(w, h)
   items, anchors = pose(lib, at=(x, y), yaw=0, expr='smile', book=True)
