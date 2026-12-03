@@ -195,7 +195,8 @@
     ],
     "font": "Montserrat 800 with a dark stroke",
     "watermark": "Marble Pop at 0.968 of the height",
-    "crown": "../crown-icon over the winner, 5.6x its on-screen radius incl. glow"
+    "crown": "../crown-icon over the winner, 5.6x its on-screen radius incl. glow",
+    "no_words": "NO_WORDS=1 or an episode's NO_WORDS = True: no title, chips, status, SO CLOSE!, winner box or watermark; the crown and confetti stay"
   },
   "sound": {
     "bed": "suspense pulse 132 BPM, louder for the final, stops at the win",
@@ -215,5 +216,46 @@
       "#marbles #satisfying #pickyourcolor #shorts"
     ],
     "thumbnail": "frame 120: all eight marbles in, the first one on the edge of the hole; no text"
+  },
+  "episodes": {
+    "five-pegs": {
+      "made": "Dec 2 2026, Marble Pop; 27.4 s, 823 frames",
+      "pegs": [
+        [
+          0.0,
+          9.6
+        ],
+        [
+          -9.1301,
+          2.9666
+        ],
+        [
+          -5.6427,
+          -7.7666
+        ],
+        [
+          5.6427,
+          -7.7666
+        ],
+        [
+          9.1301,
+          2.9666
+        ]
+      ],
+      "pegs_note": "five pegs on a ring of radius 9.6, one every 72 degrees from 90",
+      "seed": 126,
+      "winner": "ORANGE",
+      "no_words": true,
+      "youtube": {
+        "title": "Five Pegs, Eight Marbles: Who Spins Last? 🌀",
+        "description": [
+          "Eight marbles spin around a wooden dish with five pegs in the way. The last one still spinning wins!",
+          "Pick your color in the comments 🔴🔵🟢🟡🟣🟠🩷🩵",
+          "#marbles #satisfying #pickyourcolor",
+          "Made by Marble Pop with our own 3D physics simulation"
+        ],
+        "thumbnail": "build/thumbnail.jpg as made, no text"
+      }
+    }
   }
 }

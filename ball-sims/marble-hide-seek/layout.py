@@ -14,7 +14,7 @@ Ground plan (x right, z toward the camera), seen from above:
 """
 import numpy as np
 
-from settings import B, R, RT, WALL_H, WALL_T, MAT_T
+from settings import B, R, RT, WALL_H, WALL_T, MAT_T, SEEKER_FORWARD
 
 MAT_Y = MAT_T + R                     # marble center height on the mat
 Y0 = MAT_T                            # blocks stand on the mat
@@ -34,7 +34,7 @@ ARCH = (14.6, 8.0)                    # 1 cube, tunnel along z
 CORNER = (-12.0, 8.0)                 # L of two low walls: right side and back side of the hiding spot
 FOUND_Z = 16.4                        # found marbles line up here
 FOUND_X = [-10.0, -6.0, -2.0, 2.0, 6.0, 10.0]
-SEEKER_START = (0.0, BASE[1] + B / 2 + R + 0.35)
+SEEKER_START = (0.0, BASE[1] + B / 2 + R + 0.35 + SEEKER_FORWARD)
 
 
 def pieces():

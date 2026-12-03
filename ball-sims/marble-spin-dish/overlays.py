@@ -1,6 +1,7 @@
 """Text and HUD over each frame (PIL, Montserrat ExtraBold from ../marble-raytrace-kit/fonts): the two-line title,
 a row of colour chips that get an X when that marble drops, "<COLOUR> IS OUT!" (DOUBLE/TRIPLE when they come in a
 burst), SO CLOSE! next to a marble that skims the hole, FINAL 2!, and the winner box with confetti.
+With NO_WORDS (settings.py) only the crown over the winner and the confetti.
 """
 import math
 import os
@@ -120,22 +121,24 @@ class Overlay:
         lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
         dr = ImageDraw.Draw(lay)
         W, H = C.W, C.H
-        self.text(dr, C.TITLE1, W / 2, H * C.TITLE_Y, 78, C.TEXT_FILL)
-        self.text(dr, C.TITLE2, W / 2, H * (C.TITLE_Y + 0.042), 78, C.HIGHLIGHT)
-        self.chips(dr, t)
-        st = self.status(t)
-        if st:
-            s, px, col, t0 = st
-            self.text(dr, s, W / 2, H * C.STATUS_Y, px, col, pop_scale(t - t0))
-        for tc, (nm, i) in self.close:
-            dt = t - tc
-            if 0 <= dt < 1.1 and t < self.t_win:
-                x, y = self.project(pos[f, i] + np.array([0, 2.6, 0]))
-                a = 255 if dt < 0.8 else int(255 * (1.1 - dt) / 0.3)
-                self.text(dr, "SO CLOSE!", x, y - 16 * self.k, 46, (255, 255, 255), pop_scale(dt), alpha=a)
+        if not C.NO_WORDS:
+            self.text(dr, C.TITLE1, W / 2, H * C.TITLE_Y, 78, C.TEXT_FILL)
+            self.text(dr, C.TITLE2, W / 2, H * (C.TITLE_Y + 0.042), 78, C.HIGHLIGHT)
+            self.chips(dr, t)
+            st = self.status(t)
+            if st:
+                s, px, col, t0 = st
+                self.text(dr, s, W / 2, H * C.STATUS_Y, px, col, pop_scale(t - t0))
+            for tc, (nm, i) in self.close:
+                dt = t - tc
+                if 0 <= dt < 1.1 and t < self.t_win:
+                    x, y = self.project(pos[f, i] + np.array([0, 2.6, 0]))
+                    a = 255 if dt < 0.8 else int(255 * (1.1 - dt) / 0.3)
+                    self.text(dr, "SO CLOSE!", x, y - 16 * self.k, 46, (255, 255, 255), pop_scale(dt), alpha=a)
         if t >= self.t_win:
             self.crown(im, f, pos, t - self.t_win)
-            self.win_box(dr, t - self.t_win)
+            if not C.NO_WORDS:
+                self.win_box(dr, t - self.t_win)
             self.confetti(dr, t - self.t_win)
         return np.asarray(Image.alpha_composite(im, lay).convert("RGB"))
 

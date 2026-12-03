@@ -9,6 +9,8 @@ bass and chord tones (harmony lane, see VOICING).
 rounds   per round, the marbles as (lane, beat offset from the round's start); MEL_LANE = 1 is in front.
          Rounds follow each other with no gap, so the song needs sum(max offset + 16) beats.
 chords   one chord name per beat (keys of VOICING)
+cam      optional camera for this song's Short: {"CAM_TARGET": "x,y,z", "CAM_AZ": deg, "CAM_EL": deg, "CAM_DIST": d}
+words    False: no round titles and no watermark (Marble Pop's no-words rule; NO_WORDS=1 does it for any song)
 """
 
 MEL_LANE, HAR_LANE = 1, 0
@@ -240,3 +242,36 @@ SONGS = {
 
 def beats_needed(song, tiles=16):
     return sum(max(o for _, o in ents) + tiles for ents in song["rounds"])
+
+
+def _deck_twin():
+    G5, F5, E5, D5, C5, B4, FS5, A5, B5, C6 = 79, 77, 76, 74, 72, 71, 78, 81, 83, 84
+    a = [G5, F5, E5, D5, C5, D5, E5, C5, D5, E5, F5, D5, E5, D5, C5, B4, C5, -C5]
+    b = [D5, E5, F5, D5, E5, F5, G5, D5, E5, FS5, G5, A5, B5, C6, B5, A5, G5, -G5]
+    ca = ["C", "C", "C", "G7", "C", "G7", "C", "C", "G7", "C", "F", "G7", "C", "G7", "C", "G", "C", "C"]
+    cb = ["G7", "C", "G7", "G7", "C", "G7", "C", "G7", "C", "G", "G", "F", "G", "C", "G", "F", "G", "G"]
+    mel = a + a + b + a
+    ch = ca + ca + cb + ca
+    return mel, harmonize(mel, ch), ch
+
+
+_dk_m, _dk_h, _dk_c = _deck_twin()
+SONGS["deck-the-halls"] = dict(
+    name="Deck the Halls",
+    file="Marble_Twin_Stairs_Deck_the_Halls",
+    bpm=120.0,
+    hue=-28.0,
+    sat=1.25,
+    bright=0.55,
+    rounds=[
+        [(MEL_LANE, 0)],
+        [(MEL_LANE, 0), (HAR_LANE, 0)],
+        [(MEL_LANE, 0), (HAR_LANE, 0), (MEL_LANE, 1), (HAR_LANE, 1)],
+        [(MEL_LANE, i // 2) if i % 2 == 0 else (HAR_LANE, i // 2) for i in range(8)],
+    ],
+    melody=_dk_m,
+    harmony=_dk_h,
+    chords=_dk_c,
+    cam={"CAM_TARGET": "24,12,0", "CAM_AZ": 58, "CAM_EL": 30, "CAM_DIST": 168},   # higher, further back, more frontal
+    words=False,
+)

@@ -71,6 +71,9 @@ FRAME_PAD = 1.10
 FOG_START, FOG_DIST = 400.0, 200.0
 
 # ----------------------------------------------------------------------------------------------- text
+# NO_WORDS=1 (or NO_WORDS = True in an episode): no title, status line, counter discs, watermark or winner box. The
+# winning colour pops in as one big crowned marble over the empty top chamber, with confetti (Marble Pop, Dec 2026).
+NO_WORDS = os.environ.get("NO_WORDS", "") not in ("", "0")
 TITLE = "WHICH COLOR FALLS LAST?"
 SUBTITLE = "PICK YOUR COLOR!"
 WIN_TEXT = "{c} WINS!"
@@ -91,3 +94,5 @@ if EPISODE:
     for _k, _v in runpy.run_path(_ep, init_globals=dict(globals())).items():
         if not _k.startswith("_") and _k.isupper():
             globals()[_k] = _v
+if NO_WORDS:
+    WATERMARK = ""

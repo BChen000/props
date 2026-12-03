@@ -5,6 +5,7 @@
   python3 make_video.py --stills 40,330,480      # PNG stills only
   PREVIEW=1 python3 make_video.py --stills 330   # half-size set and frames in build_preview/
   python3 make_video.py --thumb-only [--thumb-frame N]
+  EPISODE=xmas python3 make_video.py             # the Christmas hourglass, no words (NO_WORDS=1 does any episode)
 Steps: path-trace the static hourglass once (cached by scene hash) -> physics (sim.py, cached per seed) -> frames
 in WORKERS processes (marbles composited onto the board, the red gate pin, counters and text drawn on top) ->
 soundtrack (audio.py) -> mux at -13 LUFS -> thumbnail (no text).
@@ -300,6 +301,13 @@ class Frames:
         if not self.hud:
             return np.asarray(Image.alpha_composite(im, lay).convert("RGB"))
         W, H = C.W, C.H
+        if C.NO_WORDS:      # no title, status, counters, chips, watermark or winner box: a crowned trophy marble
+            crowns = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            if t >= tl["t_win"]:
+                self.trophy(crowns, t - tl["t_win"])
+                self.confetti(dr, t - tl["t_win"])
+            out = Image.alpha_composite(Image.alpha_composite(im, lay), crowns)
+            return np.asarray(out.convert("RGB"))
         self.text(dr, C.TITLE, W / 2, H * 0.112, 84, WHITE, maxw=1000)
         st = self.status(t)
         if st:
@@ -326,6 +334,40 @@ class Frames:
             self.confetti(dr, dt)
         out = Image.alpha_composite(Image.alpha_composite(im, lay), crowns)
         return np.asarray(out.convert("RGB"))
+
+    def trophy(self, im, dt):
+        """The winning colour as one big marble with a crown, popping in at the top of the empty chamber."""
+        name, rgb = C.COLOURS[self.tl["winner"]]
+        s = pop_scale(dt)
+        if s <= 0:
+            return
+        x, y = self.px((0.0, C.TOP_Y - 9.0, C.Z_MARBLE))
+        r = 92 * self.k * s
+        n = int(2 * r) + 4
+        yy, xx = np.mgrid[0:n, 0:n]
+        u = (xx + 0.5 - n / 2) / r
+        v = (yy + 0.5 - n / 2) / r
+        rr = u * u + v * v
+        nz = np.sqrt(np.clip(1 - rr, 0, 1))
+        light = np.clip(-0.45 * u - 0.55 * v + 0.7 * nz, 0, 1)
+        base = np.array(rgb, np.float32) / 255
+        col = base[None, None] * (0.35 + 0.75 * light[..., None])
+        spec = np.clip(-0.45 * u - 0.55 * v + 0.7 * nz, 0, 1) ** 40
+        col = np.clip(col + spec[..., None] * 0.9, 0, 1)
+        a = np.clip((1 - np.sqrt(rr)) * r, 0, 1)
+        glow = np.exp(-np.maximum(rr - 1, 0) * 3.0) * (rr > 1) * 0.55
+        rgba = np.zeros((n, n, 4), np.float32)
+        rgba[..., :3] = np.where(a[..., None] > 0, col, base[None, None])
+        rgba[..., 3] = a
+        spr = Image.fromarray((rgba * 255).astype(np.uint8), "RGBA")
+        paste_rgba(im, spr, x - n / 2, y - n / 2)
+        cs = pop_scale(dt - 0.15) if dt > 0.15 else 0.0
+        if cs > 0:
+            cr = crown_sprite()
+            w = 2.4 * r * cs
+            h = w * cr.height / cr.width
+            cr = cr.resize((max(2, int(w)), max(2, int(h))), Image.LANCZOS)
+            paste_rgba(im, cr, x - cr.width / 2, y - r - cr.height * 0.62 - 5 * self.k * math.sin(dt * 5.0))
 
     def confetti(self, dr, dt):
         c = self.conf

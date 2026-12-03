@@ -94,6 +94,9 @@ WALL_SRGB = (206, 208, 210)                       # unused backdrop colour (rays
 FLOOR_SRGB = TABLE_SRGB
 
 # ----------------------------------------------------------------------------------------------- text
+# NO_WORDS=1 (or NO_WORDS = True in an episode): no title, chips, status line, SO CLOSE!, winner box or watermark; the
+# crown and the confetti still show the winner (Marble Pop's rule since Dec 2026).
+NO_WORDS = os.environ.get("NO_WORDS", "") not in ("", "0")
 TITLE1, TITLE2 = "LAST ONE SPINNING", "WINS"
 TITLE_Y = 0.050
 CHIPS_Y = 0.150
@@ -110,3 +113,5 @@ if EPISODE:
     for _k, _v in runpy.run_path(_ep, init_globals=dict(globals())).items():
         if not _k.startswith("_") and _k.isupper():
             globals()[_k] = _v
+if NO_WORDS:
+    WATERMARK = ""
