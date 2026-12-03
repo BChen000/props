@@ -107,5 +107,34 @@
   ],
   "thumbnail": "a frame of the video, no text"
  },
- "model_3d": "shared/3d-models: marble_jukebox (and marble_jukebox_dark), built from this scene"
+ "model_3d": "shared/3d-models: marble_jukebox (and marble_jukebox_dark), built from this scene",
+ "behind_the_scenes": {
+  "script": "bts.py",
+  "made": "Dec 2 2026, Marble Pop; 19.4 s, 582 frames, -13.0 LUFS; the format was dropped after it (1.3K views)",
+  "timeline_s": {
+   "wireframe_parts": "from 0.15 s, one part mark every 0.86 s, each drawn over 0.62 s",
+   "hold": 7.34,
+   "clay": 8.84,
+   "colour": 10.54,
+   "finished_short": "its first 9 s",
+   "end": 19.4,
+   "sound_fade": 0.35
+  },
+  "wire_srgb": [
+   214,
+   240,
+   255
+  ],
+  "sound": "a rising bell per part (C4 E4 G4 C5 E5 G5 C6 E6), a chord when the wireframe is done, a sparkle run as the colours come in, then the Short's own sound",
+  "youtube": {
+   "title": "How We Built the Marble Jukebox 🔧",
+   "description": [
+    "From the first line to the first song: our marble jukebox, built piece by piece in 3D.",
+    "What should the jukebox play next? Tell us in the comments 🎶",
+    "#behindthescenes #3danimation #marbles",
+    "Made by Marble Pop with our own 3D animation"
+   ],
+   "thumbnail": "build/bts/thumbnail.jpg: the finished wireframe, no text"
+  }
+ }
 }
