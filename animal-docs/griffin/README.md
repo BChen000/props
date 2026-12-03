@@ -27,6 +27,7 @@ Verified from this folder before committing:
 - `demo.py`: the four stills and the sheet. The `SETTINGS` block at the top is overridable from the environment (`RES`, `SPP`, `OUT`, sun, exposure, hair counts).
 - `style.json`: sizes, rig conventions, palettes, pose settings and the render look.
 - `preview.png`: the sheet.
+- `3d/griffin-adult.glb` and `3d/griffin-chick.glb`: the standing adult (wings 0.8 folded) and the chick as glTF models, with the materials baked to vertex colours and 60,000 triangles each. Hair isn't exported, so the tail tuft and the chick's down are missing. Rebuild them with `python3 ../../shared/glb-export/export_models.py griffin-adult griffin-chick` (bpy 5.3 and gltfpack).
 
 ## Reuse
 ```bash

@@ -78,6 +78,7 @@ Verified from this folder before committing:
 - `demo.py`: six ready scenes. See Reuse.
 - `style.json`: sizes, palettes, rig, lighting presets, render settings and timings.
 - `preview.png`: the contact sheet above.
+- `3d/western-dragon.glb` and `3d/chinese-dragon.glb`: the western dragon standing with its wings partly folded and the Chinese dragon on an S-shaped path, as glTF models with the materials baked to vertex colours and 60,000 triangles each. Rebuild them with `python3 ../../shared/glb-export/export_models.py western-dragon chinese-dragon` (bpy 5.3 and gltfpack).
 
 ## Reuse
 ```bash

@@ -30,6 +30,7 @@ The complete code behind "The Titanic Never Sank… Supposedly" (Story Time with
 - `thumb.py`: three no-text thumbnail candidates; `b` is the pick.
 - `paths.py`: puts `../conspiracy-kit` (and through it the sibling props) on `sys.path`.
 - `style.json`: the episode's facts: timing, scenes, music and sources.
+- `3d/liner.glb`: the liner from `liner_parts()` as a glTF model (6,762 triangles; no smoke or gash), for the dashboard's 3D view and any glTF viewer. Rebuild it with `python3 ../../shared/glb-export/export_models.py liner`.
 
 ## Reuse
 ```bash

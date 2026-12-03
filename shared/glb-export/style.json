@@ -1,0 +1,147 @@
+{
+  "prop": "glb-export",
+  "output": {
+    "folder": "<channel>/<prop>/3d/<name>.glb",
+    "format": "glTF 2.0 binary",
+    "up": "+Y (the repo's Z up converted)",
+    "front": "+Z (the repo's -Y), so a creature yawed 0 faces a glTF viewer's camera",
+    "origin": "centred on x and the depth axis, standing on the ground plane",
+    "colour": "COLOR_0 per vertex, linear; one material per roughness/metal/emissive group, double-sided",
+    "compression": "gltfpack 1.3 default: KHR_mesh_quantization, no meshopt or Draco (nothing to download in the viewer)"
+  },
+  "numpy_models": {
+    "writer": "glb.py",
+    "colour": "16-bit normalised, then quantised by gltfpack",
+    "roughness_from_lowpoly_spec": {
+      "spec < 0.3": 0.75,
+      "spec < 1.0": 0.45,
+      "else": 0.3
+    }
+  },
+  "blender_models": {
+    "bake": "Cycles DIFFUSE colour pass into a POINT byte colour attribute, 1 sample",
+    "flattened_for_the_bake": {
+      "Metallic": 0.0,
+      "Transmission Weight": 0.0,
+      "Alpha": 1.0
+    },
+    "roughness": 0.6,
+    "max_triangles": 60000,
+    "simplifier": "gltfpack -si"
+  },
+  "poses": {
+    "creature_yaw_deg": 30.0,
+    "griffin_wing_fold": 0.8,
+    "griffin_hair": "off (tail tuft and chick down)",
+    "pigeon_wing_droop_rad": 0.35,
+    "chinese_dragon_path": {
+      "wavelength": 16.0,
+      "lateral": 2.2,
+      "vertical": 1.2
+    },
+    "western_dragon": {
+      "w_idle_fold": 0.85,
+      "neck_pitch": 0.25
+    },
+    "marble_chute_kept": 14.0
+  },
+  "models": {
+    "hooded-man": {
+      "file": "kids-songs/hooded-man/3d/hooded-man.glb",
+      "triangles": 3255,
+      "kb": 148,
+      "needs": "bpy 5.3 (first build of out/man.npz), numpy"
+    },
+    "pigeon": {
+      "file": "kids-songs/lowpoly-sets/3d/pigeon.glb",
+      "triangles": 500,
+      "kb": 24,
+      "needs": "numpy"
+    },
+    "saucer": {
+      "file": "kids-songs/lowpoly-sets/3d/saucer.glb",
+      "triangles": 916,
+      "kb": 39,
+      "needs": "numpy"
+    },
+    "jet": {
+      "file": "kids-songs/lowpoly-sets/3d/jet.glb",
+      "triangles": 268,
+      "kb": 12,
+      "needs": "numpy"
+    },
+    "car": {
+      "file": "kids-songs/lowpoly-sets/3d/car.glb",
+      "triangles": 292,
+      "kb": 13,
+      "needs": "numpy"
+    },
+    "protesters": {
+      "file": "kids-songs/lowpoly-sets/3d/protesters.glb",
+      "triangles": 558,
+      "kb": 24,
+      "needs": "numpy"
+    },
+    "liner": {
+      "file": "kids-songs/titanic-switch/3d/liner.glb",
+      "triangles": 6762,
+      "kb": 252,
+      "needs": "numpy"
+    },
+    "warship": {
+      "file": "kids-songs/philadelphia-experiment/3d/warship.glb",
+      "triangles": 1886,
+      "kb": 66,
+      "needs": "numpy"
+    },
+    "avenger": {
+      "file": "kids-songs/bermuda-triangle/3d/avenger.glb",
+      "triangles": 316,
+      "kb": 14,
+      "needs": "numpy"
+    },
+    "rainbow-stairs": {
+      "file": "ball-sims/marble-stairs-song/3d/rainbow-stairs.glb",
+      "triangles": 324,
+      "kb": 14,
+      "needs": "numpy"
+    },
+    "twin-stairs": {
+      "file": "ball-sims/marble-twin-stairs/3d/twin-stairs.glb",
+      "triangles": 828,
+      "kb": 32,
+      "needs": "numpy"
+    },
+    "griffin-adult": {
+      "file": "animal-docs/griffin/3d/griffin-adult.glb",
+      "triangles": 60009,
+      "kb": 867,
+      "needs": "bpy 5.3"
+    },
+    "griffin-chick": {
+      "file": "animal-docs/griffin/3d/griffin-chick.glb",
+      "triangles": 60006,
+      "kb": 826,
+      "needs": "bpy 5.3"
+    },
+    "western-dragon": {
+      "file": "animal-docs/dragons/3d/western-dragon.glb",
+      "triangles": 59987,
+      "kb": 828,
+      "needs": "bpy 5.3"
+    },
+    "chinese-dragon": {
+      "file": "animal-docs/dragons/3d/chinese-dragon.glb",
+      "triangles": 59992,
+      "kb": 830,
+      "needs": "bpy 5.3"
+    },
+    "robin": {
+      "file": "animal-docs/robin/3d/robin.glb",
+      "triangles": 22098,
+      "kb": 329,
+      "needs": "Blender 4.0"
+    }
+  },
+  "total_kb": 4318
+}
