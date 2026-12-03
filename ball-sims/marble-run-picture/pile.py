@@ -58,7 +58,16 @@ def tree_boundary(n=20000):
     return np.concatenate(edges)
 
 
+def circle_boundary(n=20000):
+    """A round snowman face seen from above, its top at the notch. Radius in marble radii (SNOWMAN["r"])."""
+    r = C.SNOWMAN["r"]
+    a = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    return np.stack([r * np.sin(a), r - r * np.cos(a)], 1)
+
+
 def boundary():
+    if C.SHAPE == "snowman":
+        return circle_boundary()
     if C.SHAPE == "present":
         return present_boundary()
     if C.SHAPE == "tree":
@@ -171,11 +180,33 @@ def tree_region_names(rel):
     return list(names)
 
 
+def snowman_region_names(rel):
+    """Colour names of the snowman's final spots: a red hat over the top of the round face with a white pompom at the
+    notch (filled last), coal eyes, a carrot nose, a coal smile and rosy cheeks on a white face. Feature points are in
+    face units: x right, y down, the face spans -1..1 (SNOWMAN)."""
+    S = C.SNOWMAN
+    u, v = rel[:, 0], rel[:, 1]
+    rr = S["r"] * SCALE
+    x, y = u / rr, (v - rr) / rr
+    names = np.full(len(u), "face", dtype=object)
+    names[y < S["hat_y"]] = "hat"
+    names[np.argsort(np.hypot(u, v), kind="stable")[:S["pompom_n"]]] = "pompom"
+    for key, nm in (("eyes", "eye"), ("nose", "nose"), ("mouth", "mouth"), ("cheeks", "cheek")):
+        for px, py in S[key]:
+            for i in np.argsort(np.hypot(x - px, y - py), kind="stable"):
+                if names[i] == "face":
+                    names[i] = nm
+                    break
+    return list(names)
+
+
 def region_names(rel):
     """Colour names of the final spots (u, v) relative to the notch, for pictures coloured by region: the present's
     bow (behind the notch), its ribbon (a vertical strip and the two lattice rows nearest RIBBON_AT) and its box."""
     if C.SHAPE == "tree":
         return tree_region_names(rel)
+    if C.SHAPE == "snowman":
+        return snowman_region_names(rel)
     P = C.PRESENT
     u, v = rel[:, 0], rel[:, 1]
     rows = np.unique(np.round(v[v >= 0], 3))
