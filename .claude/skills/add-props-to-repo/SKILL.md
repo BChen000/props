@@ -54,7 +54,7 @@ Downscale to about 720x1280 PNG, around 1-2 MB at most. For audio props, draw a 
 For a 3D prop, also save a model people can turn: add a builder to `MODELS` in `shared/glb-export/export_models.py` and run it, which writes `<prop>/3d/<name>.glb`. Its README shows the three kinds of builder (numpy, lowpoly-gl scene, Blender).
 
 ## 6. Index, commit, push, PR
-1. Run `python update_index.py`, which regenerates the prop index in `CLAUDE.md`.
+1. Run `python update_index.py`, which regenerates the prop index in `CLAUDE.md`. Then run `python shrink_previews.py`, which shrinks the new previews in place when they still look the same (`apt-get install -y pngquant` first).
 2. Branch: `git checkout -b add-<topic>`.
 3. Commit, ending the message with the session's attribution lines.
 4. Push: `git -c push.negotiate=true push -u origin add-<topic>`.
