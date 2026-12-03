@@ -22,6 +22,8 @@ Times, measured while the full render shared the cores:
 
 The delivered mp4 runs 36.9 s (885 frames, 1080×1920, 24 fps). It's H.264 tagged BT.709 with AAC sound at −14.4 LUFS integrated and −1.7 dBFS peak (ffmpeg's ebur128). The thumbnail is `build/thumb.png`: she lifts the full jar and grins, with no text.
 
+After the video was posted, GJ asked whether the thumbs on the thumbnail looked natural. They didn't, so `../marble-girl/poses.py` got a thumb `swing`: pointing, pinching and snapping hands now tuck the thumb in. The thumbnail was re-rendered with it, but the posted video was rendered before the fix. A fresh render matches the posted video except in shots where her hand points, pinches or snaps.
+
 ## How it works
 1. **Script.** `episode.py` has her 13 lines with the pause after each, and the YouTube copy.
 2. **Voice.** `voice_girl.py` speaks each line with Kokoro v1.0 (full precision, misaki phonemes, the delivery controls of `../../stickman-stories/ballhead-toon/voice.py`). The voice is `af_heart:0.75+af_bella:0.25` at speed 1.0. It keeps every phoneme's start and end for lip sync and writes `build/voice/narration.wav` (48 kHz) and `timeline.json`.
@@ -34,7 +36,7 @@ The delivered mp4 runs 36.9 s (885 frames, 1080×1920, 24 fps). It's H.264 tagge
    - **Frames:** she's rendered on twos, with every frame rendered while marbles fall and on every cut: 473 renders for 885 frames.
 6. **Sound.** `audio.py` builds the soundtrack from scratch: a 76 BPM lofi bed (FM electric piano, round bass, brushed drums, vinyl crackle) ducked 45% under her voice, a glass clink for each clack, a sparkle as the new marbles appear, a finger snap and a little chime when the price goes up. It's normalised to −14 LUFS.
 7. **Video.** `assemble.py` holds each rendered frame until the next one, scales 864×1536 up to 1080×1920 (Lanczos), encodes H.264 tagged BT.709 and muxes the sound.
-8. **Thumbnail.** `animate.py --thumb` renders a full-size still with no text: she lifts the full jar in both hands and grins.
+8. **Thumbnail.** `animate.py --thumb` renders a full-size still with no text: she lifts the full jar in both hands and grins. Her fingers wrap its front edges and her thumbs run up its sides (`hold`).
 
 ## Files
 | file | what |
@@ -78,7 +80,7 @@ The circles match the six lollipops on her desk.
 - **Hand-set events.** `POUR` and `TUBE_DROP` in `layout.py` are fixed seconds. Re-time them if the lines change, then rerun `sim.py`.
 - **Her bob covers her cheeks.** The surprised 'cheeks' pose frames her chin, not her cheeks; hands at cheek height would go through her hair.
 - **Her resting left hand** sits behind the lollipop stand (visible as a cuff behind it in the price close-up).
-- **The thumbnail moves the jar.** `THUMB['jar']` lifts the jar and its marbles into her hands for the still only.
+- **The thumbnail moves the jar.** `THUMB['jar']` lifts the jar and its marbles into her hands for the still only, and `THUMB['pose']` holds it with the `hold` hands (fingers round the front, thumbs up the sides). Flat open hands beside the glass looked like she was hovering, with the thumbs sticking out.
 - **On twos.** Her motion is on twos at 24 fps; falling marbles (`FULL_RATE`) and cuts are rendered on every frame so the physics stays smooth.
 - **Render size.** 864×1536 at 6 samples is ~13 s a frame on 2 cores; 1080×1920 at 8 samples was ~40 s. `RES=432x768` for drafts.
 - **Blender 4.0** with `xvfb-run` on Linux (`make_video.py` adds it when there's no display).

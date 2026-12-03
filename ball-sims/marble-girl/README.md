@@ -68,7 +68,7 @@ import poses as PZ
 rig = bpy.data.objects['MarbleGirl_rig']
 PZ.arm(rig, 'R', wrist=(-0.15, -0.27, 0.79), fingers=(-0.25, -0.45, 0.85), palm=(-1, 0, 0.1))   # hand on a jar
 PZ.elbow(rig, 'R', (-0.45, 0.20, 0.82))
-PZ.hand(rig, 'R', 'cup')                     # relaxed, open, fist, point, pinch, cup, thumbs_up, snap
+PZ.hand(rig, 'R', 'cup')                     # relaxed, open, fist, point, pinch, cup, thumbs_up, snap, hold
 PZ.face(rig, eye_L='happy', eye_R='happy', mouth='grin')   # or PZ.expression(rig, 'happy')
 PZ.spine(rig, lean=4)
 PZ.head(rig, nod=-3, tilt=7)
