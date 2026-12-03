@@ -109,8 +109,8 @@ FULL_RATE = [(14.85, 16.35), (23.45, 24.45)]     # rendered every frame (marbles
 # the thumbnail (no text): she lifts the full jar (after the pour) in both hands and grins; its own camera
 THUMB = dict(t=17.4, cam=((-0.07, -0.95, 1.035), (-0.03, -0.12, 1.04), 40), eyes='happy', mouth='grin', samples=24,
              jar=(-0.045, -0.300, 0.080),          # jar centre x, y and how far she lifts it
-             pose=dict(R=((-0.1035, -0.288, 0.827), (0.10, -0.35, 0.93), (1.0, 0.0, 0.0), 'open', (-0.40, 0.20, 0.75)),
-                       L=((0.0135, -0.288, 0.827), (-0.10, -0.35, 0.93), (-1.0, 0.0, 0.0), 'open', (0.40, 0.20, 0.75)),
+             pose=dict(R=((-0.1080, -0.262, 0.840), (0.02, -0.98, 0.18), (1.0, 0.0, 0.0), 'hold', (-0.40, 0.10, 0.75)),
+                       L=((0.0180, -0.262, 0.840), (-0.02, -0.98, 0.18), (-1.0, 0.0, 0.0), 'hold', (0.40, 0.10, 0.75)),
                        spine=(4, 0, 0), head=(6, 0, 7)))
 
 
@@ -469,8 +469,10 @@ def render_thumb(sc, rig, cams, sim, out, res=(1080, 1920), samples=None):
     if th.get('jar'):                                     # move the jar and the marbles in it together
         x, y, lift = th['jar']
         d = Vector((x - JAR['x'], y - JAR['y'], lift))
-        for nm in ('money_jar', 'money_jar_rim'):
-            bpy.data.objects[nm].location += d
+        base = dict(money_jar=Vector((JAR['x'], JAR['y'], DESK_Z + JAR['h'] / 2)),
+                    money_jar_rim=Vector((JAR['x'], JAR['y'], DESK_Z + JAR['h'])))
+        for nm, b in base.items():                        # absolute, so a second call doesn't move it again
+            bpy.data.objects[nm].location = b + d
         for i, ob in enumerate(MARBLES):
             if sim['group'][i] == 'jar':
                 ob.location += d

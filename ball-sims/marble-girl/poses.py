@@ -16,21 +16,25 @@ import face as FACE
 # finger curls in degrees per joint (01, 02, 03), positive toward the palm; 'spread' fans the fingers (deg)
 HANDS = {
     'relaxed': dict(index=(10, 14, 8), middle=(14, 18, 10), ring=(18, 20, 12), pinky=(22, 22, 14), thumb=(4, 10, 8),
-                    spread=0),
+                    spread=0, swing=-12),
     'open': dict(index=(0, 2, 2), middle=(0, 2, 2), ring=(0, 2, 2), pinky=(0, 2, 2), thumb=(-6, 0, 0), spread=8),
     'fist': dict(index=(80, 95, 55), middle=(84, 98, 58), ring=(86, 98, 58), pinky=(88, 95, 55), thumb=(18, 38, 32),
-                 spread=0),
+                 spread=0, swing=-58),
     'point': dict(index=(0, 2, 0), middle=(82, 98, 58), ring=(86, 98, 58), pinky=(88, 95, 55), thumb=(16, 36, 30),
-                  spread=0),
+                  spread=0, swing=-50),
     'pinch': dict(index=(48, 52, 30), middle=(70, 80, 46), ring=(80, 86, 50), pinky=(84, 88, 50), thumb=(30, 34, 22),
-                  spread=0),
+                  spread=0, swing=-38),
     'cup': dict(index=(22, 26, 14), middle=(24, 28, 16), ring=(26, 30, 16), pinky=(28, 30, 18), thumb=(10, 14, 10),
-                spread=2),
+                spread=2, swing=-22),
     'thumbs_up': dict(index=(84, 98, 58), middle=(86, 98, 58), ring=(86, 98, 58), pinky=(88, 95, 55),
                       thumb=(-12, -4, 0), spread=0),
     'snap': dict(index=(20, 26, 12), middle=(30, 36, 18), ring=(70, 85, 50), pinky=(78, 85, 50), thumb=(16, 22, 10),
-                 spread=0),
+                 spread=0, swing=-40),
+    'hold': dict(index=(22, 28, 14), middle=(24, 30, 16), ring=(26, 30, 16), pinky=(28, 30, 18), thumb=(6, 10, 6),
+                 spread=1, swing=40),           # round a jar: fingers wrap its front, the thumb up along its side
 }
+# 'swing' turns the thumb about its own pad axis (degrees). Negative tucks it across a fist or a pointing hand
+# (without it the thumb stands out like a hitchhiker's); positive lays it along the index side, as in 'hold'.
 FINGERS = ('thumb', 'index', 'middle', 'ring', 'pinky')
 SPREAD_SIGN = dict(thumb=0.0, index=-1.0, middle=-0.3, ring=0.4, pinky=1.0)
 
@@ -79,6 +83,9 @@ def hand(rig, sd, preset='relaxed', mix=1.0, base='relaxed'):
             pb = _pb(rig, f'{fn}_0{i + 1}.{sd}')
             pb.rotation_mode = 'XYZ'
             spz = math.radians(sp) * (1 if sd == 'L' else -1) if i == 0 else 0.0
+            if fn == 'thumb' and i == 0:          # swing the thumb across toward the palm (opposition)
+                sw = A.get('swing', 0.0) * (1 - mix) + B.get('swing', 0.0) * mix
+                spz = math.radians(sw) * (1 if sd == 'L' else -1)
             pb.rotation_euler = Euler((math.radians(c[i]), 0.0, spz), 'XYZ')
 
 

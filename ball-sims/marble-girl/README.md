@@ -88,6 +88,7 @@ PZ.key(rig, frame)
 - **Decal UVs come from loop vertex indices** in `build_girl.py`. Blender's `mesh.validate()` can drop degenerate faces, and reading UVs per vertex in face order then speckles the decals.
 - **The hair is one rigid shell** on the head bone, and the headphones are rigid too. The hoodie has a CorrectiveSmooth modifier; raising the arms above the shoulders still pinches.
 - **Hands and props:** IK only places the wrist, so check for clipping. In the inflation episode her resting left hand sits behind the lollipop stand.
+- **Thumbs:** each preset's `swing` turns the thumb about its own pad axis. Negative tucks it across a fist or a pointing hand; without it the thumb stands out like a hitchhiker's. Positive lays it along the index side, as in `hold`, the two-handed jar grip. GJ spotted the stuck-out thumbs on the first thumbnail (Dec 2).
 - **Renders** use 6 samples, soft shadows from only the key and lamp lights, no SSR, at 864×1536, upscaled to 1080×1920 (13 s a frame on 2 cores). At 1080×1920 with 8 samples it was about 40 s.
 
 ## What it can't do
