@@ -22,6 +22,10 @@
 #                                       Story Time pipeline), plus the Whisper speech checker (~375 MB), the caption
 #                                       fonts of the 3D and toon ball-head looks, and the toon look's narrator
 #                                       (misaki, spaCy's small English model, Kokoro v1.0 full precision, ~354 MB)
+#   ./setup.sh marble-girl              ball-sims/marble-girl (the rigged marble girl) and marble-girl-econ (her
+#                                       economics Shorts): scikit-image, fast-simplification, skia, pybullet,
+#                                       her voice (the toon narrator's Kokoro v1.0 full precision + misaki, ~354 MB),
+#                                       and checks for Blender 4.0/4.1 with numpy inside it, xvfb and ffmpeg
 #   ./setup.sh 3d-models                shared/3d-models: numpy, scipy, matplotlib, mapbox-earcut, Pillow, and
 #                                       moderngl + OpenCV for its contact sheets (shared/lowpoly-gl); --bpy adds
 #                                       bpy 5.3 for blender_import.py, test_blender.py and blender_demo.py
@@ -204,8 +208,13 @@ stickman_extra() {
   run stickman-stories/ballhead-3d/get_fonts.py
   echo "-- fonts (Komika Axis + Montserrat, the toon ball-head look: stickman-stories/ballhead-toon)"
   run stickman-stories/ballhead-toon/get_fonts.py
+  toon_voice
+}
+
+toon_voice() {  # stickman-stories/ballhead-toon/voice.py, also the marble girl's voice
   echo "-- the toon ball-head narrator (stickman-stories/ballhead-toon/voice.py): misaki G2P, spaCy, onnx, polish"
-  pkgs misaki==0.7.4:misaki num2words:num2words spacy:spacy onnx:onnx pedalboard:pedalboard pyloudnorm:pyloudnorm
+  pkgs kokoro-onnx:kokoro_onnx soundfile:soundfile misaki==0.7.4:misaki num2words:num2words spacy:spacy onnx:onnx \
+       pedalboard:pedalboard pyloudnorm:pyloudnorm
   if has_mod en_core_web_sm; then echo "  ok       en_core_web_sm"
   elif [ "$CHECK" = 1 ]; then echo "  missing  en_core_web_sm"; MISSING+=("en_core_web_sm")
   else
@@ -215,6 +224,31 @@ stickman_extra() {
   fi
   echo "-- narrator model (Kokoro v1.0 full precision, ~354 MB, stickman-stories/ballhead-toon/get_voice.py)"
   if [ "$NO_MODELS" = 1 ]; then echo "  skipped (--no-models)"; else run stickman-stories/ballhead-toon/get_voice.py; fi
+}
+
+marble_girl() {
+  echo "== marble-girl (ball-sims/marble-girl, ball-sims/marble-girl-econ)"
+  echo "-- Python packages"
+  pkgs numpy:numpy scipy:scipy pillow:PIL scikit-image:skimage fast-simplification:fast_simplification \
+       skia-python==144.1:skia pybullet==3.2.7:pybullet
+  toon_voice
+  echo "-- tools"
+  if command -v blender >/dev/null 2>&1; then
+    v="$(blender --version 2>/dev/null | head -1)"
+    case "$v" in
+      "Blender 4.0"*|"Blender 4.1"*)
+        echo "  ok       $v"
+        if blender -b --python-expr "import numpy; print('NUMPY_OK')" 2>/dev/null | grep -q NUMPY_OK; then
+          echo "  ok       numpy inside Blender"
+        else
+          echo "  missing  numpy inside Blender -> apt-get install -y python3-numpy (apt's Blender runs on the system Python 3.12)"
+          MISSING+=("numpy-in-blender")
+        fi ;;
+      *) echo "  WARN     $v: the marble girl is built and rendered with Blender 4.0 or 4.1 (EEVEE Legacy)"; MISSING+=("blender-4.0/4.1") ;;
+    esac
+  else echo "  missing  blender  -> apt-get install -y blender python3-numpy (Ubuntu 24.04 ships 4.0.2)"; MISSING+=("blender"); fi
+  if [ "$(uname)" = "Linux" ]; then tool xvfb-run "apt-get install -y xvfb (EEVEE needs a display)"; fi
+  tool ffmpeg "apt-get install -y ffmpeg / brew install ffmpeg"
 }
 
 models_3d() {
@@ -232,7 +266,8 @@ case "$CH" in
   stickman-stories) kids_songs; stickman_extra ;;
   cartoon-shorts) cartoon_shorts ;;
   3d-models) models_3d ;;
-  all) animal_docs; ball_sims; cartoon_shorts; stickman_extra; models_3d ;;   # cartoon_shorts runs kids_songs
+  marble-girl) marble_girl ;;
+  all) animal_docs; ball_sims; cartoon_shorts; stickman_extra; models_3d; marble_girl ;;   # cartoon_shorts runs kids_songs
   -h|--help|"") usage; exit 0 ;;
   *) echo "unknown channel '$CH'"; usage; exit 2 ;;
 esac

@@ -1,0 +1,190 @@
+{
+  "prop": "marble-girl-econ",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 24,
+    "render_res": [
+      864,
+      1536
+    ],
+    "aspect": "9:16 Short"
+  },
+  "video": {
+    "title": "Why Does Everything Cost More? 🫙",
+    "file": "out/marble_girl_inflation.mp4",
+    "length_s": 36.875,
+    "frames": 885,
+    "renders": 473,
+    "concept": "inflation: the town's money is a jar of marbles, its stuff is six lollipops; twice the marbles, the same lollipops, so a lollipop costs twice as many",
+    "hook": "her first line, 'Why does everything cost more every year?', starts at 0.6 s as she looks up from her notebook",
+    "requested_by": "GJ (Dec 2, 2026): 'Marble girl ... explains concepts in economics with marble jars'",
+    "measured": {
+      "integrated_lufs": -14.4,
+      "true_peak_dbfs": -1.7,
+      "file_mb": 13.5
+    }
+  },
+  "voice": {
+    "engine": "Kokoro v1.0 full precision via ../../stickman-stories/ballhead-toon/voice.py (misaki, PROSODY on)",
+    "voice": "af_heart:0.75+af_bella:0.25",
+    "speed": 1.0,
+    "offset_s": 0.25,
+    "duration_s": 36.044,
+    "lines": [
+      {
+        "text": "Why does everything cost more every year?",
+        "gap_s": 0.3,
+        "start_s": 0.6,
+        "end_s": 2.588
+      },
+      {
+        "text": "Let me show you, with marbles!",
+        "gap_s": 0.4,
+        "start_s": 2.889,
+        "end_s": 4.569
+      },
+      {
+        "text": "Pretend this jar is all the money in our town.",
+        "gap_s": 0.3,
+        "start_s": 4.969,
+        "end_s": 7.214
+      },
+      {
+        "text": "And these six lollipops are everything you can buy.",
+        "gap_s": 0.3,
+        "start_s": 7.514,
+        "end_s": 9.941
+      },
+      {
+        "text": "So one lollipop costs five marbles.",
+        "gap_s": 0.55,
+        "start_s": 10.241,
+        "end_s": 12.252
+      },
+      {
+        "text": "But what if someone made more marbles?",
+        "gap_s": 1.3,
+        "start_s": 12.802,
+        "end_s": 14.464
+      },
+      {
+        "text": "Now our town has twice as many marbles,",
+        "gap_s": 0.2,
+        "start_s": 15.764,
+        "end_s": 17.847
+      },
+      {
+        "text": "but still only six lollipops.",
+        "gap_s": 0.4,
+        "start_s": 18.047,
+        "end_s": 19.71
+      },
+      {
+        "text": "Everyone has more to spend, so the shop raises its price.",
+        "gap_s": 0.95,
+        "start_s": 20.11,
+        "end_s": 23.476
+      },
+      {
+        "text": "Now one lollipop costs ten marbles!",
+        "gap_s": 0.45,
+        "start_s": 24.426,
+        "end_s": 26.525
+      },
+      {
+        "text": "That's inflation. More money, same stuff.",
+        "gap_s": 0.35,
+        "start_s": 26.975,
+        "end_s": 29.83
+      },
+      {
+        "text": "So every marble buys a little less.",
+        "gap_s": 0.45,
+        "start_s": 30.18,
+        "end_s": 32.091
+      },
+      {
+        "text": "Next time, I'll show you how to make your marbles grow!",
+        "gap_s": 0.9,
+        "start_s": 32.541,
+        "end_s": 35.394
+      }
+    ]
+  },
+  "desk": {
+    "desk_z": 0.7,
+    "jar": {
+      "x": -0.205,
+      "y": -0.3,
+      "r_in": 0.04,
+      "r_out": 0.0465,
+      "h": 0.165,
+      "bottom": 0.006
+    },
+    "tube": {
+      "x": 0.262,
+      "y": -0.29,
+      "r_in": 0.0112,
+      "r_out": 0.0135,
+      "h": 0.215,
+      "base": 0.012
+    },
+    "lollipops": {
+      "x": 0.14,
+      "y": -0.31
+    },
+    "notebook": [
+      0.0,
+      -0.215
+    ],
+    "lamp": [
+      0.5,
+      -0.09
+    ],
+    "marble_r": 0.0095
+  },
+  "physics": {
+    "engine": "pybullet 3.2.7, 20 substeps a frame",
+    "jar_start": 30,
+    "pour": 30,
+    "pour_s": [
+      14.95,
+      15.95
+    ],
+    "tube_start": 5,
+    "tube_drops_s": [
+      23.62,
+      23.8,
+      23.98,
+      24.16,
+      24.34
+    ]
+  },
+  "staging_source": {
+    "BEATS": "BEATS = [(0.0, 'read', 0.1), (0.45, 'rest', 0.55),\n         (L(1, 0) + 0.15, 'present', 0.40),\n         (L(2, 0) - 0.10, 'touch_jar', 0.45), (L(3, 0) - 0.10, 'lollipops', 0.45), (L(4, 0) + 0.10, 'point_tube', 0.40),\n         (L(5, 0) - 0.05, 'idea', 0.40), (L(5, 1) - 0.25, 'snap', 0.30),\n         (L(6, 0) + 0.05, 'jar_wow', 0.40), (L(7, 0) + 0.05, 'lollipops', 0.40), (L(8, 0) + 0.20, 'rest', 0.50),\n         (L(9, 0) - 0.12, 'cheeks', 0.25), (L(10, 0) - 0.10, 'lesson', 0.40), (L(11, 0) - 0.15, 'marble', 0.45),\n         (L(12, 0) - 0.10, 'rest', 0.35), (L(12, 0) + 1.15, 'wave', 0.40)]\n# painted eye state per stretch of time\nEYE_TRACK = [(0.0, 'closed'), (L(1, 0), 'happy'), (L(2, 0), 'closed'), (L(5, 0), 'closed'), (L(6, 0), 'happy'),\n             (L(7, 0), 'closed'), (L(9, 0) - 0.12, 'wide'), (L(10, 0), 'closed'), (L(11, 0) + 0.5, 'sleepy'),\n             (L(12, 0), 'happy')]\nREST_MOUTH = [(0.0, 'smile'), (L(5, 0), 'smirk'), (L(5, 1), 'smile'), (L(9, 1), 'gasp'), (L(10, 0), 'smile'),\n              (L(11, 1), 'frown'), (L(12, 0), 'grin')]\n# camera shots: (start time, camera name)\nSHOTS = [(0.0, 'face_med'), (L(2, 0) - 0.40, 'wide'), (L(5, 0) - 0.20, 'face_cu'), (14.85, 'jar_cu'),\n         (16.30, 'wide'), (L(8, 0) - 0.10, 'price_cu'), (L(9, 0) - 0.05, 'face_cu'), (L(10, 0) - 0.30, 'face_med')]\nCAMS = {   # location, target, lens (36 mm tall sensor), push-in over the shot (fraction of the distance)\n    'face_med': ((0.0, -1.02, 1.12), (0.0, 0.0, 1.05), 45, 0.04),\n    'wide': ((0.0, -1.12, 1.30), (0.0, -0.12, 0.93), 32, 0.03),\n    'face_cu': ((0.0, -0.80, 1.19), (0.0, 0.0, 1.17), 55, 0.05),\n    'jar_cu': ((-0.165, -0.72, 0.80), (-0.205, -0.30, 0.775), 55, 0.04),\n    'price_cu': ((0.330, -0.74, 0.86), (0.225, -0.30, 0.805), 50, 0.04),\n}\nFULL_RATE = [(14.85, 16.35), (23.45, 24.45)]     # rendered every frame (marbles falling); the rest on twos\n# the thumbnail (no text): she lifts the full jar (after the pour) in both hands and grins; its own camera\nTHUMB = dict(t=17.4, cam=((-0.07, -0.95, 1.035), (-0.03, -0.12, 1.04), 40), eyes='happy', mouth='grin', samples=24,\n             jar=(-0.045, -0.300, 0.080),          # jar centre x, y and how far she lifts it\n             pose=dict(R=((-0.1035, -0.288, 0.827), (0.10, -0.35, 0.93), (1.0, 0.0, 0.0), 'open', (-0.40, 0.20, 0.75)),\n                       L=((0.0135, -0.288, 0.827), (-0.10, -0.35, 0.93), (-1.0, 0.0, 0.0), 'open', (0.40, 0.20, 0.75)),\n                       spine=(4, 0, 0), head=(6, 0, 7)))",
+    "EYE_TRACK": "EYE_TRACK = [(0.0, 'closed'), (L(1, 0), 'happy'), (L(2, 0), 'closed'), (L(5, 0), 'closed'), (L(6, 0), 'happy'),\n             (L(7, 0), 'closed'), (L(9, 0) - 0.12, 'wide'), (L(10, 0), 'closed'), (L(11, 0) + 0.5, 'sleepy'),\n             (L(12, 0), 'happy')]\nREST_MOUTH = [(0.0, 'smile'), (L(5, 0), 'smirk'), (L(5, 1), 'smile'), (L(9, 1), 'gasp'), (L(10, 0), 'smile'),\n              (L(11, 1), 'frown'), (L(12, 0), 'grin')]\n# camera shots: (start time, camera name)\nSHOTS = [(0.0, 'face_med'), (L(2, 0) - 0.40, 'wide'), (L(5, 0) - 0.20, 'face_cu'), (14.85, 'jar_cu'),\n         (16.30, 'wide'), (L(8, 0) - 0.10, 'price_cu'), (L(9, 0) - 0.05, 'face_cu'), (L(10, 0) - 0.30, 'face_med')]\nCAMS = {   # location, target, lens (36 mm tall sensor), push-in over the shot (fraction of the distance)\n    'face_med': ((0.0, -1.02, 1.12), (0.0, 0.0, 1.05), 45, 0.04),\n    'wide': ((0.0, -1.12, 1.30), (0.0, -0.12, 0.93), 32, 0.03),\n    'face_cu': ((0.0, -0.80, 1.19), (0.0, 0.0, 1.17), 55, 0.05),\n    'jar_cu': ((-0.165, -0.72, 0.80), (-0.205, -0.30, 0.775), 55, 0.04),\n    'price_cu': ((0.330, -0.74, 0.86), (0.225, -0.30, 0.805), 50, 0.04),\n}\nFULL_RATE = [(14.85, 16.35), (23.45, 24.45)]     # rendered every frame (marbles falling); the rest on twos\n# the thumbnail (no text): she lifts the full jar (after the pour) in both hands and grins; its own camera\nTHUMB = dict(t=17.4, cam=((-0.07, -0.95, 1.035), (-0.03, -0.12, 1.04), 40), eyes='happy', mouth='grin', samples=24,\n             jar=(-0.045, -0.300, 0.080),          # jar centre x, y and how far she lifts it\n             pose=dict(R=((-0.1035, -0.288, 0.827), (0.10, -0.35, 0.93), (1.0, 0.0, 0.0), 'open', (-0.40, 0.20, 0.75)),\n                       L=((0.0135, -0.288, 0.827), (-0.10, -0.35, 0.93), (-1.0, 0.0, 0.0), 'open', (0.40, 0.20, 0.75)),\n                       spine=(4, 0, 0), head=(6, 0, 7)))",
+    "REST_MOUTH": "REST_MOUTH = [(0.0, 'smile'), (L(5, 0), 'smirk'), (L(5, 1), 'smile'), (L(9, 1), 'gasp'), (L(10, 0), 'smile'),\n              (L(11, 1), 'frown'), (L(12, 0), 'grin')]\n# camera shots: (start time, camera name)\nSHOTS = [(0.0, 'face_med'), (L(2, 0) - 0.40, 'wide'), (L(5, 0) - 0.20, 'face_cu'), (14.85, 'jar_cu'),\n         (16.30, 'wide'), (L(8, 0) - 0.10, 'price_cu'), (L(9, 0) - 0.05, 'face_cu'), (L(10, 0) - 0.30, 'face_med')]\nCAMS = {   # location, target, lens (36 mm tall sensor), push-in over the shot (fraction of the distance)\n    'face_med': ((0.0, -1.02, 1.12), (0.0, 0.0, 1.05), 45, 0.04),\n    'wide': ((0.0, -1.12, 1.30), (0.0, -0.12, 0.93), 32, 0.03),\n    'face_cu': ((0.0, -0.80, 1.19), (0.0, 0.0, 1.17), 55, 0.05),\n    'jar_cu': ((-0.165, -0.72, 0.80), (-0.205, -0.30, 0.775), 55, 0.04),\n    'price_cu': ((0.330, -0.74, 0.86), (0.225, -0.30, 0.805), 50, 0.04),\n}\nFULL_RATE = [(14.85, 16.35), (23.45, 24.45)]     # rendered every frame (marbles falling); the rest on twos\n# the thumbnail (no text): she lifts the full jar (after the pour) in both hands and grins; its own camera\nTHUMB = dict(t=17.4, cam=((-0.07, -0.95, 1.035), (-0.03, -0.12, 1.04), 40), eyes='happy', mouth='grin', samples=24,\n             jar=(-0.045, -0.300, 0.080),          # jar centre x, y and how far she lifts it\n             pose=dict(R=((-0.1035, -0.288, 0.827), (0.10, -0.35, 0.93), (1.0, 0.0, 0.0), 'open', (-0.40, 0.20, 0.75)),\n                       L=((0.0135, -0.288, 0.827), (-0.10, -0.35, 0.93), (-1.0, 0.0, 0.0), 'open', (0.40, 0.20, 0.75)),\n                       spine=(4, 0, 0), head=(6, 0, 7)))",
+    "SHOTS": "SHOTS = [(0.0, 'face_med'), (L(2, 0) - 0.40, 'wide'), (L(5, 0) - 0.20, 'face_cu'), (14.85, 'jar_cu'),\n         (16.30, 'wide'), (L(8, 0) - 0.10, 'price_cu'), (L(9, 0) - 0.05, 'face_cu'), (L(10, 0) - 0.30, 'face_med')]\nCAMS = {   # location, target, lens (36 mm tall sensor), push-in over the shot (fraction of the distance)\n    'face_med': ((0.0, -1.02, 1.12), (0.0, 0.0, 1.05), 45, 0.04),\n    'wide': ((0.0, -1.12, 1.30), (0.0, -0.12, 0.93), 32, 0.03),\n    'face_cu': ((0.0, -0.80, 1.19), (0.0, 0.0, 1.17), 55, 0.05),\n    'jar_cu': ((-0.165, -0.72, 0.80), (-0.205, -0.30, 0.775), 55, 0.04),\n    'price_cu': ((0.330, -0.74, 0.86), (0.225, -0.30, 0.805), 50, 0.04),\n}\nFULL_RATE = [(14.85, 16.35), (23.45, 24.45)]     # rendered every frame (marbles falling); the rest on twos\n# the thumbnail (no text): she lifts the full jar (after the pour) in both hands and grins; its own camera\nTHUMB = dict(t=17.4, cam=((-0.07, -0.95, 1.035), (-0.03, -0.12, 1.04), 40), eyes='happy', mouth='grin', samples=24,\n             jar=(-0.045, -0.300, 0.080),          # jar centre x, y and how far she lifts it\n             pose=dict(R=((-0.1035, -0.288, 0.827), (0.10, -0.35, 0.93), (1.0, 0.0, 0.0), 'open', (-0.40, 0.20, 0.75)),\n                       L=((0.0135, -0.288, 0.827), (-0.10, -0.35, 0.93), (-1.0, 0.0, 0.0), 'open', (0.40, 0.20, 0.75)),\n                       spine=(4, 0, 0), head=(6, 0, 7)))",
+    "CAMS": "CAMS = {   # location, target, lens (36 mm tall sensor), push-in over the shot (fraction of the distance)\n    'face_med': ((0.0, -1.02, 1.12), (0.0, 0.0, 1.05), 45, 0.04),\n    'wide': ((0.0, -1.12, 1.30), (0.0, -0.12, 0.93), 32, 0.03),\n    'face_cu': ((0.0, -0.80, 1.19), (0.0, 0.0, 1.17), 55, 0.05),\n    'jar_cu': ((-0.165, -0.72, 0.80), (-0.205, -0.30, 0.775), 55, 0.04),\n    'price_cu': ((0.330, -0.74, 0.86), (0.225, -0.30, 0.805), 50, 0.04),\n}",
+    "FULL_RATE": "FULL_RATE = [(14.85, 16.35), (23.45, 24.45)]     # rendered every frame (marbles falling); the rest on twos\n# the thumbnail (no text): she lifts the full jar (after the pour) in both hands and grins; its own camera\nTHUMB = dict(t=17.4, cam=((-0.07, -0.95, 1.035), (-0.03, -0.12, 1.04), 40), eyes='happy', mouth='grin', samples=24,\n             jar=(-0.045, -0.300, 0.080),          # jar centre x, y and how far she lifts it\n             pose=dict(R=((-0.1035, -0.288, 0.827), (0.10, -0.35, 0.93), (1.0, 0.0, 0.0), 'open', (-0.40, 0.20, 0.75)),\n                       L=((0.0135, -0.288, 0.827), (-0.10, -0.35, 0.93), (-1.0, 0.0, 0.0), 'open', (0.40, 0.20, 0.75)),\n                       spine=(4, 0, 0), head=(6, 0, 7)))",
+    "THUMB": "THUMB = dict(t=17.4, cam=((-0.07, -0.95, 1.035), (-0.03, -0.12, 1.04), 40), eyes='happy', mouth='grin', samples=24,\n             jar=(-0.045, -0.300, 0.080),          # jar centre x, y and how far she lifts it\n             pose=dict(R=((-0.1035, -0.288, 0.827), (0.10, -0.35, 0.93), (1.0, 0.0, 0.0), 'open', (-0.40, 0.20, 0.75)),\n                       L=((0.0135, -0.288, 0.827), (-0.10, -0.35, 0.93), (-1.0, 0.0, 0.0), 'open', (0.40, 0.20, 0.75)),\n                       spine=(4, 0, 0), head=(6, 0, 7)))"
+  },
+  "glass": "Transparent + Glossy mixed by facing (alpha 0.05 + 0.75 x facing), plus emission 0.10 x facing",
+  "audio": {
+    "bed": "76 BPM lofi in F: Fmaj7 Dm9 Gm7 C9, FM electric piano, round bass, brushed drums, vinyl hiss and crackle, low-passed at 7 kHz",
+    "duck": "45% under her voice",
+    "music_gain": 0.7,
+    "sfx": "glass clinks from the physics clacks, sparkle at the pour, finger snap, two-note chime at the price rise",
+    "target_lufs": -14.0
+  },
+  "youtube": {
+    "title": "Why Does Everything Cost More? 🫙",
+    "description": "Marble Girl explains inflation with a jar of marbles and six lollipops.\nPick your lollipop in the comments 🔴🟡🟢🔵🟣🟠\nMade with Blender\n#marbles #inflation #economics #shorts"
+  },
+  "thumbnail": {
+    "file": "build/thumb.png",
+    "text": null,
+    "what": "she lifts the full jar in both hands (fingers round its front edges, thumbs up its sides), looks down at it and grins (happy eyes), lollipops at the right"
+  }
+}
