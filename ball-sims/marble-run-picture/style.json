@@ -59,5 +59,21 @@
     "title": "Can 130 Marbles Make a Heart? ❤️",
     "description": ["130 marbles race down a wooden marble run and build a heart, one marble at a time ❤️", "Pick your color in the comments 🟡⚪🔴", "Made with a 3D physics simulation", "#marbles #marblerun #satisfying #pickyourcolor #asmr"],
     "thumbnail": "the finished heart (last frame), no text"
+  },
+  "episodes": {
+    "snowman": {
+      "made": "Dec 2 2026, Marble Pop; 23.73 s, 712 frames, -13.2 LUFS",
+      "picture": "a round white face (radius 12 marble radii, its top at the notch) with coal eyes, a carrot nose, a five-marble coal smile, rosy cheeks and a red hat with a white pompom made by the last 3 marbles",
+      "marbles": 121,
+      "spots": {"face": 84, "hat": 23, "pompom": 3, "eye": 2, "nose": 2, "mouth": 5, "cheek": 2},
+      "colours_srgb": {"face": [246, 246, 246], "pompom": [246, 246, 246], "hat": [226, 34, 44], "eye": [30, 30, 36], "mouth": [30, 30, 36], "nose": [247, 128, 30], "cheek": [250, 128, 168]},
+      "camera": {"target": [-2.4, 7.0, 0.0], "dist": 134.0, "cusp_z": 2.6},
+      "no_words": true,
+      "youtube": {
+        "title": "121 Marbles Roll Down and Build a Snowman ⛄",
+        "description": ["121 marbles wind down a wooden marble run, and each one pushes the picture a little further until a snowman smiles back.", "What should the marbles build next? Tell us in the comments 🎄", "#marbles #marblerun #snowman #satisfying", "Made by Marble Pop with our own 3D animation"],
+        "thumbnail": "build/thumbnail.jpg as made: the finished snowman, no text"
+      }
+    }
   }
 }

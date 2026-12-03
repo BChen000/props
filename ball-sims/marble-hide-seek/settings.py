@@ -37,6 +37,17 @@ EYE = dict(apart=0.42, up=0.70, size=0.43, pupil=0.21, ring=0.07, gaze=0.55)   #
 HIDE_AT = {"GREEN": "bridge", "RED": "pen", "YELLOW": "corner", "ORANGE": "stack", "BLUE": "tunnel",
            "PURPLE": "base"}
 
+# "right behind you" (episodes/behind.py): the winner never hides. It creeps up behind the counting seeker, stays at
+# its back the whole search, sliding round whenever the seeker turns, and hops out over its shoulder at TIME'S UP.
+BEHIND = False
+SEEKER_FORWARD = 0.0             # moves the seeker's counting spot toward the camera, leaving room behind it
+BEHIND_GAP = 0.45                # gap between the winner and the seeker's back
+BEHIND_LAG_S = 0.07              # how far the winner's slide-round lags the seeker's turn
+BEHIND_TURN_S = 1.3              # READY OR NOT! becomes a slow turn, and the winner creeps round with it
+BEHIND_SNEAK = (1.0, 1.0)        # starts creeping this long after GO, for this long
+BEHIND_LAND = (3.9, 3.6)         # where it lands after hopping out, relative to the seeker
+BEHIND_HOP_H = 4.6
+
 # ----------------------------------------------------------------------------------------------- blocks and room
 B = 6.4                          # cube size
 ROUND = 0.16                     # rounded block edges
@@ -83,6 +94,9 @@ VIG = 0.10
 FOG_START, FOG_DIST = 400.0, 200.0
 
 # ----------------------------------------------------------------------------------------------- text
+# NO_WORDS=1 (or NO_WORDS = True in an episode): no title, status line, chips, pop-up words or watermark. A white ring
+# bursts round each marble as it's found, and the winner gets the crown and confetti (Marble Pop's rule since Dec 2026).
+NO_WORDS = os.environ.get("NO_WORDS", "") not in ("", "0")
 TITLE = "HIDE AND SEEK"
 TITLE_Y = 0.055
 STATUS_Y = 0.128
@@ -101,4 +115,6 @@ if EPISODE:
     for _k, _v in runpy.run_path(_ep, init_globals=dict(globals())).items():
         if not _k.startswith("_") and _k.isupper():
             globals()[_k] = _v
+if NO_WORDS:
+    WATERMARK = ""
 WINNER = next(nm for nm, spot in HIDE_AT.items() if spot == "base")

@@ -110,7 +110,8 @@
         0.52
       ],
       "radius_px": 56
-    }
+    },
+    "no_words": "NO_WORDS=1 or an episode's NO_WORDS = True: no question, status line, counter discs, watermark or winner box; the winning colour pops in as one big marble with the crown, over the empty top chamber, with confetti"
   },
   "sound": {
     "neck_notes_midi": {
@@ -134,5 +135,95 @@
       "Made by Marble Pop with our own 3D physics simulation"
     ],
     "thumbnail": "2.5 s after GO: the top still full of patches, a stream through the neck, no text"
+  },
+  "episodes": {
+    "xmas": {
+      "made": "Dec 2 2026, Marble Pop; 19.23 s, 577 frames, -13.0 LUFS",
+      "colours_srgb": {
+        "RED": [
+          232,
+          44,
+          52
+        ],
+        "GREEN": [
+          36,
+          168,
+          84
+        ],
+        "GOLD": [
+          246,
+          190,
+          40
+        ],
+        "WHITE": [
+          238,
+          240,
+          244
+        ],
+        "ICE": [
+          120,
+          200,
+          250
+        ],
+        "PINK": [
+          249,
+          89,
+          170
+        ]
+      },
+      "board_srgb": [
+        22,
+        64,
+        48
+      ],
+      "rail_srgb": [
+        236,
+        224,
+        200
+      ],
+      "base_srgb": [
+        120,
+        32,
+        40
+      ],
+      "cam_az_deg": 11.0,
+      "notes_midi": {
+        "RED": 72,
+        "GREEN": 74,
+        "GOLD": 76,
+        "WHITE": 79,
+        "ICE": 81,
+        "PINK": 84
+      },
+      "seed": 30,
+      "out_order": [
+        "GOLD",
+        "GREEN",
+        "ICE",
+        "PINK",
+        "RED",
+        "WHITE"
+      ],
+      "out_times_after_gate_s": [
+        4.81,
+        9.61,
+        11.24,
+        11.78,
+        12.63,
+        12.66
+      ],
+      "winner": "WHITE",
+      "no_words": true,
+      "youtube": {
+        "title": "Which Christmas Color Falls Last? 🎄⏳",
+        "description": [
+          "144 marbles in six Christmas colors pour through an hourglass. The last color still up top wins!",
+          "Pick your color in the comments 🔴🟢🟡⚪🔵🩷",
+          "#marbles #hourglass #christmas #pickyourcolor",
+          "Made by Marble Pop with our own 3D physics simulation"
+        ],
+        "thumbnail": "build/thumbnail.png (2.5 s after GO), no text, saved as a JPEG"
+      }
+    }
   }
 }

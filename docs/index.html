@@ -72,9 +72,11 @@ svg.i { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor;
 .tmeta span { display: inline-flex; align-items: center; gap: 5px; }
 
 .hint { margin: 28px 0 0; color: var(--fg-3); font-size: 14px; }
-.models { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 36px 24px; margin-top: 24px; }
-.mv { display: block; width: 100%; aspect-ratio: 1; border-radius: 3px; background: var(--soft); --poster-color: transparent; }
-.mcap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 10px; }
+.models { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 28px 20px; }
+.models.in-sheet { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 22px 16px; }
+.mcap .n { font-size: 13px; white-space: nowrap; }
+.mv { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 3px; background: var(--soft); --poster-color: transparent; }
+.mcap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 8px; }
 .mcap .tname { margin: 0; }
 .link { border: 0; background: none; padding: 0; color: var(--fg-2); font-size: 14px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; white-space: nowrap; }
 .link:hover { color: var(--fg); text-decoration-color: currentColor; }
@@ -116,6 +118,7 @@ svg.i { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor;
 .sw { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 20px; }
 .sw i { width: 20px; height: 20px; border-radius: 50%; background: var(--v); box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .25); }
 .viewer .mv { aspect-ratio: auto; height: min(66vh, 600px); }
+.viewer .mv + .note + .mv { margin-top: 8px; }
 .note { margin: 8px 0 20px; color: var(--fg-3); font-size: 13px; }
 .files { list-style: none; margin: 0; padding: 0; }
 .files li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -341,6 +344,13 @@ async function summarise(p) {
   if (p.summary === undefined) p.summary = summaryOf(await readme(p));
   return p.summary;
 }
+function pickFiles(p, list) {
+  const t = S.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const has = (x) => t.every((w) => x.toLowerCase().includes(w));
+  if (!t.length || has(p.path + ' ' + (p.summary || ''))) return list;
+  const some = list.filter((f) => has(p.path + ' ' + f.rel));
+  return some.length ? some : list;
+}
 function matches(p) {
   if (S.chan && p.chan !== S.chan) return false;
   if (S.view === 'sounds' && !p.sounds.length) return false;
@@ -380,15 +390,20 @@ function render() {
       return el('section', { class: 'group' }, el('h2', { class: 'gh', style: '--c:' + info.color }, el('span', { class: 'dot' }), info.name, el('small', {}, String(ps.length))), el('div', { class: 'grid' }, ps.map(tile)));
     }));
   } else if (S.view === 'sounds') {
-    main.replaceChildren(...shown.map((p) => {
+    main.replaceChildren(...shown.map((p) => [p, pickFiles(p, p.sounds)]).map(([p, list]) => {
       const info = chanInfo(p.chan);
       return el('section', { class: 'group' },
-        el('h2', { class: 'gh', style: '--c:' + info.color }, el('span', { class: 'dot', title: info.name }), el('button', { onclick: () => openProp(p, 'sounds') }, p.name), el('small', {}, p.sounds.length + (p.sounds.length === 1 ? ' sound' : ' sounds'))),
-        el('div', {}, p.sounds.map(soundRow)));
+        el('h2', { class: 'gh', style: '--c:' + info.color }, el('span', { class: 'dot', title: info.name }), el('button', { onclick: () => openProp(p, 'sounds') }, p.name), el('small', {}, list.length + (list.length === 1 ? ' sound' : ' sounds'))),
+        el('div', {}, list.map(soundRow)));
     }));
   } else {
-    const cards = shown.flatMap((p) => p.models.map((f) => modelCard(p, f)));
-    main.replaceChildren(...(cards.length ? [el('p', { class: 'hint' }, 'Drag a model to turn it. Scroll or pinch to zoom.'), el('div', { class: 'models' }, cards)] : []));
+    const sets = shown.map((p) => [p, pickFiles(p, p.models)]);
+    main.replaceChildren(...(sets.length ? [el('p', { class: 'hint' }, 'Point at a model to turn it, or drag it. Scroll or pinch to zoom.')] : []), ...sets.map(([p, list]) => {
+      const info = chanInfo(p.chan);
+      return el('section', { class: 'group' },
+        el('h2', { class: 'gh', style: '--c:' + info.color }, el('span', { class: 'dot', title: info.name }), el('button', { onclick: () => openProp(p, '3d') }, p.name), el('small', {}, list.length + (list.length === 1 ? ' model' : ' models'))),
+        el('div', { class: 'models' }, list.map((f) => modelCard(p, f))));
+    }));
   }
   const empty = S.view === 'sounds' ? 'No sounds here yet.' : S.view === '3d' ? 'No 3D models here yet. A prop shows up here once its folder has a .glb file.' : 'No props here yet.';
   $('status').textContent = shown.length ? '' : S.q ? 'Nothing matches "' + S.q + '". Try a prop, file or sound name.' : empty;
@@ -401,7 +416,7 @@ function fitImage(img) {
 function tile(p) {
   const meta = [];
   if (p.sounds.length) meta.push(el('span', { title: p.sounds.length + (p.sounds.length === 1 ? ' sound' : ' sounds') }, icon('sound'), String(p.sounds.length)));
-  if (p.models.length) meta.push(el('span', { title: '3D model' }, icon('cube'), '3D'));
+  if (p.models.length) meta.push(el('span', { title: p.models.length + (p.models.length === 1 ? ' 3D model' : ' 3D models') }, icon('cube'), String(p.models.length)));
   const img = p.preview ? el('img', { src: RAW(S.branch, p.preview.path), alt: '', loading: 'lazy', decoding: 'async' }) : null;
   if (img) img.addEventListener('load', () => fitImage(img), { once: true });
   return el('button', { class: 'tile', onclick: () => openProp(p) },
@@ -421,15 +436,15 @@ function needModelViewer() {
   };
   tryLoad(0);
 }
-function viewer(p, f) {
+function viewer(p, f, spin) {
   needModelViewer();
-  return el('model-viewer', { class: 'mv', src: RAW(S.branch, f.path), alt: '3D model of ' + p.name, 'camera-controls': true, 'auto-rotate': true, 'auto-rotate-delay': '0', 'rotation-per-second': '20deg', 'interaction-prompt': 'none', 'shadow-intensity': '0.7', exposure: '1.05', 'touch-action': 'pan-y', loading: 'lazy' });
+  return el('model-viewer', { class: 'mv', src: RAW(S.branch, f.path), alt: '3D model ' + base(f.rel) + ' from ' + p.name, 'camera-controls': true, 'auto-rotate': spin, 'auto-rotate-delay': '0', 'rotation-per-second': '24deg', 'interaction-prompt': 'none', 'shadow-intensity': '0.7', exposure: '1.05', 'touch-action': 'pan-y', loading: 'lazy' });
 }
 function modelCard(p, f) {
-  const info = chanInfo(p.chan);
-  return el('div', {}, viewer(p, f),
-    el('div', { class: 'mcap' }, el('span', { class: 'tname' }, p.models.length > 1 ? base(f.rel) : p.name), el('button', { class: 'link', onclick: () => openProp(p, '3d') }, 'Details')),
-    el('div', { class: 'tmeta' }, el('span', { style: '--c:' + info.color }, el('span', { class: 'dot' }), p.models.length > 1 ? p.name : info.name), el('span', {}, size(f.size))));
+  const mv = viewer(p, f, false);
+  mv.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') mv.autoRotate = true; });
+  mv.addEventListener('pointerleave', () => { mv.autoRotate = false; });
+  return el('div', {}, mv, el('div', { class: 'mcap', title: f.rel }, el('span', { class: 'tname' }, base(f.rel)), el('span', { class: 'n' }, size(f.size))));
 }
 
 const player = new Audio();
@@ -677,7 +692,8 @@ async function openProp(p, tab, file) {
       p.preview ? el('a', { href: RAW(S.branch, p.preview.path), target: '_blank', rel: 'noopener' }, el('img', { src: RAW(S.branch, p.preview.path), alt: 'Preview of ' + p.name })) : null,
       p.images.length ? el('div', { class: 'more' }, p.images.slice(0, 60).map((f) => el('a', { href: RAW(S.branch, f.path), target: '_blank', rel: 'noopener', title: f.rel }, el('img', { src: RAW(S.branch, f.path), alt: f.rel, loading: 'lazy' })))) : null));
   } else if (tab === '3d') {
-    body.append(el('div', { class: 'viewer' }, p.models.flatMap((f) => [viewer(p, f), el('p', { class: 'note' }, f.rel + ', ' + size(f.size) + '. Drag to turn it, scroll or pinch to zoom.')])));
+    if (p.models.length <= 3) body.append(el('div', { class: 'viewer' }, p.models.flatMap((f) => [viewer(p, f, true), el('p', { class: 'note' }, f.rel + ', ' + size(f.size) + '. Drag to turn it, scroll or pinch to zoom.')])));
+    else body.append(el('p', { class: 'note' }, p.models.length + ' models. Point at one to turn it, or drag it.'), el('div', { class: 'models in-sheet' }, p.models.map((f) => modelCard(p, f))));
   } else if (tab === 'sounds') {
     body.append(...p.sounds.map(soundRow));
   } else if (tab === 'readme') {

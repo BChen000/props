@@ -25,6 +25,7 @@ The low-poly hooded man from The Dead Internet Theory: a faceless faceted manneq
 - `poses.py`: `G`, the named gestures.
 - `pose_sheet.py`: builds the man, renders nine gestures, and with `--preview` redraws `preview.png`.
 - `style.json`: proportions, colours, and the rig conventions.
+- `3d/hooded-man.glb`: the man in the `rest` pose as one vertex-coloured glTF model (3,255 triangles), for the dashboard's 3D view and any glTF viewer. Rebuild it with `python3 ../../shared/glb-export/export_models.py hooded-man`.
 
 ## Reuse
 ```bash

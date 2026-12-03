@@ -42,7 +42,11 @@
    "rainbow_stairs",
    "rainbow_spiral",
    "marble_run_demo",
-   "block_tower_demo"
+   "block_tower_demo",
+   "marble_jukebox",
+   "musical_chairs_table",
+   "red_light_green_light",
+   "traffic_light"
   ],
   "detective": [
    "office_desk",
@@ -10097,6 +10101,1403 @@
    "file": "assets/glb/rewards/party_hat.glb",
    "bytes": 20052,
    "variants": {}
+  },
+  "marble_jukebox": {
+   "name": "marble_jukebox",
+   "pack": "marble",
+   "desc": "The Marble Jukebox of the Marble Pop Short (ball-sims/marble-jukebox): an arched wooden cabinet with a rainbow neon arch, a sunburst of nine rays from a brass record hub, nine glockenspiel bars, a front trough, a clear lift tube and a return rail to the jar on top. Parts bar_1..bar_9 (F#4, G4, A4, B4, C5, D5, E5, F#5, G5, left to right), ray_1..9 and neon_1..9 light up; anchors (marble centres): jar, drop_in, hub, ray_end_1..9, strike_1..9, lift_bottom, lift_top, rail_start, rail_end. glow=False turns the neon off.",
+   "tags": [
+    "marble",
+    "music",
+    "set",
+    "game"
+   ],
+   "size_m": [
+    0.396,
+    0.1472,
+    0.6752
+   ],
+   "bounds_m": [
+    [
+     -0.198,
+     -0.0736,
+     0.0
+    ],
+    [
+     0.198,
+     0.0736,
+     0.6752
+    ]
+   ],
+   "tris": 10066,
+   "parts": [
+    {
+     "name": "plinth",
+     "parent": null,
+     "pivot": [
+      -0.022,
+      0.0096,
+      0.0
+     ],
+     "materials": [
+      "jukebox_wood_dark",
+      "jukebox_wood",
+      "brass",
+      "jukebox_felt"
+     ]
+    },
+    {
+     "name": "cabinet",
+     "parent": null,
+     "pivot": [
+      -0.022,
+      0.0096,
+      0.0
+     ],
+     "materials": [
+      "jukebox_wood",
+      "brass",
+      "jukebox_felt"
+     ]
+    },
+    {
+     "name": "neon_1",
+     "parent": null,
+     "pivot": [
+      -0.1263,
+      -0.0176,
+      0.383
+     ],
+     "materials": [
+      "jukebox_neon_Fs4"
+     ]
+    },
+    {
+     "name": "neon_2",
+     "parent": null,
+     "pivot": [
+      -0.1116,
+      -0.0176,
+      0.4143
+     ],
+     "materials": [
+      "jukebox_neon_G4"
+     ]
+    },
+    {
+     "name": "neon_3",
+     "parent": null,
+     "pivot": [
+      -0.0877,
+      -0.0176,
+      0.4391
+     ],
+     "materials": [
+      "jukebox_neon_A4"
+     ]
+    },
+    {
+     "name": "neon_4",
+     "parent": null,
+     "pivot": [
+      -0.057,
+      -0.0176,
+      0.4551
+     ],
+     "materials": [
+      "jukebox_neon_B4"
+     ]
+    },
+    {
+     "name": "neon_5",
+     "parent": null,
+     "pivot": [
+      -0.022,
+      -0.0176,
+      0.461
+     ],
+     "materials": [
+      "jukebox_neon_C5"
+     ]
+    },
+    {
+     "name": "neon_6",
+     "parent": null,
+     "pivot": [
+      0.013,
+      -0.0176,
+      0.4551
+     ],
+     "materials": [
+      "jukebox_neon_D5"
+     ]
+    },
+    {
+     "name": "neon_7",
+     "parent": null,
+     "pivot": [
+      0.0437,
+      -0.0176,
+      0.4391
+     ],
+     "materials": [
+      "jukebox_neon_E5"
+     ]
+    },
+    {
+     "name": "neon_8",
+     "parent": null,
+     "pivot": [
+      0.0676,
+      -0.0176,
+      0.4143
+     ],
+     "materials": [
+      "jukebox_neon_Fs5"
+     ]
+    },
+    {
+     "name": "neon_9",
+     "parent": null,
+     "pivot": [
+      0.0823,
+      -0.0176,
+      0.383
+     ],
+     "materials": [
+      "jukebox_neon_G5"
+     ]
+    },
+    {
+     "name": "ray_1",
+     "parent": null,
+     "pivot": [
+      -0.087,
+      0.0114,
+      0.2843
+     ],
+     "materials": [
+      "jukebox_ray_Fs4"
+     ]
+    },
+    {
+     "name": "funnels",
+     "parent": null,
+     "pivot": [
+      -0.022,
+      0.0096,
+      0.0
+     ],
+     "materials": [
+      "brass",
+      "jukebox_wood_dark"
+     ]
+    },
+    {
+     "name": "ray_2",
+     "parent": null,
+     "pivot": [
+      -0.0708,
+      0.0114,
+      0.2743
+     ],
+     "materials": [
+      "jukebox_ray_G4"
+     ]
+    },
+    {
+     "name": "ray_3",
+     "parent": null,
+     "pivot": [
+      -0.0545,
+      0.0114,
+      0.2678
+     ],
+     "materials": [
+      "jukebox_ray_A4"
+     ]
+    },
+    {
+     "name": "ray_4",
+     "parent": null,
+     "pivot": [
+      -0.0383,
+      0.0114,
+      0.264
+     ],
+     "materials": [
+      "jukebox_ray_B4"
+     ]
+    },
+    {
+     "name": "ray_5",
+     "parent": null,
+     "pivot": [
+      -0.022,
+      0.0114,
+      0.2628
+     ],
+     "materials": [
+      "jukebox_ray_C5"
+     ]
+    },
+    {
+     "name": "ray_6",
+     "parent": null,
+     "pivot": [
+      -0.0057,
+      0.0114,
+      0.264
+     ],
+     "materials": [
+      "jukebox_ray_D5"
+     ]
+    },
+    {
+     "name": "ray_7",
+     "parent": null,
+     "pivot": [
+      0.0105,
+      0.0114,
+      0.2678
+     ],
+     "materials": [
+      "jukebox_ray_E5"
+     ]
+    },
+    {
+     "name": "ray_8",
+     "parent": null,
+     "pivot": [
+      0.0268,
+      0.0114,
+      0.2743
+     ],
+     "materials": [
+      "jukebox_ray_Fs5"
+     ]
+    },
+    {
+     "name": "ray_9",
+     "parent": null,
+     "pivot": [
+      0.043,
+      0.0114,
+      0.2843
+     ],
+     "materials": [
+      "jukebox_ray_G5"
+     ]
+    },
+    {
+     "name": "hub",
+     "parent": null,
+     "pivot": [
+      -0.022,
+      -0.0014,
+      0.372
+     ],
+     "materials": [
+      "jukebox_hub",
+      "jukebox_record",
+      "jukebox_wood_dark",
+      "brass"
+     ]
+    },
+    {
+     "name": "drop_tube",
+     "parent": null,
+     "pivot": [
+      -0.022,
+      0.0096,
+      0.0
+     ],
+     "materials": [
+      "jukebox_tube_clear",
+      "brass"
+     ]
+    },
+    {
+     "name": "bar_frame",
+     "parent": null,
+     "pivot": [
+      -0.022,
+      0.0096,
+      0.0
+     ],
+     "materials": [
+      "jukebox_wood_dark",
+      "brass"
+     ]
+    },
+    {
+     "name": "bar_1",
+     "parent": null,
+     "pivot": [
+      -0.1244,
+      0.0096,
+      0.12
+     ],
+     "materials": [
+      "jukebox_bar_Fs4"
+     ]
+    },
+    {
+     "name": "bar_2",
+     "parent": null,
+     "pivot": [
+      -0.0988,
+      0.0096,
+      0.12
+     ],
+     "materials": [
+      "jukebox_bar_G4"
+     ]
+    },
+    {
+     "name": "bar_3",
+     "parent": null,
+     "pivot": [
+      -0.0732,
+      0.0096,
+      0.12
+     ],
+     "materials": [
+      "jukebox_bar_A4"
+     ]
+    },
+    {
+     "name": "bar_4",
+     "parent": null,
+     "pivot": [
+      -0.0476,
+      0.0096,
+      0.12
+     ],
+     "materials": [
+      "jukebox_bar_B4"
+     ]
+    },
+    {
+     "name": "bar_5",
+     "parent": null,
+     "pivot": [
+      -0.022,
+      0.0096,
+      0.12
+     ],
+     "materials": [
+      "jukebox_bar_C5"
+     ]
+    },
+    {
+     "name": "bar_6",
+     "parent": null,
+     "pivot": [
+      0.0036,
+      0.0096,
+      0.12
+     ],
+     "materials": [
+      "jukebox_bar_D5"
+     ]
+    },
+    {
+     "name": "bar_7",
+     "parent": null,
+     "pivot": [
+      0.0292,
+      0.0096,
+      0.12
+     ],
+     "materials": [
+      "jukebox_bar_E5"
+     ]
+    },
+    {
+     "name": "bar_8",
+     "parent": null,
+     "pivot": [
+      0.0548,
+      0.0096,
+      0.12
+     ],
+     "materials": [
+      "jukebox_bar_Fs5"
+     ]
+    },
+    {
+     "name": "bar_9",
+     "parent": null,
+     "pivot": [
+      0.0804,
+      0.0096,
+      0.12
+     ],
+     "materials": [
+      "jukebox_bar_G5"
+     ]
+    },
+    {
+     "name": "lift_tube",
+     "parent": null,
+     "pivot": [
+      -0.022,
+      0.0096,
+      0.0
+     ],
+     "materials": [
+      "jukebox_tube_clear",
+      "brass"
+     ]
+    },
+    {
+     "name": "return_rail",
+     "parent": null,
+     "pivot": [
+      -0.022,
+      0.0096,
+      0.0
+     ],
+     "materials": [
+      "jukebox_rail"
+     ]
+    },
+    {
+     "name": "jar_pedestal",
+     "parent": null,
+     "pivot": [
+      -0.022,
+      0.0096,
+      0.0
+     ],
+     "materials": [
+      "jukebox_wood",
+      "brass"
+     ]
+    }
+   ],
+   "materials": [
+    "brass",
+    "jukebox_bar_A4",
+    "jukebox_bar_B4",
+    "jukebox_bar_C5",
+    "jukebox_bar_D5",
+    "jukebox_bar_E5",
+    "jukebox_bar_Fs4",
+    "jukebox_bar_Fs5",
+    "jukebox_bar_G4",
+    "jukebox_bar_G5",
+    "jukebox_felt",
+    "jukebox_hub",
+    "jukebox_neon_A4",
+    "jukebox_neon_B4",
+    "jukebox_neon_C5",
+    "jukebox_neon_D5",
+    "jukebox_neon_E5",
+    "jukebox_neon_Fs4",
+    "jukebox_neon_Fs5",
+    "jukebox_neon_G4",
+    "jukebox_neon_G5",
+    "jukebox_rail",
+    "jukebox_ray_A4",
+    "jukebox_ray_B4",
+    "jukebox_ray_C5",
+    "jukebox_ray_D5",
+    "jukebox_ray_E5",
+    "jukebox_ray_Fs4",
+    "jukebox_ray_Fs5",
+    "jukebox_ray_G4",
+    "jukebox_ray_G5",
+    "jukebox_record",
+    "jukebox_tube_clear",
+    "jukebox_wood",
+    "jukebox_wood_dark"
+   ],
+   "anchors": {
+    "jar": [
+     -0.022,
+     0.0096,
+     0.5088
+    ],
+    "drop_in": [
+     -0.022,
+     0.0016,
+     0.4752
+    ],
+    "hub": [
+     -0.022,
+     0.0016,
+     0.372
+    ],
+    "lift_bottom": [
+     0.1668,
+     0.0096,
+     0.0336
+    ],
+    "lift_top": [
+     0.1668,
+     0.0096,
+     0.6608
+    ],
+    "rail_start": [
+     0.154,
+     0.0096,
+     0.6664
+    ],
+    "rail_end": [
+     0.01,
+     0.0096,
+     0.6448
+    ],
+    "ray_end_1": [
+     -0.1244,
+     0.0016,
+     0.2338
+    ],
+    "strike_1": [
+     -0.1244,
+     0.0063,
+     0.1303
+    ],
+    "ray_end_2": [
+     -0.0988,
+     0.0016,
+     0.2181
+    ],
+    "strike_2": [
+     -0.0988,
+     0.0063,
+     0.1303
+    ],
+    "ray_end_3": [
+     -0.0732,
+     0.0016,
+     0.2078
+    ],
+    "strike_3": [
+     -0.0732,
+     0.0063,
+     0.1303
+    ],
+    "ray_end_4": [
+     -0.0476,
+     0.0016,
+     0.2019
+    ],
+    "strike_4": [
+     -0.0476,
+     0.0063,
+     0.1303
+    ],
+    "ray_end_5": [
+     -0.022,
+     0.0016,
+     0.2
+    ],
+    "strike_5": [
+     -0.022,
+     0.0063,
+     0.1303
+    ],
+    "ray_end_6": [
+     0.0036,
+     0.0016,
+     0.2019
+    ],
+    "strike_6": [
+     0.0036,
+     0.0063,
+     0.1303
+    ],
+    "ray_end_7": [
+     0.0292,
+     0.0016,
+     0.2078
+    ],
+    "strike_7": [
+     0.0292,
+     0.0063,
+     0.1303
+    ],
+    "ray_end_8": [
+     0.0548,
+     0.0016,
+     0.2181
+    ],
+    "strike_8": [
+     0.0548,
+     0.0063,
+     0.1303
+    ],
+    "ray_end_9": [
+     0.0804,
+     0.0016,
+     0.2338
+    ],
+    "strike_9": [
+     0.0804,
+     0.0063,
+     0.1303
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/marble_jukebox.glb",
+   "bytes": 333920,
+   "variants": {
+    "dark": {
+     "params": {
+      "glow": false
+     },
+     "file": "assets/glb/marble/marble_jukebox_dark.glb"
+    }
+   }
+  },
+  "musical_chairs_table": {
+   "name": "musical_chairs_table",
+   "pack": "marble",
+   "desc": "The table of the Marble Musical Chairs Short (ball-sims/marble-musical-chairs): a round wooden table with a felt ring track, a rim that opens toward the front, five glowing cups (the seats) round a brass music post with a dome, a ramp down to a felt bench for the marbles that are out. Parts cup_1..cup_5 and music_post_dome light up (lit=True lights them); anchors: seat_1..seat_5, bench_1..bench_5 (in the order they fill), gap, post_top, jar; the path is the ring the marbles roll round.",
+   "tags": [
+    "marble",
+    "music",
+    "set",
+    "game"
+   ],
+   "size_m": [
+    0.304,
+    0.4416,
+    0.0864
+   ],
+   "bounds_m": [
+    [
+     -0.152,
+     -0.2208,
+     0.0
+    ],
+    [
+     0.152,
+     0.2208,
+     0.0864
+    ]
+   ],
+   "tris": 4436,
+   "parts": [
+    {
+     "name": "table",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.0224,
+      0.0
+     ],
+     "materials": [
+      "chairs_wood",
+      "chairs_wood_dark"
+     ]
+    },
+    {
+     "name": "felt_track",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.0224,
+      0.0
+     ],
+     "materials": [
+      "chairs_felt"
+     ]
+    },
+    {
+     "name": "rim",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.0224,
+      0.0
+     ],
+     "materials": [
+      "chairs_wood",
+      "brass"
+     ]
+    },
+    {
+     "name": "cup_1",
+     "parent": null,
+     "pivot": [
+      -0.031,
+      -0.0651,
+      0.054
+     ],
+     "materials": [
+      "chairs_cup",
+      "chairs_cup_inside"
+     ]
+    },
+    {
+     "name": "cup_2",
+     "parent": null,
+     "pivot": [
+      -0.0502,
+      -0.0061,
+      0.054
+     ],
+     "materials": [
+      "chairs_cup",
+      "chairs_cup_inside"
+     ]
+    },
+    {
+     "name": "cup_3",
+     "parent": null,
+     "pivot": [
+      -0.0,
+      0.0304,
+      0.054
+     ],
+     "materials": [
+      "chairs_cup",
+      "chairs_cup_inside"
+     ]
+    },
+    {
+     "name": "cup_4",
+     "parent": null,
+     "pivot": [
+      0.0502,
+      -0.0061,
+      0.054
+     ],
+     "materials": [
+      "chairs_cup",
+      "chairs_cup_inside"
+     ]
+    },
+    {
+     "name": "cup_5",
+     "parent": null,
+     "pivot": [
+      0.031,
+      -0.0651,
+      0.054
+     ],
+     "materials": [
+      "chairs_cup",
+      "chairs_cup_inside"
+     ]
+    },
+    {
+     "name": "music_post",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.0224,
+      0.0
+     ],
+     "materials": [
+      "brass"
+     ]
+    },
+    {
+     "name": "music_post_dome",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.0224,
+      0.08
+     ],
+     "materials": [
+      "chairs_post_dome"
+     ]
+    },
+    {
+     "name": "ramp",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.0224,
+      0.0
+     ],
+     "materials": [
+      "chairs_felt",
+      "chairs_wood"
+     ]
+    },
+    {
+     "name": "bench",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.0224,
+      0.0
+     ],
+     "materials": [
+      "chairs_wood_dark",
+      "chairs_wood",
+      "chairs_felt"
+     ]
+    },
+    {
+     "name": "jar_stand",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.0224,
+      0.0
+     ],
+     "materials": [
+      "chairs_wood_dark",
+      "brass"
+     ]
+    }
+   ],
+   "materials": [
+    "brass",
+    "chairs_cup",
+    "chairs_cup_inside",
+    "chairs_felt",
+    "chairs_post_dome",
+    "chairs_wood",
+    "chairs_wood_dark"
+   ],
+   "anchors": {
+    "seat_1": [
+     -0.031,
+     -0.0651,
+     0.058
+    ],
+    "seat_2": [
+     -0.0502,
+     -0.0061,
+     0.058
+    ],
+    "seat_3": [
+     -0.0,
+     0.0304,
+     0.058
+    ],
+    "seat_4": [
+     0.0502,
+     -0.0061,
+     0.058
+    ],
+    "seat_5": [
+     0.031,
+     -0.0651,
+     0.058
+    ],
+    "bench_1": [
+     -0.08,
+     -0.204,
+     0.0484
+    ],
+    "bench_2": [
+     0.08,
+     -0.204,
+     0.0484
+    ],
+    "bench_3": [
+     -0.0512,
+     -0.204,
+     0.0484
+    ],
+    "bench_4": [
+     0.0512,
+     -0.204,
+     0.0484
+    ],
+    "bench_5": [
+     -0.0224,
+     -0.204,
+     0.0484
+    ],
+    "gap": [
+     0.0,
+     -0.1424,
+     0.0564
+    ],
+    "post_top": [
+     0.0,
+     -0.0224,
+     0.0864
+    ],
+    "jar": [
+     0.0,
+     0.1576,
+     0.056
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/musical_chairs_table.glb",
+   "bytes": 150400,
+   "variants": {
+    "lit": {
+     "params": {
+      "lit": true
+     },
+     "file": "assets/glb/marble/musical_chairs_table_lit.glb"
+    }
+   },
+   "path_points": 97
+  },
+  "red_light_green_light": {
+   "name": "red_light_green_light",
+   "pack": "marble",
+   "desc": "The board of the Marble Red Light, Green Light Short (ball-sims/marble-red-light-green-light): six felt lanes between wooden rails, a start pad in each team colour, a white start line, a checkered finish, a bumper, and a big traffic light at the far end. Parts lamp_red and lamp_green light up (light = red, green or off); anchors per lane colour: start_<c>, finish_<c> (where a marble crosses the line) and lane_end_<c>, plus lamp_red, lamp_green and jar.",
+   "tags": [
+    "marble",
+    "game",
+    "set",
+    "race"
+   ],
+   "size_m": [
+    0.2784,
+    0.5672,
+    0.2168
+   ],
+   "bounds_m": [
+    [
+     -0.1392,
+     -0.2836,
+     0.0
+    ],
+    [
+     0.1392,
+     0.2836,
+     0.2168
+    ]
+   ],
+   "tris": 1130,
+   "parts": [
+    {
+     "name": "board",
+     "parent": null,
+     "pivot": [
+      -0.04,
+      -0.0676,
+      0.0
+     ],
+     "materials": [
+      "rlgl_board"
+     ]
+    },
+    {
+     "name": "felt",
+     "parent": null,
+     "pivot": [
+      -0.04,
+      -0.0676,
+      0.0
+     ],
+     "materials": [
+      "rlgl_felt"
+     ]
+    },
+    {
+     "name": "rails",
+     "parent": null,
+     "pivot": [
+      -0.04,
+      -0.0676,
+      0.0
+     ],
+     "materials": [
+      "rlgl_rail"
+     ]
+    },
+    {
+     "name": "start_pad_red",
+     "parent": null,
+     "pivot": [
+      -0.04,
+      -0.0676,
+      0.0
+     ],
+     "materials": [
+      "rlgl_pad_red"
+     ]
+    },
+    {
+     "name": "start_pad_blue",
+     "parent": null,
+     "pivot": [
+      -0.04,
+      -0.0676,
+      0.0
+     ],
+     "materials": [
+      "rlgl_pad_blue"
+     ]
+    },
+    {
+     "name": "start_pad_green",
+     "parent": null,
+     "pivot": [
+      -0.04,
+      -0.0676,
+      0.0
+     ],
+     "materials": [
+      "rlgl_pad_green"
+     ]
+    },
+    {
+     "name": "start_pad_yellow",
+     "parent": null,
+     "pivot": [
+      -0.04,
+      -0.0676,
+      0.0
+     ],
+     "materials": [
+      "rlgl_pad_yellow"
+     ]
+    },
+    {
+     "name": "start_pad_purple",
+     "parent": null,
+     "pivot": [
+      -0.04,
+      -0.0676,
+      0.0
+     ],
+     "materials": [
+      "rlgl_pad_purple"
+     ]
+    },
+    {
+     "name": "start_pad_orange",
+     "parent": null,
+     "pivot": [
+      -0.04,
+      -0.0676,
+      0.0
+     ],
+     "materials": [
+      "rlgl_pad_orange"
+     ]
+    },
+    {
+     "name": "start_line",
+     "parent": null,
+     "pivot": [
+      -0.04,
+      -0.0676,
+      0.0
+     ],
+     "materials": [
+      "rlgl_line_white"
+     ]
+    },
+    {
+     "name": "finish_line",
+     "parent": null,
+     "pivot": [
+      -0.04,
+      -0.0676,
+      0.0
+     ],
+     "materials": [
+      "rlgl_line_white",
+      "rlgl_line_black"
+     ]
+    },
+    {
+     "name": "traffic_light",
+     "parent": null,
+     "pivot": [
+      -0.04,
+      -0.0676,
+      0.0
+     ],
+     "materials": [
+      "rlgl_light_body",
+      "brass"
+     ]
+    },
+    {
+     "name": "lamp_red",
+     "parent": null,
+     "pivot": [
+      -0.04,
+      0.1738,
+      0.1808
+     ],
+     "materials": [
+      "lamp_red_on"
+     ]
+    },
+    {
+     "name": "lamp_green",
+     "parent": null,
+     "pivot": [
+      -0.04,
+      0.1738,
+      0.1232
+     ],
+     "materials": [
+      "lamp_green_off"
+     ]
+    },
+    {
+     "name": "jar_stand",
+     "parent": null,
+     "pivot": [
+      -0.04,
+      -0.0676,
+      0.0
+     ],
+     "materials": [
+      "rlgl_light_body",
+      "brass"
+     ]
+    }
+   ],
+   "materials": [
+    "brass",
+    "lamp_green_off",
+    "lamp_red_on",
+    "rlgl_board",
+    "rlgl_felt",
+    "rlgl_light_body",
+    "rlgl_line_black",
+    "rlgl_line_white",
+    "rlgl_pad_blue",
+    "rlgl_pad_green",
+    "rlgl_pad_orange",
+    "rlgl_pad_purple",
+    "rlgl_pad_red",
+    "rlgl_pad_yellow",
+    "rlgl_rail"
+   ],
+   "anchors": {
+    "start_red": [
+     -0.112,
+     -0.2356,
+     0.0179
+    ],
+    "finish_red": [
+     -0.112,
+     0.0996,
+     0.0179
+    ],
+    "lane_end_red": [
+     -0.112,
+     0.1324,
+     0.0179
+    ],
+    "start_blue": [
+     -0.0832,
+     -0.2356,
+     0.0179
+    ],
+    "finish_blue": [
+     -0.0832,
+     0.0996,
+     0.0179
+    ],
+    "lane_end_blue": [
+     -0.0832,
+     0.1324,
+     0.0179
+    ],
+    "start_green": [
+     -0.0544,
+     -0.2356,
+     0.0179
+    ],
+    "finish_green": [
+     -0.0544,
+     0.0996,
+     0.0179
+    ],
+    "lane_end_green": [
+     -0.0544,
+     0.1324,
+     0.0179
+    ],
+    "start_yellow": [
+     -0.0256,
+     -0.2356,
+     0.0179
+    ],
+    "finish_yellow": [
+     -0.0256,
+     0.0996,
+     0.0179
+    ],
+    "lane_end_yellow": [
+     -0.0256,
+     0.1324,
+     0.0179
+    ],
+    "start_purple": [
+     0.0032,
+     -0.2356,
+     0.0179
+    ],
+    "finish_purple": [
+     0.0032,
+     0.0996,
+     0.0179
+    ],
+    "lane_end_purple": [
+     0.0032,
+     0.1324,
+     0.0179
+    ],
+    "start_orange": [
+     0.032,
+     -0.2356,
+     0.0179
+    ],
+    "finish_orange": [
+     0.032,
+     0.0996,
+     0.0179
+    ],
+    "lane_end_orange": [
+     0.032,
+     0.1324,
+     0.0179
+    ],
+    "lamp_red": [
+     -0.04,
+     0.1738,
+     0.1808
+    ],
+    "lamp_green": [
+     -0.04,
+     0.1738,
+     0.1232
+    ],
+    "jar": [
+     0.076,
+     0.2204,
+     0.048
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/red_light_green_light.glb",
+   "bytes": 60140,
+   "variants": {
+    "green": {
+     "params": {
+      "light": "green"
+     },
+     "file": "assets/glb/marble/red_light_green_light_green.glb"
+    },
+    "off": {
+     "params": {
+      "light": "off"
+     },
+     "file": "assets/glb/marble/red_light_green_light_off.glb"
+    }
+   }
+  },
+  "traffic_light": {
+   "name": "traffic_light",
+   "pack": "marble",
+   "desc": "The traffic light of the Red Light, Green Light Short on its own: a black pole and housing with a brass cap, two big lamps with bezels and hoods (parts lamp_red and lamp_green; light = red, green or off). Anchors lamp_red and lamp_green are the lamp centres.",
+   "tags": [
+    "game",
+    "race"
+   ],
+   "size_m": [
+    0.0672,
+    0.0448,
+    0.2072
+   ],
+   "bounds_m": [
+    [
+     -0.0336,
+     -0.0224,
+     0.0
+    ],
+    [
+     0.0336,
+     0.0224,
+     0.2072
+    ]
+   ],
+   "tris": 888,
+   "parts": [
+    {
+     "name": "traffic_light",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.2464,
+      -0.0096
+     ],
+     "materials": [
+      "rlgl_light_body",
+      "brass"
+     ]
+    },
+    {
+     "name": "lamp_red",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.005,
+      0.1712
+     ],
+     "materials": [
+      "lamp_red_on"
+     ]
+    },
+    {
+     "name": "lamp_green",
+     "parent": null,
+     "pivot": [
+      0.0,
+      -0.005,
+      0.1136
+     ],
+     "materials": [
+      "lamp_green_off"
+     ]
+    }
+   ],
+   "materials": [
+    "brass",
+    "lamp_green_off",
+    "lamp_red_on",
+    "rlgl_light_body"
+   ],
+   "anchors": {
+    "lamp_red": [
+     0.0,
+     -0.005,
+     0.1712
+    ],
+    "lamp_green": [
+     0.0,
+     -0.005,
+     0.1136
+    ]
+   },
+   "sockets": [],
+   "params": {},
+   "file": "assets/glb/marble/traffic_light.glb",
+   "bytes": 32260,
+   "variants": {
+    "green": {
+     "params": {
+      "light": "green"
+     },
+     "file": "assets/glb/marble/traffic_light_green.glb"
+    },
+    "off": {
+     "params": {
+      "light": "off"
+     },
+     "file": "assets/glb/marble/traffic_light_off.glb"
+    }
+   }
   }
  }
 }

@@ -30,6 +30,7 @@ The complete code behind "6 Planes Vanished in the Bermuda Triangle…" (Story T
 - `thumb.py`: three no-text thumbnail candidates; `b` is the pick.
 - `paths.py`: puts `../conspiracy-kit` (and through it the sibling props) on `sys.path`.
 - `style.json`: the episode's facts: timing, scenes, music and sources.
+- `3d/avenger.glb`: the Avenger torpedo bomber in this episode's colours as a glTF model, for the dashboard's 3D view and any glTF viewer. Rebuild it with `python3 ../../shared/glb-export/export_models.py avenger`.
 
 ## Reuse
 ```bash

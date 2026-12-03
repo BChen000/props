@@ -7,7 +7,8 @@
     lamp.save_glb("build/lamp.glb")          # for Blender / three.js
     run = M3.marble.assemble(["start_hopper", "straight", ("curve", dict(turn=90)), "spiral", "finish_cup"])
 
-Packs: marble (Marble Pop's marble-run kit and game pieces), detective, street, home, nature, rewards.
+Packs: marble (Marble Pop's marble-run kit and game pieces; marble_sets.py adds sets from the game Shorts),
+detective, street, home, nature, rewards.
 """
 from . import core, materials
 from .core import Mesh, join
@@ -16,10 +17,11 @@ from .model import Model, Part, REGISTRY, build, names, packs, model
 from .gltf import write_glb, read_glb, to_gltf
 from . import adapters
 from . import marble, detective, street, home, nature, rewards
+from . import marble_sets
 
 __all__ = ["core", "materials", "Mesh", "join", "Material", "mat", "TEAM", "RAINBOW", "Model", "Part", "REGISTRY",
            "build", "names", "packs", "model", "write_glb", "read_glb", "to_gltf", "adapters",
-           "marble", "detective", "street", "home", "nature", "rewards"]
+           "marble", "marble_sets", "detective", "street", "home", "nature", "rewards"]
 
 
 def _save_glb(self, path):

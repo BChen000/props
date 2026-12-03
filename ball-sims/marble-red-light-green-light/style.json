@@ -1,0 +1,188 @@
+{
+ "prop": "marble-red-light-green-light",
+ "canvas": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "aspect": "9:16 Short"
+ },
+ "video": {
+  "file": "Marble_Red_Light_Green_Light.mp4",
+  "length_s": 26.43,
+  "frames": 793,
+  "loudness_lufs": -13.0,
+  "true_peak_dbfs": -1.2,
+  "made": "Dec 2 2026, a Marble Pop experiment",
+  "winner": "YELLOW (never caught)",
+  "caught_in_order": [
+   "BLUE (round 1)",
+   "PURPLE and ORANGE (round 3)",
+   "RED, leading (round 4)",
+   "GREEN, one roll from the line (round 5)"
+  ],
+  "structure": "1.5 s of red with three start beeps; six greens; on red the music cuts and the frame's edges blush red; a marble still rolling once the others froze flashes red, buzzes and whooshes back to its start pad; the first marble over the checkered line wins (gold ring, crown, confetti)",
+  "rules": "No words, chips, counters or tabs on screen: the set, glows, a crown, confetti and sound tell the story (Marble Pop rule, Dec 2026)."
+ },
+ "studio": {
+  "hue": 36,
+  "sat": 0.95,
+  "bright": 0.78
+ },
+ "marbles": [
+  {
+   "name": "RED",
+   "srgb": "#F33027"
+  },
+  {
+   "name": "BLUE",
+   "srgb": "#3073F9"
+  },
+  {
+   "name": "GREEN",
+   "srgb": "#38DD45"
+  },
+  {
+   "name": "YELLOW",
+   "srgb": "#FDDD27"
+  },
+  {
+   "name": "PURPLE",
+   "srgb": "#9530ED"
+  },
+  {
+   "name": "ORANGE",
+   "srgb": "#F98619"
+  }
+ ],
+ "rounds": [
+  {
+   "green_s": 1.5,
+   "red_s": 2.4,
+   "advance": [
+    8.5,
+    10.5,
+    8.0,
+    7.5,
+    8.0,
+    7.0
+   ],
+   "caught": [
+    "BLUE"
+   ]
+  },
+  {
+   "green_s": 1.1,
+   "red_s": 1.8,
+   "advance": [
+    6.0,
+    5.5,
+    6.0,
+    5.5,
+    5.5,
+    5.5
+   ],
+   "caught": []
+  },
+  {
+   "green_s": 1.6,
+   "red_s": 2.6,
+   "advance": [
+    9.0,
+    8.0,
+    8.0,
+    7.5,
+    9.5,
+    9.5
+   ],
+   "caught": [
+    "PURPLE",
+    "ORANGE"
+   ]
+  },
+  {
+   "green_s": 1.3,
+   "red_s": 2.8,
+   "advance": [
+    9.5,
+    6.5,
+    7.0,
+    6.5,
+    6.5,
+    6.0
+   ],
+   "caught": [
+    "RED"
+   ]
+  },
+  {
+   "green_s": 1.5,
+   "red_s": 3.0,
+   "advance": [
+    7.0,
+    7.0,
+    9.5,
+    7.0,
+    7.0,
+    6.5
+   ],
+   "caught": [
+    "GREEN"
+   ]
+  },
+  {
+   "green_s": 9.0,
+   "red_s": 0.0,
+   "advance": null,
+   "caught": []
+  }
+ ],
+ "motion": {
+  "speed_up": 16.0,
+  "brake": 30.0,
+  "grace_s": 0.3,
+  "late_reaction_s": 0.42,
+  "roll_back_speed": 34.0
+ },
+ "music": {
+  "song": "Jingle Bells (chorus, public domain) on mallet bells at 168 bpm, heard only on green",
+  "cues": "three start beeps, a go chime on green, a falling blip and low bell on red, quiet clock ticks while everyone holds still, a buzzer and a whoosh for a caught marble, a run, chord and sparkle for the win, a felt rumble that follows the rolling"
+ },
+ "set": {
+  "units": "marble radius = 1 (the 3D model is in metres: 1 unit = 8 mm)",
+  "lanes": 6,
+  "lane_width": 3.6,
+  "start_z": 21.0,
+  "finish_z": [
+   -22.6,
+   -20.5
+  ],
+  "light_z": -30.2,
+  "lamp_radius": 2.75,
+  "camera": {
+   "target": [
+    0.0,
+    8.0,
+    -5.0
+   ],
+   "az_deg": 0,
+   "el_deg": 36,
+   "dist": 142,
+   "fovy_deg": 30,
+   "shift": [
+    0.0,
+    -0.09
+   ]
+  }
+ },
+ "copy": {
+  "title": "Marble Red Light, Green Light 🚦 Who Makes It?",
+  "description": [
+   "Roll on green, freeze on red. Any marble still rolling gets sent all the way back to the start. Who crosses the line first?",
+   "Pick your color in the comments 🔴🔵🟢🟡🟣🟠",
+   "#marbles #redlightgreenlight #satisfying #pickyourcolor",
+   "Made by Marble Pop with our own 3D animation"
+  ],
+  "thumbnail": "frame 437: red light, the leader caught near the finish, no text"
+ },
+ "model_3d": "shared/3d-models: red_light_green_light and traffic_light (each with green and off variants), built from this scene"
+}

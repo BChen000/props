@@ -1,0 +1,119 @@
+{
+ "prop": "marble-musical-chairs",
+ "canvas": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "aspect": "9:16 Short"
+ },
+ "video": {
+  "file": "Marble_Musical_Chairs.mp4",
+  "length_s": 37.7,
+  "frames": 1131,
+  "loudness_lufs": -13.0,
+  "true_peak_dbfs": -1.5,
+  "made": "Dec 2 2026, a Marble Pop experiment",
+  "winner": "RED",
+  "out_in_order": [
+   "BLUE",
+   "PURPLE",
+   "GREEN",
+   "YELLOW",
+   "ORANGE"
+  ],
+  "structure": "six marbles circle the felt ring while the music plays; it cuts and they dash for the lit cups; the one left over bounces off a taken cup and rolls out through the gap to the bench; a cup goes dark; five rounds, then the crown and confetti for the last marble seated",
+  "rules": "No words, chips, counters or tabs on screen: the set, glows, a crown, confetti and sound tell the story (Marble Pop rule, Dec 2026)."
+ },
+ "studio": {
+  "hue": -60,
+  "sat": 1.1,
+  "bright": 0.7
+ },
+ "marbles": [
+  {
+   "name": "RED",
+   "srgb": "#F33027"
+  },
+  {
+   "name": "BLUE",
+   "srgb": "#3073F9"
+  },
+  {
+   "name": "GREEN",
+   "srgb": "#38DD45"
+  },
+  {
+   "name": "YELLOW",
+   "srgb": "#FDDD27"
+  },
+  {
+   "name": "PURPLE",
+   "srgb": "#9530ED"
+  },
+  {
+   "name": "ORANGE",
+   "srgb": "#F98619"
+  }
+ ],
+ "rounds": {
+  "play_s": [
+   3.1,
+   2.4,
+   2.8,
+   2.2,
+   2.6
+  ],
+  "cup_removed_after_rounds_1_to_4": [
+   2,
+   4,
+   0,
+   3
+  ],
+  "seed": 4
+ },
+ "music": {
+  "song": "Turkish March (Rondo alla turca, public domain) on mallet bells, heard only while the marbles circle",
+  "cues": "a falling sweep when the music stops, knocks, a buzz for the marble left out, a fanfare and confetti pops for the winner"
+ },
+ "set": {
+  "units": "marble radius = 1 (the 3D model is in metres: 1 unit = 8 mm)",
+  "table_radius": 18.6,
+  "track_radius": 12.4,
+  "cup_radius_from_centre": 6.6,
+  "cups": 5,
+  "rim_gap_deg": [
+   78,
+   102
+  ],
+  "bench_z": [
+   21.0,
+   24.4
+  ],
+  "camera": {
+   "target": [
+    0.0,
+    7.5,
+    3.0
+   ],
+   "az_deg": 0,
+   "el_deg": 44,
+   "dist": 128,
+   "fovy_deg": 30,
+   "shift": [
+    0.0,
+    0.06
+   ]
+  }
+ },
+ "copy": {
+  "title": "Marble Musical Chairs 🎶 Who Gets the Last Seat?",
+  "description": [
+   "When the music stops, every marble races for a cup. One gets left out each round.",
+   "Pick your marble in the comments 🔴🔵🟢🟡🟣🟠",
+   "#marbles #musicalchairs #satisfying #pickyourcolor",
+   "Made by Marble Pop with our own 3D animation"
+  ],
+  "thumbnail": "frame 124: six marbles on the ring round five glowing cups, no text"
+ },
+ "model_3d": "shared/3d-models: musical_chairs_table (and musical_chairs_table_lit), built from this scene"
+}

@@ -21,6 +21,7 @@ Reusable low-poly set pieces for the 3D Story Time with Kenji episodes, built wi
   - `hangar(w, d)`, `runway(length, width)`, `u2()`, `jet()`, `saucer(r)`, `pole(h)`, `billboard(w, h, z)`, `fence(length, h)`.
 - `preview.py`: draws every piece on one 3×4 sheet, `preview.png`.
 - `style.json`: sizes, colours and pivots.
+- `3d/pigeon.glb`, `3d/saucer.glb`, `3d/jet.glb`, `3d/car.glb` and `3d/protesters.glb` (the two people and the sign): five pieces as glTF models in `preview.py`'s colours, for the dashboard's 3D view and any glTF viewer. Rebuild them with `python3 ../../shared/glb-export/export_models.py pigeon saucer jet car protesters`.
 
 ## Reuse
 ```bash

@@ -4,7 +4,12 @@ Marble Drop HQ, an interactive 16:9 YouTube livestream where chat drops marbles 
 
 ![preview](preview.png)
 
-**Used in:** the Marble Pop livestream "Marble Drop LIVE" (Nov 28 2026), as `marble_drop_hq.zip` for GJ's Mac. It replaced the first Marble Drop stream (a flat 2D board, then a Blender arcade cabinet), whose chat reached the game up to an hour late. Verified on a 2-core cloud session:
+**Used in:** the Marble Pop livestream "Marble Drop LIVE" (built Nov 28 2026, first streamed Dec 1 2026), as `marble_drop_hq.zip` for GJ's Mac. It replaced the first Marble Drop stream (a flat 2D board, then a Blender arcade cabinet), whose chat reached the game up to an hour late. Live on YouTube from GJ's MacBook Pro on Dec 1 2026:
+- `h264_videotoolbox` held 30.0 fps (Terminal: 3,046 frames in 101.6 s).
+- The chat reader found the broadcast and started reading chat about 30 s after the game started.
+- Test drops typed in chat reached the board, and the stream ran on Ultra low-latency.
+
+Verified on a 2-core cloud session:
 - `trace.py` traced the board in 379 s and `bake.py` baked the plate, the front layer, 9 marbles, the shadow, `board.json` and 39 sounds in about 10 s. A fresh clone rebuilt the same assets: see the last bullet.
 - Recording with libx264 in real time ran at 29.9 fps on the 2 cores (24 s with a marble rain). `--fast` runs 62–70 fps. A 5-minute `--fast` run with pretend chat (9,000 frames) held 69.9 fps, and memory stayed flat at 292 MB.
 - `sim_test.py spots` (100 marbles per spot): from spot 5 the bins came out 0, 5, 11, 23, 20, 15, 13, 11 and 2 %. From spot 1, 18 % reach the 100 and 38 % the 30. Drops take about 6 s from the top to a bin.
@@ -89,6 +94,9 @@ The thumbnail (`thumbnail.py`) has no text but the board's own sign.
   - The reader now reconnects at once, with a burst of 6 and then up to 120 an hour. An 11-hour stream stays under 10,000 quota units, even if YouTube closes the connection every 30 s.
   - Tests against a fake server: closing every 20 s, messages arrived with no delay. Closing every 2 s (worst case), the slowest took 26 s. A hung connection was replaced within 6 s at the test's 6 s setting (2 minutes shipped). A rejected page token re-read the history with no duplicates.
 - **Ultra low-latency** in Studio is what makes a marble show up 2–5 s after typing. At Normal latency, viewers wait 15–60 s even when the game is instant.
+  - Set it before you start the game. Studio greys the setting out once video arrives, and **Reuse settings** copies the old stream's latency.
+  - If it's locked on Normal: stop the game, end the stream, reuse its settings, choose Ultra low-latency, then start the game again.
+- **Sign-in files:** `client_secret*.json` and `youtube_token.json` can be copied from an older stream folder. If they're gone, download the OAuth client's JSON again from Google Cloud (APIs & Services → Credentials → the Desktop client → Download JSON). The first run then opens a browser to sign in.
 - **The front layer** is a plane test (set surfaces in front of the marble centres' plane), not a per-marble depth test. It's right for marbles between pegs, but marble shadows never fall on pegs.
 - **Running the game in the background** (`&`, or from a script) would stop it at its first read of the Terminal, because macOS and Linux stop background readers. It ignores SIGTTIN and only reads the Terminal when it's in the foreground.
 - The bake shades marbles on a plain board (its own small trace), so marbles near the rails look as lit as those in the middle.
@@ -98,7 +106,7 @@ The thumbnail (`thumbnail.py`) has no text but the board's own sign.
 - Marbles are one size, glossy plastic, and their spin isn't visible (the kit's limits).
 - The physics pegs are round under the drawn diamonds, which can be up to 0.18 radii (2 px) off at a face.
 - Music isn't in the repo: bring your own `mix.m4a` (the stream used GJ's lofi mix). Without it, only the bells play.
-- Not yet checked from a live YouTube stream at the time of writing: the chat timings above come from fake servers.
+- Chat timing over a whole 11-hour stream isn't measured yet: the timings above come from fake servers. Live, watch the 10-minute status lines in Terminal for the slowest message.
 
 ## Dependencies (tested)
 - Python 3.13.18, numpy 2.5.3, pymunk 7.4.0, skia-python 144.1, grpcio 1.85.4 (chat); bake only: scipy 1.18.1, Pillow 12.3.0

@@ -135,7 +135,10 @@ def build(log=print):
     }
     starts = {at["tunnel"]: 0.0, at["stack"]: 0.15, at["corner"]: 0.5, at["base"]: 0.75, at["bridge"]: 0.3,
               at["pen"]: 0.05}
+    behind = C.BEHIND                           # twist: the winner hides right behind the seeker's back
     for nm in names:
+        if behind and nm == at["base"]:
+            continue
         tr[nm].move(hide_paths[nm], sp, t0=t_go + starts[nm])
     tr[at["pen"]].hop(LY.SPOTS["pen"]["hide"], 4.2, 0.6)
     ev.append((tr[at["pen"]].t - 0.6, "hop", at["pen"]))
@@ -149,7 +152,17 @@ def build(log=print):
             (t_ready, t_ready + 1.05, 0.0)]   # turns round to face everyone: READY OR NOT!
     eyes_open = [(0.0, 0.0), (t_ready - 0.05, 0.0), (t_ready + 0.25, 1.15), (t_ready + 0.45, 1.0)]
     gaze = [(t_ready + 0.5, (-0.9, 0.0)), (t_ready + 0.75, (0.9, 0.1)), (t_ready + 1.0, (0.0, 0.0))]
-    seeker.wait(t_ready + 1.05)
+    t_turned = t_ready + 1.05
+    if behind:                                # a slow turn, so the winner can creep round and stay behind it
+        ts, nst = C.BEHIND_TURN_S, 12
+        face = [(0.0, t_ready, math.pi)] + [(t_ready + ts * k / nst, t_ready + ts * (k + 1) / nst,
+                                             math.pi * (1 - (k + 1) / nst)) for k in range(nst)]
+        t_turned = t_ready + ts + 0.15
+        face.append((t_ready + ts, t_turned, 0.0))
+        gaze = [(t_ready + 0.3, (0.0, 0.0)), (t_ready + ts + 0.1, (-0.9, 0.0)), (t_ready + ts + 0.45, (0.9, 0.1)),
+                (t_ready + ts + 0.8, (0.0, 0.0))]
+        t_turned += 0.55
+    seeker.wait(t_turned)
     v = C.SEEK_SPEED
     slots = {at["bridge"]: 10.0, at["pen"]: 6.0, at["corner"]: 2.0, at["stack"]: -2.0, at["tunnel"]: -6.0}
     found_order = []
@@ -218,17 +231,32 @@ def build(log=print):
     # 8. the winner, never found, rolls out from right behind the tower
     w = at["base"]
     tw = tr[w]
-    tw.wait(t_up + 0.55)
-    tw.move([(5.8, -15.0), (6.2, -10.5), (6.1, -4.0), (5.0, 3.6), (2.0, 7.6)], 12.0)
-    ev.append((tw.t, "winner", w))
-    tw.hop(tw.p, 2.2, 0.38)
-    tw.hop(tw.p, 2.2, 0.38)
-    ev.append((tw.t - 0.76, "hop", w))
-    ev.append((tw.t - 0.38, "hop", w))
-    face.append((t_up + 0.6, 99.0, "winner"))
-    eyes_open.extend([(tw.t - 0.76, 0.55), (tw.t - 0.6, 1.3), (tw.t, 1.15)])
-    gaze.append((t_up + 0.6, (0.0, -0.2)))
-    t_end = tw.t + C.HOLD_S
+    if not behind:
+        tw.wait(t_up + 0.55)
+        tw.move([(5.8, -15.0), (6.2, -10.5), (6.1, -4.0), (5.0, 3.6), (2.0, 7.6)], 12.0)
+        ev.append((tw.t, "winner", w))
+        tw.hop(tw.p, 2.2, 0.38)
+        tw.hop(tw.p, 2.2, 0.38)
+        ev.append((tw.t - 0.76, "hop", w))
+        ev.append((tw.t - 0.38, "hop", w))
+        face.append((t_up + 0.6, 99.0, "winner"))
+        eyes_open.extend([(tw.t - 0.76, 0.55), (tw.t - 0.6, 1.3), (tw.t, 1.15)])
+        gaze.append((t_up + 0.6, (0.0, -0.2)))
+        t_end = tw.t + C.HOLD_S
+    else:
+        # it was right behind the seeker the whole time: it hops out over the seeker's shoulder, the seeker
+        # does a double take, and the winner bounces
+        t_rev = t_up + 0.55
+        hop_s = 0.6
+        t_win = t_rev + hop_s
+        ev.append((t_rev, "hop", w))
+        ev.append((t_win, "winner", w))
+        ev.append((t_win + 0.05, "hop", w))
+        ev.append((t_win + 0.43, "hop", w))
+        face.append((t_rev + 0.32, 99.0, "winner"))
+        eyes_open.extend([(t_rev + 0.3, 0.55), (t_rev + 0.5, 1.4), (t_win + 0.6, 1.4), (t_win + 1.0, 1.15)])
+        gaze.append((t_rev + 0.35, (0.0, -0.2)))
+        t_end = t_win + 0.05 + 0.76 + C.HOLD_S
     n_frames = int(math.ceil(t_end * C.FPS))
 
     # ---- sample every frame
@@ -239,12 +267,83 @@ def build(log=print):
     for k, trk in enumerate(tracks):
         for f, t in enumerate(ft):
             pos[f, k] = trk.sample(t)
-    eyes = seeker_eyes(ft, pos, face, eyes_open, gaze, pos[:, 1 + names.index(w)])
+    wi = 1 + names.index(w)
+    if behind:
+        pos[:, wi] = behind_path(ft, pos, face, eyes_open, gaze, tw.p0, t_go, t_rev, hop_s, t_win, wi)
+    eyes = seeker_eyes(ft, pos, face, eyes_open, gaze, pos[:, wi])
     colors = [C.SEEKER_SRGB] + [h[1] for h in C.HIDERS]
     ev.sort(key=lambda e: e[0])
     check(pos, log)
     return dict(pos=pos, eyes=eyes, events=ev, n_frames=n_frames, colors=colors, names=order,
                 found_order=found_order, t_end=t_end)
+
+
+def behind_path(ft, pos, face, opens, gaze, start, t_go, t_rev, hop_s, t_win, wi):
+    """The winner's path for the 'right behind you' twist: it creeps from the start fan to just behind the counting
+    seeker, then stays a gap behind its back (opposite the way it faces) wherever it goes and whichever way it turns,
+    sliding round a block rather than into it. At t_rev it hops out over the seeker's shoulder and bounces twice."""
+    n = len(ft)
+    head = seeker_eyes(ft, pos, face, opens, gaze, pos[:, wi])[:, 0]   # 'winner' overrides only start after t_rev
+    head = np.unwrap(head)
+    a = 1.0 - math.exp(-1.0 / (C.FPS * C.BEHIND_LAG_S))
+    hs = head.copy()
+    for f in range(1, n):
+        hs[f] = hs[f - 1] + a * (head[f] - hs[f - 1])
+    sxz = pos[:, 0, [0, 2]]
+    d = 2 * C.R + C.BEHIND_GAP
+    x0, x1, z0, z1 = C.MAT
+    glued = np.zeros((n, 2))
+    last = 0.0
+    for f in range(n):
+        base = hs[f] + math.pi
+        got = None
+        cands = sorted({0.0, last} | {s * math.radians(4 * k) for k in range(1, 46) for s in (1, -1)},
+                       key=lambda o: (abs(o - last) * 0.15 + abs(o)))
+        for off in cands:
+            ang = base + off
+            q = sxz[f] + d * np.array([math.sin(ang), math.cos(ang)])
+            if not bool(LY.blocked(q[0], q[1])) and x0 + C.R < q[0] < x1 - C.R and z0 + C.R < q[1] < z1 - C.R:
+                got, last = q, off
+                break
+        glued[f] = got if got is not None else sxz[f] - d * np.array([math.sin(hs[f]), math.cos(hs[f])])
+    # light smoothing of the slide-arounds
+    k = 3
+    pad = np.concatenate([np.repeat(glued[:1], k, 0), glued, np.repeat(glued[-1:], k, 0)])
+    sm = np.stack([np.convolve(pad[:, j], np.ones(2 * k + 1) / (2 * k + 1), mode="valid") for j in range(2)], 1)
+    rel = sm - sxz                                   # smoothing cuts corners: keep it a whole gap off the seeker
+    dist = np.linalg.norm(rel, axis=1)
+    short = dist < 2 * C.R + 0.25
+    sm[short] = sxz[short] + rel[short] / np.maximum(dist[short, None], 1e-6) * (2 * C.R + 0.25)
+    out = np.zeros((n, 3))
+    out[:, 1] = LY.MAT_Y
+    t_s0 = t_go + C.BEHIND_SNEAK[0]
+    t_s1 = t_s0 + C.BEHIND_SNEAK[1]
+    f_rev = int(round(t_rev * C.FPS))
+    p_rev = sm[min(f_rev, n - 1)]
+    s_rev = sxz[min(f_rev, n - 1)]
+    land = s_rev + np.array(C.BEHIND_LAND)
+    for f in range(n):
+        t = ft[f]
+        if t < t_s0:
+            q = np.array(start, float)
+        elif t < t_s1:
+            u = (t - t_s0) / (t_s1 - t_s0)
+            u = u * u * (3 - 2 * u)
+            q = np.array(start, float) * (1 - u) + sm[f] * u
+        elif t < t_rev:
+            q = sm[f]
+        elif t < t_rev + hop_s:
+            u = (t - t_rev) / hop_s
+            q = p_rev + (land - p_rev) * (u * u * (3 - 2 * u))
+            out[f, 1] = LY.MAT_Y + 4 * C.BEHIND_HOP_H * u * (1 - u)
+        else:
+            q = land
+            for h0 in (t_win + 0.05, t_win + 0.43):
+                if h0 <= t < h0 + 0.38:
+                    u = (t - h0) / 0.38
+                    out[f, 1] = LY.MAT_Y + 4 * 2.2 * u * (1 - u)
+        out[f, 0], out[f, 2] = q[0], q[1]
+    return out
 
 
 def seeker_eyes(ft, pos, face, opens, gaze, winner_pos):
