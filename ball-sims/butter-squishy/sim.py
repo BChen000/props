@@ -342,6 +342,16 @@ def rigid_substep(state, X, Q, V, Om, inv_m, invI, CP, ncp, H, SP, SN, SV, soff,
         sg = 1.0 if dqq[0] >= 0 else -1.0
         for k in range(3):
             Om[s, k] = 2.0 * dqq[k + 1] * sg / dt
+        # plates slide and drop; contact pushes must not turn into launches
+        vh = math.sqrt(V[s, 0] ** 2 + V[s, 1] ** 2)
+        if vh > 0.10:
+            V[s, 0] *= 0.10 / vh; V[s, 1] *= 0.10 / vh
+        if V[s, 2] > 0.06:
+            V[s, 2] = 0.06
+        wm = math.sqrt(Om[s, 0] ** 2 + Om[s, 1] ** 2 + Om[s, 2] ** 2)
+        if wm > 4.0:
+            for k in range(3):
+                Om[s, k] *= 4.0 / wm
 
 
 # ---------------- helpers (numpy) ----------------
@@ -593,7 +603,7 @@ class Shards:
         nb_ = Nn.mean(0); nb_ /= np.linalg.norm(nb_)
         tang = np.cross(nb_, rng.normal(size=3)); tang /= np.linalg.norm(tang)
         self.tilt_ax[s] = tang
-        self.tilt_ang[s] = math.radians(2.0 + 3.5 * rng.random())
+        self.tilt_ang[s] = math.radians(C.TILT_DEG[0] + (C.TILT_DEG[1] - C.TILT_DEG[0]) * rng.random())
         side = abs(nb_[2]) < 0.45
         if event:
             lo, hi = C.RELEASE_DELAY
@@ -670,6 +680,7 @@ def run(n_frames=C.N_FRAMES, out=C.SIM, verbose=True):
     rec_flow = np.zeros(n_frames, np.float32)
     caps_rec = np.zeros((n_frames, KC, 7), np.float32)
     Vprev = V.copy()
+    grips = {}
     t0 = time.time()
     for f in range(n_frames):
         t = f / C.FPS
@@ -689,6 +700,18 @@ def run(n_frames=C.N_FRAMES, out=C.SIM, verbose=True):
                 cb = CH.fingers(tp + (s_ + 1) * dt)
                 soft_substep(sim.x, sim.v, sim.xo, sim.w, sim.E, sim.L0, comp, sim.T, sim.V0, 1e-14, ca, cb, dt,
                              C.DAMP, C.GROUND_MU, C.FINGER_MU, C.COAT_T, contact)
+                ts_ = tp + (s_ + 1) * dt
+                for gi, G in enumerate(getattr(CH, 'GRIPS', [])):
+                    on, disp = CH.grip_disp(G, ts_)
+                    if on:
+                        if gi not in grips:
+                            sel = np.where(sim.x[:, 0] * G['side'] > C.BL / 2 - G['zone'])[0]
+                            grips[gi] = (sel, sim.x[sel].copy())
+                        sel, x0 = grips[gi]
+                        sim.x[sel] = x0 + disp
+                        sim.v[sel] = 0.0
+                    elif gi in grips:
+                        del grips[gi]
                 rigid_substep(sh.state, sh.X, sh.Q, sh.Vl, sh.Om, sh.inv_m, sh.invI, sh.CP, sh.ncp, sim.H, V, N, Sv, soff,
                               cnt, items, HASH_O, HASH_CELL, HASH_D, ca, cb, dt, 0.7, sh.contact_flag, sh.impact)
                 ca = cb
@@ -732,7 +755,7 @@ def run(n_frames=C.N_FRAMES, out=C.SIM, verbose=True):
             for _, s_, eps in cand[:C.MAX_CRACKS_PER_FRAME]:
                 if n_done >= cap:
                     break
-                sh.glue(s_, f, t, V, eps)
+                sh.crack(s_, f, t, V, N, eps) if C.CRACK_RIGID else sh.glue(s_, f, t, V, eps)
                 sh.last_crack_t = t
                 n_done += 1
         # cracked plates stay glued on and follow the squish (the crack shows as a gap), then peel off gently

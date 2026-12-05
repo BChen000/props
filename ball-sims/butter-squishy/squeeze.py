@@ -39,9 +39,8 @@ def act(pads, depths, t_in, t_contact, t_full, t_hold, t_out):
 
 
 act([top_thumb(-0.017), top_thumb(0.017)], [0.021, 0.021], 0.9, 1.4, 3.3, 3.7, 4.4)
-act([side_pad(-0.024, -1), side_pad(0.024, -1), side_pad(-0.024, 1), side_pad(0.024, 1)], [0.0145] * 4, 4.6, 5.1, 7.0, 7.4, 8.2)
-act([top_palm(-0.046), side_pad(-0.050, -1), side_pad(-0.050, 1)], [0.022, 0.010, 0.010], 8.6, 9.1, 10.9, 11.3, 12.0)
-act([top_palm(0.046), side_pad(0.050, -1), side_pad(0.050, 1)], [0.022, 0.010, 0.010], 12.2, 12.7, 14.5, 14.9, 15.6)
+act([side_pad(-0.024, -1), side_pad(0.024, -1), side_pad(-0.024, 1), side_pad(0.024, 1)], [0.0145] * 4, 8.5, 9.0, 10.9, 11.3, 12.1)
+act([top_palm(-0.046), side_pad(-0.050, -1), side_pad(-0.050, 1)], [0.022, 0.010, 0.010], 12.2, 12.7, 14.3, 14.7, 15.5)
 act([top_palm(-0.034), top_palm(0.034), side_pad(-0.030, -1), side_pad(0.030, -1), side_pad(-0.030, 1), side_pad(0.030, 1)],
     [0.026, 0.026, 0.012, 0.012, 0.012, 0.012], 15.8, 16.3, 18.6, 19.0, 19.8)
 
@@ -81,3 +80,22 @@ def fingers(t):
 
 def all_frames(n=C.N_FRAMES):
     return np.stack([fingers(f / C.FPS) for f in range(n + 1)])
+
+
+# pulling: invisible hands grip both ends and pull the stick apart (and lift a little), hold, then let go
+GRIPS = [dict(side=-1, t=(4.5, 6.9, 7.6, 8.3), disp=(-0.016, 0.0, 0.010), zone=0.020),
+         dict(side=1, t=(4.5, 6.9, 7.6, 8.3), disp=(0.016, 0.0, 0.010), zone=0.020)]
+
+
+def grip_disp(G, t):
+    """(active, displacement) of a grip at time t: eases out to disp, holds, eases back while still held."""
+    t0, t1, t2, t3 = G['t']
+    if t < t0 or t > t3:
+        return False, np.zeros(3)
+    if t < t1:
+        a = ease((t - t0) / (t1 - t0))
+    elif t < t2:
+        a = 1.0
+    else:
+        a = 1.0 - 0.55 * ease((t - t2) / (t3 - t2))
+    return True, np.asarray(G['disp']) * a
