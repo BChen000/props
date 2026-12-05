@@ -1,0 +1,5 @@
+{"prop": "channel-art", "channel": "Blocksplained", "banner": [2560, 1440], "safe_area": [1546, 423], "profile": [800, 800],
+ "name": ["BLOCK", "SPLAINED"], "name_colors": ["#ffdd33", "#55ff55"], "name_scale": 16,
+ "tagline": "science, history, philosophy & economics, in Minecraft", "band": "rgba(10,6,20,0.62) gradient, y 470-970",
+ "banner_camera": {"pos": [0, 4.6, 15.5], "tgt": [0, 2.2, 0], "fov": 34, "t": 13.2},
+ "profile_camera": {"pos": [0.15, 1.8, 0.75], "tgt": [0, 1.78, -1.15], "fov": 36, "t": 12.0}}

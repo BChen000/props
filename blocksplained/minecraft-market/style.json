@@ -1,0 +1,16 @@
+{
+  "prop": "minecraft-market",
+  "channel": "Blocksplained (GJ's Rabbit Tales channel, rebranding Dec 2026): science, history, philosophy and economics explained in Minecraft",
+  "frame": [1080, 1920], "fps": 30, "duration_s": 43.0,
+  "renderer": "three.js r170, WebGL on SwiftShader in headless Chrome; ACES tone map, exposure 1.05; PCF soft shadows 2048",
+  "sky": "#8fc3ff", "fog": ["#a9d1ff", 26, 70],
+  "tints": {"grass_top": "#86c45e", "leaves": "#5fae3a", "short_grass": "#79c05a"},
+  "awning": ["red_wool", "white_wool"],
+  "font": "Minecraft ascii.png bitmap, outline + shadow",
+  "captions": {"scale": 8, "y_px": 1468, "words_max": 3, "chars_max": 16, "pop_s": 0.2, "ease": "back overshoot", "colors": {"money": "#55ff55", "up": "#55ff55", "down": "#ff5555", "highlight": "#ffdd33", "demand": "#55aaff", "supply": "#ffaa00"}},
+  "hud": {"panel": "rgba(16,10,30,0.72)", "border": "#5a3fa0", "title": "#ffdd33", "scale": 4},
+  "title": {"text": ["SUPPLY", "& DEMAND"], "colors": ["#ffdd33", "#55ff55"], "scale": 12},
+  "simulation": {"top_prices": [10, 9, 9, 8, 8, 7, 7, 6, 4, 3, 2], "steve": 5, "supply": "min(stock, 2.5 p)", "k": [0.55, 0.3], "damping": [1.3, 0.95], "stock": [6, 30], "price_path": [3, 7, 3, 4]},
+  "voice": {"published": "ElevenLabs (GJ's read)", "offline": "am_michael:0.5+am_fenrir:0.5, speed 1.0, ballhead-toon voice.py + strict_endings", "lufs": -16},
+  "mix": {"bed": "note-block harp, I-V-vi-IV, 112 BPM, -30 LUFS, -6 dB under voice", "sfx": "game sounds, -24 LUFS, -4 dB under voice", "limit_dbfs": -1}
+}
