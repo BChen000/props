@@ -1,0 +1,14 @@
+{
+  "prop": "minecraft-gdp",
+  "channel": "Blocksplained: science, history, philosophy and economics explained in Minecraft",
+  "frame": [1080, 1920], "fps": 30, "duration_s": 44.0,
+  "renderer": "three.js r170 on SwiftShader in headless Chrome; EffectComposer (MSAA 4x half-float) + UnrealBloom + ACES OutputPass + grade pass (tint, saturation, contrast, vignette, grain, dim under GUI); PCF soft shadows 2048",
+  "world": "snowy taiga town: snow ground, spruce planks/logs, cobblestone foundations, gable roofs with snow layers, stone-brick plaza, town chest x2 on a smooth-stone pedestal, lanterns, red/white wool market stall, smithy (blast furnaces, anvil), wheat farm, log woodpile, redstone sugar-cane farm (pistons, observers, water channel, hopper), spruce forest, snowy terraced hills, frozen lake; 2,600 snowflakes",
+  "time_of_day": "sun keyed by elevation; cold palette (day fog #e6eef7, top #4c8ce0); time-lapses spend 80% of each day in daylight (warpD)",
+  "gui": {"chest": "gui/container/generic_54.png, 3 rows, scale 5, title #404040; slots turn into emerald values in a wave", "value_strip": "tooltip box (#100010, #5000ff->#28007f frame), scale 8 text", "sidebar": "scoreboard: GDP title #ffff55, rows white, scores #ff5555, newest row green", "toast": "Advancement Made! #ffff00 / Economic Growth", "hotbar": "wooden axe -> enchanted diamond axe, logs count up", "tooltip": "Bread / Price: 1 -> 2 each"},
+  "title": {"text": "GDP", "scale": 15, "colors": ["#ffe680", "#ffd23f"]},
+  "captions": {"scale": 8, "y_px": 1468, "words_max": 3, "chars_max": 16},
+  "wipes": ["snow", "spruce_planks", "redstone_block", "packed_ice"],
+  "voice": {"scratch": "am_michael:0.5+am_fenrir:0.5 + strict_endings (offline)", "final": "GJ's ElevenLabs read, placed with place_elevenlabs.py", "lufs": -16},
+  "mix": {"music": "note blocks, D major D-A-Bm-G, 92 BPM: ice chimes (hook), harp + flute groove (town), bells (growth), guitar + double hats (workers/tools/machines), bass + didgeridoo stop (price trap), bell chord outro; -28 LUFS, -6 dB under voice", "sfx": "-23 LUFS, -4 dB under voice", "limit_dbfs": -1}
+}
