@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steve's Cake Bridge</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0d12;color:#eaeaea;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;margin:auto;width:min(100vw,177.78vh);height:min(56.25vw,100vh);display:block;background:#000}
+#drop{position:fixed;inset:0;display:grid;place-items:center;background:rgba(8,10,14,.9);transition:background .15s}
+#drop.over{background:rgba(24,52,24,.92)}
+.card{max-width:580px;margin:16px;padding:26px 30px;border:2px dashed #5a6170;border-radius:14px;text-align:center}
+.card h1{margin:0 0 10px;font-size:22px}
+.card code{background:#1b1f29;padding:2px 6px;border-radius:5px;font-size:13px;word-break:break-all}
+.card label{color:#8fd16a;text-decoration:underline;cursor:pointer}
+.card input{display:none}
+.card small{color:#a9b0bd}
+#err{color:#ff8a8a;min-height:1.4em;margin:12px 0 0}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.62);padding:10px 14px;border-radius:12px;backdrop-filter:blur(6px)}
+#bar[hidden]{display:none}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:#3c8527;color:#fff}
+button.alt{background:#394150}
+button:disabled{opacity:.5;cursor:default}
+#status{min-width:170px;font-variant-numeric:tabular-nums}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","mp4-muxer":"https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="drop"><div class="card">
+<h1>Steve's Cake Bridge</h1>
+<p>Drop your Minecraft <b>.jar</b> here or <label>choose it<input id="file" type="file" accept=".jar,.zip"></label>.<br>Every texture and the skin are read from it, on your computer.</p>
+<p><code>~/Library/Application Support/minecraft/versions/&lt;version&gt;/&lt;version&gt;.jar</code><br><small>In the file picker press ⌘⇧G and paste the folder path. Windows: <code>%APPDATA%\.minecraft\versions\</code></small></p>
+<p id="err"></p>
+</div></div>
+<div id="bar" hidden><button id="replay" class="alt">↻ Replay</button><button id="render">⬇ Render 5 s MP4</button><span id="status"></span></div>
+<script type="module">
+import * as THREE from 'three';
+
+const W = 1920, H = 1080, FPS = 30, DUR = 5;
+const $ = id => document.getElementById(id);
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, W / H, 0.05, 400);
+
+const NEED = {
+  planks: ['block/oak_planks.png', 'blocks/planks_oak.png'],
+  cakeTop: ['block/cake_top.png', 'blocks/cake_top.png'],
+  cakeSide: ['block/cake_side.png', 'blocks/cake_side.png'],
+  cakeBottom: ['block/cake_bottom.png', 'blocks/cake_bottom.png'],
+  grassTop: ['block/grass_block_top.png', 'blocks/grass_top.png'],
+  grassSide: ['block/grass_block_side.png', 'blocks/grass_side.png'],
+  grassOver: ['block/grass_block_side_overlay.png', 'blocks/grass_side_overlay.png'],
+  dirt: ['block/dirt.png', 'blocks/dirt.png'],
+  stone: ['block/stone.png', 'blocks/stone.png'],
+  water: ['block/water_still.png', 'blocks/water_still.png'],
+  log: ['block/oak_log.png', 'blocks/log_oak.png'],
+  logTop: ['block/oak_log_top.png', 'blocks/log_oak_top.png'],
+  leaves: ['block/oak_leaves.png', 'blocks/leaves_oak.png'],
+  skin: ['entity/player/wide/steve.png', 'entity/steve.png'],
+};
+
+async function openJar(file) {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  let e = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65558); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('That file is not a .jar or .zip.');
+  const count = dv.getUint16(e + 10, true);
+  let p = dv.getUint32(e + 16, true);
+  const dec = new TextDecoder();
+  const entries = new Map();
+  for (let k = 0; k < count && dv.getUint32(p, true) === 0x02014b50; k++) {
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    entries.set(dec.decode(buf.subarray(p + 46, p + 46 + nl)), { method: dv.getUint16(p + 10, true), size: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) });
+    p += 46 + nl + xl + cl;
+  }
+  const names = [...entries.keys()];
+  return {
+    find(cands) {
+      for (const c of cands) if (entries.has('assets/minecraft/textures/' + c)) return 'assets/minecraft/textures/' + c;
+      for (const c of cands) { const hit = names.find(n => n.endsWith('/textures/' + c)); if (hit) return hit; }
+      return null;
+    },
+    async read(name) {
+      const en = entries.get(name);
+      const s = en.off + 30 + dv.getUint16(en.off + 26, true) + dv.getUint16(en.off + 28, true);
+      const raw = buf.subarray(s, s + en.size);
+      if (en.method === 0) return raw;
+      const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    },
+  };
+}
+
+function canvasOf(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+async function loadTextures(jar) {
+  const out = {}, missing = [];
+  await Promise.all(Object.entries(NEED).map(async ([key, cands]) => {
+    const name = jar.find(cands);
+    if (!name) { missing.push(cands[0]); return; }
+    const bmp = await createImageBitmap(new Blob([await jar.read(name)], { type: 'image/png' }));
+    const c = canvasOf(bmp.width, bmp.height);
+    c.getContext('2d').drawImage(bmp, 0, 0);
+    out[key] = c;
+  }));
+  if (missing.length) throw new Error('Not found in this file: ' + missing.join(', '));
+  return out;
+}
+
+function square(src) {
+  if (src.height === src.width) return src;
+  const c = canvasOf(src.width, src.width);
+  c.getContext('2d').drawImage(src, 0, 0);
+  return c;
+}
+
+function tint(src, color) {
+  const c = canvasOf(src.width, src.height), g = c.getContext('2d');
+  g.drawImage(src, 0, 0);
+  g.globalCompositeOperation = 'multiply';
+  g.fillStyle = color;
+  g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(src, 0, 0);
+  return c;
+}
+
+function stack(a, b) {
+  const c = canvasOf(a.width, a.height), g = c.getContext('2d');
+  g.drawImage(a, 0, 0);
+  g.drawImage(b, 0, 0, a.width, a.height);
+  return c;
+}
+
+function tex(src, { pixel = false, repeat = null } = {}) {
+  const t = new THREE.CanvasTexture(src);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.magFilter = THREE.NearestFilter;
+  if (pixel) { t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; }
+  else { t.minFilter = THREE.NearestMipmapLinearFilter; t.anisotropy = maxAniso; }
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+}
+
+const lambert = (map, extra = {}) => new THREE.MeshLambertMaterial({ map, ...extra });
+
+function setSkinUVs(geo, u, v, w, h, d, tw, th) {
+  const f = (x1, y1, x2, y2) => [[x1 / tw, 1 - y2 / th], [x2 / tw, 1 - y2 / th], [x2 / tw, 1 - y1 / th], [x1 / tw, 1 - y1 / th]];
+  const top = f(u + d, v, u + w + d, v + d);
+  const bottom = f(u + w + d, v, u + w * 2 + d, v + d);
+  const left = f(u, v + d, u + d, v + d + h);
+  const front = f(u + d, v + d, u + w + d, v + d + h);
+  const right = f(u + w + d, v + d, u + w + d * 2, v + h + d);
+  const back = f(u + w + d * 2, v + d, u + w * 2 + d * 2, v + h + d);
+  const faces = [
+    [right[3], right[2], right[0], right[1]],
+    [left[3], left[2], left[0], left[1]],
+    [top[3], top[2], top[0], top[1]],
+    [bottom[0], bottom[1], bottom[3], bottom[2]],
+    [front[3], front[2], front[0], front[1]],
+    [back[3], back[2], back[0], back[1]],
+  ];
+  const uv = geo.attributes.uv;
+  let i = 0;
+  for (const face of faces) for (const [a, b] of face) uv.setXY(i++, a, b);
+  uv.needsUpdate = true;
+}
+
+function cakeGeometry() {
+  const g = new THREE.BoxGeometry(14, 8, 14);
+  const uv = g.attributes.uv;
+  const rect = (face, u0, v0, u1, v1) => {
+    for (let k = 0; k < 4; k++) {
+      const i = face * 4 + k;
+      uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+    }
+  };
+  for (const f of [0, 1, 4, 5]) rect(f, 1 / 16, 0, 15 / 16, 0.5);
+  rect(2, 1 / 16, 1 / 16, 15 / 16, 15 / 16);
+  rect(3, 1 / 16, 1 / 16, 15 / 16, 15 / 16);
+  return g;
+}
+
+let seed = 1337;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+const GRASS = '#91BD59', FOLIAGE = '#77AB2F', WATER = '#3F76E4';
+const X0 = -34, X1 = 42, Z0 = -46, Z1 = 14, GAP0 = 0, GAP1 = 8, FLOOR = -9, WATER_Y = -6.12;
+const XS = -1.8, XE = 9.8, TA = 0.45, TD0 = 4.1, TD1 = 4.75;
+const VMAX = (XE - XS) / (TA / 2 + (TD0 - TA) + (TD1 - TD0) / 2);
+const STRIDE = 1.64, LEG_SWING = 0.62, PX = 0.9375 / 16;
+
+let world = null, rig = null, water = null, clouds = null;
+
+function build(T) {
+  if (world) scene.remove(world);
+  world = new THREE.Group();
+  scene.add(world);
+  seed = 1337;
+
+  const sky = canvasOf(2, 512), sg = sky.getContext('2d');
+  const grad = sg.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0, '#5f92ff');
+  grad.addColorStop(0.5, '#8db5ff');
+  grad.addColorStop(1, '#c4dbff');
+  sg.fillStyle = grad;
+  sg.fillRect(0, 0, 2, 512);
+  const skyTex = new THREE.CanvasTexture(sky);
+  skyTex.colorSpace = THREE.SRGBColorSpace;
+  scene.background = skyTex;
+  scene.fog = new THREE.Fog(0xa9c8ff, 24, 72);
+
+  const hemi = new THREE.HemisphereLight(0xdce8ff, 0x8f8268, 1.75);
+  const sun = new THREE.DirectionalLight(0xfff0d8, 2.1);
+  sun.position.set(-12, 30, 16);
+  sun.target.position.set(4, 0, -4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(4096, 4096);
+  Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 });
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.03;
+  world.add(hemi, sun, sun.target);
+
+  const sq = k => square(T[k]);
+  const mDirt = lambert(tex(sq('dirt'))), mStone = lambert(tex(sq('stone'))), mPlanks = lambert(tex(sq('planks')));
+  const mGrassTop = lambert(tex(tint(sq('grassTop'), GRASS)));
+  const mGrassSide = lambert(tex(stack(sq('grassSide'), tint(sq('grassOver'), GRASS))));
+  const mLog = lambert(tex(sq('log'))), mLogTop = lambert(tex(sq('logTop')));
+  const mLeaves = lambert(tex(tint(sq('leaves'), FOLIAGE)), { alphaTest: 0.5, side: THREE.DoubleSide });
+
+  const B = { grass: [], dirt: [], stone: [], planks: [], log: [], leaves: [] };
+  for (let x = X0; x < X1; x++) for (let z = Z0; z < Z1; z++) {
+    if (x >= GAP0 && x < GAP1) { B.dirt.push([x, FLOOR, z]); continue; }
+    B.grass.push([x, -1, z]);
+    if (x === GAP0 - 1 || x === GAP1) for (let y = -2; y >= FLOOR; y--) (y > -5 ? B.dirt : B.stone).push([x, y, z]);
+  }
+  for (let z = Z0; z < Z1; z++) for (const x of [GAP0, GAP1 - 1]) {
+    if (rnd() < 0.3) B.stone.push([x, -8, z]);
+    if (rnd() < 0.12) B.stone.push([x, -7, z]);
+  }
+  for (let x = GAP0; x < GAP1; x++) B.planks.push([x, -1, 0]);
+
+  const tree = (x, z, h) => {
+    for (let y = 0; y < h; y++) B.log.push([x, y, z]);
+    for (let y = h - 2; y <= h + 1; y++) {
+      const r = y < h ? 2 : 1;
+      for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+        if (dx === 0 && dz === 0 && y < h) continue;
+        const corner = Math.abs(dx) === r && Math.abs(dz) === r;
+        if (corner && (y === h + 1 || rnd() < 0.5)) continue;
+        B.leaves.push([x + dx, y, z + dz]);
+      }
+    }
+  };
+  [[-6, -7, 5], [-12, -16, 6], [-4, -25, 5], [-19, -9, 5], [14, -6, 5], [19, -15, 6], [12, -27, 5], [26, -8, 5], [-26, -20, 6], [30, -22, 5]].forEach(a => tree(...a));
+
+  const box = new THREE.BoxGeometry(1, 1, 1);
+  const put = (mat, list) => {
+    const m = new THREE.InstancedMesh(box, mat, list.length);
+    const o = new THREE.Object3D();
+    list.forEach(([x, y, z], i) => { o.position.set(x + 0.5, y + 0.5, z + 0.5); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+    m.castShadow = m.receiveShadow = true;
+    world.add(m);
+  };
+  put([mGrassSide, mGrassSide, mGrassTop, mDirt, mGrassSide, mGrassSide], B.grass);
+  put(mDirt, B.dirt);
+  put(mStone, B.stone);
+  put(mPlanks, B.planks);
+  put([mLog, mLog, mLogTop, mLogTop, mLog, mLog], B.log);
+  put(mLeaves, B.leaves);
+
+  const ws = T.water.width, frames = tint(T.water, WATER);
+  const wCanvas = canvasOf(ws, ws);
+  const wTex = tex(wCanvas, { repeat: [GAP1 - GAP0, Z1 - Z0] });
+  const wMesh = new THREE.Mesh(new THREE.PlaneGeometry(GAP1 - GAP0, Z1 - Z0), lambert(wTex, { transparent: true, opacity: 0.9, depthWrite: false }));
+  wMesh.rotation.x = -Math.PI / 2;
+  wMesh.position.set((GAP0 + GAP1) / 2, WATER_Y, (Z0 + Z1) / 2);
+  wMesh.receiveShadow = true;
+  world.add(wMesh);
+  const wCount = Math.max(1, Math.floor(T.water.height / ws));
+  let wLast = -1;
+  water = t => {
+    const k = Math.floor(t * 10) % wCount;
+    if (k === wLast) return;
+    wLast = k;
+    const g = wCanvas.getContext('2d');
+    g.clearRect(0, 0, ws, ws);
+    g.drawImage(frames, 0, k * ws, ws, ws, 0, 0, ws, ws);
+    wTex.needsUpdate = true;
+  };
+
+  clouds = new THREE.Group();
+  const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.82, fog: false });
+  for (let i = 0; i < 16; i++) {
+    const c = new THREE.Mesh(new THREE.BoxGeometry(8 + rnd() * 14, 1.2, 5 + rnd() * 8), cloudMat);
+    c.position.set(-60 + rnd() * 130, 16 + rnd() * 3, -110 + rnd() * 55);
+    clouds.add(c);
+  }
+  world.add(clouds);
+
+  rig = buildPlayer(T);
+  world.add(rig.root);
+}
+
+function buildPlayer(T) {
+  const skin = T.skin, legacy = skin.height * 2 === skin.width;
+  const th = legacy ? 32 : 64;
+  const map = tex(skin, { pixel: true });
+  const inner = lambert(map);
+  const outer = lambert(map, { alphaTest: 0.5, side: THREE.DoubleSide });
+  const piece = (w, h, d, [u, v], grow, mat) => {
+    const g = new THREE.BoxGeometry(w + grow * 2, h + grow * 2, d + grow * 2);
+    setSkinUVs(g, u, v, w, h, d, 64, th);
+    const m = new THREE.Mesh(g, mat);
+    m.castShadow = m.receiveShadow = true;
+    return m;
+  };
+  const part = (w, h, d, uv, uv2, grow, ox, oy) => {
+    const grp = new THREE.Group();
+    const a = piece(w, h, d, uv, 0, inner);
+    a.position.set(ox, oy, 0);
+    grp.add(a);
+    if (uv2) {
+      const b = piece(w, h, d, uv2, grow, outer);
+      b.position.set(ox, oy, 0);
+      grp.add(b);
+    }
+    return grp;
+  };
+  const pivot = (parent, x, y, child) => { const g = new THREE.Group(); g.position.set(x, y, 0); g.add(child); parent.add(g); return g; };
+
+  const root = new THREE.Group();
+  root.rotation.y = Math.PI / 2;
+  const model = new THREE.Group();
+  model.scale.setScalar(PX);
+  root.add(model);
+  const rLeg = pivot(model, -2, 12, part(4, 12, 4, [0, 16], legacy ? null : [0, 32], 0.25, 0, -6));
+  const lLeg = pivot(model, 2, 12, part(4, 12, 4, legacy ? [0, 16] : [16, 48], legacy ? null : [0, 48], 0.25, 0, -6));
+  const upper = new THREE.Group();
+  upper.position.set(0, 12, 0);
+  model.add(upper);
+  upper.add(part(8, 12, 4, [16, 16], legacy ? null : [16, 32], 0.25, 0, 6));
+  const head = pivot(upper, 0, 12, part(8, 8, 8, [0, 0], [32, 0], 0.5, 0, 4));
+  const rArm = pivot(upper, -5, 10, part(4, 12, 4, [40, 16], legacy ? null : [40, 32], 0.25, -1, -4));
+  const lArm = pivot(upper, 5, 10, part(4, 12, 4, legacy ? [40, 16] : [32, 48], legacy ? null : [48, 48], 0.25, 1, -4));
+
+  const cakeGeo = cakeGeometry();
+  const side = lambert(tex(T.cakeSide, { pixel: true }), { alphaTest: 0.1 });
+  const cakeMats = [side, side, lambert(tex(T.cakeTop, { pixel: true })), lambert(tex(T.cakeBottom, { pixel: true })), side, side];
+  const carry = new THREE.Group();
+  carry.position.set(0, 8, 8.6);
+  upper.add(carry);
+  const cakes = [];
+  for (let i = 0; i < 5; i++) {
+    const c = new THREE.Mesh(cakeGeo, cakeMats);
+    c.scale.setScalar(0.55);
+    c.castShadow = c.receiveShadow = true;
+    c.userData = { yaw: (rnd() - 0.5) * 0.3, dx: (rnd() - 0.5) * 0.9 };
+    carry.add(c);
+    cakes.push(c);
+  }
+  return { root, model, upper, head, rArm, lArm, rLeg, lLeg, cakes };
+}
+
+function motion(t) {
+  let d, v;
+  if (t < TA) { v = VMAX * t / TA; d = VMAX * t * t / (2 * TA); }
+  else if (t < TD0) { v = VMAX; d = VMAX * (TA / 2 + t - TA); }
+  else if (t < TD1) { const u = t - TD0, T = TD1 - TD0; v = VMAX * (1 - u / T); d = VMAX * (TA / 2 + TD0 - TA + u - u * u / (2 * T)); }
+  else { v = 0; d = XE - XS; }
+  return { x: XS + d, v, d };
+}
+
+const smooth = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+
+function pose(t) {
+  const { x, v, d } = motion(t);
+  const gait = v / VMAX, ph = d / STRIDE * Math.PI * 2;
+  const swing = Math.sin(ph) * LEG_SWING * gait;
+  rig.root.position.set(x, (Math.cos(swing) - 1) * 12 * PX, 0.5);
+  rig.rLeg.rotation.x = swing;
+  rig.lLeg.rotation.x = -swing;
+
+  const wobble = 0.1 * Math.exp(-(((t - 2.45) / 0.5) ** 2)) * Math.sin(2 * Math.PI * 1.9 * (t - 2.45));
+  const stop = t > TD0 ? 0.085 * Math.exp(-(t - TD0) * 3) * Math.sin(2 * Math.PI * 1.3 * (t - TD0)) : 0;
+  const lean = 0.035 * Math.sin(ph * 2 + 1) * gait + wobble + stop;
+
+  rig.upper.rotation.x = -0.05 - lean * 0.35;
+  rig.upper.rotation.z = 0.025 * Math.sin(ph) * gait;
+  const arm = -1.2 + 0.03 * Math.sin(ph * 2) * gait;
+  rig.rArm.rotation.set(arm, 0, 0.13);
+  rig.lArm.rotation.set(arm, 0, -0.13);
+  rig.head.rotation.set(0.12 + 0.03 * Math.sin(ph * 2) * gait - 0.12 * smooth(4.35, 4.8, t), -0.95 * smooth(4.35, 4.85, t), 0);
+
+  const h = 8 * 0.55;
+  let y = 0, z = 0;
+  rig.cakes.forEach((c, i) => {
+    const a = lean * i * 0.75;
+    c.rotation.set(a, c.userData.yaw, 0);
+    c.position.set(c.userData.dx, y + Math.cos(a) * h / 2, z + Math.sin(a) * h / 2);
+    y += Math.cos(a) * h;
+    z += Math.sin(a) * h;
+  });
+  return x;
+}
+
+function renderAt(t) {
+  const x = pose(t);
+  const e = smooth(0, DUR, t);
+  camera.position.set(0.2 + 8.6 * (0.35 * t / DUR + 0.65 * e), 3.1, 8.6);
+  camera.lookAt(x + 0.35, 0.95, 0.5);
+  water(t);
+  clouds.position.x = t * 0.6;
+  renderer.render(scene, camera);
+}
+window.renderAt = renderAt;
+
+let ready = false, exporting = false, t0 = 0;
+const setStatus = s => $('status').textContent = s;
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (!ready || exporting) return;
+  renderAt(Math.min(((now - t0) / 1000) % (DUR + 1), DUR));
+}
+requestAnimationFrame(loop);
+
+async function useFile(file) {
+  $('err').textContent = 'Reading ' + file.name + '…';
+  try {
+    const T = await loadTextures(await openJar(file));
+    build(T);
+    ready = true;
+    t0 = performance.now();
+    $('drop').style.display = 'none';
+    $('bar').hidden = false;
+    setStatus('');
+  } catch (err) {
+    console.error(err);
+    $('drop').style.display = '';
+    $('err').textContent = err.message;
+  }
+}
+
+$('file').addEventListener('change', e => e.target.files[0] && useFile(e.target.files[0]));
+addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+addEventListener('drop', e => {
+  e.preventDefault();
+  $('drop').classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f) useFile(f);
+});
+
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 10000);
+}
+
+async function encodeMP4() {
+  if (!('VideoEncoder' in window)) return false;
+  let cfg = null;
+  for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.420028']) {
+    const c = { codec, width: W, height: H, bitrate: 16e6, framerate: FPS };
+    try { if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch {}
+  }
+  if (!cfg) return false;
+  const { Muxer, ArrayBufferTarget } = await import('mp4-muxer');
+  const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: FPS }, fastStart: 'in-memory' });
+  let failure = null;
+  const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => failure = e });
+  enc.configure(cfg);
+  const N = FPS * DUR, us = 1e6 / FPS;
+  for (let i = 0; i < N; i++) {
+    if (failure) throw failure;
+    renderAt(i / FPS);
+    const frame = new VideoFrame(canvas, { timestamp: Math.round(i * us), duration: Math.round(us) });
+    enc.encode(frame, { keyFrame: i % FPS === 0 });
+    frame.close();
+    while (enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 4));
+    if (i % 3 === 0) { setStatus(`Rendering ${i + 1}/${N}`); await new Promise(r => setTimeout(r, 0)); }
+  }
+  await enc.flush();
+  if (failure) throw failure;
+  muxer.finalize();
+  download(new Blob([muxer.target.buffer], { type: 'video/mp4' }), 'steve-cake-bridge.mp4');
+  return true;
+}
+
+async function recordRealtime() {
+  const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+  const rec = new MediaRecorder(canvas.captureStream(FPS), { mimeType: type, videoBitsPerSecond: 16e6 });
+  const chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const stopped = new Promise(r => rec.onstop = r);
+  rec.start();
+  const start = performance.now();
+  await new Promise(done => {
+    const step = () => {
+      const t = (performance.now() - start) / 1000;
+      renderAt(Math.min(t, DUR));
+      setStatus(`Recording ${Math.min(t, DUR).toFixed(1)} s`);
+      t < DUR + 0.05 ? requestAnimationFrame(step) : done();
+    };
+    step();
+  });
+  rec.stop();
+  await stopped;
+  download(new Blob(chunks, { type }), 'steve-cake-bridge.' + (type.includes('mp4') ? 'mp4' : 'webm'));
+}
+
+$('replay').onclick = () => { t0 = performance.now(); };
+$('render').onclick = async () => {
+  exporting = true;
+  $('render').disabled = $('replay').disabled = true;
+  try {
+    if (!(await encodeMP4())) await recordRealtime();
+    setStatus('Saved ✓ check Downloads');
+  } catch (err) {
+    console.error(err);
+    setStatus('Failed: ' + err.message);
+  } finally {
+    exporting = false;
+    $('render').disabled = $('replay').disabled = false;
+    t0 = performance.now();
+  }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "prop": "minecraft-cake-bridge-wide",
+  "output": { "width": 1920, "height": 1080, "fps": 30, "seconds": 5, "codec": "H.264 High (avc1.640028), 16 Mb/s, MP4 via WebCodecs + mp4-muxer" },
+  "textures_from_jar": [
+    "block/oak_planks", "block/cake_top", "block/cake_side", "block/cake_bottom",
+    "block/grass_block_top", "block/grass_block_side", "block/grass_block_side_overlay",
+    "block/dirt", "block/stone", "block/water_still", "block/oak_log", "block/oak_log_top", "block/oak_leaves",
+    "entity/player/wide/steve (falls back to entity/steve)"
+  ],
+  "tints": { "grass": "#91BD59", "foliage": "#77AB2F", "water": "#3F76E4" },
+  "sky": { "gradient": ["#5f92ff", "#8db5ff", "#c4dbff"], "fog": "#a9c8ff", "fog_near": 24, "fog_far": 72 },
+  "lights": { "hemisphere": [ "#dce8ff", "#8f8268", 1.75 ], "sun": [ "#fff0d8", 2.1 ], "sun_from": [ -12, 30, 16 ], "shadow_map": 4096 },
+  "world": { "ravine_x": [0, 8], "ravine_floor_y": -9, "water_y": -6.12, "bridge": "8 oak plank blocks at y=-1, z=0", "trees": 10 },
+  "steve": { "scale_px": 0.05859375, "walk_x": [-1.8, 9.8], "accel_s": 0.45, "decel_s": [4.1, 4.75], "stride_blocks": 1.64, "leg_swing_rad": 0.62, "arms_rad": -1.2, "head_turn_rad": -0.95, "head_turn_s": [4.35, 4.85] },
+  "cakes": { "count": 5, "scale": 0.55, "wobble_peak_s": 2.45, "wobble_amp": 0.1, "stop_sway_amp": 0.085 },
+  "camera": { "fov": 42, "y": 3.1, "z": 8.6, "x": [0.2, 8.8], "look_y": 0.95 },
+  "render_time_2core_s": 136
+}
