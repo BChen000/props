@@ -1,5 +1,5 @@
 """Soundtrack v2, built around GJ's own crackle clips (Dec 2026) plus new synthesized sounds in the same style.
-GJ's clips are not in the repo (they're his). Put them in a folder and set BUTTER_SOUNDS (default build/sounds):
+GJ's clips ship in assets/sounds (his own generated clips, Dec 2026); BUTTER_SOUNDS points elsewhere:
   short cracks:   *butter_s_*.wav / .mp3   (~1.5 s: a crunchy burst, then a sparse click tail)
   long textures:  *more_but_*.wav / .mp3   (~3 s: continuous crackle-and-squish)
 - every crack event: one of GJ's short clips (pitched +-8%, trimmed, faded) or, every other time, a synthesized
@@ -18,7 +18,7 @@ import audio as A
 
 SR = A.SR
 rng = np.random.default_rng(23)
-SND = os.environ.get('BUTTER_SOUNDS', os.path.join(C.BUILD, 'sounds'))
+SND = os.environ.get('BUTTER_SOUNDS', os.path.join(C.HERE, 'assets', 'sounds'))
 
 
 def declick_floor(x, k=2.5):
@@ -33,7 +33,7 @@ def declick_floor(x, k=2.5):
 
 def load(pattern, gate=False):
     out = []
-    for f in sorted(glob.glob(os.path.join(SND, pattern))):
+    for f in sorted(glob.glob(os.path.join(SND, pattern + '.mp3')) + glob.glob(os.path.join(SND, pattern + '.wav'))):
         x, sr = sf.read(f, always_2d=True)
         x = x.mean(1)
         if sr != SR:
