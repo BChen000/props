@@ -1,0 +1,13 @@
+{
+  "prop": "minecraft-steve-cakes-high",
+  "canvas": { "width": 1920, "height": 1080, "fps": 30, "duration_s": 5, "renderer": "three.js 0.170.0 (WebGL), filmed headless with Playwright" },
+  "look": "vanilla Minecraft blocks and Steve from the player's own client jar; nearest-neighbour pixels, Lambert shading, soft sun shadows, light distance fog",
+  "units": "1 block = 1 three.js unit = 16 texture px; Steve is 32 px (2 blocks) tall",
+  "sky": "#78a7ff",
+  "fog": { "color": "#9ec0ff", "near": 18, "far": 42 },
+  "tints": { "grass": "#91bd59", "leaves": "#59ae30", "water": "#3f76e4", "water_alpha": 200 },
+  "lights": { "hemisphere": ["#dfeaff", "#6b5a3a", 1.6], "sun": ["#ffffff", 2.2], "shadow_map": 2048 },
+  "world": { "ravine_width_blocks": 8, "ravine_depth_blocks": 6, "bridge": "one row of oak planks, flush with the grass", "posts": "oak logs either side of both ends", "trees": 13 },
+  "steve": { "arms": "both forward at -1.45 rad, holding the stack", "stack": "5 cakes, 14x8x14 px each, wobble grows up the stack and doubles on the bridge", "walk": "-10 to +10 blocks in 5 s, shorter steps on the bridge" },
+  "camera": { "fov": 45, "track": "slides x -6.5 to 6.5, 2.2 ahead, 3.2 up, 8.8 out", "look": "between the camera track and Steve, 1.4 up" }
+}

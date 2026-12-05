@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Steve's Cake Delivery</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#78a7ff}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+const SETTINGS = {
+  DUR: 5, W: 1920, H: 1080, CAKES: 5,
+  GAP: 4, EXT: 18, ZF: 9, ZB: -34, DEPTH: 6,
+  START: -10, END: 10,
+  SKY: 0x78a7ff, FOG: [0x9ec0ff, 18, 42],
+  TREES: [[-11, -5, 5], [-7, -8, 4], [9, -6, 5], [13, -2, 4], [-13, 3, 4], [-15, -14, 5], [-9, -19, 6], [7, -15, 5], [14, -12, 4], [11, -24, 6], [-14, -26, 5], [-6, -28, 5], [15, -30, 5]],
+  CAM: { from: -6.5, to: 6.5, ahead: 2.2, height: 3.2, dist: 8.8 },
+};
+const TEX = /*TEX*/{};
+const DUR = SETTINGS.DUR;
+const RENDER = new URLSearchParams(location.search).has("render");
+const W = RENDER ? SETTINGS.W : innerWidth, H = RENDER ? SETTINGS.H : innerHeight;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: RENDER });
+renderer.setSize(W, H);
+renderer.setPixelRatio(RENDER ? 1 : devicePixelRatio);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(SETTINGS.SKY);
+scene.fog = new THREE.Fog(...SETTINGS.FOG);
+const camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 200);
+
+scene.add(new THREE.HemisphereLight(0xdfeaff, 0x6b5a3a, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 60 });
+sun.shadow.bias = -0.0005;
+scene.add(sun, sun.target);
+
+const loader = new THREE.TextureLoader();
+const tx = {};
+for (const k in TEX) {
+  const t = loader.load(TEX[k]);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  t.colorSpace = THREE.SRGBColorSpace;
+  tx[k] = t;
+}
+const mat = (t, o = {}) => new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.1, ...o });
+
+function uvBox(w, h, d, rects, tw, th) {
+  const g = new THREE.BoxGeometry(w, h, d);
+  const uv = g.attributes.uv;
+  rects.forEach((r, f) => {
+    const [x0, y0, x1, y1] = r;
+    const c = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]];
+    for (let i = 0; i < 4; i++) uv.setXY(f * 4 + i, c[i][0] / tw, 1 - c[i][1] / th);
+  });
+  return g;
+}
+function skinBox(u, v, w, h, d, inflate = 0) {
+  const R = (x, y, a, b) => [x, y, x + a, y + b];
+  const g = uvBox((w + inflate * 2) / 16, (h + inflate * 2) / 16, (d + inflate * 2) / 16, [
+    R(u + d + w, v + d, d, h), R(u, v + d, d, h), R(u + d, v, w, d),
+    R(u + d + w, v + d, w, d), R(u + d, v + d, w, h), R(u + 2 * d + w, v + d, w, h)
+  ], 64, 64);
+  return g;
+}
+
+const skinMat = mat(tx.steve);
+const skinOver = mat(tx.steve, { side: THREE.DoubleSide, alphaTest: 0.5 });
+function part(u, v, ou, ov, w, h, d, cy) {
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(skinBox(u, v, w, h, d), skinMat);
+  const o = new THREE.Mesh(skinBox(ou, ov, w, h, d, 0.5), skinOver);
+  m.position.y = o.position.y = cy / 16;
+  m.castShadow = o.castShadow = true;
+  g.add(m, o);
+  return g;
+}
+
+const steve = new THREE.Group();
+const body = new THREE.Group();
+steve.add(body);
+const head = part(0, 0, 32, 0, 8, 8, 8, 4); head.position.y = 24 / 16;
+const torso = part(16, 16, 16, 32, 8, 12, 4, 0); torso.position.y = 18 / 16;
+const rArm = part(40, 16, 40, 32, 4, 12, 4, -4); rArm.position.set(-6 / 16, 22 / 16, 0);
+const lArm = part(32, 48, 48, 48, 4, 12, 4, -4); lArm.position.set(6 / 16, 22 / 16, 0);
+const rLeg = part(0, 16, 0, 32, 4, 12, 4, -6); rLeg.position.set(-2 / 16, 12 / 16, 0);
+const lLeg = part(16, 48, 0, 48, 4, 12, 4, -6); lLeg.position.set(2 / 16, 12 / 16, 0);
+body.add(head, torso, rArm, lArm, rLeg, lLeg);
+scene.add(steve);
+
+const cakeGeo = uvBox(14 / 16, 8 / 16, 14 / 16, [
+  [1, 8, 15, 16], [1, 8, 15, 16], [1, 1, 15, 15], [1, 1, 15, 15], [1, 8, 15, 16], [1, 8, 15, 16]
+], 16, 16);
+const cakeMats = [mat(tx.cake_side), mat(tx.cake_side), mat(tx.cake_top), mat(tx.cake_bottom), mat(tx.cake_side), mat(tx.cake_side)];
+const stack = new THREE.Group();
+stack.position.set(0, 23 / 16, 9 / 16);
+body.add(stack);
+const cakes = [];
+for (let i = 0; i < SETTINGS.CAKES; i++) {
+  const c = new THREE.Mesh(cakeGeo, cakeMats);
+  c.castShadow = c.receiveShadow = true;
+  stack.add(c);
+  cakes.push(c);
+}
+
+const box = new THREE.BoxGeometry(1, 1, 1);
+function blocks(list, mats, opts = {}) {
+  const m = new THREE.InstancedMesh(box, mats, list.length);
+  const o = new THREE.Object3D();
+  list.forEach((p, i) => { o.position.set(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+  m.castShadow = opts.cast ?? true;
+  m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+const grassM = [mat(tx.grass_block_side), mat(tx.grass_block_side), mat(tx.grass_top), mat(tx.dirt), mat(tx.grass_block_side), mat(tx.grass_block_side)];
+const grass = [], dirt = [], planks = [], logs = [], leaves = [];
+const { GAP, EXT, ZF, ZB, DEPTH } = SETTINGS;
+const solid = (x, y, z) => x >= -EXT && x < EXT && z >= ZB && z < ZF && y >= -DEPTH - 1 && (y === -DEPTH - 1 || (y < 0 && !(x >= -GAP && x < GAP)));
+for (let x = -EXT; x < EXT; x++) for (let z = ZB; z < ZF; z++) for (let y = -DEPTH - 1; y < 0; y++) {
+  if (!solid(x, y, z)) continue;
+  if (y === -1) { grass.push([x, y, z]); continue; }
+  if (!solid(x + 1, y, z) || !solid(x - 1, y, z) || !solid(x, y, z + 1) || !solid(x, y, z - 1) || !solid(x, y + 1, z)) dirt.push([x, y, z]);
+}
+for (let x = -GAP; x < GAP; x++) planks.push([x, -1, 0]);
+for (const x of [-GAP - 1, GAP]) for (const z of [-1, 1]) logs.push([x, 0, z]);
+function tree(x, z, h) {
+  for (let y = 0; y < h; y++) logs.push([x, y, z]);
+  for (let y = h - 3; y <= h; y++) {
+    const r = y >= h - 1 ? 1 : 2;
+    for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+      if (y < h - 1 && dx === 0 && dz === 0) continue;
+      if (Math.abs(dx) === r && Math.abs(dz) === r && (y === h || (y >= h - 1))) continue;
+      leaves.push([x + dx, y, z + dz]);
+    }
+  }
+}
+SETTINGS.TREES.forEach(([x, z, h]) => tree(x, z, h));
+blocks(grass, grassM);
+blocks(dirt, mat(tx.dirt));
+blocks(planks, mat(tx.oak_planks));
+blocks(logs, [mat(tx.oak_log), mat(tx.oak_log), mat(tx.oak_log_top), mat(tx.oak_log_top), mat(tx.oak_log), mat(tx.oak_log)]);
+blocks(leaves, mat(tx.leaves, { side: THREE.DoubleSide, alphaTest: 0.5 }));
+
+const wCan = document.createElement("canvas"); wCan.width = wCan.height = 16;
+const wCtx = wCan.getContext("2d");
+const wTex = new THREE.CanvasTexture(wCan);
+wTex.magFilter = wTex.minFilter = THREE.NearestFilter; wTex.generateMipmaps = false;
+wTex.colorSpace = THREE.SRGBColorSpace;
+wTex.wrapS = wTex.wrapT = THREE.RepeatWrapping;
+wTex.repeat.set(GAP * 2, ZF - ZB);
+let wFrame = -1;
+const water = new THREE.Mesh(new THREE.PlaneGeometry(GAP * 2, ZF - ZB), new THREE.MeshLambertMaterial({ map: wTex, transparent: true, depthWrite: false }));
+water.rotation.x = -Math.PI / 2;
+water.position.set(0, -DEPTH + 0.875, (ZF + ZB) / 2);
+water.receiveShadow = true;
+scene.add(water);
+function setWater(f) {
+  if (f === wFrame || !tx.water.image || !tx.water.image.complete) return;
+  wFrame = f;
+  wCtx.clearRect(0, 0, 16, 16);
+  wCtx.drawImage(tx.water.image, 0, f * 16, 16, 16, 0, 0, 16, 16);
+  wTex.needsUpdate = true;
+}
+
+const { START, END } = SETTINGS;
+function ease(t) { return t < 0 ? 0 : t > 1 ? 1 : t; }
+function steveX(t) {
+  const u = t / DUR;
+  return START + (END - START) * (u + 0.04 * Math.sin(u * Math.PI * 2));
+}
+function renderAt(t) {
+  const x = steveX(t);
+  const onBridge = x > -GAP - 0.3 && x < GAP + 0.3;
+  const phase = (x - START) * 2.4;
+  const swing = Math.sin(phase) * (onBridge ? 0.45 : 0.7);
+  steve.position.set(x, 0, 0.5);
+  steve.rotation.y = Math.PI / 2;
+  rLeg.rotation.x = swing;
+  lLeg.rotation.x = -swing;
+  const bob = Math.abs(Math.cos(phase)) * 0.04;
+  body.position.y = bob;
+  const armA = -1.45 + Math.sin(phase * 2) * 0.03;
+  rArm.rotation.x = lArm.rotation.x = armA;
+  rArm.rotation.z = 0.08; lArm.rotation.z = -0.08;
+  const wob = onBridge ? 1.6 : 0.8;
+  head.rotation.x = 0.12 + Math.sin(phase * 0.5) * 0.05;
+  head.rotation.y = Math.sin(t * 1.7) * 0.15 * (onBridge ? 1.6 : 1);
+  body.rotation.z = Math.sin(phase * 0.5) * 0.03 * wob;
+  cakes.forEach((c, i) => {
+    const k = i / Math.max(1, SETTINGS.CAKES - 1);
+    c.position.set(Math.sin(t * 5.3 + i * 0.6) * 0.035 * k * wob, i * 0.5 + 0.25, Math.sin(phase * 0.5 + i * 0.4) * 0.05 * k * wob);
+    c.rotation.y = Math.sin(t * 3.1 + i) * 0.06 * k * wob;
+    c.rotation.x = Math.sin(t * 4.2 + i * 0.7) * 0.03 * k * wob;
+  });
+  const frame = Math.floor(t * 12) % 32;
+  setWater(frame);
+  const C = SETTINGS.CAM;
+  const cx = THREE.MathUtils.lerp(C.from, C.to, ease(t / DUR));
+  camera.position.set(cx + C.ahead, C.height, C.dist);
+  camera.lookAt(cx * 0.75 + x * 0.25 + 0.3, 1.4, 0);
+  sun.position.set(x + 8, 18, 10);
+  sun.target.position.set(x, 0, 0);
+  renderer.render(scene, camera);
+}
+window.renderAt = renderAt;
+THREE.DefaultLoadingManager.onLoad = () => { window.ready = true; };
+if (!RENDER) {
+  const t0 = performance.now();
+  renderer.setAnimationLoop(() => renderAt(((performance.now() - t0) / 1000) % DUR));
+  addEventListener("resize", () => {
+    renderer.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+  });
+}
+</script>
+</body>
+</html>
