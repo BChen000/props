@@ -1,0 +1,13 @@
+{
+  "prop": "washing-machine-puzzle",
+  "channel": "Blocksplained: science, history, philosophy and economics explained in Minecraft",
+  "frame": [1080, 1920], "fps": 30, "duration_s": 54.2,
+  "renderer": "three.js r170 on SwiftShader in headless Chrome; EffectComposer + UnrealBloom + ACES + grade pass (sepia flashback, red pulse while locked, dim under the book)",
+  "world": "appliance-store laundry row: nine iron-block washers, some with dryers stacked, polished andesite floor, white concrete walls, redstone-lamp ceiling, LAUNDRY sign; Steve's washer has an open hinged door, a drum (perforated iron), water that rises, a floor puddle; oak rope rack with two uneven ropes",
+  "cast": {"Sussy Steve": "GJ's original maid skin with pink bow tie (../mascots/assets/sussy_steve.png), stuck head-first, legs kicking out of the door", "Blockrates": "../mascots/assets/blockrates.png, gives hints, lights ropes with flint and steel"},
+  "gui": {"book": "gui/book.png page, scale 4.6, puzzle lines revealed on the words", "timer": "tooltip box + the game's clock frames, minutes", "chat": "<Name> lines bottom-left, scale 4", "toast": "Advancement Made! / Brain Teaser Solved", "x": "red X at the wrong guess"},
+  "puzzle": "Green Book burning ropes: tau(s)=s+0.13 sin(pi s); both ends meet at s=0.379 (30 min); 3/4 of the rope takes 50.5 min",
+  "captions": {"scale": 8, "y_px": 1468},
+  "voice": {"published": "GJ's ElevenLabs read (Dec 5 2026), endings of lines 1, 11, 12 fixed; animation retimed to it through warp.json"},
+  "mix": {"music": "note blocks D major 104 BPM by section", "lufs": -16, "limit_dbfs": -1}
+}
