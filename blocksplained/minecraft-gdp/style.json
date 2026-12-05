@@ -9,6 +9,6 @@
   "title": {"text": "GDP", "scale": 15, "colors": ["#ffe680", "#ffd23f"]},
   "captions": {"scale": 8, "y_px": 1468, "words_max": 3, "chars_max": 16},
   "wipes": ["snow", "spruce_planks", "redstone_block", "packed_ice"],
-  "voice": {"scratch": "am_michael:0.5+am_fenrir:0.5 + strict_endings (offline)", "final": "GJ's ElevenLabs read, placed with place_elevenlabs.py", "lufs": -16},
+  "voice": {"scratch": "am_michael:0.5+am_fenrir:0.5 + strict_endings (offline)", "published": "GJ's ElevenLabs read (Dec 5 2026), endings of lines 1,2,5,7,8 fixed with narration/fix_el_endings.py", "lufs": -16},
   "mix": {"music": "note blocks, D major D-A-Bm-G, 92 BPM: ice chimes (hook), harp + flute groove (town), bells (growth), guitar + double hats (workers/tools/machines), bass + didgeridoo stop (price trap), bell chord outro; -28 LUFS, -6 dB under voice", "sfx": "-23 LUFS, -4 dB under voice", "limit_dbfs": -1}
 }

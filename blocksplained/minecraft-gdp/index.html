@@ -13,9 +13,9 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const W=1080,H=1920,FPS=30,DUR=44;
 const CHEST=[0,1,0],CHS=2.0;          // the town chest (on a pedestal in the plaza) and its scale
 const GDP1=100,GDP5=136,YEARS=[100,108,117,126,136];
-const WIPES=[[16.6,'snow'],[22.25,'spruce_planks'],[30.5,'redstone_block'],[36.3,'packed_ice']];
+const WIPES=[[16.6,'snow'],[22.25,'spruce_planks'],[30.5,'redstone_block'],[36.95,'packed_ice']];
 // shot cuts (s)
-const T={hook:0,year:4.3,bread:7.2,tools:7.75,houses:8.28,counts:8.95,gui1:10.2,town:13.3,grow:16.6,growth:20.2,workers:22.25,lumber:24.85,machines:27.75,prices:30.5,bread2:34.45,real:36.3,outro:39.4};
+const T={hook:0,year:4.3,bread:7.2,tools:7.75,houses:8.28,counts:8.95,gui1:10.2,town:13.3,grow:16.6,growth:20.2,workers:22.25,lumber:24.85,machines:27.75,prices:30.5,bread2:35.1,real:36.95,outro:40.3};
 
 // ================= helpers =================
 const P=v=>v/16;
@@ -349,13 +349,13 @@ function planFlights(){
  fl(7.32,0.55,'bread',()=>handPos(farmers[0]),()=>{const p=handPos(farmers[0]);return[p[0]+0.4,p[1]+2.6,p[2]-0.3];},0.4,0.55);
  fl(7.86,0.5,'iron_pickaxe',[0.5,1.3,-12.5],[0.6,3.4,-12.2],0.3,0.6);
  for(let k=0;k<6;k++)fl(23.55+k*0.18,0.6,'bread',(f=>()=>handPos(farmers[f]))(k%4),(f=>()=>{const p=handPos(farmers[f]);return[p[0],p[1]+2.4,p[2]];})(k%4),0.3,0.45);
- stream(36.5,39.1,0.05,3,null,0.9,6);
+ stream(37.1,39.9,0.05,3,null,0.9,6);
  stream(16.9,20.0,0.06,4,null,1.1,9);}
 function poolGet(name,i){const P_=POOL[name]||(POOL[name]=[]);while(P_.length<=i){const g=makeItem(name,0.5);g.visible=false;VIL.add(g);P_.push(g);}return P_[i];}
 function updFlights(t){for(const k in POOL)for(const g of POOL[k])g.visible=false;const used={};
  for(const f of FLIGHTS){const u=(t-f.t0)/f.dur;if(u<0||u>1)continue;const i=used[f.item]=(used[f.item]||0)+1;const g=poolGet(f.item,i-1);
   const a=typeof f.from==='function'?f.from():f.from,b=typeof f.to==='function'?f.to():f.to;const p=arc(a,b,E.sio(u),f.h);g.visible=true;g.position.set(...p);g.rotation.set(0.2,t*7+f.t0*13,0);g.scale.setScalar(f.size*(u>0.85?lerp(1,0.4,(u-0.85)/0.15):1));}}
-function chestOpen(t){return Math.max(sstep(4.4,4.65,t)*(1-sstep(7.1,7.4,t)),sstep(8.9,9.1,t)*(1-sstep(10.15,10.4,t)),sstep(16.7,16.9,t)*(1-sstep(20.0,20.3,t)),sstep(36.3,36.5,t)*(1-sstep(39.2,39.5,t)));}
+function chestOpen(t){return Math.max(sstep(4.4,4.65,t)*(1-sstep(7.1,7.4,t)),sstep(8.9,9.1,t)*(1-sstep(10.15,10.4,t)),sstep(16.7,16.9,t)*(1-sstep(20.0,20.3,t)),sstep(36.95,37.15,t)*(1-sstep(40.0,40.3,t)));}
 
 // ================= dropped items: logs and sugar cane =================
 const DROPS=[];let LOGDROP=[],CANEDROP=[];
@@ -396,7 +396,7 @@ function poseSteve(t){const s={x:-19.6,z:-2.15,yaw:Math.PI,hp:0.35,hy:0};steveAx
  else{s.aRx=-0.5;if(t>26.25&&t<26.45){s.aRx=-0.2;s.hp=0.6;}}
  if(t>25.0&&t<26.3)s.hr=0.04*Math.sin(t*3);pose(steve,s);
  IMATS.diamond_axe&&IMATS.diamond_axe.emissive.setRGB(0.25+0.22*Math.sin(t*6),0.05,0.4+0.25*Math.sin(t*6+1));}
-function poseBaker(t){const s={x:9.5,z:7.3,yaw:Math.PI,hy:Math.sin(t*0.9)*0.15};if(t>35.0&&t<36.2){const sh=pulse(t,35.05,1.1);s.hy=Math.sin((t-35)*14)*0.45*sh;s.armsX=-0.4*sh;s.hp=0.1;}pose(baker,s);}
+function poseBaker(t){const s={x:9.5,z:7.3,yaw:Math.PI,hy:Math.sin(t*0.9)*0.15};if(t>35.7&&t<36.9){const sh=pulse(t,35.75,1.1);s.hy=Math.sin((t-35.7)*14)*0.45*sh;s.armsX=-0.4*sh;s.hp=0.1;}pose(baker,s);}
 const AMBP=[[-4.5,3],[4,-4.5],[-4.5,-4],[-1,-5.5],[6.5,-6],[-7,4.5]];
 function poseAmb(t){amb.forEach((c,i)=>{const pf=tt=>{const a=tt*0.12*(i%2?1:-1)+i*1.3;return[AMBP[i][0]+Math.sin(a)*1.2,AMBP[i][1]+Math.sin(a*1.7)*0.9];};const p=pf(t);const wk=walker(pf,t,0);
   pose(c,{x:p[0],z:p[1],yaw:wk.yaw,wa:wk.wa,ph:t*3.1,hy:Math.sin(t*0.6+i)*0.3});});
@@ -497,9 +497,9 @@ const SLOTS=[['bread',64,12],['bread',40,8],['wheat',64,5],['apple',20,4],['cod'
  ['bread',32,6],['iron_pickaxe',1,6],['spruce_door_item',2,4],['cod',12,3],['sugar_cane_item',64,3],['book',4,4],['apple',10,2],['lantern_item',6,4],['diamond_pickaxe',1,4]];
 // GUI shows: [t0,t1, mode]
 function guiState(t){
- if(t>=10.25&&t<13.2)return{a:clamp((t-10.25)/0.25)*clamp((13.2-t)/0.2),n:18,conv:t0=>10.72+t0*0.045,mult:1,val:t>=12.1?GDP1:null,vt:12.1,label:'GDP',vc:'#ffff55',title:'Year 1'};
- if(t>=30.65&&t<34.45)return{a:clamp((t-30.65)/0.25)*clamp((34.45-t)/0.2),n:18,conv:t0=>32.95+t0*0.04,mult:t>=32.95?2:1,val:t>=33.05?GDP1*2:GDP1,vt:33.05,label:'GDP',vc:t>=33.05?'#ff5555':'#ffff55',title:'Year 1',tip:t>=31.4&&t<32.95,tip2:t>=32.29,shake:t>=33.05};
- if(t>=36.45&&t<39.3){const n=Math.min(27,18+Math.floor(Math.max(0,(t-36.9)/0.19)));const v=YEARS[0]+Math.round((GDP5-GDP1)*clamp((n-18)/9));return{a:clamp((t-36.45)/0.25)*clamp((39.3-t)/0.2),n,conv:null,mult:1,val:v,vt:36.9,label:'Year 5',vc:'#55ff55',title:'Year 5',grow:true};}
+ if(t>=10.25&&t<13.3)return{a:clamp((t-10.25)/0.25)*clamp((13.3-t)/0.2),n:18,conv:t0=>11.0+t0*0.045,mult:1,val:t>=12.55?GDP1:null,vt:12.55,label:'GDP',vc:'#ffff55',title:'Year 1'};
+ if(t>=30.65&&t<35.1)return{a:clamp((t-30.65)/0.25)*clamp((35.1-t)/0.2),n:18,conv:t0=>33.35+t0*0.04,mult:t>=33.35?2:1,val:t>=34.17?GDP1*2:GDP1,vt:t>=34.17?34.17:33.35,label:'GDP',vc:t>=34.17?'#ff5555':'#ffff55',title:'Year 1',tip:t>=31.6&&t<33.35,tip2:t>=32.68,shake:t>=34.17};
+ if(t>=37.1&&t<40.2){const n=Math.min(27,18+Math.floor(Math.max(0,(t-37.5)/0.19)));const v=YEARS[0]+Math.round((GDP5-GDP1)*clamp((n-18)/9));return{a:clamp((t-37.1)/0.25)*clamp((40.2-t)/0.2),n,conv:null,mult:1,val:v,vt:37.5,label:'Year 5',vc:'#55ff55',title:'Year 5',grow:true};}
  return null;}
 function guiDim(t){const g=guiState(t);return g?g.a*0.85:0;}
 function drawSlotItem(name,count,x,y,s,k){ctx.save();ctx.translate(x+8*s,y+8*s);ctx.scale(k,k);ctx.drawImage(IMG[name],-8*s,-8*s,16*s,16*s);if(count>1)slotCount(count,-8*s,-8*s,s);ctx.restore();}
@@ -512,19 +512,19 @@ function chestGUI(t){const g=guiState(t);if(!g)return;const s=5,w=176,top=17+3*1
  glyphs(ctx,g.title,X+8*s,Y+6*s,s,'#404040');
  for(let i=0;i<g.n;i++){const sl=SLOTS[i];const ix=X+(8+(i%9)*18)*s,iy=Y+(18+Math.floor(i/9)*18)*s;
   const tc=g.conv?g.conv(i):null;const conv=tc!==null&&t>=tc;let kk=1;if(tc!==null){kk=1+0.45*Math.exp(-(t-tc)*10)*Math.cos((t-tc)*22)*(t>=tc?1:0);}
-  if(g.grow&&i>=18){const ta=36.9+(i-18)*0.19;kk=E.back(clamp((t-ta)/0.18));}
+  if(g.grow&&i>=18){const ta=37.5+(i-18)*0.19;kk=E.back(clamp((t-ta)/0.18));}
   if(conv)drawSlotItem('emerald',sl[2]*g.mult,ix,iy,s,kk);else drawSlotItem(sl[0],sl[1],ix,iy,s,kk);}
  if(g.tip){const ix=X+(8)*s,iy=Y+18*s;ctx.fillStyle='rgba(255,255,255,0.45)';ctx.fillRect(ix,iy,16*s,16*s);
   const lines=[['Bread','#ffffff'],[g.tip2?'Price: 2 each':'Price: 1 each',g.tip2?'#ff5555':'#55ff55']];const tw=Math.max(...lines.map(l=>textW(l[0],s)))+8*s;const tx=ix+14*s,ty=iy-26*s;
-  const pk=g.tip2?1+0.3*Math.exp(-(t-32.29)*9)*Math.cos((t-32.29)*20):1;ctx.save();ctx.translate(tx,ty);ctx.scale(pk,pk);tooltipBox(0,0,tw+12*s,24*s,s);mcText(lines[0][0],4*s,4*s,s,lines[0][1]);ctx.drawImage(IMG.emerald,4*s,13*s,8*s,8*s);mcText(lines[1][0],14*s,13*s,s,lines[1][1]);ctx.restore();}
+  const pk=g.tip2?1+0.3*Math.exp(-(t-32.68)*9)*Math.cos((t-32.68)*20):1;ctx.save();ctx.translate(tx,ty);ctx.scale(pk,pk);tooltipBox(0,0,tw+12*s,24*s,s);mcText(lines[0][0],4*s,4*s,s,lines[0][1]);ctx.drawImage(IMG.emerald,4*s,13*s,8*s,8*s);mcText(lines[1][0],14*s,13*s,s,lines[1][1]);ctx.restore();}
  if(g.val!==null&&t>=g.vt-0.001){const u=E.back(clamp((t-g.vt)/0.3));const str=String(g.val);const sc=8;const tw=textW(g.label,sc)+16*sc+textW(str,sc)+6*sc;const bx=W/2-tw/2-6*sc,by=Y+(top+7)*s+40;
   const sh=g.shake?Math.sin(t*60)*6*Math.exp(-(t-g.vt)*3):0;ctx.save();ctx.translate(W/2+sh,by+8*sc);ctx.scale(u,u);ctx.translate(-W/2,-(by+8*sc));
   tooltipBox(bx,by,tw+12*sc,16*sc,sc/2);let x=bx+6*sc;drawText(ctx,g.label,x,by+4*sc,sc,'#ffff55');x+=textW(g.label,sc)+4*sc;ctx.drawImage(IMG.emerald,x,by+2*sc,12*sc,12*sc);x+=14*sc;drawText(ctx,str,x,by+4*sc,sc,g.vc);ctx.restore();}
  ctx.restore();}
 
 // ================= GUI: sidebar scoreboard =================
-function sidebar(t){const on=(t>=14.85&&t<22.25);if(!on)return;const a=clamp((t-14.85)/0.25)*clamp((22.25-t)/0.2);const s=4;
- const rows=[[14.85,'Year 1',YEARS[0]]];[17.2,17.95,18.7,19.45].forEach((tt,i)=>rows.push([tt,'Year '+(i+2),YEARS[i+1]]));const vis=rows.filter(r=>t>=r[0]);
+function sidebar(t){const on=(t>=15.6&&t<22.25);if(!on)return;const a=clamp((t-15.6)/0.25)*clamp((22.25-t)/0.2);const s=4;
+ const rows=[[15.6,'Year 1',YEARS[0]]];[17.2,17.95,18.7,19.45].forEach((tt,i)=>rows.push([tt,'Year '+(i+2),YEARS[i+1]]));const vis=rows.filter(r=>t>=r[0]);
  const w=150*s/2.0,rh=10*s,X=W-w-18,Y=760;ctx.save();ctx.globalAlpha=a;
  ctx.fillStyle='rgba(0,0,0,0.45)';ctx.fillRect(X,Y,w,rh+2*s);const ttl='GDP';glyphs(ctx,ttl,X+w/2-textW(ttl,s)/2,Y+1.5*s,s,'#ffff55');
  vis.forEach((r,i)=>{const y=Y+rh+2*s+i*rh;const ap=E.out(clamp((t-r[0])/0.25));ctx.fillStyle='rgba(0,0,0,0.3)';ctx.fillRect(X,y,w,rh);ctx.save();ctx.globalAlpha=a*ap;
@@ -549,13 +549,13 @@ function logIcon(){if(!_li){const c=document.createElement('canvas');c.width=16;
 function clockIcon(t){const on=(t>=T.year+0.1&&t<T.bread-0.1)||(t>=T.grow+0.1&&t<T.growth-0.05);if(!on)return;const d=dayD(t);const f=Math.floor(((d+0.5)%1)*64)%64;
  const a=t<T.bread?clamp((t-T.year-0.1)/0.2)*clamp((T.bread-0.1-t)/0.2):clamp((t-T.grow-0.1)/0.2)*clamp((T.growth-0.05-t)/0.2);ctx.save();ctx.globalAlpha=a;ctx.drawImage(IMG['clock_'+f],W-170,96,16*8,16*8);ctx.restore();}
 function tags(t){
- if(t>=T.town&&t<T.grow){const a=clamp((t-14.4)/0.2);if(a>0){const tc=14.4;const k=1+0.4*Math.exp(-(t-tc)*8)*Math.cos((t-tc)*18);tag([CHEST[0],CHEST[1]+CHS*P(14)+0.55,CHEST[2]],[{icon:'emerald'},{t:'100',c:'#55ff55'},{t:'/ year',c:'#ffffff'}],{k,big:1.4,a});}}
- if(t>=T.bread2&&t<T.real){const tc=34.95;const two=t>=tc;const k=two?1+0.5*Math.exp(-(t-tc)*8)*Math.cos((t-tc)*18):1;tag([9.5,2.55,6.1],[{icon:'bread'},{t:'x8',c:'#ffffff'},{t:'  ',c:'#fff'},{icon:'emerald'},{t:two?'2 each':'1 each',c:two?'#ff5555':'#55ff55'}],{k,big:1.15});}}
+ if(t>=T.town&&t<T.grow){const a=clamp((t-15.25)/0.2);if(a>0){const tc=15.25;const k=1+0.4*Math.exp(-(t-tc)*8)*Math.cos((t-tc)*18);tag([CHEST[0],CHEST[1]+CHS*P(14)+0.55,CHEST[2]],[{icon:'emerald'},{t:'100',c:'#55ff55'},{t:'/ year',c:'#ffffff'}],{k,big:1.4,a});}}
+ if(t>=T.bread2&&t<T.real){const tc=35.6;const two=t>=tc;const k=two?1+0.5*Math.exp(-(t-tc)*8)*Math.cos((t-tc)*18):1;tag([9.5,2.55,6.1],[{icon:'bread'},{t:'x8',c:'#ffffff'},{t:'  ',c:'#fff'},{icon:'emerald'},{t:two?'2 each':'1 each',c:two?'#ff5555':'#55ff55'}],{k,big:1.15});}}
 const CAPY=t=>1468;
 let TNOW=0;
 function overlay(t){TNOW=t;ctx.clearRect(0,0,W,H);if(window.CLEAN)return;
  tags(t);sidebar(t);chestGUI(t);toast(t);hotbar(t);clockIcon(t);
- title(t,2.5,4.3,250,'GDP');title(t,39.85,43.6,300,'GDP');
+ title(t,2.5,4.3,250,'GDP');title(t,40.55,43.6,300,'GDP');
  captions(t);wipes(t);
  const f=Math.max(clamp(1-t/0.3),clamp((t-43.45)/0.5));if(f>0){ctx.fillStyle='rgba(0,0,0,'+f+')';ctx.fillRect(0,0,W,H);}}
 
@@ -583,7 +583,7 @@ function emitters(){const R=rng(31);
  // growth sparkle on houses, outro sparkle
  for(const b of BUILD)EMIT.push({t:b.t1-0.1,kind:'glint',pos:[b.center[0],3.5,b.center[2]],life:0.9,n:8,spread:0.03,r:4});
  // price doubling: red over the stall
- EMIT.push({t:34.95,kind:'red',pos:[9.5,1.5,6.6],life:0.8,n:12,spread:0.02,r:1.6});
+ EMIT.push({t:35.6,kind:'red',pos:[9.5,1.5,6.6],life:0.8,n:12,spread:0.02,r:1.6});
  // ---- sound ----
  for(let t=0.2;t<4.2;t+=0.55)cue(t,'snow'+(1+Math.floor(R()*3)),0.9,0.12);
  for(let i=0;i<3;i++)cue(2.5+i*0.06+0.3,'placestone',0.9+i*0.08,0.32);cue(2.5+3*0.06+0.38,'anvil',1.5,0.2);
@@ -594,8 +594,8 @@ function emitters(){const R=rng(31);
  for(let t=T.tools;t<T.houses;t+=0.35)cue(t,'anvil',1.3+R()*0.2,0.18);cue(7.86,'levelup',1.4,0.25);
  for(let t=8.02;t<9.15;t+=0.085)cue(t,'wood'+(1+Math.floor(R()*4)),1+R()*0.2,0.25);
  cue(8.95,'chestopen',1,0.45);cue(10.2,'chestclose',1,0.3);
- cue(10.28,'click',1,0.4);for(let i=0;i<18;i++)cue(10.72+i*0.045,'orb',0.8+i*0.04,0.22);cue(12.1,'pling',1.2,0.4);cue(12.1,'levelup',1.6,0.2);
- cue(14.4,'orb',1.3,0.35);cue(14.85,'pling',1,0.35);
+ cue(10.28,'click',1,0.4);for(let i=0;i<18;i++)cue(11.0+i*0.045,'orb',0.8+i*0.04,0.22);cue(12.55,'pling',1.2,0.4);cue(12.55,'levelup',1.6,0.2);
+ cue(15.25,'orb',1.3,0.35);cue(15.6,'pling',1,0.35);
  cue(16.7,'chestopen',1,0.35);
  for(const b of BUILD)if(b.t0>16){for(let k=0;k<8;k++)cue(b.t0+k*0.1,'wood'+(1+Math.floor(R()*4)),1.1,0.12);cue(b.t1,'pling',Math.pow(2,((b.t0-16.75)/0.3)/12*2),0.22);}
  [17.2,17.95,18.7,19.45].forEach((t,i)=>{cue(t,'orb',1+i*0.1,0.35);});
@@ -604,10 +604,10 @@ function emitters(){const R=rng(31);
  cue(26.35,'click',1.2,0.45);cue(26.4,'enchant',1.2,0.35);
  cue(27.8,'cane',1,0.3);for(const tf of FIRE){cue(tf,'piston',1,0.4);cue(tf+0.35,'pistonin',1,0.3);cue(tf+0.08,'cane',0.9,0.4);cue(tf+0.4,'wind',1,0.2);}
  cue(29.7,'chestclose',1,0.25);
- cue(30.7,'chestopen',1,0.4);cue(31.4,'click',1,0.35);cue(32.29,'anvil',1.2,0.35);for(let i=0;i<18;i++)cue(32.95+i*0.04,'orb',0.9+i*0.03,0.2);cue(33.05,'no',1,0.45);cue(33.25,'no2',1.05,0.4);
- cue(34.95,'anvil',1,0.35);cue(35.05,'idle',1,0.4);
- cue(36.45,'chestopen',1,0.4);for(let i=0;i<9;i++)cue(36.9+i*0.19,'pling',Math.pow(2,i/12*2),0.25);cue(38.6,'levelup',1.1,0.3);
- cue(39.95,'bell',0.9,0.35);for(let i=0;i<3;i++)cue(39.85+i*0.06+0.3,'placestone',0.9+i*0.08,0.3);cue(40.6,'levelup',0.9,0.25);}
+ cue(30.7,'chestopen',1,0.4);cue(31.6,'click',1,0.35);cue(32.68,'anvil',1.2,0.35);for(let i=0;i<18;i++)cue(33.35+i*0.04,'orb',0.9+i*0.03,0.2);cue(34.17,'no',1,0.45);cue(34.37,'no2',1.05,0.4);
+ cue(35.6,'anvil',1,0.35);cue(35.75,'idle',1,0.4);
+ cue(37.1,'chestopen',1,0.4);for(let i=0;i<9;i++)cue(37.5+i*0.19,'pling',Math.pow(2,i/12*2),0.25);cue(39.2,'levelup',1.1,0.3);
+ cue(40.65,'bell',0.9,0.35);for(let i=0;i<3;i++)cue(40.55+i*0.06+0.3,'placestone',0.9+i*0.08,0.3);cue(41.3,'levelup',0.9,0.25);}
 
 // ================= setup & render =================
 window.setup=async()=>{

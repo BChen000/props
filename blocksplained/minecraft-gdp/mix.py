@@ -15,8 +15,8 @@ BPM = 92; BEAT = 60 / BPM; BAR = 4 * BEAT
 PROG = [(-4, [-4, 0, 3]), (3, [3, 7, 10]), (5, [5, 8, 12]), (1, [1, 5, 8])]
 SECTIONS = [  # (start, end, mode)
     (0.0, 2.5, 'hook'), (2.5, 4.3, 'title'), (4.3, 10.2, 'groove'), (10.2, 13.3, 'gui'), (13.3, 16.6, 'groove'),
-    (16.6, 22.25, 'bells'), (22.25, 30.5, 'drive'), (30.5, 34.45, 'stop'), (34.45, 36.3, 'stop'), (36.3, 39.4, 'bells'),
-    (39.4, 44.0, 'outro')]
+    (16.6, 22.25, 'bells'), (22.25, 30.5, 'drive'), (30.5, 35.1, 'stop'), (35.1, 36.95, 'stop'), (36.95, 40.3, 'bells'),
+    (40.3, 44.0, 'outro')]
 
 
 def load(n):
@@ -88,7 +88,7 @@ while t < DUR:
         if e in (2, 6): put(mus, 'harp', t, rt(arp[e]), 0.15)
     t += step; k += 1
 for j, n in enumerate([-4, 0, 3, 8]):  # final chord under "GDP"
-    put(mus, 'nbell', 39.9 + j * 0.06, rt(n), 0.22); put(mus, 'harp', 39.9 + j * 0.06, rt(n + 12), 0.12)
+    put(mus, 'nbell', 40.6 + j * 0.06, rt(n), 0.22); put(mus, 'harp', 40.6 + j * 0.06, rt(n + 12), 0.12)
 
 sfx, mus = sfx[:N], mus[:N]
 vo, _ = sf.read(os.environ.get('VO', os.path.join(HERE, 'out', 'narration', 'vo.wav')), dtype='float32'); vo = vo[:N]

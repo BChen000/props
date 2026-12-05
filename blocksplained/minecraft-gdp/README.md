@@ -4,7 +4,7 @@
 
 A snowy town fills its chest for a year (items from the farm, smithy, lumber yard, stall, lake and redstone farm fly in on sparkle trails). The chest screen turns every slot into its value in emeralds: GDP = 100. The town grows over a time-lapse (ten houses build themselves block by block, newcomers walk in) while a scoreboard sidebar counts Year 1–5 (100 → 136), and an "Advancement Made! Economic Growth" toast pops. Three engines of growth: more workers (villagers breed, two more farmers arrive), better tools (Steve chops a woodpile slowly with a wooden axe, then fast with an enchanted diamond axe; the hotbar switches), machines (a piston/observer sugar-cane farm with a water channel into a hopper). Then the trap: a bread tooltip goes from 1 to 2 emeralds and the chest's value doubles to 200 with the same items, and real growth is shown as more filled slots (Year 5: 136).
 
-**Used in:** "GDP in Minecraft" (Blocksplained, Dec 5 2026). Made to look unlike `../minecraft-market` and `../minecraft-inflation`: new biome, palette, sets, GUIs and soundtrack. Verified: full 1,320-frame render (two halves in parallel, ~1.2 s a frame each on 2 cores, ~14 min), the offline scratch voice heard right by Whisper (`shared/narration-check say`, all 14 lines including "GDP"), `mix.py` (−16.4 LUFS, −1 dBFS), stills of every shot. GJ's ElevenLabs read is not placed yet (`place_elevenlabs.py` needs its spans).
+**Used in:** "GDP in Minecraft" (Blocksplained, Dec 5 2026). Made to look unlike `../minecraft-market` and `../minecraft-inflation`: new biome, palette, sets, GUIs and soundtrack. Verified: full 1,320-frame render (two halves in parallel, ~1.2 s a frame each on 2 cores, ~14 min), the offline scratch voice heard right by Whisper (`shared/narration-check say`, all 14 lines including "GDP"), `mix.py` (−16.4 LUFS, −1 dBFS), stills of every shot. Published with GJ's ElevenLabs read (Dec 5): spans in `narration/place_sp.py`, endings of lines 1, 2, 5, 7 and 8 fixed with `narration/fix_el_endings.py` (Praat: "even more." went from +11.4 to −3.4 st, "it all counts." +4.5 → −4.5, "faster." +5.5 → −2.5), placed with `place_elevenlabs.py` (Whisper heard every line), and the second half's events moved to his words (`T.bread2`, `T.real`, `T.outro`, tooltip, doubling, price tag, title).
 
 ## Files
 - `index.html`: the whole Short as one three.js page (r170 + `jsm/` postprocessing). Settings at the top: `CHEST`/`CHS`, `YEARS`, `WIPES` and the shot cuts `T`.
@@ -19,7 +19,8 @@ A snowy town fills its chest for a year (items from the farm, smithy, lumber yar
 - `get_assets.py`: copies ~170 textures, 70 sounds and three.js + `jsm/` from GJ's game files (all gitignored).
 - `render.mjs`: `info`, `stills t1,t2` (`CLEAN=1` hides the overlay), `video f0 f1 out.mp4`, `thumb`.
 - `narration/narrate.py`: the 14-line script, the offline scratch voice (ballhead-toon voice + `strict_endings.py`) and the word times the captions come from. "GDP" is spoken through a misaki pronunciation (`SAY`).
-- `place_elevenlabs.py`: puts GJ's ElevenLabs read on the beats (`TGT` already set for this Short; refill `SP`/`NW` with `--pauses`).
+- `place_elevenlabs.py`: puts GJ's ElevenLabs read on the beats (`TGT`, `SP`, `NW` filled for his Dec 5 read; for a new read run `--pauses` and refill them, and `narration/place_sp.py`).
+- `narration/fix_el_endings.py`: reshapes only the listed lines' last words so statements fall (spans from `narration/place_sp.py`).
 - `mix.py`: voice + a winter note-block soundtrack (D major, 92 BPM, by section) + the cue sounds: `out/mix.wav`.
 
 ## Reuse
@@ -34,7 +35,7 @@ printf "file 'p0.mp4'\nfile 'p1.mp4'\n" > out/list.txt
 ffmpeg -f concat -safe 0 -i out/list.txt -i out/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest out/short.mp4
 CLEAN=1 node render.mjs stills 9.6     # the thumbnail (no text)
 ```
-With GJ's ElevenLabs read: `python place_elevenlabs.py el/el.mp3 --pauses`, fill `SP`/`NW`, run it again (writes `out/vo_el.wav` + `caps.json`), re-render (captions are baked in), `VO=out/vo_el.wav python mix.py`.
+With GJ's ElevenLabs read: `ffmpeg -i el/el.mp3 -ac 1 -ar 48000 el/el.wav`, `python place_elevenlabs.py el/el.wav --pauses`, fill `SP`/`NW` (+ `narration/place_sp.py`), `python narration/fix_el_endings.py el/el.wav el/el_fixed.wav <rising lines>`, `python place_elevenlabs.py el/el_fixed.wav` (writes `out/vo_el.wav` + `caps.json`), re-render (captions are baked in), `VO=out/vo_el.wav python mix.py`.
 
 **YouTube copy:** title "GDP in Minecraft"; description "How do you measure how rich a country is? 🌨️ / GDP and economic growth, explained in under a minute." + `#minecraft #gdp #economics #blocksplained`; pinned comment "What should your town build next to grow its GDP? ⛏️"; thumbnail with no text: the open town chest with items flying in (`CLEAN=1 node render.mjs stills 9.6`).
 

@@ -7,7 +7,7 @@ import numpy as np, soundfile as sf, parselmouth, warnings, sys
 from parselmouth.praat import call
 warnings.filterwarnings('ignore')
 a,sr=sf.read(sys.argv[1],dtype='float64')
-SP=[[(0.00,2.41)],[(3.17,4.43),(4.58,6.25)],[(6.76,9.05)],[(9.68,12.62)],[(12.87,14.86)],[(15.27,17.13)],[(17.57,18.00),(18.26,20.30)],[(20.77,23.02)],[(23.53,24.69),(24.85,26.49)],[(26.79,28.70)],[(29.12,30.88)],[(31.23,33.41)],[(33.69,36.07)],[(36.43,36.97),(37.14,37.94)]]
+import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from place_sp import SP
 FIX=[int(x) for x in sys.argv[3].split(',')]
 def track(x):
     p=parselmouth.Sound(x,sr).to_pitch_ac(time_step=0.005,pitch_floor=70,pitch_ceiling=400);f=p.selected_array['frequency'];t=p.xs()
