@@ -44,7 +44,7 @@ def load(pattern, gate=False):
         e = np.abs(x)
         on = int(np.argmax(e > e.max() * 0.06))
         x = x[max(0, on - int(0.004 * SR)):]
-        out.append(x / (np.abs(x).max() + 1e-9))
+        out.append(x * C.CLIP_GAIN)
     return out
 
 
@@ -160,10 +160,14 @@ def build(simpath=C.SIM, outpath=None):
     mix[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.5
     import pyloudnorm as pyln
     meter = pyln.Meter(SR)
+    # ASMR: soften the sharpest highs a touch, sit at a quiet level, keep peaks low
+    from pedalboard import Pedalboard, HighShelfFilter, LowpassFilter
+    mix = Pedalboard([HighShelfFilter(cutoff_frequency_hz=8000, gain_db=-5.0), LowpassFilter(cutoff_frequency_hz=14000)])(
+        mix.T.astype(np.float32), SR).T.astype(np.float64)
     mix = mix * 10 ** ((C.AUDIO_LUFS - meter.integrated_loudness(mix)) / 20)
     pk = np.abs(mix).max()
-    if pk > 0.7:
-        mix *= 0.7 / pk
+    if pk > C.AUDIO_PEAK:
+        mix *= C.AUDIO_PEAK / pk
     outpath = outpath or os.path.join(C.OUT, 'audio.wav')
     os.makedirs(os.path.dirname(outpath), exist_ok=True)
     sf.write(outpath, mix.astype(np.float32), SR)

@@ -87,4 +87,6 @@ THUMB_CENTER = (540, 1050)
 
 CRACK_RIGID = 1
 TILT_DEG = (3.0, 7.5)
-AUDIO_LUFS = float(os.environ.get('AUDIO_LUFS', '-23'))
+AUDIO_LUFS = float(os.environ.get('AUDIO_LUFS', '-27'))
+AUDIO_PEAK = 0.40
+CLIP_GAIN = 4.0
