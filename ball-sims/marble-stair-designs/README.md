@@ -1,0 +1,77 @@
+# marble-stair-designs (game template)
+
+One command for a staircase marble music Short in a new staircase design, a spiral staircase or a zigzag staircase, where marbles hop down the steps one beat apart, every hit plays the next note of the song, each round brings more marbles, and the first marble of every round paints a new gradient down the stairs. There are no words on screen. Built on `../marble-raytrace-kit` (its mesh path tracer, compositor and bells).
+
+![preview](preview.png)
+
+**Used in:** made for Marble Pop on Dec 5 2026, when GJ asked for new staircase designs that change the tile shape and thickness, the spirality, the camera angle, the song, the number of marbles and the gradient (not starting from red), and then for "the gradient change as the video progresses". His notes on the first drafts shaped them: floating thin hexagons and a Christmas-tree spiral of pie slices "didn't read as stairs", so both designs stand every tile on a dark pillar like the hit staircase, with tiles that glow all the time.
+- `christmas-tree`: *O Christmas Tree* on the **spiral staircase**. 24 chunky wedge steps (0.85 thick, the old tiles were 0.7) on wedge pillars wind 276° round a circle, from the back right, round the back and the left, down to the front; marbles drop out of a tube onto the top step and leap from the bottom step into a glass dish in the middle. Rounds of 1, 4 and 13 marbles (18). Gradients: sunset, then aurora, then a rainbow that starts at gold. Deep teal studio, camera 33° up from the front.
+- `pop-goes-the-weasel`: *Pop Goes the Weasel* on the **zigzag staircase**. 24 hexagon tiles on hexagon columns in four rows of six that switch back and forth, each row one lane nearer the camera; a chute feeds the back row from the left and a clear glass trough at the front catches the marbles, filling from its right end. Rounds of 1, 4 and 16 marbles (21). Every tile flashes and a cork "pop" sounds on each "POP!". Gradients: ice, then candy, then neon. Dark plum studio, camera 25° up.
+
+Verified on a 2-core cloud session (Dec 5 2026), from this folder:
+- `python3 check_song.py christmas-tree pop-goes-the-weasel`: every one of the 96 beats of each song plays the written melody note, bass and chord tones.
+- Half-size drafts (`BUILD_DIR=build/draft MARBLE_RES=540x960 STATIC_SAMPLES=9,16`, 37 s and 32 s each): stills across every round were looked at, showing each round's first marble repainting the stairs tile by tile, the POP flashes, the dish and the trough filling.
+- Full builds, `python3 make_video.py <song>` in this folder with nothing cached:
+  - `christmas-tree`: 15.0 min (two traces of 3.7 min each, a few seconds of timeline, lighting table and music, then 7.4 min of frames). 38.53 s, 1,156 frames, 1080×1920 at 30 fps, −13.0 LUFS with a −1.8 dBFS peak. The automatic thumbnail is frame 890, with all 13 marbles of the last round on the stairs.
+  - `pop-goes-the-weasel`: 12.2 min (traces of 3.0 min each, then 6.0 min of frames). 29.73 s, 892 frames, −13.0 LUFS with a −1.2 dBFS peak. The automatic thumbnail is frame 670.
+  - Eight frames from each mp4 were looked at: each round's white first marble repaints the stairs as it goes, the POP flashes run down the zigzag, the dish and the trough fill up, and no frame has any words.
+- With the traces cached, `--thumb-only` took 10 s, and `preview_set.py zigzag --palettes ice,neon --look=0,0.25,0.3` at `MARBLE_RES=360x640` took 13 s. `../../shared/glb-export/export_models.py spiral-staircase zigzag-staircase` wrote both models.
+
+## Files
+| file | what |
+|---|---|
+| `make_video.py` | the whole pipeline: two static path traces (tiles white, tiles black) → choreography and catcher physics → marble lighting table → music → frames (2 workers) → mp4 at −13 LUFS → thumbnail |
+| `songs.py` | the songs (one note per beat, chords, rounds, the beats that flash), each tied to a design |
+| `designs/spiral_ring.py`, `designs/zigzag.py` | the two designs: geometry, gradients (`PALETTES`, `ROUND_PALETTES`), feeder, catcher, camera, studio colour (`LOOK`), constant glow (`BASE_GLOW`) |
+| `designs/__init__.py` | reads a design's `LOOK` before import, and the gradient helper |
+| `choreo.py` | any tile path: exact hops (a parabola per beat between landing points), the feeder, and the catcher sim (a ring or a box, with an optional tilt) at 1/1200 s |
+| `palette.py` | tiles that change colour: rebuilds the tile pixels each frame from the white and black passes, so each round's gradient can be painted on by its first marble |
+| `music.py` | hits → melody, bass, chord tones and sparkles (at most 8 voices), catcher clacks, the "pop", finale chord |
+| `meshkit.py` | the meshes: beveled prisms (wedges, hexagons, stars), cylinders, rings, boxes, for `meshtrace` |
+| `check_song.py` | checks a soundtrack against `songs.py` beat by beat, without listening |
+| `preview_set.py` | the empty set as the video will look, one picture per gradient, in about 30 s |
+| `style.json` | every value of both designs and songs |
+| `3d/spiral-staircase.glb`, `3d/zigzag-staircase.glb` | the sets as glTF models; rebuild with `python3 ../../shared/glb-export/export_models.py spiral-staircase zigzag-staircase` |
+
+## Reuse
+```bash
+./setup.sh ball-sims                         # numpy, scipy, pillow, ffmpeg, gcc (the kit's tracers)
+python3 make_video.py christmas-tree         # -> build/christmas-tree/Marble_Spiral_Staircase_O_Christmas_Tree.mp4 + thumbnail.png
+python3 make_video.py pop-goes-the-weasel    # -> build/pop-goes-the-weasel/Marble_Zigzag_Stairs_Pop_Goes_the_Weasel.mp4
+python3 check_song.py christmas-tree pop-goes-the-weasel
+python3 preview_set.py spiral_ring           # -> build/previews/spiral_ring.png, one panel per round's gradient
+CAM_EL=40 python3 preview_set.py zigzag --palettes ice,neon --look=0,0.25,0.3 --tag test
+# a fast half-size draft of a whole song's stills (about 40 s)
+BUILD_DIR=build/draft MARBLE_RES=540x960 STATIC_SAMPLES=9,16 python3 make_video.py christmas-tree --stills 300,760
+python3 make_video.py christmas-tree --thumb-only --thumb-frame 870
+```
+
+**A new song** on an existing design: add it to `SONGS` in `songs.py` with `design`, `bpm` (one beat is an eighth note in both songs), `melody` and `chords` (one per beat), `offsets` (the beat each marble lands on the top step, per round), `bar` and `pickup` (for downbeats), and optionally `flash_beats`. The rounds play `sum(last offset + 24)` beats; `make_video.py` warns if the melody is shorter. Run `check_song.py`, then `--stills`.
+
+**A new design**: copy a module in `designs/`, add its name to `NAMES`, and keep the interface: `T`, `land(k)` (the marble centre landing on tile k), `tile_top(k)`, `exit_land()`, `feeder(t_to_land)`, `hidden(c)`, `CATCHER` (`kind` `ring` or `box`), `build_mesh(tile_alb=None)` with tile k's material on object id `OID_TILE0 + k`, `spill`, `pan`, `PALETTES`, `ROUND_PALETTES`, `BASE_GLOW`, `LOOK` and the camera. Hops need no other code: `choreo.py` solves gravity from the beat and the design's `HOP_APEX`, and any drop between landing points works (the zigzag's turns drop further than its steps).
+
+## Gotchas
+- **Two static traces per look.** The tiles are traced white (albedo 0.75) and black, and `palette.py` rebuilds them each frame as specular + diffuse × colour / 0.75, so highlights stay white and gradients are exact. Both traces are cached by hash in `build/<song>/gw_*` and `gb_*`; each is about 3–4 min at full size.
+- **Gradients change only when a round starts.** Tile k takes round r's gradient when round r's first marble lands on it (`XFADE` 0.22 s, starting `LEAD` 0.05 s before the landing). Between those moments the tile pixels aren't touched, so frames cost the same as with fixed colours.
+- **Every round's first marble is white** (each palette's marble list starts with white), so the painter is easy to follow. Later marbles take their round's colours.
+- **Constant glow** is the compositor's own hold (`hold_level` = `BASE_GLOW`, 0.16) on every tile for the whole video, so it changes colour with the tiles and lights nearby marbles; hits add their flashes on top.
+- **The spiral's top step sits under the drop tube.** The tube's mouth is 4 units above the top step (`DROP_H`), high enough for a marble hopping off the step to clear it; a lower mouth makes marbles pass through its rim.
+- **Pillars limit spirality.** Every step stands on a pillar to the floor, so a spiral can't pass over itself: the ring spans 276°, and the zigzag's rows step toward the camera instead of stacking.
+- **The zigzag trough tips a hair to the right** (`slope` in `CATCHER`, 4 units/s² along x, not drawn), so marbles roll to its right end and fill it from there instead of piling up under the last tile.
+- A design's `LOOK` must reach `look.set_hue()` before the design module is imported (it copies the studio colours): `designs.look_of()` reads it from the source, and `make_video.py` and `preview_set.py` do this for you.
+- **`SPLIT=even` renders faster here.** The kit's balanced split weighs frames by the marbles on screen, but the constant glow and the repaint give every frame a large fixed cost: in the first spiral build one worker took 442 s and the other 246 s.
+- Don't commit `build/`: the G-buffers are about 450 MB per trace.
+
+## What it can't do
+- No camera move: each design has one fixed camera (the static set is traced once).
+- Tiles change colour only between gradients; they can't move or press down.
+- Marbles are glossy plastic, all the same size. Glass is a single clear sheet (no refraction).
+- Chords are C, F, G, G7, Dm and Am (add more to `VOICING` in `songs.py`).
+- No words on screen at all (Marble Pop's rule); there's no round-title option.
+
+## Dependencies (tested)
+- Python 3.13, numpy 2.5, scipy 1.18, Pillow 12.3
+- gcc 13.3 with OpenMP (builds `../marble-raytrace-kit/meshtrace.c`)
+- ffmpeg 6.1 with libx264 and the built-in AAC encoder
+- `../marble-raytrace-kit` (tracers, compositor, bells, pipeline)
+- Linux x86-64, 2 cores

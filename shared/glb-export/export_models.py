@@ -119,6 +119,36 @@ def marble_box_set(name, prop):
     return glb.write(out_path(prop, name), meshes, up='y', name=name)
 
 
+STAIR_DESIGNS = {'spiral-staircase': 'spiral_ring', 'zigzag-staircase': 'zigzag'}
+
+
+def marble_mesh_set(name, prop):
+    """The marble-stair-designs sets are triangle meshes for the mesh path tracer (Y up), one material per tile:
+    tiles in their first round's gradient, pillars, the catcher (glass see-through) and a short stretch of the feeder."""
+    import importlib
+    import numpy as np
+    sys.path[:0] = [os.path.join(REPO, prop), os.path.join(REPO, 'ball-sims', 'marble-raytrace-kit')]
+    import glb
+    D = importlib.import_module('designs.' + STAIR_DESIGNS[name])
+    for k in ('FEED_LEN', 'TUBE_LEN'):
+        if hasattr(D, k):
+            setattr(D, k, CHUTE_KEEP * 0.6)          # the feeder runs off the frame: keep its last stretch
+    M = D.build_mesh()
+    tris = np.array(M.tris, np.float64)
+    meshes = []
+    for mi, (r, g, b, gloss, rough, oid, glass) in enumerate(M.mats):
+        t = tris[tris[:, 18] == mi]
+        if not len(t):
+            continue
+        pos = t[:, 0:9].reshape(-1, 3)
+        nrm = t[:, 9:18].reshape(-1, 3)
+        m = dict(name='part', pos=pos, nrm=nrm, col=(r, g, b), rough=max(0.15, float(rough)), metal=0.0)
+        if glass > 0.5:
+            m.update(col=(0.85, 0.92, 1.0), alpha=0.25, rough=0.05)
+        meshes.append(m)
+    return glb.write(out_path(prop, name), meshes, up='y', name=name)
+
+
 VEHICLES = {
     # name: (parts to keep or None for all, colours for kit_vehicles parts, glowing parts)
     'liner': (None, None, {'ln_win': (0.95, 0.8, 0.45)}),
@@ -271,6 +301,8 @@ MODELS = {
     'avenger': ('kids-songs/bermuda-triangle', kit_vehicle, 'numpy'),
     'rainbow-stairs': ('ball-sims/marble-stairs-song', marble_box_set, 'numpy'),
     'twin-stairs': ('ball-sims/marble-twin-stairs', marble_box_set, 'numpy'),
+    'spiral-staircase': ('ball-sims/marble-stair-designs', marble_mesh_set, 'numpy'),
+    'zigzag-staircase': ('ball-sims/marble-stair-designs', marble_mesh_set, 'numpy'),
     'griffin-adult': ('animal-docs/griffin', griffin, 'bpy 5.3'),
     'griffin-chick': ('animal-docs/griffin', griffin, 'bpy 5.3'),
     'western-dragon': ('animal-docs/dragons', dragon, 'bpy 5.3'),
