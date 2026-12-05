@@ -1,0 +1,54 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Steve Cake Bridge</title><style>body{margin:0;overflow:hidden;background:#000}</style></head><body>
+<script type="importmap">{"imports":{"three":"__THREE__"}}</script>
+<script type="module">
+const SETTINGS={seconds:5,cakes:5,bridgeHalf:4,walkFrom:-6,walkTo:6,stepRate:9,armAngle:-1.25,cakeScale:.45,sky:0x7fa8ff,grassTint:0x79c05a,waterTint:0x3f76e4,camHeight:2.6,camDist:6.5,camFollow:.6};
+window.SETTINGS=SETTINGS;
+import * as THREE from 'three';
+const T=__TEX__;
+const L=new THREE.TextureLoader();
+const tex=k=>{const x=L.load(T[k]);x.magFilter=THREE.NearestFilter;x.minFilter=THREE.NearestFilter;x.colorSpace=THREE.SRGBColorSpace;return x};
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(innerWidth,innerHeight);R.setPixelRatio(devicePixelRatio);document.body.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(SETTINGS.sky);S.fog=new THREE.Fog(SETTINGS.sky,20,45);
+const C=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,100);
+S.add(new THREE.HemisphereLight(0xffffff,0x667788,1.6));const D=new THREE.DirectionalLight(0xffffff,1.6);D.position.set(5,10,6);S.add(D);
+const B=new THREE.BoxGeometry(1,1,1);
+const mat=(k,c)=>new THREE.MeshLambertMaterial({map:tex(k),color:c||0xffffff});
+const dirt=mat('dirt');
+const grass=[dirt,dirt,mat('grass_block_top',SETTINGS.grassTint),dirt,dirt,dirt];
+const plank=mat('oak_planks');
+const wt=tex('water_still');wt.repeat.set(1,1/32);wt.wrapS=wt.wrapT=THREE.RepeatWrapping;
+const water=new THREE.MeshLambertMaterial({map:wt,color:SETTINGS.waterTint,transparent:true,opacity:.85});
+const H=SETTINGS.bridgeHalf;
+for(let x=-14;x<=14;x++)for(let z=-10;z<=10;z++){
+ const land=x<-H||x>H;
+ const m=new THREE.Mesh(B,land?grass:water);m.position.set(x,land?0:-1.1,z);S.add(m);
+ if(land){const d=new THREE.Mesh(B,dirt);d.position.set(x,-1,z);S.add(d)}}
+for(let x=-H;x<=H;x++){const p=new THREE.Mesh(B,plank);p.position.set(x,0,0);S.add(p)}
+const sm=new THREE.MeshLambertMaterial({map:tex('steve'),alphaTest:.5});
+function box(w,h,d,u,v){const g=new THREE.BoxGeometry(w/16,h/16,d/16);const r=[[u+d+w,v+d,d,h],[u,v+d,d,h],[u+d,v,w,d],[u+d+w,v,w,d],[u+d,v+d,w,h],[u+2*d+w,v+d,w,h]];
+ const a=g.attributes.uv;for(let f=0;f<6;f++){const[x,y,W,Hh]=r[f];const q=[[x,y],[x+W,y],[x,y+Hh],[x+W,y+Hh]];for(let i=0;i<4;i++)a.setXY(f*4+i,q[i][0]/64,1-q[i][1]/64)}return new THREE.Mesh(g,sm)}
+const s=1/16;const steve=new THREE.Group();
+const head=box(8,8,8,0,0);head.position.y=28*s;
+const body=box(8,12,4,16,16);body.position.y=18*s;
+const piv=(m,x,y,h)=>{const g=new THREE.Group();g.position.set(x,y,0);m.position.y=-h/2;g.add(m);steve.add(g);return g};
+const rl=piv(box(4,12,4,0,16),-2*s,12*s,12*s),ll=piv(box(4,12,4,16,48),2*s,12*s,12*s);
+const ra=piv(box(4,12,4,40,16),-6*s,22*s,12*s),la=piv(box(4,12,4,32,48),6*s,22*s,12*s);
+steve.add(head,body);
+const cmat=(k,side)=>{const m=mat(k);m.map.repeat.set(14/16,side?.5:14/16);m.map.offset.set(1/16,side?0:1/16);return m};
+const cs=cmat('cake_side',1);const cm=[cs,cs,cmat('cake_top'),cmat('cake_bottom'),cs,cs];
+const k=SETTINGS.cakeScale;const cg=new THREE.BoxGeometry(14/16*k,8/16*k,14/16*k);
+const cakes=new THREE.Group();
+for(let i=0;i<SETTINGS.cakes;i++){const c=new THREE.Mesh(cg,cm);c.position.y=i*8/16*k+.11;c.rotation.y=Math.sin(i*12.9898)*.075;cakes.add(c)}
+cakes.position.set(0,14*s,.62);steve.add(cakes);steve.position.y=.5;steve.rotation.y=Math.PI/2;S.add(steve);
+function draw(t){const p=t/SETTINGS.seconds,w=Math.sin(t*SETTINGS.stepRate);
+ steve.position.x=SETTINGS.walkFrom+(SETTINGS.walkTo-SETTINGS.walkFrom)*p;
+ rl.rotation.x=w*.6;ll.rotation.x=-w*.6;ra.rotation.x=la.rotation.x=SETTINGS.armAngle+w*.04;
+ cakes.rotation.z=w*.04;cakes.position.y=14*s+Math.abs(w)*.02;steve.position.y=.5+Math.abs(Math.cos(t*SETTINGS.stepRate))*.03;
+ head.rotation.y=Math.sin(t*1.3)*.15;
+ wt.offset.y=Math.floor(t*10)%32/32;
+ C.position.set(steve.position.x*SETTINGS.camFollow+1,SETTINGS.camHeight,SETTINGS.camDist);C.lookAt(steve.position.x,1.2,0);
+ R.render(S,C)}
+window.go=draw;window.ready=1;
+if(!location.search.includes('render')){const ck=new THREE.Clock();(function f(){draw(ck.getElapsedTime()%SETTINGS.seconds);requestAnimationFrame(f)})()}
+addEventListener('resize',()=>{C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+</script></body></html>

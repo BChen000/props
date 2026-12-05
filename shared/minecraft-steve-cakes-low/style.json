@@ -1,0 +1,15 @@
+{
+  "look": "vanilla Minecraft, textures pulled from the player's own client jar, nearest-neighbour filtering",
+  "resolution": [1280, 720],
+  "fps": 30,
+  "seconds": 5,
+  "sky": "#7fa8ff",
+  "fog": [20, 45],
+  "grass_tint": "#79c05a",
+  "water_tint": "#3f76e4",
+  "water_opacity": 0.85,
+  "lights": {"hemisphere": ["#ffffff", "#667788", 1.6], "directional": ["#ffffff", 1.6, [5, 10, 6]]},
+  "camera": {"fov": 50, "height": 2.6, "distance": 6.5, "follow": 0.6, "look_at_height": 1.2},
+  "steve": {"units": "1 block = 16 skin pixels", "walk_cycle_rate": 9, "leg_swing": 0.6, "arms_forward": -1.25},
+  "cakes": {"count": 5, "scale": 0.45}
+}
