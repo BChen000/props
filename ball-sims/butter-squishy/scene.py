@@ -138,24 +138,24 @@ def butter_material():
     nz2.inputs['Detail'].default_value = 3.0
     L(at.outputs['Vector'], nz2.inputs['Vector'])
     b = node(nt, 'ShaderNodeBsdfPrincipled', (300, 0))
-    b.inputs['Base Color'].default_value = (*srgb2lin((1.0, 0.87, 0.48)), 1)
+    b.inputs['Base Color'].default_value = (*srgb2lin((1.0, 0.90, 0.46)), 1)
     b.subsurface_method = 'BURLEY'
     b.inputs['Subsurface Weight'].default_value = 0.35
     b.inputs['Subsurface Radius'].default_value = (1.0, 0.65, 0.28)
     b.inputs['Subsurface Scale'].default_value = 0.004
     b.inputs['Specular IOR Level'].default_value = 0.55
     rr = node(nt, 'ShaderNodeMapRange', (-500, -300))
-    rr.inputs[3].default_value = 0.26
-    rr.inputs[4].default_value = 0.52
+    rr.inputs[3].default_value = 0.16
+    rr.inputs[4].default_value = 0.32
     L(nz2.outputs['Fac'], rr.inputs[0])
     L(rr.outputs[0], b.inputs['Roughness'])
     col = node(nt, 'ShaderNodeMix', (-200, 200), data_type='RGBA')
-    col.inputs['A'].default_value = (*srgb2lin((1.0, 0.88, 0.50)), 1)
-    col.inputs['B'].default_value = (*srgb2lin((0.99, 0.82, 0.40)), 1)
+    col.inputs['A'].default_value = (*srgb2lin((1.0, 0.91, 0.48)), 1)
+    col.inputs['B'].default_value = (*srgb2lin((0.99, 0.87, 0.40)), 1)
     L(nz2.outputs['Fac'], col.inputs['Factor'])
     L(col.outputs['Result'], b.inputs['Base Color'])
     bm = node(nt, 'ShaderNodeBump', (0, -200))
-    bm.inputs['Strength'].default_value = 0.22
+    bm.inputs['Strength'].default_value = 0.08
     bm.inputs['Distance'].default_value = 0.0003
     L(nz.outputs['Fac'], bm.inputs['Height'])
     L(bm.outputs['Normal'], b.inputs['Normal'])
@@ -171,9 +171,9 @@ def wax_materials():
     lab = bpy.data.images.load(os.path.join(C.BUILD, 'label.png'))
     lab.colorspace_settings.name = 'sRGB'
     P = {
-        'outer': dict(col=(0.99, 0.92, 0.70), clear=0.10, transl=0.34, rough=0.07, blend=0.25, f0=0.04, f1=0.80),
-        'inner': dict(col=(1.0, 0.92, 0.66), clear=0.10, transl=0.30, rough=0.25, blend=0.12, f0=0.02, f1=0.35),
-        'edge': dict(col=(1.0, 0.97, 0.88), clear=0.04, transl=0.40, rough=0.42, blend=0.08, f0=0.01, f1=0.25),
+        'outer': dict(col=(0.99, 0.94, 0.58), clear=0.06, transl=0.40, rough=0.22, blend=0.30, f0=0.02, f1=0.45),
+        'inner': dict(col=(0.99, 0.93, 0.55), clear=0.06, transl=0.40, rough=0.30, blend=0.15, f0=0.02, f1=0.30),
+        'edge': dict(col=(1.0, 0.96, 0.72), clear=0.04, transl=0.45, rough=0.40, blend=0.08, f0=0.01, f1=0.20),
     }
     for kind in ('outer', 'inner', 'edge'):
         p = P[kind]
@@ -199,7 +199,7 @@ def wax_materials():
             fm.inputs[1].default_value = 0.95
             mx = node(nt, 'ShaderNodeMix', (-300, 300), data_type='RGBA')
             mx.inputs['A'].default_value = (*cream, 1)
-            mx.inputs['B'].default_value = (*srgb2lin((0.13, 0.30, 0.80)), 1)
+            mx.inputs['B'].default_value = (*srgb2lin((0.13, 0.48, 0.84)), 1)
             L(fm.outputs[0], mx.inputs['Factor'])
             L(mx.outputs['Result'], dif.inputs['Color'])
             L(mx.outputs['Result'], tr.inputs['Color'])
@@ -283,14 +283,14 @@ def board():
 def table():
     s = 2.5
     ob = mesh_obj("Table", [(-s, -s, -BOARD_T), (s, -s, -BOARD_T), (s, s, -BOARD_T), (-s, s, -BOARD_T)], [(0, 1, 2, 3)])
-    ob.data.materials.append(wood_material("Walnut", (0.17, 0.09, 0.05), (0.075, 0.038, 0.02), scale=0.35, rough=0.62, ring=2.0, contrast=0.7, gloss=0.08))
+    ob.data.materials.append(wood_material("Walnut", (0.42, 0.20, 0.30), (0.30, 0.13, 0.22), scale=0.35, rough=0.55, ring=2.0, contrast=0.2, gloss=0.15))
     return ob
 
 
 def fairy_lights():
     m, nt, out = new_mat("Fairy")
     em = node(nt, 'ShaderNodeEmission', (600, 0))
-    em.inputs['Color'].default_value = (*srgb2lin((1.0, 0.62, 0.26)), 1)
+    em.inputs['Color'].default_value = (*srgb2lin((1.0, 0.45, 0.30)), 1)
     em.inputs['Strength'].default_value = 60.0
     nt.links.new(em.outputs[0], out.inputs[0])
     wire_m, wnt, wout = new_mat("Wire")
@@ -309,7 +309,7 @@ def fairy_lights():
         y = BOARD_R + 0.045 + 0.05 * (0.5 + 0.5 * math.sin(u * 9.0 + 0.7)) + 0.06 * (2 * u - 1) ** 2 + 0.01 * rng.random()
         pts.append((x, y, -BOARD_T + 0.004))
     for k, p in enumerate(pts):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=0.0035, location=p)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=0.006 if k % 3 == 0 else 0.0035, location=p)
         o = bpy.context.object
         o.name = f"Fairy{k}"
         o.data.materials.append(m)
@@ -346,8 +346,8 @@ def area_light(name, loc, target, size, power, color=(1, 1, 1), size_y=None):
 
 def add_lights():
     area_light("Key", (-0.40, 0.32, 0.55), (0, 0.0, 0.02), 0.34, 24, (1.0, 0.88, 0.72))
-    area_light("Fill", (0.55, -0.45, 0.42), (0, 0, 0.02), 0.70, 4, (1.0, 0.95, 0.90))
-    rim = area_light("Rim", (0.05, 0.50, 0.16), (0, 0, 0.03), 0.16, 22, (1.0, 0.86, 0.68))
+    area_light("Fill", (0.55, -0.45, 0.42), (0, 0, 0.02), 0.70, 7, (1.0, 0.78, 0.86))
+    rim = area_light("Rim", (0.05, 0.50, 0.16), (0, 0, 0.03), 0.16, 24, (1.0, 0.62, 0.70))
     spec = area_light("Spec", (-0.08, -0.25, 0.60), (0, 0.02, 0.0), 0.32, 9, (1.0, 0.96, 0.92), size_y=0.06)
     spec.visible_diffuse = False
     sc = bpy.context.scene
@@ -355,8 +355,8 @@ def add_lights():
     sc.world = w
     w.use_nodes = True
     bg = w.node_tree.nodes["Background"]
-    bg.inputs[0].default_value = (*srgb2lin((0.36, 0.27, 0.20)), 1)
-    bg.inputs[1].default_value = 0.12
+    bg.inputs[0].default_value = (*srgb2lin((0.80, 0.32, 0.50)), 1)
+    bg.inputs[1].default_value = 0.10
 
 
 def add_camera():
@@ -392,9 +392,9 @@ def coat_uv(p, n):
         if name == 'top':
             ix = x0 + (q[:, 0] + C.BL / 2) * LB.PX; iy = y0 + (C.BW / 2 - q[:, 1]) * LB.PX
         elif name == 'front':
-            ix = x0 + (q[:, 0] + C.BL / 2) * LB.PX; iy = y0 + q[:, 2] * LB.PX
+            ix = x0 + (q[:, 0] + C.BL / 2) * LB.PX; iy = y0 + (C.BH - q[:, 2]) * LB.PX
         elif name == 'back':
-            ix = x0 + (C.BL / 2 - q[:, 0]) * LB.PX; iy = y0 + q[:, 2] * LB.PX
+            ix = x0 + (C.BL / 2 - q[:, 0]) * LB.PX; iy = y0 + (C.BH - q[:, 2]) * LB.PX
         elif name == 'left':
             ix = x0 + (C.BW / 2 - q[:, 1]) * LB.PX; iy = y0 + q[:, 2] * LB.PX
         else:
@@ -495,6 +495,7 @@ class Butter:
         self.face_v = lv.reshape(-1, 4)
         self.cache = {}
         import scipy.sparse as sps
+        self.bnd = [np.unique(np.asarray(g['sh_b'][s], np.int64).ravel()) for s in range(len(self.blocks))]
         self.M = []
         for s, (o, n) in enumerate(self.blocks):
             r, c, w = np.asarray(g['sh_M'][s], np.float64)
@@ -533,9 +534,18 @@ class Butter:
         out = np.zeros((self.nv, 3))
         nrm = np.zeros((self.nv, 3))
         for s, (o, n) in enumerate(self.blocks):
-            if st[s] == 0:
+            if st[s] in (0, 4):
                 I = self.sv[o:o + n]
                 Pv, Nv = self.smooth(s, V[I], N[I])
+                if st[s] == 4:
+                    # glued but cracked: the plate's rim pulls back a little and the plate lifts, so the crack shows
+                    bi = self.bnd[s]
+                    c = Pv.mean(0)
+                    d = c - Pv[bi]
+                    d -= np.sum(d * Nv[bi], 1, keepdims=True) * Nv[bi]
+                    d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+                    Pv = Pv + Nv * C.GLUE_LIFT
+                    Pv[bi] += d * C.CRACK_GAP_M
                 out[o:o + n] = Pv + Nv * 0.00015
                 out[o + n:o + 2 * n] = Pv + Nv * C.COAT_T
                 nrm[o:o + n] = Nv

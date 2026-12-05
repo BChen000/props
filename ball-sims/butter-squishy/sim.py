@@ -11,7 +11,8 @@ import numba as nb
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import settings as C
 import geom as G
-import choreo as CH
+import importlib
+CH = importlib.import_module(C.CHOREO)
 
 G_ACC = 9.81
 G_SOFT = 1.2
@@ -90,9 +91,9 @@ def soft_substep(x, v, xo, w, E, L0, ecomp, T, V0, vcomp, caps_a, caps_b, dt, da
             else:
                 x[i, 0] -= dx * 0.5; x[i, 1] -= dy * 0.5
         for k in range(K):
-            r = caps_b[k, 6] + coat_t
-            if r <= 0:
+            if caps_b[k, 6] <= 0:
                 continue
+            r = caps_b[k, 6] + coat_t
             p[0] = x[i, 0]; p[1] = x[i, 1]; p[2] = x[i, 2]
             tb = seg_closest(p, caps_b[k, 0:3], caps_b[k, 3:6])
             q0 = caps_b[k, 0] + (caps_b[k, 3] - caps_b[k, 0]) * tb
@@ -494,6 +495,8 @@ class Shards:
         self.state = np.zeros(ns, np.int64)
         self.t_crack = np.full(ns, -1.0)
         self.f_crack = np.full(ns, -1, np.int64)
+        self.rest_g = [None] * ns
+        self.last_crack_t = -9.0
         self.delay = np.zeros(ns)
         self.Wc = [None] * ns
         self.Nc = [None] * ns
@@ -541,9 +544,22 @@ class Shards:
 
     def soff(self):
         st = np.where(self.vshard >= 0, self.state[np.maximum(self.vshard, 0)], 9)
-        return np.where(st <= 1, C.COAT_T, 0.0)
+        return np.where((st <= 1) | (st == 4), C.COAT_T, 0.0)
 
-    def crack(self, s, f, t, V, N, eps):
+    def glue(self, s, f, t, V, eps):
+        """The coat cracks around this plate, but the plate stays stuck to the filling for now."""
+        self.state[s] = 4
+        self.t_crack[s] = t
+        self.rest_g[s] = V[self.I[s]].copy()
+        lo, hi = C.RELEASE_DELAY
+        self.delay[s] = lo + (hi - lo) * self.sim.rng.random()
+        for b in self.adj[s]:
+            self.thr[b] = max(self.thr0[b] * 0.8, self.thr[b] * 0.93)
+        c = V[self.I[s]].mean(0)
+        area = len(self.I[s]) * (C.BL / (C.NX * 4)) ** 2
+        self.events.append(('crack', f, s, c.tolist(), float(area), float(eps)))
+
+    def crack(self, s, f, t, V, N, eps, event=True):
         rng = self.sim.rng
         I = self.I[s]
         self.state[s] = 1
@@ -579,14 +595,17 @@ class Shards:
         self.tilt_ax[s] = tang
         self.tilt_ang[s] = math.radians(2.0 + 3.5 * rng.random())
         side = abs(nb_[2]) < 0.45
-        lo, hi = C.RELEASE_DELAY
-        self.delay[s] = (0.04 + 0.12 * rng.random()) if (side and rng.random() < 0.4) else lo + (hi - lo) * rng.random()
-        for b in self.adj[s]:
-            self.thr[b] = max(self.thr0[b] * 0.8, self.thr[b] * 0.93)
+        if event:
+            lo, hi = C.RELEASE_DELAY
+            self.delay[s] = lo + (hi - lo) * rng.random()
+            for b in self.adj[s]:
+                self.thr[b] = max(self.thr0[b] * 0.8, self.thr[b] * 0.93)
         self.Rrel[s] = np.eye(3)
         self.trel[s] = c
         self.t_prev[s] = c
-        self.events.append(('crack', f, s, c.tolist(), float(area), float(eps)))
+        if event:
+            self.events.append(('crack', f, s, c.tolist(), float(area), float(eps)))
+        self.f_crack[s] = f
 
     def kin_pose(self, s, t, V, N):
         I = self.I[s]
@@ -602,6 +621,8 @@ class Shards:
         P = (self.Wc[s] - ca) @ Rr.T + cb
         d = np.sum((Y - P) * N[I], 1)
         shift = max(0.0, d.max()) + 0.00035 * a
+        if shift > C.SHIFT_RELEASE:
+            mis = max(mis, C.RELEASE_EPS * 1.01)
         return Rr, cb + shift * nn, mis, nn
 
     def release(self, s, f, Rr, tw, nn, kick=None):
@@ -611,17 +632,13 @@ class Shards:
         self.Q[s] = mat2quat(Rr @ self.Rp[s])
         vel = (tw - self.t_prev[s]) * C.FPS
         sp = np.linalg.norm(vel)
-        if sp > 0.15:
-            vel *= 0.15 / sp
-        pop = 0.03 + 0.06 * rng.random()
-        self.Vl[s] = vel + nn * pop + rng.normal(size=3) * 0.01
-        if nn[2] > 0.55 and kick is None:
-            # a loose piece on the top hops off toward a long edge (mostly toward the camera)
-            dy = -1.0 if rng.random() < 0.65 else 1.0
-            self.Vl[s] += np.array([rng.normal() * 0.03, dy * (0.10 + 0.10 * rng.random()), 0.10 + 0.05 * rng.random()])
+        if sp > C.RELEASE_VMAX:
+            vel *= C.RELEASE_VMAX / sp
+        # a cracked plate comes loose gently: it keeps the surface's motion, no pop
+        self.Vl[s] = vel + nn * C.RELEASE_POP * rng.random()
         if kick is not None:
-            self.Vl[s] += kick
-        self.Om[s] = rng.normal(size=3) * 2.5
+            self.Vl[s] += kick * C.KICK_SCALE
+        self.Om[s] = rng.normal(size=3) * C.RELEASE_SPIN
         self.free_t[s] = 0.0
         self.events.append(('release', f, s, tw.tolist()))
 
@@ -707,8 +724,32 @@ def run(n_frames=C.N_FRAMES, out=C.SIM, verbose=True):
                 cand.append((eps / thr, s_, eps))
         rec_creak[f] = creak
         cand.sort(reverse=True)
-        for _, s_, eps in cand[:2]:
-            sh.crack(s_, f, t, V, N, eps)
+        # pacing: the coat gives way across the whole squish, not all on the first press
+        n_done = int(np.sum(sh.state != 0)) - int(np.sum(sh.state[sh.bottom] != 0))
+        crackable = int(np.sum(~sh.bottom))
+        cap = crackable * min(1.0, max(0.0, (t - C.PACE_T0) / (C.PACE_T1 - C.PACE_T0))) + C.PACE_SLACK
+        if t - sh.last_crack_t >= C.CRACK_GAP:
+            for _, s_, eps in cand[:C.MAX_CRACKS_PER_FRAME]:
+                if n_done >= cap:
+                    break
+                sh.glue(s_, f, t, V, eps)
+                sh.last_crack_t = t
+                n_done += 1
+        # cracked plates stay glued on and follow the squish (the crack shows as a gap), then peel off gently
+        for s_ in range(sh.ns):
+            if sh.state[s_] != 4:
+                continue
+            I = sh.I[s_]
+            Y = V[I]
+            R_, ca_, cb_ = kabsch(sh.rest_g[s_], Y)
+            peel = math.sqrt(np.mean(np.sum((Y - ((sh.rest_g[s_] - ca_) @ R_.T + cb_)) ** 2, 1))) / sh.rad[s_]
+            nn = N[I].mean(0); nn /= np.linalg.norm(nn)
+            age = t - sh.t_crack[s_]
+            side = nn[2] < 0.55
+            if peel > C.PEEL_EPS or (side and age > sh.delay[s_]) or age > sh.delay[s_] * 3 + 3.0:
+                sh.crack(s_, f, t, V, N, 0.0, event=False)
+                sh.t_prev[s_] = Vprev[I].mean(0) if f > 0 else Y.mean(0)
+                sh.release(s_, f, np.eye(3), Y.mean(0), nn)
         # cracked shards ride the surface until they pop off
         for s_ in range(sh.ns):
             if sh.state[s_] == 1:
@@ -756,7 +797,7 @@ def run(n_frames=C.N_FRAMES, out=C.SIM, verbose=True):
                     away_ = p_ - (a_ + b_) / 2
                     away_[2] = 0.3 * abs(away_[2]) + 0.002
                     away_ /= max(np.linalg.norm(away_), 1e-6)
-                    sh.Vl[s_] += away_ * 0.06
+                    sh.Vl[s_] += away_ * 0.06 * C.KICK_SCALE
             ground = sh.contact_flag[s_] == 1
             if ground and not sh.was_ground[s_] and sh.impact[s_] > 0.05:
                 sh.events.append(('land', f, s_, sh.X[s_].tolist(), float(sh.impact[s_])))
