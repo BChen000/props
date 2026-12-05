@@ -18,7 +18,7 @@ HANDS = int(os.environ.get('HANDS', '0'))
 FRAMES_DIR = os.path.join(BUILD, 'frames_hands' if HANDS else 'frames_nohands')
 
 FPS = 30
-DURATION = 21.0
+DURATION = 22.0
 N_FRAMES = int(round(DURATION * FPS))
 WIDTH, HEIGHT = (int(v) for v in os.environ.get('RES', '1080x1920').split('x'))
 
@@ -34,23 +34,35 @@ SOFT_COMP = 0.02
 YIELD_IN = 0.06
 YIELD_COAT = 0.16
 DAMP = 6.0
-RECOVER = 0.75
+RECOVER = 0.35
 SIDE_TOUGH = 1.3
-NEAR_D = 0.013
-FAR_MULT = 2.6
-FAR_MULT_LATE = 1.15
-LATE_T = 15.2
+NEAR_D = 0.022
+FAR_MULT = 6.0
+FAR_MULT_LATE = 1.3
+LATE_T = 16.6
+PEEL_EPS = 0.075
+PACE_T0 = 1.0
+PACE_T1 = 18.8
+PACE_SLACK = 4
+CRACK_GAP = 0.18
 SUBSTEPS = 16
 GROUND_MU = 0.9
 FINGER_MU = 0.6
 
 # wax coat
-COAT_T = 0.0016
-N_SHARDS = 175
-SHARD_MIN_D = 0.0098
-CRACK_EPS = (0.022, 0.042)
-RELEASE_EPS = 0.030
-RELEASE_DELAY = (0.35, 2.4)
+COAT_T = 0.0011
+N_SHARDS = 52
+SHARD_MIN_D = 0.022
+CRACK_EPS = (0.020, 0.040)
+RELEASE_EPS = 0.055
+RELEASE_DELAY = (1.2, 4.0)
+RELEASE_VMAX = 0.05
+RELEASE_POP = 0.006
+RELEASE_SPIN = 0.4
+KICK_SCALE = 0.15
+SHIFT_RELEASE = 0.004
+MAX_CRACKS_PER_FRAME = 1
+CHOREO = os.environ.get('CHOREO', 'squeeze')
 SEED = 7
 
 # camera
@@ -59,8 +71,12 @@ CAM_EL = 47.0
 CAM_DIST = 0.47
 CAM_LENS = 50.0
 
-SPP = int(os.environ.get('SPP', '6'))
-CATCHER_SPP = int(os.environ.get('SPP', '6'))
+SPP = int(os.environ.get('SPP', '8'))
+GLUE_LIFT = 0.00025
+CRACK_GAP_M = 0.0009
+CATCHER_SPP = int(os.environ.get('SPP', '8'))
+GLUE_LIFT = 0.00025
+CRACK_GAP_M = 0.0009
 CATCHER_DIV = 6
 MAIN_SCALE = 0.7
 CHUNK = 40

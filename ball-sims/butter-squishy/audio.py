@@ -254,10 +254,7 @@ def build(simpath=C.SIM, outpath=None, with_music=True):
             place(sfx, y, f / C.FPS + rng.random() * 0.01, pan_of(c[0]), 0.55)
         elif e[0] == 'release':
             f, s, p = e[1], e[2], e[3]
-            if p[2] > C.BH - 0.004:
-                place(sfx, item_pop(), f / C.FPS + rng.random() * 0.02, pan_of(p[0]), 0.13)
-            else:
-                place(sfx, flick(), f / C.FPS + rng.random() * 0.02, pan_of(p[0]), 0.16)
+            place(sfx, flick(), f / C.FPS + rng.random() * 0.02, pan_of(p[0]), 0.14)
         elif e[0] == 'land':
             f, s, p, sp = e[1], e[2], e[3], e[4]
             place(sfx, land_tick(sp), f / C.FPS - 0.01, pan_of(p[0]), 0.34)

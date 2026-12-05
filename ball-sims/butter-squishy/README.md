@@ -1,6 +1,6 @@
 # butter-squishy
 
-One command for a 3D butter squishy cracking Short: a jumbo butter-stick squishy (a creamy, slow-rising filling under a brittle wax coat with a word-free blue wrapper print) lies on an oak board under warm out-of-focus fairy lights, and invisible fingers press, poke and squish it until the coat cracks into about 90 shards that ride the surface, pop off and pile up on the board. `HANDS=1` draws procedural hands doing the same moves. All the sound is synthesized from the simulation: wax cracks, pre-crack crackles, a sticky honey/slime-style squelch, game-style pops, shard ticks on the wood and a quiet felt-piano bed. GJ asked for Minecraft sounds, but the Minecraft client jar has no sound files, so these are original look-alikes. A 21 s video takes about 1 h 40 min on 2 cloud cores.
+One command for a 3D butter squishy cracking Short: a jumbo butter-stick squishy (a soft, slow-rising filling under a brittle wax coat printed SALTED / 4OZ. / BUTTER / NET WT. (113 G) in blue) lies on an oak board under warm out-of-focus fairy lights, and broad invisible thumb and palm pads squash it slowly and deeply. The coat cracks into about 40 big plates that stay glued on with a visible crack, ride the squish, then peel off and slide down beside the stick. `HANDS=1` draws procedural hands doing the same moves. All the sound is synthesized from the simulation: wax cracks, pre-crack crackles, a sticky honey/slime-style squelch, game-style pops, shard ticks on the wood and a quiet felt-piano bed. GJ asked for Minecraft sounds, but the Minecraft client jar has no sound files, so these are original look-alikes. A 21 s video takes about 1 h 40 min on 2 cloud cores.
 
 ![preview](preview.png)
 
@@ -8,10 +8,11 @@ One command for a 3D butter squishy cracking Short: a jumbo butter-stick squishy
 
 ## Files
 - `settings.py`: everything shipped: butter size and lattice, material and crack thresholds, coat, camera, render quality, thumbnail framing. `HANDS`, `BUTTER_BUILD`, `RES` (e.g. `540x960` for drafts) and `SPP` come from the environment.
-- `label.py`: the wrapper print as one texture atlas (cow-head emblem, hearts, daisies, tablespoon tick marks; no words, for Marble Pop's no-text rule)
+- `label.py`: the wrapper print as one texture atlas: SALTED / 4OZ. / BUTTER / NET WT. (113 G) in blue on the top, front and back (Liberation Sans Narrow Bold from the system; GJ asked for the words, so this prop is an exception to Marble Pop's no-text rule)
 - `geom.py`: the simulation lattice (46×13×13 hex cells, rounded corners, 5 tets a cell), its boundary quads, two Catmull-Clark levels as one sparse matrix (render surface = `S2 @ boundary nodes`), the coat cut into 175 Voronoi shards with straight-ish noisy crack lines, and a per-shard operator that smooths each crack line (junctions fixed) so crack edges aren't serrated and both sides of a crack stay watertight
 - `hands.py`: a right-hand skeleton (left = mirror), forward kinematics, the press / poke / relax poses, and the capsules the butter collides with
-- `choreo.py`: the moves as hand keyframes (pose, rotation, an anchor put on a target point); `fingers(t)` returns every hand capsule
+- `squeeze.py` (`CHOREO=squeeze`, the default): v2's moves, broad invisible pads that press, hold and back out; idle pads are switched off so they can't sweep loose plates
+- `choreo.py` (`CHOREO=choreo`): v1's fingertip moves as hand keyframes (pose, rotation, an anchor put on a target point); `fingers(t)` returns every hand capsule
 - `sim.py` (numba): the XPBD soft body (edge + tet-volume constraints, plastic edges, slow rise), shard cracking (non-rigid misfit of the surface under each shard, localized to touching fingers), cracked shards riding the surface by a Kabsch fit, free shards as XPBD rigid bodies against the board, a heightfield of settled shards, the butter (spatial hash) and the fingers; writes `build/sim.npz` with every frame and the crack/release/landing events
 - `handmesh.py`: the hand as a smooth SDF blend, marching cubes, simplification, dual-quaternion skinning, nails, skin material; `Hands` poses both hands in Blender
 - `scene.py` (Blender): board, table, fairy lights, lights, camera, the butter mesh and the shards mesh (one mesh, posed in numpy every frame, per-corner custom normals so the intact coat has no seams)
@@ -50,6 +51,8 @@ python3 audio.py && python3 run_render.py && python3 encode.py && python3 thumb.
 - Thumbnail: no text, a mid-crack frame zoomed 1.25×.
 
 ## Gotchas
+- **GJ's notes on v1 (Dec 5): "it violently flakes, not squishes and cracks".** v1 used fingertip pokes, 175 small shards that popped off with a kick, and a coat that cracked almost all at once. v2 fixes all three. It squashes with broad pads (a 60% pinch), uses about 50 big plates, and keeps cracked plates glued on (state 4: the rim pulls back 0.9 mm and the plate lifts 0.25 mm). Plates come loose at the surface's own speed. Cracks are paced across the clip (`PACE_*`, `CRACK_GAP`, one a frame). Compare with the reference clips before rendering.
+- Glued plates bent far crumple like paper; `PEEL_EPS = 0.075` lets them come loose before that shows.
 - One Gauss-Seidel pass per substep can't hold a 47-node-long stiff body up against full gravity: it sagged 8% in a second and the plastic edges locked the sag in. The filling uses 1.2 m/s² (`G_SOFT`); shards use 9.81.
 - A hand capsule sweeping through the butter fast (a retreat keyframe at the wrong height) blew the sim up. Pushes are clamped to 1.5 mm a substep and speeds to 0.6 m/s, but check new poses with `posecheck.py`.
 - The filling is incompressible, so one press bulges every face a little. Without localizing cracks to touching fingers (`NEAR_D`, `FAR_MULT`) the whole coat cracked within 2 s.
