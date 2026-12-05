@@ -1,0 +1,16 @@
+{
+  "output": {"size": [1920, 1080], "fps": 30, "duration_s": 5, "codec": "libx264 crf 18 veryfast yuv420p"},
+  "renderer": "three.js 0.187.0 in headless Chrome (SwiftShader), MeshBasicMaterial + vertex colours, no lights, no colour management",
+  "minecraft_look": {
+    "face_shade": {"top": 1.0, "bottom": 0.5, "north_south": 0.8, "east_west": 0.6},
+    "ambient_occlusion": [0.5, 0.68, 0.84, 1.0],
+    "filter": "nearest, nearest-mipmap-linear for blocks, anisotropy 4",
+    "sky": "#79a7ff", "fog": "#c0d8ff", "fog_range": [34, 105],
+    "grass_colour": "#91bd59 (colormap 51,173)", "foliage_colour": "#77ab2f", "water_tint": "#3f76e4",
+    "clouds": "clouds.png at y=42, 12 blocks per texel, fade 170-520"
+  },
+  "steve": {"scale": 0.9375, "pivot_px": {"head": [0, 24, 0], "arm": [5, 22, 0], "leg": [1.9, 12, 0]}, "walk": "legs cos(2.665*dist)*1.4*min(1,v/5)", "speed_bps": 2.7},
+  "cakes": {"count": 5, "scale": 0.62, "stack_root_px": [0, 18.3, 9.5]},
+  "camera": {"fov": 55, "offset": [3.4, 3.0, 4.1], "look_y": 1.1, "lag_s": 0.3},
+  "timing_s": {"brake": [1.78, 2.0], "wobble_start": 1.85, "resume": [2.6, 3.05]}
+}
