@@ -1,0 +1,10 @@
+{
+  "name": "minecraft-cake-bridge-wide",
+  "private": true,
+  "description": "Headless render of cake-bridge.html from a Minecraft Java .jar",
+  "dependencies": {
+    "mp4-muxer": "5.2.2",
+    "puppeteer-core": "^23.11.1",
+    "three": "0.170.0"
+  }
+}
