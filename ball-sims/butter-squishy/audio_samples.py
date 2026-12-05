@@ -38,7 +38,7 @@ def load(pattern, gate=False):
         x = x.mean(1)
         if sr != SR:
             x = signal.resample_poly(x, SR, sr)
-        x = A.hp(x, 900)
+        x = A.hp(x, 60)
         if gate:
             x = declick_floor(x)
         e = np.abs(x)
@@ -93,7 +93,7 @@ def tail_ticks(clips):
 
 
 def build(simpath=C.SIM, outpath=None):
-    shorts, longs = load('*butter_s_*', gate=True), load('*more_but_*', gate=True)
+    shorts, longs = load('*butter_s_*'), load('*more_but_*')
     if not shorts or not longs:
         raise SystemExit(f'put GJ\'s clips in {SND} (or set BUTTER_SOUNDS)')
     ticks = tail_ticks(shorts) or [synth_crack(1)[:2400]]
@@ -108,17 +108,18 @@ def build(simpath=C.SIM, outpath=None):
         if e[0] == 'crack':
             f, s, c, area = e[1], e[2], e[3], e[4]
             size = float(np.clip(area * 1e4, 1, 6))
-            if k % 2 == 0:
-                y = shorts[(k // 2) % len(shorts)]
-                y = fade(pitch(y, 0.92 + 0.16 * rng.random())[:int(1.1 * SR)])
+            if k % 3 != 2:
+                y = fade(shorts[(k - k // 3) % len(shorts)][:int(1.2 * SR)])
             else:
-                y = synth_crack(size)
+                L_ = longs[(k // 3) % len(longs)]
+                a0 = int(rng.random() * (len(L_) - int(0.9 * SR)))
+                y = fade(L_[a0:a0 + int((0.5 + 0.4 * rng.random()) * SR)], 0.01, 0.12)
             k += 1
             A.place(sfx, y, f / C.FPS - 0.01, A.pan_of(c[0]), 0.55 + 0.08 * size / 6)
         elif e[0] in ('release', 'land'):
             f, p = e[1], e[3]
             y = ticks[int(rng.integers(len(ticks)))]
-            A.place(sfx, pitch(y, 0.9 + 0.2 * rng.random()), f / C.FPS, A.pan_of(p[0]), 0.16 if e[0] == 'release' else 0.22)
+            A.place(sfx, y, f / C.FPS, A.pan_of(p[0]), 0.16 if e[0] == 'release' else 0.22)
     # pressing bed: GJ's long textures, gain from how hard the pads push and how much the filling flows
     con = np.asarray(d['contact'], float).sum(1)
     flow = np.maximum(np.asarray(d['flow'], float), 0)
@@ -143,7 +144,6 @@ def build(simpath=C.SIM, outpath=None):
     xf = int(0.25 * SR)
     while pos < n:
         y = longs[j % len(longs)]
-        y = pitch(y, 0.94 + 0.12 * rng.random())
         y = y * np.concatenate([np.linspace(0, 1, xf), np.ones(len(y) - 2 * xf), np.linspace(1, 0, xf)])
         m = min(len(y), n - pos)
         bed[pos:pos + m] += y[:m]
@@ -151,16 +151,6 @@ def build(simpath=C.SIM, outpath=None):
         j += 1
     ga = np.interp(np.arange(n) / SR, np.arange(len(act)) / C.FPS, act)
     bed *= ga * 0.12
-    # synthesized crackle in the same style, its rate following the coat's strain
-    creak = np.asarray(d['creak'], float)
-    for f in range(nf):
-        lam = min(30.0, (creak[f] * 25 + act[f] * 6)) * 0.35
-        for _ in range(rng.poisson(lam / C.FPS * 4)):
-            g = int(SR * (0.0002 + 0.001 * rng.random()))
-            cl = rng.standard_normal(g) * np.hanning(g)
-            f0 = 2500 + 8000 * rng.random()
-            cl = A.bp(np.pad(cl, (0, 200)), f0 * 0.6, f0 * 1.5)
-            A.place(sfx, cl, (f + rng.random()) / C.FPS, rng.uniform(-0.5, 0.5), 0.10 + 0.15 * rng.random())
     sfx[:, 0] += bed * 0.95
     sfx[:, 1] += bed * 0.95
     mix = sfx
@@ -170,13 +160,14 @@ def build(simpath=C.SIM, outpath=None):
     mix[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.5
     import pyloudnorm as pyln
     meter = pyln.Meter(SR)
-    mix = mix / (np.abs(mix).max() + 1e-9) * 0.5
-    for _ in range(3):
-        mix = A.brickwall(mix * 10 ** ((-16.0 - meter.integrated_loudness(mix)) / 20), 0.88)
+    mix = mix * 10 ** ((C.AUDIO_LUFS - meter.integrated_loudness(mix)) / 20)
+    pk = np.abs(mix).max()
+    if pk > 0.7:
+        mix *= 0.7 / pk
     outpath = outpath or os.path.join(C.OUT, 'audio.wav')
     os.makedirs(os.path.dirname(outpath), exist_ok=True)
     sf.write(outpath, mix.astype(np.float32), SR)
-    print('wrote', outpath, 'LUFS', round(meter.integrated_loudness(mix), 1), 'cracks', k, f'({(k + 1) // 2} from GJ\'s clips)')
+    print('wrote', outpath, 'LUFS', round(meter.integrated_loudness(mix), 1), 'peak', round(float(np.abs(mix).max()), 2), 'cracks', k)
 
 
 if __name__ == '__main__':

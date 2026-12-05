@@ -87,3 +87,4 @@ THUMB_CENTER = (540, 1050)
 
 CRACK_RIGID = 1
 TILT_DEG = (3.0, 7.5)
+AUDIO_LUFS = float(os.environ.get('AUDIO_LUFS', '-23'))
