@@ -1,0 +1,130 @@
+{
+ "prop": "marble-pipe-organ",
+ "canvas": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "aspect": "9:16 Short"
+ },
+ "video": {
+  "file": "Marble_Pipe_Organ.mp4",
+  "length_s": 35.47,
+  "frames": 1064,
+  "loudness_lufs": -13.0,
+  "made": "Dec 5 2026, Marble Pop (music machine 2)",
+  "marbles": 56,
+  "structure": "every melody note blows a marble out of its pipe (the pipe glows and sounds, a ring of air puffs out); the marble arcs into the jar and settles on the pile; the jar fills to about two thirds; the pipes sweep and a sparkle as the last marble lands",
+  "rules": "No words on screen (Marble Pop rule, Dec 2026)."
+ },
+ "studio": {
+  "hue": 160,
+  "sat": 0.9,
+  "bright": 0.55
+ },
+ "pipes": [
+  {
+   "midi": 60,
+   "srgb": "#EC3834",
+   "length": 25.0,
+   "radius": 1.62
+  },
+  {
+   "midi": 62,
+   "srgb": "#FA8C1E",
+   "length": 23.0,
+   "radius": 1.58
+  },
+  {
+   "midi": 65,
+   "srgb": "#F8CC28",
+   "length": 20.31,
+   "radius": 1.54
+  },
+  {
+   "midi": 67,
+   "srgb": "#78CE3C",
+   "length": 18.69,
+   "radius": 1.5
+  },
+  {
+   "midi": 69,
+   "srgb": "#20BA78",
+   "length": 17.19,
+   "radius": 1.46
+  },
+  {
+   "midi": 72,
+   "srgb": "#20B0D6",
+   "length": 15.18,
+   "radius": 1.42
+  },
+  {
+   "midi": 74,
+   "srgb": "#4070EC",
+   "length": 13.97,
+   "radius": 1.38
+  },
+  {
+   "midi": 77,
+   "srgb": "#9C52E4",
+   "length": 12.33,
+   "radius": 1.34
+  }
+ ],
+ "set": {
+  "units": "marble radius = 1",
+  "pipe_spacing": 4.0,
+  "wind_chest_y": [
+   6.4,
+   10.0
+  ],
+  "jar_floor": [
+   0.0,
+   31.0,
+   -7.5
+  ],
+  "jar_radius": 5.4,
+  "jar_height": 15.0,
+  "camera": {
+   "target": [
+    0.5,
+    25.0,
+    -2.0
+   ],
+   "az_deg": -6,
+   "el_deg": 8,
+   "dist": 130,
+   "fovy_deg": 30
+  }
+ },
+ "song": {
+  "name": "Auld Lang Syne (traditional Scottish air, public domain)",
+  "key": "F major",
+  "bpm": 126,
+  "notes": 56,
+  "chords": "F C7 F Bb F C7 Dm-C7 F, twice"
+ },
+ "throws": {
+  "apex_above_rim": 2.4,
+  "layer_step": 2.0,
+  "lead_s": 0.1,
+  "closest_flight": 2.02
+ },
+ "sound": {
+  "melody": "principal stop (harmonics 1, .55, .30, .22, .10, .08, .04, .03; two ranks detuned 0.09%; chiff) plus a flute an octave up",
+  "chords": "flute stop",
+  "bass": "16-foot pedal",
+  "cues": "an air puff per marble, a clink in the jar, a long last chord, a sparkle"
+ },
+ "copy": {
+  "title": "This Organ Plays With Marbles 🎶",
+  "description": [
+   "Every note blows a marble out of its pipe and into the jar. Song: Auld Lang Syne.",
+   "Which pipe is your favorite? Pick in the comments 🔴🟠🟡🟢🩵🔵🟣",
+   "#marbles #marblemusic #satisfying #organ",
+   "Made by Marble Pop with our own 3D animation"
+  ],
+  "thumbnail": "frame 534: marbles in the air over the half-full jar, no text"
+ },
+ "model_3d": "3d/pipe-organ.glb (../../shared/glb-export)"
+}

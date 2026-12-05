@@ -184,5 +184,227 @@
   ],
   "thumbnail": "frame 437: red light, the leader caught near the finish, no text"
  },
- "model_3d": "shared/3d-models: red_light_green_light and traffic_light (each with green and off variants), built from this scene"
+ "model_3d": "shared/3d-models: red_light_green_light and traffic_light (each with green and off variants), built from this scene",
+ "episode_2": {
+  "env": "EPISODE=mountain-king",
+  "video": {
+   "file": "Marble_Red_Light_Green_Light_2.mp4",
+   "length_s": 27.6,
+   "frames": 828,
+   "loudness_lufs": -13.1,
+   "made": "Dec 5 2026, Marble Pop",
+   "winner": "PINK (caught in round 1, sent home, wins the last dash)",
+   "caught_in_order": [
+    "PINK (round 1)",
+    "ORANGE and TEAL (round 3)",
+    "BLUE, leading (round 4, a 0.9 s green)",
+    "YELLOW, one roll from the line (round 5)"
+   ],
+   "structure": "a five-lamp countdown (red one by one with a beep each, then all green); six greens, the music faster each time; on red the lamps and rails turn red and the frame's edges blush; catches as in episode 1; first over the checkered line wins (gold ring, crown, confetti)"
+  },
+  "studio": {
+   "hue": 20,
+   "sat": 1.2,
+   "bright": 0.4
+  },
+  "marbles": [
+   {
+    "name": "RED",
+    "srgb": "#F2342E"
+   },
+   {
+    "name": "ORANGE",
+    "srgb": "#FA8A1C"
+   },
+   {
+    "name": "YELLOW",
+    "srgb": "#FCD628"
+   },
+   {
+    "name": "GREEN",
+    "srgb": "#3ACE4E"
+   },
+   {
+    "name": "TEAL",
+    "srgb": "#1AC2BA"
+   },
+   {
+    "name": "BLUE",
+    "srgb": "#3670F6"
+   },
+   {
+    "name": "PURPLE",
+    "srgb": "#9840EC"
+   },
+   {
+    "name": "PINK",
+    "srgb": "#F65CB2"
+   }
+  ],
+  "rounds": [
+   {
+    "green_s": 1.7,
+    "red_s": 2.3,
+    "bpm": 112,
+    "advance": [
+     8.0,
+     8.5,
+     7.5,
+     8.0,
+     7.0,
+     9.0,
+     7.5,
+     9.5
+    ],
+    "final_speeds": null,
+    "caught": [
+     "PINK"
+    ]
+   },
+   {
+    "green_s": 1.2,
+    "red_s": 2.0,
+    "bpm": 124,
+    "advance": [
+     5.5,
+     5.0,
+     5.5,
+     5.0,
+     5.5,
+     6.0,
+     5.0,
+     7.5
+    ],
+    "final_speeds": null,
+    "caught": []
+   },
+   {
+    "green_s": 1.5,
+    "red_s": 2.5,
+    "bpm": 138,
+    "advance": [
+     7.0,
+     8.5,
+     7.0,
+     7.5,
+     8.5,
+     7.5,
+     7.0,
+     9.0
+    ],
+    "final_speeds": null,
+    "caught": [
+     "ORANGE",
+     "TEAL"
+    ]
+   },
+   {
+    "green_s": 0.9,
+    "red_s": 2.6,
+    "bpm": 152,
+    "advance": [
+     4.5,
+     5.0,
+     4.5,
+     4.5,
+     5.0,
+     5.5,
+     4.5,
+     6.0
+    ],
+    "final_speeds": null,
+    "caught": [
+     "BLUE"
+    ]
+   },
+   {
+    "green_s": 1.6,
+    "red_s": 2.8,
+    "bpm": 168,
+    "advance": [
+     7.0,
+     8.0,
+     9.5,
+     7.0,
+     8.0,
+     8.0,
+     7.0,
+     9.0
+    ],
+    "final_speeds": null,
+    "caught": [
+     "YELLOW"
+    ]
+   },
+   {
+    "green_s": 9.0,
+    "red_s": 0.0,
+    "bpm": 192,
+    "advance": null,
+    "final_speeds": [
+     5.5,
+     5.6,
+     5.6,
+     5.6,
+     5.6,
+     5.8,
+     5.4,
+     7.6
+    ],
+    "caught": []
+   }
+  ],
+  "set": {
+   "lanes": 8,
+   "lane_width": 3.1,
+   "lane_felt": "each lane a dark shade of its marble (36% colour, 64% near-black)",
+   "rails": "white, glowing green on green and red on red",
+   "gantry": {
+    "z": -25.0,
+    "beam_y": [
+     12.4,
+     17.2
+    ],
+    "lamps": 5,
+    "lamp_radius": 1.75,
+    "lamp_x": [
+     -10.0,
+     -5.0,
+     0.0,
+     5.0,
+     10.0
+    ]
+   },
+   "camera": {
+    "target": [
+     0.0,
+     5.0,
+     -3.0
+    ],
+    "az_deg": 0,
+    "el_deg": 33,
+    "dist": 172,
+    "fovy_deg": 21,
+    "shift": [
+     0.0,
+     -0.07
+    ]
+   }
+  },
+  "music": {
+   "song": "In the Hall of the Mountain King (Grieg, 1875, public domain), the theme's first four bars twice in A minor on mallet bells, heard only on green, 112 bpm on the first green up to 192 on the last",
+   "cues": "five countdown beeps and a high GO beep, then as episode 1"
+  },
+  "copy": {
+   "title": "Red Light, Green Light… But It Gets Faster 🚦",
+   "description": [
+    "Roll on green, freeze on red. The music gets faster every round, and any marble still rolling goes back to the start.",
+    "Pick your color in the comments 🔴🟠🟡🟢🩵🔵🟣🩷",
+    "#marbles #redlightgreenlight #satisfying #pickyourcolor",
+    "Made by Marble Pop with our own 3D animation"
+   ],
+   "thumbnail": "frame 601: red light, Yellow caught one roll from the finish, no text"
+  },
+  "model_3d": "3d/red-light-green-light-2.glb (../../shared/glb-export)"
+ }
 }

@@ -136,8 +136,12 @@ def build(log=print):
     starts = {at["tunnel"]: 0.0, at["stack"]: 0.15, at["corner"]: 0.5, at["base"]: 0.75, at["bridge"]: 0.3,
               at["pen"]: 0.05}
     behind = C.BEHIND                           # twist: the winner hides right behind the seeker's back
+    camo = C.CAMO                               # twist: the winner sits in the open, coloured like the felt
     for nm in names:
         if behind and nm == at["base"]:
+            continue
+        if camo and nm == at["base"]:
+            tr[nm].move([C.CAMO_AT], sp * 0.45, t0=t_go + 0.9)
             continue
         tr[nm].move(hide_paths[nm], sp, t0=t_go + starts[nm])
     tr[at["pen"]].hop(LY.SPOTS["pen"]["hide"], 4.2, 0.6)
@@ -231,7 +235,25 @@ def build(log=print):
     # 8. the winner, never found, rolls out from right behind the tower
     w = at["base"]
     tw = tr[w]
-    if not behind:
+    camo_info = None
+    if camo:
+        # it was in plain sight the whole time: its colour comes back, the seeker turns to it, it bounces
+        t_rev = t_up + 0.55
+        tw.wait(t_rev + C.CAMO_REVEAL_S)
+        ev.append((t_rev, "reveal", w))
+        ev.append((tw.t, "winner", w))
+        tw.hop(tw.p, 2.2, 0.38)
+        tw.hop(tw.p, 2.2, 0.38)
+        ev.append((tw.t - 0.76, "hop", w))
+        ev.append((tw.t - 0.38, "hop", w))
+        face.append((t_rev + 0.15, 99.0, "winner"))
+        eyes_open.extend([(t_rev + 0.1, 0.55), (t_rev + 0.3, 1.45), (tw.t, 1.3), (tw.t + 0.4, 1.15)])
+        gaze.append((t_rev + 0.2, (0.0, -0.2)))
+        t_end = tw.t + C.HOLD_S
+        hider = dict(C.HIDERS)[w]
+        camo_info = dict(name=w, t0=t_rev, t1=t_rev + C.CAMO_REVEAL_S, c0=tuple(C.CAMO_SRGB or C.MAT_SRGB),
+                         c1=tuple(hider))
+    elif not behind:
         tw.wait(t_up + 0.55)
         tw.move([(5.8, -15.0), (6.2, -10.5), (6.1, -4.0), (5.0, 3.6), (2.0, 7.6)], 12.0)
         ev.append((tw.t, "winner", w))
@@ -272,10 +294,13 @@ def build(log=print):
         pos[:, wi] = behind_path(ft, pos, face, eyes_open, gaze, tw.p0, t_go, t_rev, hop_s, t_win, wi)
     eyes = seeker_eyes(ft, pos, face, eyes_open, gaze, pos[:, wi])
     colors = [C.SEEKER_SRGB] + [h[1] for h in C.HIDERS]
+    if camo_info:
+        camo_info["index"] = wi
+        colors[wi] = camo_info["c0"]
     ev.sort(key=lambda e: e[0])
     check(pos, log)
     return dict(pos=pos, eyes=eyes, events=ev, n_frames=n_frames, colors=colors, names=order,
-                found_order=found_order, t_end=t_end)
+                found_order=found_order, t_end=t_end, camo=camo_info)
 
 
 def behind_path(ft, pos, face, opens, gaze, start, t_go, t_rev, hop_s, t_win, wi):

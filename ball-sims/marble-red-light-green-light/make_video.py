@@ -33,14 +33,14 @@ import compositor as C
 import pipeline as P
 import bells as B
 
-BUILD = os.environ.get("BUILD_DIR", os.path.join(HERE, "build", f"{S.W}x{S.H}"))
+BUILD = os.environ.get("BUILD_DIR", os.path.join(HERE, "build", *([S.EPISODE] if S.EP2 else []), f"{S.W}x{S.H}"))
 WORKERS = int(os.environ.get("WORKERS", "2"))
 CRF = int(os.environ.get("CRF", "17"))
 SAMPLES = tuple(int(v) for v in os.environ.get("SAMPLES", "36,49").split(","))
 GPREFIX = os.path.join(BUILD, "g")
 SCENE_TXT = os.path.join(BUILD, "scene.txt")
 MESH = os.path.join(BUILD, "mesh.bin")
-FILE = "Marble_Red_Light_Green_Light"
+FILE = "Marble_Red_Light_Green_Light_2" if S.EP2 else "Marble_Red_Light_Green_Light"
 log = P.log
 _CROWN = []
 RED_LIN = (1.0, 0.07, 0.05)
@@ -94,6 +94,25 @@ def melody():
     return sorted(notes), 32 * spb
 
 
+def mountain_king():
+    """In the Hall of the Mountain King (Grieg, 1875, public domain): the theme's first four bars, played twice, in
+    A minor, as [(eighth-note index, midi, kind)] over a 64-eighth loop, with a pizzicato bass and off-beat chords."""
+    bar1 = [(0, 69), (1, 71), (2, 72), (3, 74), (4, 76), (5, 72), (6, 76)]
+    bar2 = [(0, 75), (1, 71), (2, 75), (4, 74), (5, 70), (6, 74)]
+    bar3 = [(0, 69), (1, 71), (2, 72), (3, 74), (4, 76), (5, 72), (6, 76), (7, 81)]
+    bar4 = [(0, 79), (1, 76), (2, 72), (3, 76), (4, 79)]
+    bass = [(45, 52, 45, 52), (47, 54, 46, 53), (45, 52, 45, 52), (48, 55, 48, 55)]
+    chords = [((60, 64), (60, 64)), ((63, 66), (62, 65)), ((60, 64), (60, 64)), ((64, 67), (64, 67))]
+    notes = []
+    for rep in range(2):
+        for b, bar in enumerate((bar1, bar2, bar3, bar4)):
+            e0 = (rep * 4 + b) * 8
+            notes += [(e0 + e, p, "lead") for e, p in bar]
+            notes += [(e0 + 2 * q, p, "bass") for q, p in enumerate(bass[b])]
+            notes += [(e0 + 2 + 4 * h, p, "inner") for h in range(2) for p in chords[b][h]]
+    return sorted(notes), 64
+
+
 def sound(tl, out_wav):
     B.reset_rng()
     rng = np.random.default_rng(21)
@@ -108,28 +127,50 @@ def sound(tl, out_wav):
             cache[(p, kind)] = B.bell(B.mtof(p), kind=kind)
         return cache[(p, kind)]
 
-    mel, L = melody()
     gate = np.zeros(mus.shape[1])
-    pos = 0.0
     gains = {"lead": 0.30, "inner": 0.09, "bass": 0.17}
-    for a, b in tl["greens"]:
-        for rep in range(3):
-            for tt, p, kind in mel:
-                tabs = a + rep * L + tt - pos
-                if a - 1e-6 <= tabs < b:
-                    B.add(mus, bell(p, kind), tabs, gains[kind], 0.0 if kind == "bass" else rng.uniform(-0.3, 0.3))
-        pos = (pos + (b - a)) % L
-        i0, i1 = int(a * sr), int(b * sr)
-        gate[i0:i1] = 1.0
-        nf = int(0.06 * sr)
-        gate[i1:i1 + nf] = np.linspace(1, 0, min(nf, len(gate) - i1))
+    if S.EP2:
+        # the Mountain King picks up where it stopped, a little faster every green
+        mel, L = mountain_king()
+        pos = 0.0                                   # in eighth notes
+        for (a, b), bpm in zip(tl["greens"], tl["bpm"]):
+            e = 30.0 / bpm
+            for rep in range(3):
+                for k, p, kind in mel:
+                    tabs = a + (rep * L + k - pos) * e
+                    if a - 1e-6 <= tabs < b:
+                        B.add(mus, bell(p, kind), tabs, gains[kind], 0.0 if kind == "bass" else rng.uniform(-0.3, 0.3))
+            pos = (pos + (b - a) / e) % L
+            i0, i1 = int(a * sr), int(b * sr)
+            gate[i0:i1] = 1.0
+            nf = int(0.06 * sr)
+            gate[i1:i1 + nf] = np.linspace(1, 0, min(nf, len(gate) - i1))
+    else:
+        mel, L = melody()
+        pos = 0.0
+        for a, b in tl["greens"]:
+            for rep in range(3):
+                for tt, p, kind in mel:
+                    tabs = a + rep * L + tt - pos
+                    if a - 1e-6 <= tabs < b:
+                        B.add(mus, bell(p, kind), tabs, gains[kind], 0.0 if kind == "bass" else rng.uniform(-0.3, 0.3))
+            pos = (pos + (b - a)) % L
+            i0, i1 = int(a * sr), int(b * sr)
+            gate[i0:i1] = 1.0
+            nf = int(0.06 * sr)
+            gate[i1:i1 + nf] = np.linspace(1, 0, min(nf, len(gate) - i1))
     mus *= gate[None]
-    # ready: three beeps while the light is red at the start, like a race start
-    for j, t in enumerate((0.25, 0.65, 1.05)):
+    # ready: beeps while the light is red at the start, like a race start (episode 2: one per gantry lamp)
+    for j, t in enumerate(lamp_times() if S.EP2 else (0.25, 0.65, 1.05)):
         n = int(0.16 * sr)
         tt = np.arange(n) / sr
         y = np.sin(2 * np.pi * 660 * tt) * np.minimum(1, tt / 0.005) * np.exp(-tt * 14)
         B.add(fx, y, t, 0.30, 0.0)
+    if S.EP2:
+        n = int(0.32 * sr)
+        tt = np.arange(n) / sr
+        y = np.sin(2 * np.pi * 1320 * tt) * np.minimum(1, tt / 0.005) * np.exp(-tt * 7)
+        B.add(fx, y, tl["go"][0], 0.30, 0.0)
     # green: a bright "go" chime; red: the music cuts with a dropping blip and a low bell
     for t in tl["go"]:
         for j, p in enumerate((84, 91)):
@@ -142,7 +183,7 @@ def sound(tl, out_wav):
         B.add(fx, y, t, 0.55, 0.0)
         B.add(fx, bell(43, "bass"), t + 0.02, 0.20, 0.0)
     # quiet clock ticks while everyone holds still
-    for a, b in tl["reds"]:
+    for a, b in (tl["reds"][1:] if S.EP2 else tl["reds"]):      # episode 2's countdown has its own beeps
         k = 0
         while a + 0.45 + 0.5 * k < b - 0.15:
             t = a + 0.45 + 0.5 * k
@@ -200,6 +241,11 @@ def sound(tl, out_wav):
     B.write_wav(out_wav, B.master(mus + fx, total))
 
 
+def lamp_times():
+    """Episode 2: the gantry's lamps light red one by one before the first green."""
+    return [0.45 + 0.5 * k for k in range(S.N_LAMPS)]
+
+
 def crown_sprite():
     if not _CROWN:
         import skia
@@ -235,7 +281,8 @@ class Frames:
         n = 150
         self.conf = dict(x=rng.uniform(0, S.W, n), y0=rng.uniform(-0.6, -0.02, n) * S.H,
                          vy=rng.uniform(0.35, 0.6, n) * S.H, vx=rng.uniform(-60, 60, n), rot=rng.uniform(0, 6.3, n),
-                         vr=rng.uniform(-7, 7, n), col=[tuple(tl["colors"][i]) for i in rng.integers(0, 6, n)],
+                         vr=rng.uniform(-7, 7, n),
+                         col=[tuple(tl["colors"][i]) for i in rng.integers(0, len(tl["colors"]), n)],
                          w=rng.uniform(10, 18, n))
         yy, xx = np.mgrid[0:S.H, 0:S.W]
         dx = (xx + 0.5) / S.W - 0.5
@@ -254,7 +301,7 @@ class Frames:
         img = self.comp.render(f, title=False, watermark=False)
         t = f / S.FPS
         tl = self.tl
-        red = windows_level(t, tl["reds"])
+        red = windows_level(t, tl["reds"][1:] if S.EP2 else tl["reds"])
         out = img.astype(np.float32)
         if red > 0.01:
             a = self.edge * (0.30 * red)
@@ -319,13 +366,28 @@ def compositor():
     envtab = np.load(os.path.join(BUILD, "env.npz"))["env"]
     end = tl["n_frames"] / S.FPS + 1
     greens = [tuple(g) for g in tl["greens"][:-1]] + [(tl["greens"][-1][0], end + 0.2)]   # green stays on after the win
-    # a lamp starts fading 0.15 s before the other one comes on, so they never look lit together
-    glows = [dict(oid=S.OID_RED, col=RED_LIN, events=[(a, 0.6, 0.25) for a, b in tl["reds"]],
-                  hold=[(a, b - 0.15) for a, b in tl["reds"]]),
-             dict(oid=S.OID_GREEN, col=GREEN_LIN, events=[(a, 0.6, 0.25) for a, b in greens],
-                  hold=[(a, b - 0.15) for a, b in greens]),
-             dict(oid=S.OID_FINW, col=(1.0, 0.85, 0.45), events=[(tl["t_win"], 1.0, 0.6)], hold=[]),
-             ]
+    if S.EP2:
+        # five lamps: red one by one in the countdown, then all red or all green; the rails glow with them
+        reds = [tuple(r) for r in tl["reds"][1:]]
+        glows = []
+        for k, tk in enumerate(lamp_times()):
+            glows.append(dict(oid=S.OID_LAMP0 + k, col=RED_LIN, events=[(a, 0.6, 0.25) for a in [tk] + [r[0] for r in reds]],
+                              hold=[(tk, tl["go"][0] - 0.15)] + [(a, b - 0.15) for a, b in reds]))
+            glows.append(dict(oid=S.OID_LAMP0 + k, col=GREEN_LIN, events=[(a, 0.6, 0.25) for a, b in greens],
+                              hold=[(a, b - 0.15) for a, b in greens]))
+        glows.append(dict(oid=S.OID_RAIL, col=tuple(0.30 * c for c in RED_LIN), events=[],
+                          hold=[(a, b - 0.15) for a, b in reds]))
+        glows.append(dict(oid=S.OID_RAIL, col=tuple(0.26 * c for c in GREEN_LIN), events=[],
+                          hold=[(a, b - 0.15) for a, b in greens]))
+        glows.append(dict(oid=S.OID_FINW, col=(1.0, 0.85, 0.45), events=[(tl["t_win"], 1.0, 0.6)], hold=[]))
+    else:
+        # a lamp starts fading 0.15 s before the other one comes on, so they never look lit together
+        glows = [dict(oid=S.OID_RED, col=RED_LIN, events=[(a, 0.6, 0.25) for a, b in tl["reds"]],
+                      hold=[(a, b - 0.15) for a, b in tl["reds"]]),
+                 dict(oid=S.OID_GREEN, col=GREEN_LIN, events=[(a, 0.6, 0.25) for a, b in greens],
+                      hold=[(a, b - 0.15) for a, b in greens]),
+                 dict(oid=S.OID_FINW, col=(1.0, 0.85, 0.45), events=[(tl["t_win"], 1.0, 0.6)], hold=[]),
+                 ]
     for k in range(len(S.TEAM)):
         col = S.srgb2lin(S.TEAM[k][1])
         ev = [(t1, 0.9, 0.5) for t0, t1, i, s0 in tl["resets"] if i == k]
@@ -372,8 +434,9 @@ def main():
     log(f"video -> {out}")
     if not args.no_thumb:
         fr, _ = compositor()
-        caught_red = [tc for tc, i in tl["caught"] if tl["names"][i] == "RED"]
-        f = args.thumb_frame if args.thumb_frame is not None else int((caught_red[0] + 0.12) * S.FPS)
+        thumb_name = "YELLOW" if S.EP2 else "RED"     # the catch nearest the finish (episode 1: the leader)
+        caught_at = [tc for tc, i in tl["caught"] if tl["names"][i] == thumb_name]
+        f = args.thumb_frame if args.thumb_frame is not None else int((caught_at[0] + 0.12) * S.FPS)
         Image.fromarray(fr.render(f)).save(os.path.join(BUILD, "thumbnail.png"))
         log(f"thumbnail frame {f}")
 

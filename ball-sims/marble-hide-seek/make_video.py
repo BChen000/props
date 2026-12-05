@@ -121,6 +121,11 @@ def compositor(watermark):
 
 
 def frame(comp, ov, st, f, text=True):
+    cm = st.get("camo")
+    if cm:                                   # "in plain sight": the winner's colour comes back at TIME'S UP
+        u = min(1.0, max(0.0, (f / C.FPS - cm["t0"]) / (cm["t1"] - cm["t0"])))
+        u = u * u * (3 - 2 * u)
+        comp.cols[cm["index"]] = (1 - u) * S.srgb2lin(cm["c0"]) + u * S.srgb2lin(cm["c1"])
     img = comp.render(f, title=False, watermark=text)
     return ov.draw(img, f, st["pos"]) if text else img
 
@@ -147,7 +152,10 @@ def render_part(f0, f1, outp):
 def thumbnail(st):
     comp, ov, _ = compositor(None)
     t_ready = next(t for t, k, _ in st["events"] if k == "ready")
-    f = args.thumb_frame if args.thumb_frame is not None else int((t_ready + 0.7) * C.FPS)
+    t_thumb = t_ready + 0.7
+    if C.THUMB_EVENT:
+        t_thumb = next(t for t, k, _ in st["events"] if k == C.THUMB_EVENT) + C.THUMB_AFTER
+    f = args.thumb_frame if args.thumb_frame is not None else int(t_thumb * C.FPS)
     img = frame(comp, ov, st, f, text=False)
     out = os.path.join(BUILD, "thumbnail.png")
     Image.fromarray(img).save(out)

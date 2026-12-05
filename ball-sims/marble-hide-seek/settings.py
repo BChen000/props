@@ -48,6 +48,16 @@ BEHIND_SNEAK = (1.0, 1.0)        # starts creeping this long after GO, for this 
 BEHIND_LAND = (3.9, 3.6)         # where it lands after hopping out, relative to the seeker
 BEHIND_HOP_H = 4.6
 
+# "in plain sight" (episodes/plain-sight.py): the winner doesn't hide at all. It rolls a few lengths into the open
+# field and sits still, coloured like the felt, while the seeker searches everywhere else (and looks right past it).
+# At TIME'S UP its colour comes back and it hops.
+CAMO = False
+CAMO_AT = (2.2, 6.8)             # where it sits (x, z), in the open in front of the seeker's counting spot
+CAMO_SRGB = None                 # its colour while it's hiding; None = the felt's colour (MAT_SRGB)
+CAMO_REVEAL_S = 0.5              # its colour comes back over this long at TIME'S UP
+THUMB_EVENT = None               # thumbnail at this story event (+ THUMB_AFTER s) instead of just after READY
+THUMB_AFTER = 0.0
+
 # ----------------------------------------------------------------------------------------------- blocks and room
 B = 6.4                          # cube size
 ROUND = 0.16                     # rounded block edges
@@ -108,6 +118,7 @@ HIGHLIGHT = (255, 214, 80)       # ../style-kit HIGHLIGHT
 SOUND_SEED = 7
 MUSIC_GAIN = 0.55
 MUSIC_BPM = (104, 132, 160)      # Hall of the Mountain King: sneaking, then faster as hiders are found
+MUSIC_SONG = None                # another tune as [(midi, eighth notes)]; None = the Mountain King
 
 EPISODE = os.environ.get("EPISODE", "")
 if EPISODE:

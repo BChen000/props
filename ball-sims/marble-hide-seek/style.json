@@ -235,6 +235,41 @@
         ],
         "thumbnail": "frame 880 (--thumb-only --thumb-frame 880): the five found marbles lined up and the seeker with the winner right behind it; no text"
       }
+    },
+    "plain-sight": {
+      "made": "Dec 5 2026, Marble Pop; 33.6 s, 1,009 frames",
+      "twist": "the winner (at base) doesn't hide: it rolls into the open, takes the felt's colour and sits still while the seeker searches everywhere else and looks right past it; at TIME'S UP its colour comes back and it bounces",
+      "no_words": true,
+      "camo": true,
+      "camo_at": [
+        2.2,
+        6.8
+      ],
+      "hide_at": {
+        "YELLOW": "bridge",
+        "BLUE": "pen",
+        "ORANGE": "corner",
+        "PURPLE": "stack",
+        "RED": "tunnel",
+        "GREEN": "base"
+      },
+      "winner": "GREEN",
+      "room": {
+        "wall": "#EECEBA",
+        "baseboard": "#F6F0EA",
+        "floor": "#DECCB8"
+      },
+      "music": "a tiptoe tune of our own in E minor (MUSIC_SONG: 8 bars, repeated until TIME'S UP cuts the music), at 112, 138 and 166 BPM as hiders are found",
+      "youtube": {
+        "title": "Hide and Seek, but the Winner Didn't Even Hide 👀",
+        "description": [
+          "Six marbles hide and one googly-eyed marble seeks. One of them found the sneakiest spot: right out in the open. Can you spot it?",
+          "Pick your color in the comments 🔴🔵🟢🟡🟣🟠",
+          "#marbles #hideandseek #satisfying #pickyourcolor",
+          "Made by Marble Pop with our own 3D animation"
+        ],
+        "thumbnail": "frame 822: the seeker looking round with green sitting in plain sight just in front of it and the five found marbles lined up; no text"
+      }
     }
   }
 }

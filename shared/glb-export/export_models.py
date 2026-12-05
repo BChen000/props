@@ -223,6 +223,42 @@ def robin(name, prop):
     return bake.export(bake.renderable(), out_path(prop, name), max_tris=MAX_TRIS)
 
 
+SCENE_SETS = {
+    # name: (environment for the scene module, arguments for its build_mesh())
+    'falling-sort-rack': ({}, (("A", "B"),)),
+    'pipe-organ': ({}, ()),
+    'bell-cannon': ({}, ()),
+    'pythagoras-board': ({}, ()),
+    'red-light-green-light-2': ({'EPISODE': 'mountain-king'}, ()),
+    'states-of-matter-tank': ({}, ()),
+}
+
+
+def marble_scene_mesh(name, prop):
+    """Marble Pop sets built by a prop's scene.build_mesh() for the mesh path tracer (Y up, one material per part):
+    the music machines, the sorting rack, the Pythagoras board, Red Light, Green Light 2 and the states-of-matter
+    tank. Glass is see-through."""
+    import numpy as np
+    env, a = SCENE_SETS[name]
+    os.environ.update(env)
+    sys.path[:0] = [os.path.join(REPO, prop), os.path.join(REPO, 'ball-sims', 'marble-raytrace-kit')]
+    import glb
+    import scene
+    M = scene.build_mesh(*a)
+    tris = np.array(M.tris, np.float64)
+    meshes = []
+    for mi, (r, g, b, gloss, rough, oid, glass) in enumerate(M.mats):
+        t = tris[tris[:, 18] == mi]
+        if not len(t):
+            continue
+        m = dict(name='part', pos=t[:, 0:9].reshape(-1, 3), nrm=t[:, 9:18].reshape(-1, 3), col=(r, g, b),
+                 rough=max(0.15, float(rough)), metal=0.0)
+        if glass > 0.5:
+            m.update(col=(0.85, 0.92, 1.0), alpha=0.25, rough=0.05)
+        meshes.append(m)
+    return glb.write(out_path(prop, name), meshes, up='y', name=name)
+
+
 MODELS = {
     'hooded-man': ('kids-songs/hooded-man', hooded_man, 'bpy 5.3 (first build of out/man.npz), numpy'),
     'pigeon': ('kids-songs/lowpoly-sets', lowpoly_piece, 'numpy'),
@@ -240,6 +276,12 @@ MODELS = {
     'western-dragon': ('animal-docs/dragons', dragon, 'bpy 5.3'),
     'chinese-dragon': ('animal-docs/dragons', dragon, 'bpy 5.3'),
     'robin': ('animal-docs/robin', robin, 'Blender 4.0'),
+    'falling-sort-rack': ('ball-sims/marble-falling-sort', marble_scene_mesh, 'numpy'),
+    'pipe-organ': ('ball-sims/marble-pipe-organ', marble_scene_mesh, 'numpy'),
+    'bell-cannon': ('ball-sims/marble-bell-cannon', marble_scene_mesh, 'numpy'),
+    'pythagoras-board': ('ball-sims/marble-pythagoras', marble_scene_mesh, 'numpy'),
+    'red-light-green-light-2': ('ball-sims/marble-red-light-green-light', marble_scene_mesh, 'numpy'),
+    'states-of-matter-tank': ('ball-sims/marble-states-of-matter', marble_scene_mesh, 'numpy, numba'),
 }
 
 

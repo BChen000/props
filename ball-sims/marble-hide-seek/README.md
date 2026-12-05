@@ -4,9 +4,12 @@ One command for a 3D marble hide-and-seek Short: six marbles race off to hide ar
 
 `EPISODE=behind` is the twist episode with no words on screen: the winner never hides. It creeps up behind the counting seeker, stays at its back the whole search, sliding round whenever the seeker turns, and hops out over its shoulder at TIME'S UP. `NO_WORDS=1` takes the words off any episode.
 
+`EPISODE=plain-sight` is the third episode, also with no words: the winner doesn't hide at all. Green rolls a few lengths into the open and sits still on the felt, the same colour as the felt, while the seeker searches everywhere else, rolls right past it and ends up looking round with green just in front of it. At TIME'S UP green's colour comes back and it bounces. It has its own tiptoe tune (ours, in E minor) in place of the Mountain King, a peach room and a new order of finds.
+
 ![preview](preview.png)
 
 **Used in:**
+- "Hide and Seek, but the Winner Didn't Even Hide 👀" (`EPISODE=plain-sight`) for Marble Pop (made Dec 5 2026; 33.6 s, 1,009 frames, 1080×1920, 30 fps; green wins from the open felt; −13.1 LUFS). `EPISODE=plain-sight BUILD_DIR=build/plain-sight python3 make_video.py` traced the peach room, built the story, the lighting and the sound and rendered the video and its thumbnail (frame 822) in 8 min 16 s on 2 cores while other work shared them. `check()` reports the closest two marbles at 3.42 apart (they touch at 3.10), in the starting line-up, so none ever touch.
 - "The Sneakiest Hiding Spot in Marble Hide and Seek" (`EPISODE=behind`) for Marble Pop (Dec 2 2026; 34.6 s, 1,039 frames, 1080×1920, 30 fps; orange wins from behind the seeker; −13.1 LUFS). From a fresh clone of this branch, `EPISODE=behind python3 make_video.py` rebuilt the posted mp4 byte for byte (same MD5) in 8 min 8 s on 2 cores, set tracing included, and `EPISODE=behind python3 make_video.py --thumb-only --thumb-frame 880` rebuilt its thumbnail byte for byte. Without an episode, `story.py` still gives exactly the story it gave before the twist was added (every position, eye pose and cue).
 - "Marble Hide and Seek" made for Marble Pop (Nov 2026; 36.10 s, 1074 frames, 1080×1920, 30 fps; purple wins). Verified on a 2-core cloud session, running from this folder:
 - With the set cached, the 1074 frames took 2 min 50 s in two worker processes (about 0.3 s a frame).
@@ -34,6 +37,7 @@ One command for a 3D marble hide-and-seek Short: six marbles race off to hide ar
 | `eyes.py` | the compositor with googly eyes on the seeker |
 | `overlays.py` | title, status, chips, FOUND!/? pops, winner box, confetti; `draw_clean()` for `NO_WORDS` |
 | `episodes/behind.py` | the "behind you" twist with no words (Dec 2 2026) |
+| `episodes/plain-sight.py` | the "in plain sight" twist with no words (Dec 5 2026): `CAMO`, a peach room and its own tune (`MUSIC_SONG`) |
 | `audio.py` | ticks, Mountain King, dings, uh-oh, heartbeat, buzzer, fanfare, claps, felt rumble |
 | `make_video.py` | the whole pipeline; also `--stills`, `--thumb-only`, `--thumb-frame`, `--max-frames`, `PREVIEW=1` |
 | `style.json` | every value, plus the YouTube copy |
@@ -57,10 +61,16 @@ The first full build takes about 8 minutes on a 2-core cloud session: about 5 to
 - `COUNT_FROM`, `SEEK_SPEED`, `LOOK_S`, `HOLD_S`: pacing.
 - `NO_WORDS = True`: no title, status line, chips, pop-up words or watermark (Marble Pop Shorts since Dec 2 2026).
 - `BEHIND = True` with `SEEKER_FORWARD` (about 3.6): the "behind you" twist for whichever colour is at `base`. Its timing and distances are the `BEHIND_*` settings.
+- `CAMO = True`: the "in plain sight" twist for whichever colour is at `base`: it rolls to `CAMO_AT` (in the open, in front of the counting spot) and takes the felt's colour (`CAMO_SRGB`, default `MAT_SRGB`) until TIME'S UP, when its own colour comes back over `CAMO_REVEAL_S`. Keep `CAMO_AT` clear of the seeker's route; `check()` logs the closest two marbles.
+- `MUSIC_SONG`: another tune for the search, as `[(midi, eighth notes)]`, played by the Mountain King's engine (it speeds up the same way); `MUSIC_BPM` sets its three tempos.
+- `WALL_SRGB`, `FLOOR_SRGB`, `BASEBOARD_SRGB`, `MAT_SRGB`, `WOOD_SRGB`: the room's colours.
+- `THUMB_EVENT` and `THUMB_AFTER`: put the thumbnail at a story event (`"where"` is the seeker looking round at the end) instead of just after READY OR NOT!.
 
 **Copy** (Marble Pop rules in the repo's `CLAUDE.md`): title `Marble Hide and Seek 👀 Who Hides Best?`; description `Six marbles hide, one googly-eyed marble seeks. Who stays hidden?` / `Pick your color in the comments 🔴🔵🟢🟡🟣🟠` / `Made with 3D animation` / `#marbles #hideandseek #satisfying #shorts`. The marbles' moves are scripted, so say animation, not physics. The thumbnail (frame 189) is the seeker turned round with its eyes open, no text.
 
 The "behind you" episode went out as title `The Sneakiest Hiding Spot in Marble Hide and Seek 👀`; description `Six marbles hide and one googly-eyed marble seeks. One of them picked the sneakiest spot of all. Who stays hidden?` / `Pick your color in the comments 🔴🔵🟢🟡🟣🟠` / `#marbles #hideandseek #satisfying #pickyourcolor` / `Made by Marble Pop with our own 3D animation`. Its thumbnail is frame 880 (`--thumb-only --thumb-frame 880`): the five found marbles lined up and the seeker with the winner tucked right behind it, no text.
+
+The "in plain sight" episode's copy: title `Hide and Seek, but the Winner Didn't Even Hide 👀`; description `Six marbles hide and one googly-eyed marble seeks. One of them found the sneakiest spot: right out in the open. Can you spot it?` / `Pick your color in the comments 🔴🔵🟢🟡🟣🟠` / `#marbles #hideandseek #satisfying #pickyourcolor` / `Made by Marble Pop with our own 3D animation`. Its thumbnail is the seeker looking round at the end with green sitting in plain sight in front of it, no text.
 
 ## Gotchas
 - **Big marbles on purpose.** `R` is 1.55, not the kit's usual 1.0, so the eyes read on a phone. The blocks, paths and camera were laid out for that size; `check()` warns if a path cuts into a block and logs the closest two marbles.

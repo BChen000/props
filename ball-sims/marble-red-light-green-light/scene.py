@@ -1,6 +1,10 @@
 """Marble Red Light, Green Light: six felt lanes on a long wooden board, a start pad in each marble's colour, a
 checkered finish line, a big traffic light at the far end whose red and green lamps light up, and the Marble Pop
 marble jar beside it. Triangle mesh for ../marble-raytrace-kit/meshtrace.c (Y up, Z toward the camera, radius 1).
+
+EPISODE=mountain-king (episode 2): eight marbles on a rainbow board at night, each lane felted in a dark shade of its
+marble's colour, white rails that glow green or red with the light, and a start gantry over the finish with five
+round lamps (they light up red one by one at the start, then all turn green). See build_mesh_ep2().
 """
 import math
 import os
@@ -15,15 +19,27 @@ KIT = os.path.join(PROPS, "ball-sims", "marble-raytrace-kit")
 sys.path.insert(0, KIT)
 import look
 
-look.set_hue(float(os.environ.get("HUE", "36")), float(os.environ.get("SAT", "0.95")),
-             float(os.environ.get("BRIGHT", "0.78")))
+EPISODE = os.environ.get("EPISODE", "jingle-bells")
+assert EPISODE in ("jingle-bells", "mountain-king"), f"unknown EPISODE {EPISODE}"
+EP2 = EPISODE == "mountain-king"
+if EP2:
+    look.set_hue(float(os.environ.get("HUE", "20")), float(os.environ.get("SAT", "1.2")),
+                 float(os.environ.get("BRIGHT", "0.40")))
+else:
+    look.set_hue(float(os.environ.get("HUE", "36")), float(os.environ.get("SAT", "0.95")),
+                 float(os.environ.get("BRIGHT", "0.78")))
 from look import (W, H, FPS, R, LIGHT_ANG, LIGHT_COL, SKY_Z, SKY_H, EXPOSURE, FLOOR_LIN, DARK_LIN, srgb2lin,
                   vignette, tonemap)
 
-TEAM = [("RED", (243, 48, 39)), ("BLUE", (48, 115, 249)), ("GREEN", (56, 221, 69)), ("YELLOW", (253, 221, 39)),
-        ("PURPLE", (149, 48, 237)), ("ORANGE", (249, 134, 25))]
-N_LANES = 6
-LANE_W = 3.6
+if EP2:
+    TEAM = [("RED", (242, 52, 46)), ("ORANGE", (250, 138, 28)), ("YELLOW", (252, 214, 40)), ("GREEN", (58, 206, 78)),
+            ("TEAL", (26, 194, 186)), ("BLUE", (54, 112, 246)), ("PURPLE", (152, 64, 236)), ("PINK", (246, 92, 178))]
+    LANE_W = 3.1
+else:
+    TEAM = [("RED", (243, 48, 39)), ("BLUE", (48, 115, 249)), ("GREEN", (56, 221, 69)), ("YELLOW", (253, 221, 39)),
+            ("PURPLE", (149, 48, 237)), ("ORANGE", (249, 134, 25))]
+    LANE_W = 3.6
+N_LANES = len(TEAM)
 BOARD_Y = 1.2
 FELT_Y = BOARD_Y + 0.04
 Z_NEAR, Z_FAR = 27.0, -30.0
@@ -36,18 +52,30 @@ LIGHT_X = 0.0
 RED_C = (LIGHT_X, 22.6)
 GREEN_C = (LIGHT_X, 15.4)
 LAMP_R = 2.75
-JAR_POS = np.array([14.5, 0.0, -36.0])
+JAR_POS = np.array([14.5, 0.0, -36.0])          # episode 2 has no jar: its wider board fills the frame
 JAR_STAND = 6.0
 
 OID_RED, OID_GREEN, OID_FINW, OID_PAD0 = 1, 2, 3, 10
 OID_WOOD, OID_FELT, OID_DARK, OID_BRASS, OID_JAR, OID_JARM0, OID_LINE, OID_FINB = 40, 41, 42, 43, 51, 60, 44, 45
+# episode 2: the gantry's five lamps (each lights red or green), the glowing rails, the lane felts
+N_LAMPS = 5
+OID_LAMP0, OID_RAIL, OID_LANE0 = 20, 6, 30
+GANTRY_Z = -25.0                      # centre of the gantry beam (just past the finish strip)
+GANTRY_Y0, GANTRY_Y1 = 12.4, 17.2     # bottom and top of the beam
+LAMP_R2 = 1.75
+LAMP_Y = (GANTRY_Y0 + GANTRY_Y1) / 2
+LAMP_X = [(k - (N_LAMPS - 1) / 2) * 5.0 for k in range(N_LAMPS)]
 
-CAM_TARGET = np.array([0.0, float(os.environ.get("CAM_TY", "8.0")), float(os.environ.get("CAM_TZ", "-5.0"))])
-CAM_AZ = math.radians(float(os.environ.get("CAM_AZ", "0")))
-CAM_EL = math.radians(float(os.environ.get("CAM_EL", "36")))
-CAM_DIST = float(os.environ.get("CAM_DIST", "142"))
-CAM_FOVY = math.radians(30.0)
-CAM_SHIFT = (0.0, float(os.environ.get("CAM_SY", "-0.09")))
+if EP2:
+    _CAM = dict(ty="5.0", tz="-3.0", az="0", el="33", dist="172", fovy="21", sy="-0.07")
+else:
+    _CAM = dict(ty="8.0", tz="-5.0", az="0", el="36", dist="142", fovy="30", sy="-0.09")
+CAM_TARGET = np.array([0.0, float(os.environ.get("CAM_TY", _CAM["ty"])), float(os.environ.get("CAM_TZ", _CAM["tz"]))])
+CAM_AZ = math.radians(float(os.environ.get("CAM_AZ", _CAM["az"])))
+CAM_EL = math.radians(float(os.environ.get("CAM_EL", _CAM["el"])))
+CAM_DIST = float(os.environ.get("CAM_DIST", _CAM["dist"]))
+CAM_FOVY = math.radians(float(os.environ.get("CAM_FOVY", _CAM["fovy"])))
+CAM_SHIFT = (0.0, float(os.environ.get("CAM_SY", _CAM["sy"])))
 FOG_START, FOG_DIST = 400.0, 300.0
 
 
@@ -200,6 +228,8 @@ def visor(M, cx, cy, z, r, m, n=24, reach=2.2):
 
 
 def build_mesh():
+    if EP2:
+        return build_mesh_ep2()
     M = Mesh()
     m_wood = M.mat(srgb2lin((196, 136, 80)), 0.8, 0.3, OID_WOOD)
     m_rail = M.mat(srgb2lin((226, 184, 128)), 0.9, 0.25, OID_WOOD)
@@ -271,6 +301,80 @@ def build_mesh():
     return M
 
 
+def tint(c, k, base):
+    """c mixed toward the grey level base by 1 - k (sRGB 0..255)."""
+    return tuple(int(round(k * v + (1 - k) * base)) for v in c)
+
+
+def build_mesh_ep2():
+    """Episode 2: a dark walnut board, one felt lane per marble in a dark shade of its colour, white rails that
+    glow (OID_RAIL), pastel start pads, the checkered finish and a start gantry with five round lamps. No jar: the
+    wider board and the closer camera leave no room for it."""
+    M = Mesh()
+    m_wood = M.mat(srgb2lin((92, 58, 38)), 0.9, 0.22, OID_WOOD)
+    m_rail = M.mat(srgb2lin((214, 220, 228)), 0.9, 0.22, OID_RAIL)
+    m_line = M.mat(srgb2lin((246, 246, 240)), 0.4, 0.5, OID_LINE)
+    m_finw = M.mat(srgb2lin((246, 246, 240)), 0.4, 0.5, OID_FINW)
+    m_finb = M.mat(srgb2lin((24, 24, 28)), 0.4, 0.5, OID_FINB)
+    m_dark = M.mat(srgb2lin((26, 28, 34)), 0.9, 0.25, OID_DARK)
+    m_brass = M.mat(srgb2lin((224, 172, 84)), 1.5, 0.16, OID_BRASS)
+    m_lamps = [M.mat(srgb2lin((34, 36, 42)), 1.6, 0.08, OID_LAMP0 + k) for k in range(N_LAMPS)]
+    m_lanes = [M.mat(srgb2lin(tint(c, 0.36, 22)), 0.12, 0.85, OID_LANE0 + k) for k, (_, c) in enumerate(TEAM)]
+    m_pads = [M.mat(srgb2lin(tint(c, 0.62, 236)), 0.3, 0.6, OID_PAD0 + k) for k, (_, c) in enumerate(TEAM)]
+    half = N_LANES * LANE_W / 2
+    bw = half + 1.6
+    M.mark("board")
+    M.aabox((-bw, 0.0, Z_FAR), (bw, BOARD_Y, Z_NEAR), m_wood)
+    M.mark("felt")
+    for k in range(N_LANES):
+        x0, x1 = -half + k * LANE_W, -half + (k + 1) * LANE_W
+        M.flatquad((x0, FELT_Y, Z_NEAR - 0.5), (x1, FELT_Y, Z_NEAR - 0.5), (x1, FELT_Y, Z_BUMPER),
+                   (x0, FELT_Y, Z_BUMPER), m_lanes[k])
+    M.mark("rails")
+    for k in range(N_LANES + 1):
+        x = -half + k * LANE_W
+        w = 0.55 if k in (0, N_LANES) else 0.30
+        h = 1.25 if k in (0, N_LANES) else 0.62
+        M.aabox((x - w / 2, BOARD_Y, Z_BUMPER), (x + w / 2, BOARD_Y + h, Z_NEAR - 0.5), m_rail)
+    M.aabox((-half - 0.3, BOARD_Y, Z_BUMPER - 1.0), (half + 0.3, BOARD_Y + 1.6, Z_BUMPER), m_rail)
+    y = FELT_Y + 0.012
+    for k in range(N_LANES):
+        M.mark(f"start_pad_{TEAM[k][0].lower()}")
+        x = lane_x(k)
+        a = LANE_W / 2 - 0.35
+        M.flatquad((x - a, y, Z_START + 1.5), (x + a, y, Z_START + 1.5), (x + a, y, Z_START - 1.5),
+                   (x - a, y, Z_START - 1.5), m_pads[k])
+    M.mark("start_line")
+    M.flatquad((-half, y, Z_START_LINE + 0.3), (half, y, Z_START_LINE + 0.3), (half, y, Z_START_LINE - 0.3),
+               (-half, y, Z_START_LINE - 0.3), m_line)
+    M.mark("finish_line")
+    nsq = 32
+    sq = 2 * half / nsq
+    rows = 2
+    dz = (Z_FIN1 - Z_FIN0) / rows
+    for r in range(rows):
+        for c in range(nsq):
+            x0 = -half + c * sq
+            z0 = Z_FIN0 + r * dz
+            m = m_finw if (r + c) % 2 == 0 else m_finb
+            M.flatquad((x0, y, z0 + dz), (x0 + sq, y, z0 + dz), (x0 + sq, y, z0), (x0, y, z0), m)
+    # the start gantry: two posts, a beam across the track, five round lamps with bezels and hoods
+    M.mark("gantry")
+    px = bw + 0.9
+    for sx in (-1, 1):
+        M.aabox((sx * px - 0.7, 0.0, GANTRY_Z - 0.7), (sx * px + 0.7, GANTRY_Y1, GANTRY_Z + 0.7), m_dark)
+        M.aabox((sx * px - 1.3, 0.0, GANTRY_Z - 1.3), (sx * px + 1.3, 0.6, GANTRY_Z + 1.3), m_dark)
+    M.aabox((-px - 0.7, GANTRY_Y0, GANTRY_Z - 1.0), (px + 0.7, GANTRY_Y1, GANTRY_Z + 1.0), m_dark)
+    M.aabox((-px - 0.9, GANTRY_Y1, GANTRY_Z - 1.2), (px + 0.9, GANTRY_Y1 + 0.45, GANTRY_Z + 1.2), m_brass)
+    zf = GANTRY_Z + 1.0
+    for k in range(N_LAMPS):
+        disc(M, LAMP_X[k], LAMP_Y, zf + 0.02, LAMP_R2, m_lamps[k])
+        ring(M, LAMP_X[k], LAMP_Y, zf + 0.06, LAMP_R2, LAMP_R2 + 0.35, 0.06, m_dark)
+        visor(M, LAMP_X[k], LAMP_Y, zf, LAMP_R2 + 0.4, m_dark, reach=1.4)
+    M.mark("end")
+    return M
+
+
 def write_scene(path, meshpath, w, h, ns, na):
     with open(path, "w") as f:
         look.write_scene_header(f, camera(), CAM_FOVY, CAM_SHIFT, w, h, ns, na, FOG_START, FOG_DIST)
@@ -281,7 +385,10 @@ if __name__ == "__main__":
     m = build_mesh()
     print("tris", len(m.tris))
     half = N_LANES * LANE_W / 2
-    for name, p in {"lightTop": (0, 27.1, LIGHT_Z), "redLamp": (0, RED_C[1], LIGHT_Z), "greenLamp": (0, GREEN_C[1], LIGHT_Z),
+    marks = ({"gantryTop": (0, GANTRY_Y1, GANTRY_Z), "lamp": (0, LAMP_Y, GANTRY_Z + 1),
+              "gantryPostR": (half + 2.5, 0, GANTRY_Z)} if EP2 else
+             {"lightTop": (0, 27.1, LIGHT_Z), "redLamp": (0, RED_C[1], LIGHT_Z), "greenLamp": (0, GREEN_C[1], LIGHT_Z)})
+    for name, p in {**marks,
                     "jarTop": (JAR_POS[0], JAR_STAND + 16, JAR_POS[2]), "finishL": (-half, FELT_Y, Z_FIN1),
                     "finishR": (half, FELT_Y, Z_FIN1), "startL": (-half - 1.6, FELT_Y, Z_NEAR),
                     "startR": (half + 1.6, FELT_Y, Z_NEAR), "startMarble": (lane_x(0), FELT_Y + 1, Z_START),
