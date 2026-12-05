@@ -1,0 +1,6 @@
+{
+  "name": "minecraft-steve-cakes-high",
+  "private": true,
+  "type": "module",
+  "dependencies": { "playwright": "1.65.2", "three": "0.170.0" }
+}
