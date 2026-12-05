@@ -191,5 +191,5 @@
       "needs": "numpy, numba"
     }
   },
-  "total_kb": 9106
+  "total_kb": 9549
 }
