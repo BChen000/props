@@ -45,10 +45,12 @@ python3 audio.py && python3 run_render.py && python3 encode.py && python3 thumb.
 - Another squishy: change `BL, BW, BH` and the lattice counts, the print in `label.py` and the colours in `scene.py`. A wax / glass / plaster series is a matter of the coat shader and `COAT_T`.
 - Don't edit the scripts while `run_render.py` runs: every chunk restarts Blender and re-imports them.
 
-**YouTube copy:**
-- Title: `Crunchy Butter Squishy 🧈`
-- Description: `A jumbo butter squishy with a crunchy wax shell gets squished until it all cracks off 🧈` / `Which crunch was your favorite? 👇` / `Made with Blender` / `#satisfying #asmr #squishy`
-- Thumbnail: no text, a mid-crack frame zoomed 1.25×.
+**YouTube copy (v3, Dec 5 2026):**
+- Title: `Cracking a Salted Butter Squishy 🧈`
+- Description: `A jumbo butter squishy with a crunchy wax shell gets squished, stretched and cracked 🧈` / `Which crack was the most satisfying? 👇` / `Made with Blender` / `#asmr #satisfying #squishy #butter`
+- Thumbnail: `python3 thumb.py` (frame 70, zoom 1.7: the front still reads SALTED BUTTER while the top cracks).
+
+**Sound (v3):** `audio_samples.py` builds the track only from GJ's own crackle clips (not in the repo; put them in `build/sounds` or set `BUTTER_SOUNDS`): his short clips on the cracks, slices of his long clips on every third crack and under the pressing and pulling, and clicks cut from the clips' tails for pieces that come loose or land, plus a very quiet felt piano. GJ's notes: no wind or sizzle (synthesized noise and click layers are gone), and it's ASMR, not loud. Clips keep their own levels, the highs are softened slightly (−5 dB above 8 kHz), and the mix sits at −29 LUFS with peaks at −8 dBFS. `audio.py` is the older all-synthesized track.
 
 ## Gotchas
 - **GJ's notes on v1 (Dec 5): "it violently flakes, not squishes and cracks".** v1 used fingertip pokes, 175 small shards that popped off with a kick, and a coat that cracked almost all at once. v2 fixes all three. It squashes with broad pads (a 60% pinch), uses about 50 big plates, and keeps cracked plates glued on (state 4: the rim pulls back 0.9 mm and the plate lifts 0.25 mm). Plates come loose at the surface's own speed. Cracks are paced across the clip (`PACE_*`, `CRACK_GAP`, one a frame). Compare with the reference clips before rendering.
