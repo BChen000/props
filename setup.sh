@@ -9,7 +9,7 @@
 #                                       for the animal-docs dragons and griffin props and their episodes
 #   ./setup.sh ball-sims                Marble Pop: skia, cairo, numba, OpenCV, matplotlib..., Poppins + DejaVu +
 #                                       Montserrat fonts
-#   ./setup.sh ball-sims --bpy          also Blender 5.3 as a Python module (bpy, OpenEXR, pybullet) for the Blender props
+#   ./setup.sh ball-sims --bpy          also Blender 5.3 as a Python module (bpy, OpenEXR, pybullet, fast-simplification) for the Blender props
 #   ./setup.sh kids-songs               Story Time with Kenji: skia, Kokoro, numpy/scipy audio, DejaVu fonts,
 #                                       the int8 Kokoro narrator model (~120 MB), moderngl + OpenCV and the display
 #                                       fonts for the 3D episodes (lowpoly-gl); for shorts-studio (3D rooms) also
@@ -124,7 +124,7 @@ ball_sims() {
   pkgs numpy:numpy scipy:scipy pillow:PIL matplotlib:matplotlib skia-python==144.1:skia pycairo:cairo numba:numba \
        opencv-python:cv2 fonttools:fontTools brotli:brotli scikit-image:skimage pymunk:pymunk grpcio:grpc \
        soundfile:soundfile pedalboard:pedalboard pyloudnorm:pyloudnorm ncnn:ncnn   # marble-grand-prix: score, mix, upscaler
-  if [ "$BPY" = 1 ]; then pkgs bpy==5.3.0:bpy OpenEXR:OpenEXR pybullet==3.2.7:pybullet; fi
+  if [ "$BPY" = 1 ]; then pkgs bpy==5.3.0:bpy OpenEXR:OpenEXR pybullet==3.2.7:pybullet fast-simplification:fast_simplification; fi   # fast-simplification: butter-squishy hands
   echo "-- fonts (Poppins, DejaVu Sans Bold, Montserrat, Chakra Petch)"
   run ball-sims/style-kit/get_fonts.py
   run ball-sims/neon-kit/get_fonts.py
