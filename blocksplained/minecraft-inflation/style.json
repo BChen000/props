@@ -1,0 +1,14 @@
+{
+  "prop": "minecraft-inflation",
+  "channel": "Blocksplained: science, history, philosophy and economics explained in Minecraft",
+  "frame": [1080, 1920], "fps": 30, "duration_s": 44.0,
+  "renderer": "three.js r170 on SwiftShader in headless Chrome; EffectComposer (MSAA 4x half-float) + UnrealBloom + ACES OutputPass + grade pass (tint, saturation, contrast, vignette, grain); PCF soft shadows 2048",
+  "worlds": {"village": "desert: sand, sandstone, cut/chiseled sandstone, orange/yellow/white terracotta, acacia; bakery with smoker", "cave": "stone/deepslate/tuff tunnel + emerald-ore chamber, torch point lights, green glow, emissive ore"},
+  "time_of_day": "sun path rises +z, sets -z; palette keyed by sun elevation (night #04060f..day #3f7fdc, horizon up to #ff8a50 at sunset); hook = 2 days in 4.4 s",
+  "gui": {"trade": "gui/container/villager.png trade row on a #c6c6c6 bevel panel, scale 6, strikethrough + out_of_stock sprites", "hotbar": "scale 5, hearts, food, XP bar, crosshair (first person)", "toast": "Challenge Complete! #ff88ff", "name_tags": "rgba(0,0,0,0.45), emerald icon"},
+  "title": {"text": "INFLATION", "scale": 15, "colors": ["#ffe680", "#ffd23f"], "drop": "letters fall 300 px, back ease, 0.06 s stagger"},
+  "captions": {"scale": 8, "y_px": [1468, 1380], "words_max": 3, "chars_max": 16},
+  "wipes": ["stone", "sand", "emerald_block", "gold_block"],
+  "voice": {"published": "ElevenLabs (GJ's read, Dec 5 2026), endings of lines 6,7,9,11 fixed with narration/fix_el_endings.py", "offline": "am_michael:0.5+am_fenrir:0.5 + strict_endings", "lufs": -16},
+  "mix": {"music": "note blocks, A minor Am-G-F-E, 100 BPM: banjo/bass/bd/snare/hat; cave = bass + xylophone; rush = double-time hats; stop on the price hike; bells at sunset; -28 LUFS, -6 dB under voice", "sfx": "-23 LUFS, -4 dB under voice", "limit_dbfs": -1}
+}
