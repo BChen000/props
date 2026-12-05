@@ -50,6 +50,8 @@ Verified before committing:
 | `avenger` | `kids-songs/bermuda-triangle` | 316 | 14 KB | `kit_vehicles.avenger()` in the episode's colours |
 | `rainbow-stairs` | `ball-sims/marble-stairs-song` | 324 | 14 KB | `scene.boxes()` |
 | `twin-stairs` | `ball-sims/marble-twin-stairs` | 828 | 32 KB | `scene.boxes()` |
+| `spiral-staircase` | `ball-sims/marble-stair-designs` | 3,054 | 291 KB | `designs/spiral_ring.build_mesh()` in its first gradient, drop tube trimmed, glass see-through |
+| `zigzag-staircase` | `ball-sims/marble-stair-designs` | 1,584 | 152 KB | `designs/zigzag.build_mesh()` in its first gradient, chute trimmed, glass see-through |
 | `griffin-adult`, `griffin-chick` | `animal-docs/griffin` | 60,000 each | 826–867 KB | `Griffin` standing (no tail tuft), `Chick` (no down) |
 | `western-dragon`, `chinese-dragon` | `animal-docs/dragons` | 60,000 each | 830 KB each | `build_w()` with `w_idle`, and `CB.build()` on an S-shaped path |
 | `robin` | `animal-docs/robin` | 22,098 | 329 KB | `bird.build_robin()` (Blender 4.0) |
@@ -60,7 +62,7 @@ Verified before committing:
 | `red-light-green-light-2` | `ball-sims/marble-red-light-green-light` | 2,046 | 197 KB | `scene.build_mesh()` with `EPISODE=mountain-king` |
 | `states-of-matter-tank` | `ball-sims/marble-states-of-matter` | 7,664 | 725 KB | `scene.build_mesh()`: the glass tank on its heater, with the thermometer |
 
-All 22 come to 9.3 MB. The xylophone ramp's own `xylophone-ramp.glb` is written by that prop's `build_set.py`, not by this tool.
+All 24 come to 9.8 MB. The xylophone ramp's own `xylophone-ramp.glb` is written by that prop's `build_set.py`, not by this tool.
 
 ## Reuse
 ```bash
@@ -68,6 +70,7 @@ npm i -g gltfpack@1.3.0                     # or set GLTFPACK=/path/to/gltfpack
 python3 export_models.py --list
 python3 export_models.py                    # everything but the robin (bpy 5.3 for the creatures and the hooded man)
 python3 export_models.py pigeon liner       # just these
+python3 export_models.py spiral-staircase zigzag-staircase   # the marble-stair-designs sets (numpy, no gltfpack needed)
 xvfb-run -a blender -b -noaudio --python export_models.py -- robin    # Blender 4.0, with numpy in its Python
 GLB_OUT_ROOT=/tmp/glb GLB_MAX_TRIS=30000 python3 export_models.py griffin-chick
 ```

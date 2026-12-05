@@ -112,6 +112,18 @@
       "kb": 32,
       "needs": "numpy"
     },
+    "spiral-staircase": {
+      "file": "ball-sims/marble-stair-designs/3d/spiral-staircase.glb",
+      "triangles": 3054,
+      "kb": 291,
+      "needs": "numpy"
+    },
+    "zigzag-staircase": {
+      "file": "ball-sims/marble-stair-designs/3d/zigzag-staircase.glb",
+      "triangles": 1584,
+      "kb": 152,
+      "needs": "numpy"
+    },
     "griffin-adult": {
       "file": "animal-docs/griffin/3d/griffin-adult.glb",
       "triangles": 60009,
@@ -179,5 +191,5 @@
       "needs": "numpy, numba"
     }
   },
-  "total_kb": 9106
+  "total_kb": 9549
 }
