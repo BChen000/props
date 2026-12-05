@@ -31,7 +31,10 @@ def build(story, out_wav, log=print):
     tau_final = (finds[3] if len(finds) > 3 else t_up - 4) - t0
     tau_cut = t_up - t0
     mL, mR = np.zeros(n), np.zeros(n)
-    ba.mountain_king(mL, mR, tau_final, tau_cut, tau_cut, t0=t0, bpm=C.MUSIC_BPM)
+    if C.MUSIC_SONG:
+        ba.mountain_king(mL, mR, tau_final, tau_cut, tau_cut, t0=t0, bpm=C.MUSIC_BPM, song=C.MUSIC_SONG)
+    else:
+        ba.mountain_king(mL, mR, tau_final, tau_cut, tau_cut, t0=t0, bpm=C.MUSIC_BPM)
     L += mL * C.MUSIC_GAIN
     Rr += mR * C.MUSIC_GAIN
     ba.add_st(L, Rr, ba.whoosh(0.5, 0.35, 400, 4000), 0.0)
@@ -66,6 +69,10 @@ def build(story, out_wav, log=print):
             bz = (ba.square(98, 0.7, 8) + 0.6 * ba.square(104, 0.7, 8)) * ba.env_ad(int(0.7 * SR), 0.01, 0.5)
             ba.add_st(L, Rr, ba.lowpass(bz, 2200), t, 0.55)
             ba.add_st(L, Rr, ba.boom(0.5), t)
+        elif k == "reveal":
+            ba.add_st(L, Rr, ba.sweep_up(0.45, 1.0, 500.0, 2400.0), t, 0.12)
+            for q, f in enumerate((1568.0, 1975.5, 2349.3, 3136.0)):
+                ba.add_st(L, Rr, ba.ding(0.22, f, 0.6), t + 0.06 * q, 1.0, -0.3 + 0.2 * q)
         elif k == "winner":
             ba.add_st(L, Rr, ba.brass_fanfare(1.0), t, 0.9)
             tail = dur - (t + 1.6)

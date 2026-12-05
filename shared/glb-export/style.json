@@ -141,7 +141,43 @@
       "triangles": 22098,
       "kb": 329,
       "needs": "Blender 4.0"
+    },
+    "falling-sort-rack": {
+      "file": "ball-sims/marble-falling-sort/3d/falling-sort-rack.glb",
+      "triangles": 2798,
+      "kb": 266,
+      "needs": "numpy"
+    },
+    "pipe-organ": {
+      "file": "ball-sims/marble-pipe-organ/3d/pipe-organ.glb",
+      "triangles": 9160,
+      "kb": 863,
+      "needs": "numpy"
+    },
+    "bell-cannon": {
+      "file": "ball-sims/marble-bell-cannon/3d/bell-cannon.glb",
+      "triangles": 28652,
+      "kb": 2692,
+      "needs": "numpy"
+    },
+    "pythagoras-board": {
+      "file": "ball-sims/marble-pythagoras/3d/pythagoras-board.glb",
+      "triangles": 422,
+      "kb": 45,
+      "needs": "numpy"
+    },
+    "red-light-green-light-2": {
+      "file": "ball-sims/marble-red-light-green-light/3d/red-light-green-light-2.glb",
+      "triangles": 2046,
+      "kb": 197,
+      "needs": "numpy"
+    },
+    "states-of-matter-tank": {
+      "file": "ball-sims/marble-states-of-matter/3d/states-of-matter-tank.glb",
+      "triangles": 7664,
+      "kb": 725,
+      "needs": "numpy, numba"
     }
   },
-  "total_kb": 4318
+  "total_kb": 9106
 }

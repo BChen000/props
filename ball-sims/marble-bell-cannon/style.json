@@ -1,0 +1,176 @@
+{
+ "prop": "marble-bell-cannon",
+ "canvas": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "aspect": "9:16 Short"
+ },
+ "video": {
+  "file": "Marble_Bell_Cannon.mp4",
+  "length_s": 22.57,
+  "frames": 677,
+  "loudness_lufs": -13.0,
+  "made": "Dec 5 2026, Marble Pop (music machine 3)",
+  "marbles": 108,
+  "structure": "every note fires a marble from the brass cannon on a ballistic arc into the mouth of its bell; the bell catches it, rings, glows in its colour and throws off a ring of light; a puff of smoke at the muzzle on every shot; the motif alone, then with its echo a third above, then with the falling high line, then all three; a final G minor chord and a sparkle",
+  "rules": "No words on screen (Marble Pop rule, Dec 2026)."
+ },
+ "studio": {
+  "hue": 80,
+  "sat": 1.0,
+  "bright": 0.45
+ },
+ "bells": [
+  {
+   "midi": 67,
+   "srgb": "#E8343C",
+   "mouth_radius": 2.25,
+   "mouth": [
+    -12.93,
+    20.2,
+    0.0
+   ]
+  },
+  {
+   "midi": 69,
+   "srgb": "#F68022",
+   "mouth_radius": 2.157,
+   "mouth": [
+    -10.63,
+    24.48,
+    0.0
+   ]
+  },
+  {
+   "midi": 70,
+   "srgb": "#F6C428",
+   "mouth_radius": 2.064,
+   "mouth": [
+    -6.98,
+    27.67,
+    0.0
+   ]
+  },
+  {
+   "midi": 72,
+   "srgb": "#6EC840",
+   "mouth_radius": 1.971,
+   "mouth": [
+    -2.43,
+    29.38,
+    0.0
+   ]
+  },
+  {
+   "midi": 74,
+   "srgb": "#1EB68C",
+   "mouth_radius": 1.879,
+   "mouth": [
+    2.43,
+    29.38,
+    0.0
+   ]
+  },
+  {
+   "midi": 75,
+   "srgb": "#24A0DE",
+   "mouth_radius": 1.786,
+   "mouth": [
+    6.98,
+    27.67,
+    0.0
+   ]
+  },
+  {
+   "midi": 77,
+   "srgb": "#4E68EA",
+   "mouth_radius": 1.693,
+   "mouth": [
+    10.63,
+    24.48,
+    0.0
+   ]
+  },
+  {
+   "midi": 79,
+   "srgb": "#A04EDE",
+   "mouth_radius": 1.6,
+   "mouth": [
+    12.93,
+    20.2,
+    0.0
+   ]
+  }
+ ],
+ "set": {
+  "units": "marble radius = 1",
+  "arch_centre": [
+   0.0,
+   16.0
+  ],
+  "bell_circle_radius": 13.6,
+  "bell_angles_deg": [
+   162.0,
+   18.0
+  ],
+  "beam_radius": 17.9,
+  "muzzle": [
+   0.0,
+   11.2,
+   0.0
+  ],
+  "stage_half_width": 17.0,
+  "jar": "marble_jar (../../shared/3d-models, 60 marbles) on a brass tray on top of the arch",
+  "camera": {
+   "target": [
+    -1.0,
+    23.5,
+    0.0
+   ],
+   "az_deg": 8,
+   "el_deg": 10,
+   "dist": 128,
+   "fovy_deg": 30
+  }
+ },
+ "song": {
+  "name": "Carol of the Bells (Shchedryk by Mykola Leontovych, 1914; the melody is public domain)",
+  "key": "G minor",
+  "bpm": 160,
+  "time": "3/4",
+  "notes": 108,
+  "layers": "the four-note motif Bb A Bb G alone; with its echo a third above; with the falling high line G F Eb D; all three; a final chord; bass bells fall G F Eb D under it"
+ },
+ "throws": {
+  "gravity": 60.0,
+  "apex_above_mouth": 2.2,
+  "note_when_centre_above_mouth": 0.5,
+  "min_gap_s": 0.075,
+  "strum_s": 0.045,
+  "strummed_notes": 24,
+  "closest_flight": 2.08,
+  "bulges": [
+   0.0,
+   2.6,
+   -2.6,
+   4.4
+  ]
+ },
+ "sound": {
+  "handbell": "partials at 1, 2, 3, 4.17, 5.43 and 6.8 times the note, the twelfth strong, longer rings for lower bells",
+  "bass": "deep bass bells G F Eb D",
+  "cues": "a soft shot per launch, a sparkle on the last chord"
+ },
+ "copy": {
+  "title": "This Cannon Plays Carol of the Bells 🔔",
+  "description": [
+   "Every note is a marble fired into a bell. Song: Carol of the Bells.",
+   "Which bell is your favorite? Pick in the comments 🔴🟠🟡🟢🔵🟣",
+   "#marbles #marblemusic #satisfying #carolofthebells",
+   "Made by Marble Pop with our own 3D animation"
+  ],
+  "thumbnail": "frame 440: marbles in the air, a shot leaving the muzzle and bells lit, no text"
+ },
+ "model_3d": "3d/bell-cannon.glb (../../shared/glb-export)"
+}

@@ -2,6 +2,8 @@
 
 One command for a Marble Red Light, Green Light Short: six marbles in six felt lanes roll toward a checkered finish while a big traffic light at the far end is green, and must freeze when it turns red. A marble still rolling once the others have stopped is caught: it flashes red, a buzzer goes off and it whooshes all the way back to its start pad. The first marble over the line wins. Jingle Bells plays only on green, and the frame's edges blush red on red. No words on screen: the light, the sounds and the flashes tell it. It renders on the CPU with `../marble-raytrace-kit`, with no Blender and no GPU.
 
+`EPISODE=mountain-king` is episode 2, made to vary the format: eight marbles on a rainbow board at night (each lane felted in a dark shade of its marble's colour), white rails that glow green or red with the light, a start gantry over the finish with five round lamps that light up red one by one before the first green (F1 style, with a beep each), a closer camera, and In the Hall of the Mountain King, which gets faster every green. Pink is caught in round 1 and sent home, then comes back to win.
+
 ![preview](preview.png)
 
 **Used in:** "Marble Red Light, Green Light 🚦 Who Makes It?" (Marble Pop experiment, Dec 2 2026; 26.43 s, 793 frames, 1080×1920, 30 fps, −13.0 LUFS, −1.2 dBFS peak; Blue is caught in round 1, Purple and Orange in round 3, Red while leading in round 4 and Green one roll from the line in round 5, so Yellow, never caught, wins). Verified on a 2-core cloud session, from a fresh clone of this branch:
@@ -10,6 +12,11 @@ One command for a Marble Red Light, Green Light Short: six marbles in six felt l
 - `python3 make_video.py` with the set cached took 104 s for the 793 frames in two workers, the mux and the thumbnail. Its decoded video and audio are identical to the shipped file's (same MD5), and its thumbnail is the shipped one, pixel for pixel.
 - `python3 timeline.py` prints the rounds: who's caught where, and every marble's progress at the end of each green.
 - The board and the light are also 3D models for games: `red_light_green_light` and `traffic_light` in `../../shared/3d-models`, built from this `scene.py`.
+
+**Also used in:** "Red Light, Green Light… But It Gets Faster 🚦" (`EPISODE=mountain-king`, Marble Pop, made Dec 5 2026; 27.6 s, 828 frames, 1080×1920, 30 fps, −13.1 LUFS; Pink is caught in round 1, Orange and Teal in round 3, Blue while leading in round 4 (a 0.9 s green) and Yellow one roll from the line in round 5; Pink wins the last dash by almost a marble's width). Verified on a 2-core cloud session:
+- `EPISODE=mountain-king python3 make_video.py` path-traced the set, built the timeline, marble lighting and soundtrack, rendered the 828 frames in two workers, muxed and made the thumbnail (frame 601, Yellow caught near the finish) in 5 min 0 s.
+- With `EPISODE` unset, the episode-1 mesh and timeline are byte-identical to what they were before episode 2 was added (mesh SHA-256 prefix `8fa221d0b733b244`, `timeline.json` MD5 `33f6e83e5528d750e15830a2f486275d`).
+- Episode 2's set is also a 3D model: `3d/red-light-green-light-2.glb` (`../../shared/glb-export`).
 
 ## How it works
 1. **The set** (`scene.py`): a long wooden board with six navy felt lanes between rails, a start pad in each marble's colour, a white start line, a two-row checkered finish, a bumper, a traffic light at the far end (pole, black housing with a brass cap, two lamps with bezels and hoods) and the Marble Pop jar on a stand beside it. Each lamp, the finish's white squares and each start pad have their own object ids, so they light up on their own.
@@ -34,11 +41,15 @@ python3 draft_set.py 270 480 9 16 build/draft.png       # the empty set at 270x4
 python3 make_video.py --stills 40,440,700               # path-traces the set the first time (about 2 min)
 python3 make_video.py                                   # -> build/1080x1920/Marble_Red_Light_Green_Light.mp4 + thumbnail.png
 ```
-Settings from the environment: `HUE`, `SAT`, `BRIGHT`, `CAM_TY`, `CAM_TZ`, `CAM_EL`, `CAM_DIST`, `CAM_SY` (lens shift), `WORKERS` (2), `CRF` (17), `SAMPLES` ("36,49") and `MARBLE_RES`.
+Settings from the environment: `EPISODE` (`jingle-bells`, the default, or `mountain-king`), `HUE`, `SAT`, `BRIGHT`, `CAM_TY`, `CAM_TZ`, `CAM_EL`, `CAM_DIST`, `CAM_FOVY`, `CAM_SY` (lens shift), `WORKERS` (2), `CRF` (17), `SAMPLES` ("36,49") and `MARBLE_RES`. Each episode has its own defaults (episode 2: `HUE` 20, `SAT` 1.2, `BRIGHT` 0.40, a 21° lens from 172 units at 33°). Episode 2 builds into `build/mountain-king/<res>/` and writes `Marble_Red_Light_Green_Light_2.mp4`.
 
 **A new episode:** write new `ROUNDS` (a different winner, who's caught where, the greens and reds), run `python3 timeline.py` until the story reads right, then look at stills of the catches. The thumbnail is the moment Red is caught; pick another with `--thumb-frame`.
 
 **Copy** (Marble Pop rules in the repo's `CLAUDE.md`): title `Marble Red Light, Green Light 🚦 Who Makes It?`; description `Roll on green, freeze on red. Any marble still rolling gets sent all the way back to the start. Who crosses the line first?` / `Pick your color in the comments 🔴🔵🟢🟡🟣🟠` / `#marbles #redlightgreenlight #satisfying #pickyourcolor` / `Made by Marble Pop with our own 3D animation`. The thumbnail (frame 437) is the red light with the leader caught near the finish, with no text.
+
+Episode 2's copy: title `Red Light, Green Light… But It Gets Faster 🚦`; description `Roll on green, freeze on red. The music gets faster every round, and any marble still rolling goes back to the start.` / `Pick your color in the comments 🔴🟠🟡🟢🩵🔵🟣🩷` / `#marbles #redlightgreenlight #satisfying #pickyourcolor` / `Made by Marble Pop with our own 3D animation`. The thumbnail is the red light with Yellow caught one roll from the finish, with no text.
+
+**Episode 2's pieces** (all switched by `EP2` in the three files): `build_mesh_ep2()` (lane felts, glowing rails `OID_RAIL`, the gantry and its lamps `OID_LAMP0..4`); its `ROUNDS` carry a `bpm` per green; `mountain_king()` in `make_video.py` is the melody (the theme's first four bars, twice, in A minor, with a pizzicato bass and off-beat chords), and the music picks up where it stopped on every green at that round's tempo.
 
 ## Gotchas
 - **Keep the start and the catches out of the bottom of the frame**, where the Shorts title and buttons sit: the lens shift (`CAM_SY=-0.09`) lifts the start pads to about 75% of the frame's height.
@@ -46,6 +57,8 @@ Settings from the environment: `HUE`, `SAT`, `BRIGHT`, `CAM_TY`, `CAM_TZ`, `CAM_
 - **The light is the game.** It's a traffic light, not a doll: the game is the old playground one, and the set borrows nothing from any show.
 - **Same music, same day:** Musical Chairs (`../marble-musical-chairs`) also uses the music stopping as its cue. Don't post the two back to back.
 - **The part marks** in `build_mesh()` are only for the 3D model; keep them when you change the set.
+- **Episode 2's photo finish:** the others brake after the winner crosses, and `timeline.py` stops if a loser would roll over the line; keep the runner-up at least about 1.2 marble radii behind at the win (the final round's `v`).
+- **Episode 2's lamps and rails** each have a red and a green glow on the same object; the lamps' red holds end 0.15 s before the green starts, as in episode 1.
 
 ## What it can't do
 - Marbles stay in their lanes, and there's no physics: catches and roll-backs are scripted.

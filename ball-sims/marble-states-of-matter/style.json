@@ -1,0 +1,226 @@
+{
+ "prop": "marble-states-of-matter",
+ "canvas": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "aspect": "9:16 Short"
+ },
+ "video": {
+  "file": "Marble_States_of_Matter.mp4",
+  "length_s": 29.5,
+  "frames": 885,
+  "loudness_lufs": -13.1,
+  "made": "Dec 5 2026, Marble Pop (explainer with no words, 2)",
+  "marbles": 57,
+  "structure": "a rainbow crystal jiggles (0-1.8 s); the heater turns on and it melts into a flat sloshing puddle (melted 4.4 s); turned up, it boils (11.4 s) and the gas fills the tank; switched to cooling (17.6 s) it condenses (22.4 s) and freezes back into flat layers with the colours mixed (27.1 s); star glints and a C major chord",
+  "rules": "No words on screen (Marble Pop rule, Dec 2026)."
+ },
+ "studio": {
+  "hue": 20,
+  "sat": 0.85,
+  "bright": 0.55
+ },
+ "physics": {
+  "units": "marble radius = 1, seconds, mass 1; temperature = mean kinetic energy per marble",
+  "dimensions": 2,
+  "crystal": "6 rows of 10 and 9 marbles, one team colour per row (purple at the bottom, red on top)",
+  "pull": {
+   "deepest_at": 2.08,
+   "inner_width": 0.4,
+   "outer_width": 1.0,
+   "depth": 120.0
+  },
+  "floor_pull": 350.0,
+  "wall_pull": 120.0,
+  "gravity": 25.0,
+  "contact_stiffness": 1500000.0,
+  "steps_per_frame": 360,
+  "thermostat_s": 0.3,
+  "noise_per_s": 0.25,
+  "seed": 9,
+  "schedule": [
+   [
+    0.0,
+    9.0
+   ],
+   [
+    1.8,
+    9.0
+   ],
+   [
+    6.8,
+    76.0
+   ],
+   [
+    10.2,
+    76.0
+   ],
+   [
+    13.6,
+    505.0
+   ],
+   [
+    17.6,
+    505.0
+   ],
+   [
+    21.0,
+    76.0
+   ],
+   [
+    22.2,
+    54.0
+   ],
+   [
+    23.4,
+    31.0
+   ],
+   [
+    26.0,
+    25.0
+   ],
+   [
+    27.0,
+    3.6
+   ],
+   [
+    29.5,
+    1.8
+   ]
+  ],
+  "closest_pair": 1.953
+ },
+ "heater": {
+  "keyframes": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    1.8,
+    0.0
+   ],
+   [
+    2.2,
+    0.55
+   ],
+   [
+    10.2,
+    0.55
+   ],
+   [
+    10.5,
+    1.0
+   ],
+   [
+    17.6,
+    1.0
+   ],
+   [
+    17.85,
+    -1.0
+   ],
+   [
+    23.4,
+    -1.0
+   ],
+   [
+    23.7,
+    -0.55
+   ],
+   [
+    26.0,
+    -0.55
+   ],
+   [
+    26.3,
+    -1.0
+   ],
+   [
+    27.0,
+    -1.0
+   ],
+   [
+    28.0,
+    0.0
+   ]
+  ],
+  "switch_clicks_s": [
+   1.8,
+   10.2,
+   17.6,
+   27.0
+  ],
+  "thermometer_lag_s": 0.35
+ },
+ "set": {
+  "tank_inside": [
+   20.85,
+   32.0
+  ],
+  "floor_y": 8.0,
+  "back_panel_z": -1.1,
+  "glass_z": 1.1,
+  "frame_z": -0.25,
+  "back_panel": "#283454",
+  "bands": 16,
+  "marble_rows": [
+   "#9650DE",
+   "#3470EC",
+   "#38BA58",
+   "#F6CC30",
+   "#F68A26",
+   "#E8383C"
+  ],
+  "thermometer": {
+   "x": 13.15,
+   "column": [
+    10.2,
+    37.0
+   ],
+   "segments": 20,
+   "reads": "sqrt(T / 640)",
+   "melt_ring_T": 36.0,
+   "boil_ring_T": 130.0
+  },
+  "camera": {
+   "target": [
+    0.9,
+    21.0,
+    0.0
+   ],
+   "az_deg": 5,
+   "el_deg": 12,
+   "dist": 104,
+   "fovy_deg": 30
+  }
+ },
+ "light": {
+  "heat": "#FF8028",
+  "cool": "#6EC4FF",
+  "column": "#F6241E",
+  "plate_lag_s": 0.6,
+  "band_warm": 0.16,
+  "band_near": 0.2,
+  "band_cool": 0.13,
+  "sparkles": 5
+ },
+ "sound": {
+  "music": "arpeggio over C, Am, F, G (2.4 s a chord), 2.2 to 7 notes a second with the heat, an extra octave as a gas; bass per chord; a C major chord and sparkle when it freezes",
+  "clicks": "the 6 loudest contacts a frame: marble on marble, glass, copper floor, lid",
+  "heater": "a click at each switch, a warm crackle while heating, cold air while cooling",
+  "accents": "a bloop when it melts, bubbling as it boils, tinks of ice as it freezes"
+ },
+ "copy": {
+  "title": "Solid, Liquid, Gas Explained With Marbles 🔥",
+  "description": [
+   "Heat makes the marbles move faster: the solid melts into a liquid, then boils into a gas. Cool it down and it freezes again.",
+   "Solid, liquid or gas: which one is your favorite? Tell us in the comments 🧊💧💨",
+   "#marbles #science #statesofmatter #satisfying",
+   "Made by Marble Pop with our own 3D animation"
+  ],
+  "thumbnail": "frame 354 (pick_thumb_frame: 0.45 s after it starts to boil): marbles leaping out of the puddle over the orange coil, the thermometer high; no text"
+ },
+ "model_3d": "3d/states-of-matter-tank.glb (../../shared/glb-export)"
+}

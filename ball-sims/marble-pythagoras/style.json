@@ -1,0 +1,96 @@
+{
+ "prop": "marble-pythagoras",
+ "canvas": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "aspect": "9:16 Short"
+ },
+ "video": {
+  "file": "Marble_Pythagoras.mp4",
+  "length_s": 16.9,
+  "frames": 507,
+  "loudness_lufs": -13.0,
+  "made": "Dec 5 2026, Marble Pop (explainer with no words, 1)",
+  "marbles": 25,
+  "structure": "red marbles drop into the 3 x 3 tray and blue into the 4 x 4 tray (4.35 s); the empty 5 x 5 tray lights up gold for a second; 25 hops (5.35 to 12.68 s), the red block into the corner by the red tray, the blue ones round it, faster and faster; the rims pulse red, blue, gold to E, G, C and a sparkle",
+  "rules": "No words on screen (Marble Pop rule, Dec 2026)."
+ },
+ "studio": {
+  "hue": -110,
+  "sat": 0.9,
+  "bright": 0.6
+ },
+ "figure": {
+  "legs_in_marbles": [
+   3,
+   4
+  ],
+  "hypotenuse": 5,
+  "cell": 2.16,
+  "red": "#EC363C",
+  "blue": "#3070F0",
+  "rims": {
+   "a": "#E24046",
+   "b": "#3A76EC",
+   "c": "#ECBA46"
+  },
+  "board_top": 2.0,
+  "rim_height": 0.75,
+  "rim_width": 0.42,
+  "centre": [
+   -4.2,
+   -3.2
+  ]
+ },
+ "camera": {
+  "target": [
+   0.0,
+   2.0,
+   -0.5
+  ],
+  "az_deg": 0,
+  "el_deg": 62,
+  "dist": 82,
+  "fovy_deg": 30
+ },
+ "timeline": {
+  "first_drop_s": 0.7,
+  "drop_height": 9.0,
+  "drop_interval_s": [
+   0.15,
+   0.1
+  ],
+  "pause_s": 1.0,
+  "hop_interval_s": [
+   0.36,
+   0.19
+  ],
+  "hop_duration_s": "0.46 + 0.022 per unit",
+  "hop_height": "2.6 + 0.20 per unit, every other hop higher",
+  "finale_s": 4.2
+ },
+ "sound": {
+  "landings": "the next note of a rising C major scale per landing (the red run, then the blue run), chords at the end of each run",
+  "finale": "rim pulses at +0.7, +1.15, +1.6 s with E5, G5, C6 and a sparkle"
+ },
+ "glows": {
+  "tray_felt_gold": 0.35,
+  "rim_pulse": [
+   1.2,
+   1.2,
+   1.0
+  ]
+ },
+ "copy": {
+  "title": "Pythagoras Explained With Marbles 📐",
+  "description": [
+   "9 red marbles and 16 blue marbles fill the big square exactly. That's a² + b² = c².",
+   "Did you know this one? Tell us in the comments 🔴🔵🟡",
+   "#marbles #math #pythagoras #satisfying",
+   "Made by Marble Pop with our own 3D animation"
+  ],
+  "thumbnail": "frame 292, just after the 15th hop: the red block done, blue marbles in the air, no text"
+ },
+ "model_3d": "3d/pythagoras-board.glb (../../shared/glb-export)"
+}

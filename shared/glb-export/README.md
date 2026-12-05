@@ -4,7 +4,7 @@ Builds the repo's 3D props and saves each one as a `.glb` (binary glTF) in the p
 
 ![preview](preview.png)
 
-The preview shows 12 of the 16 models in Google's model-viewer 3.5.0, the viewer the dashboard uses.
+The preview shows 12 of the first 16 models in Google's model-viewer 3.5.0, the viewer the dashboard uses.
 
 **Used in:** the 3D view of the props dashboard (`docs/`), which lists every `.glb` in the repo.
 
@@ -13,6 +13,7 @@ Verified before committing:
 - **Repeatable:** 14 of the 16 files came out byte for byte the same as the committed ones. The two dragons came out the same size, with different bytes.
 - **Viewer:** every model loads in model-viewer 3.5.0 (headless Chrome, SwiftShader) with no console errors. Dragging turns them.
 - **Round trip:** the packed files import back into bpy 5.3 and Blender 4.0.2 with their vertex colours and true sizes: the hooded man is 1.83 m tall and the robin 8 cm.
+- **Marble Pop sets (Dec 5 2026):** `python3 export_models.py falling-sort-rack pipe-organ bell-cannon pythagoras-board red-light-green-light-2 states-of-matter-tank` wrote the six sets from their props' `scene.build_mesh()` (the meshes the path tracer renders) in 1.3 s, and a second run wrote the same bytes. They are in the tracer's units (a marble's radius is 1), with Y up and see-through glass.
 
 ## Files
 - `export_models.py` is the list of models and the command line.
@@ -52,8 +53,14 @@ Verified before committing:
 | `griffin-adult`, `griffin-chick` | `animal-docs/griffin` | 60,000 each | 826–867 KB | `Griffin` standing (no tail tuft), `Chick` (no down) |
 | `western-dragon`, `chinese-dragon` | `animal-docs/dragons` | 60,000 each | 830 KB each | `build_w()` with `w_idle`, and `CB.build()` on an S-shaped path |
 | `robin` | `animal-docs/robin` | 22,098 | 329 KB | `bird.build_robin()` (Blender 4.0) |
+| `falling-sort-rack` | `ball-sims/marble-falling-sort` | 2,798 | 266 KB | `scene.build_mesh(("A", "B"))`, both shelves in |
+| `pipe-organ` | `ball-sims/marble-pipe-organ` | 9,160 | 863 KB | `scene.build_mesh()`, the jar see-through |
+| `bell-cannon` | `ball-sims/marble-bell-cannon` | 28,652 | 2692 KB | `scene.build_mesh()`, with the Marble Pop jar on the arch |
+| `pythagoras-board` | `ball-sims/marble-pythagoras` | 422 | 45 KB | `scene.build_mesh()` |
+| `red-light-green-light-2` | `ball-sims/marble-red-light-green-light` | 2,046 | 197 KB | `scene.build_mesh()` with `EPISODE=mountain-king` |
+| `states-of-matter-tank` | `ball-sims/marble-states-of-matter` | 7,664 | 725 KB | `scene.build_mesh()`: the glass tank on its heater, with the thermometer |
 
-All 16 come to 4.3 MB. The xylophone ramp's own `xylophone-ramp.glb` is written by that prop's `build_set.py`, not by this tool.
+All 22 come to 9.3 MB. The xylophone ramp's own `xylophone-ramp.glb` is written by that prop's `build_set.py`, not by this tool.
 
 ## Reuse
 ```bash

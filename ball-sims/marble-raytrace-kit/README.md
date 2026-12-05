@@ -30,6 +30,7 @@ The rendering and sound engine of the 3D marble music Shorts: C path tracers ren
 | `boxtrace.c` | path tracer for scenes made of boxes (axis-aligned or turned about z), up to 128 boxes; an optional `crop x0 y0 w h` line renders just that window of the image (for sets with moving parts) |
 | `meshtrace.c` | path tracer for triangle meshes (BVH, smooth normals, clear glass) + `env` mode that lights marble positions |
 | `tracers.py` | compiles the tracers, renders a G-buffer once per scene (cached by the scene's SHA-256), runs `env` queries |
+| `meshkit.py` | a triangle-mesh builder for `meshtrace.c` sets: `Mesh` with materials, boxes, beams between two points, tubes and cones, lathes (round any axis), discs, rings, extruded outlines (any polygon, ear-clipped) and `write()`; `arch_outline()` for segmental arches. Used by `../marble-falling-sort`, `../marble-pipe-organ`, `../marble-bell-cannon`, `../marble-pythagoras` and `../marble-states-of-matter` |
 | `compositor.py` | `configure(scene)` + `Compositor(...)`: marbles, shadows, AO, glass, tile glow, titles, watermark; `render_video()` |
 | `bells.py` | bell, spark, bass and clack synthesis, panning, reverb and master (seed 7) |
 | `pipeline.py` | `run_workers()` (balanced or even frame split), `mux()` (concat + AAC 192k at −13 LUFS), `frame_costs()` |

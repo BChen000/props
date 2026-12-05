@@ -26,18 +26,34 @@ T_INTRO = 1.5                # red at the start: everyone waits
 RESET_V = 34.0               # caught marbles roll back to the start at up to this speed
 
 # rounds: green time, red time, how far each marble gets this round (radii), and who is caught. Speeds follow.
-#            RED   BLUE  GREEN YELLOW PURPLE ORANGE
-ROUNDS = [
-    dict(green=1.5, red=2.4, adv=[8.5, 10.5, 8.0, 7.5, 8.0, 7.0], caught=[1]),
-    dict(green=1.1, red=1.8, adv=[6.0, 5.5, 6.0, 5.5, 5.5, 5.5], caught=[]),
-    dict(green=1.6, red=2.6, adv=[9.0, 8.0, 8.0, 7.5, 9.5, 9.5], caught=[4, 5]),
-    dict(green=1.3, red=2.8, adv=[9.5, 6.5, 7.0, 6.5, 6.5, 6.0], caught=[0]),
-    dict(green=1.5, red=3.0, adv=[7.0, 7.0, 9.5, 7.0, 7.0, 6.5], caught=[2]),
-    dict(green=9.0, red=0.0, v=[6.0, 6.6, 6.0, 6.2, 6.2, 6.0]),
-]
-REACT = [0.06, 0.05, 0.09, 0.05, 0.10, 0.08]     # how quickly each marble stops on red
+if S.EP2:
+    # episode 2: a five-lamp countdown at the start, In the Hall of the Mountain King faster every green (bpm), and
+    # Pink, caught in round 1 and sent home, comes back to win
+    T_INTRO = 3.0
+    #            RED  ORANGE YELLOW GREEN TEAL  BLUE PURPLE PINK
+    ROUNDS = [
+        dict(green=1.7, red=2.3, bpm=112, adv=[8.0, 8.5, 7.5, 8.0, 7.0, 9.0, 7.5, 9.5], caught=[7]),
+        dict(green=1.2, red=2.0, bpm=124, adv=[5.5, 5.0, 5.5, 5.0, 5.5, 6.0, 5.0, 7.5], caught=[]),
+        dict(green=1.5, red=2.5, bpm=138, adv=[7.0, 8.5, 7.0, 7.5, 8.5, 7.5, 7.0, 9.0], caught=[1, 4]),
+        dict(green=0.9, red=2.6, bpm=152, adv=[4.5, 5.0, 4.5, 4.5, 5.0, 5.5, 4.5, 6.0], caught=[5]),
+        dict(green=1.6, red=2.8, bpm=168, adv=[7.0, 8.0, 9.5, 7.0, 8.0, 8.0, 7.0, 9.0], caught=[2]),
+        dict(green=9.0, red=0.0, bpm=192, v=[5.5, 5.6, 5.6, 5.6, 5.6, 5.8, 5.4, 7.6]),
+    ]
+    REACT = [0.06, 0.05, 0.09, 0.05, 0.10, 0.08, 0.07, 0.06]
+    GO_DELAY = [0.10, 0.05, 0.14, 0.08, 0.12, 0.16, 0.09, 0.11]
+else:
+    #            RED   BLUE  GREEN YELLOW PURPLE ORANGE
+    ROUNDS = [
+        dict(green=1.5, red=2.4, adv=[8.5, 10.5, 8.0, 7.5, 8.0, 7.0], caught=[1]),
+        dict(green=1.1, red=1.8, adv=[6.0, 5.5, 6.0, 5.5, 5.5, 5.5], caught=[]),
+        dict(green=1.6, red=2.6, adv=[9.0, 8.0, 8.0, 7.5, 9.5, 9.5], caught=[4, 5]),
+        dict(green=1.3, red=2.8, adv=[9.5, 6.5, 7.0, 6.5, 6.5, 6.0], caught=[0]),
+        dict(green=1.5, red=3.0, adv=[7.0, 7.0, 9.5, 7.0, 7.0, 6.5], caught=[2]),
+        dict(green=9.0, red=0.0, v=[6.0, 6.6, 6.0, 6.2, 6.2, 6.0]),
+    ]
+    REACT = [0.06, 0.05, 0.09, 0.05, 0.10, 0.08]     # how quickly each marble stops on red
+    GO_DELAY = [0.10, 0.05, 0.14, 0.08, 0.12, 0.16]
 LATE = 0.42                  # reaction time of a caught marble
-GO_DELAY = [0.10, 0.05, 0.14, 0.08, 0.12, 0.16]
 WIN_HOLD = 3.8               # seconds after the win
 
 
@@ -168,6 +184,9 @@ def build(outdir):
     tl = dict(fps=FPS, n_frames=n_frames, colors=[c for _, c in S.TEAM], names=[nm for nm, _ in S.TEAM],
               greens=greens, reds=reds, go=go_ev, stops=stop_ev, caught=caught, resets=resets, t_win=t_win,
               winner=winner, s_fin=S_FIN)
+    if S.EP2:
+        tl["bpm"] = [rd["bpm"] for rd in ROUNDS[:len(greens)]]
+        tl["t_intro"] = T_INTRO
     os.makedirs(outdir, exist_ok=True)
     json.dump(tl, open(os.path.join(outdir, "timeline.json"), "w"))
     np.savez_compressed(os.path.join(outdir, "marbles.npz"), pos=pos.astype(np.float32), vis=vis)
@@ -184,4 +203,5 @@ if __name__ == "__main__":
     for g0, g1 in tl["greens"]:
         f = min(int(g1 * FPS), tl["n_frames"] - 1)
         prog = S.Z_START - pos[f, :, 2]
-        print(f"  green {g0:5.2f}-{g1:5.2f}: " + " ".join(f"{tl['names'][i][:3]} {prog[i]:4.1f}" for i in range(6)))
+        print(f"  green {g0:5.2f}-{g1:5.2f}: " + " ".join(f"{tl['names'][i][:3]} {prog[i]:4.1f}"
+                                                         for i in range(len(tl['names']))))

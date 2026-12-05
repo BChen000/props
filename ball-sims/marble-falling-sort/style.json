@@ -1,0 +1,147 @@
+{
+ "prop": "marble-falling-sort",
+ "canvas": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "aspect": "9:16 Short"
+ },
+ "video": {
+  "file": "Marble_Falling_Sort.mp4",
+  "length_s": 26.73,
+  "frames": 802,
+  "loudness_lufs": -13.0,
+  "made": "Dec 5 2026, Marble Pop (a new take on the falling-marbles format)",
+  "marbles": 128,
+  "structure": "the fountain throws 128 marbles into eight colour columns, row by row, faster and faster (landings 0.24 s apart down to 0.085 s); the upper shelf glows and vanishes, the block drops onto the lower shelf, that one goes too, the block lands on the bottom; the strips sweep and stay lit",
+  "rules": "No words on screen: the rack, glows, sparkles and sound tell it (Marble Pop rule, Dec 2026)."
+ },
+ "studio": {
+  "hue": -40,
+  "sat": 1.1,
+  "bright": 0.62
+ },
+ "columns": [
+  {
+   "srgb": "#D628A8"
+  },
+  {
+   "srgb": "#F64278"
+  },
+  {
+   "srgb": "#F85C38"
+  },
+  {
+   "srgb": "#FA9620"
+  },
+  {
+   "srgb": "#FAD02A"
+  },
+  {
+   "srgb": "#8ED634"
+  },
+  {
+   "srgb": "#1EC4BC"
+  },
+  {
+   "srgb": "#2C76F2"
+  }
+ ],
+ "rack": {
+  "units": "marble radius = 1",
+  "columns": 8,
+  "rows": 8,
+  "column_inside_width": 4.08,
+  "divider": 0.34,
+  "pillar_gap": 3.34,
+  "floor_y": 4.4,
+  "shelf_b_top": 12.4,
+  "shelf_a_top": 20.4,
+  "divider_top": 37.6,
+  "nozzle": [
+   0.0,
+   41.0,
+   0.0
+  ],
+  "gravity": 60.0,
+  "camera": {
+   "target": [
+    0.0,
+    29.0,
+    0.0
+   ],
+   "az_deg": 11,
+   "el_deg": 5,
+   "dist": 150,
+   "fovy_deg": 30,
+   "shift": [
+    0.0,
+    0.02
+   ]
+  }
+ },
+ "throws": {
+  "order": "0, 7, 1, 6, 2, 5, 3, 4: outer slots, then the slots by the pillar",
+  "interval_s": [
+   0.24,
+   0.085
+  ],
+  "first_landing_s": 1.0,
+  "apex_above_nozzle": 7.0,
+  "depth_layers": [
+   0.0,
+   2.3,
+   4.6
+  ],
+  "hops": [
+   [
+    0.42,
+    0.13
+   ],
+   [
+    0.12,
+    0.07
+   ]
+  ]
+ },
+ "drops": {
+  "settle_s": 0.95,
+  "hold_on_lower_shelf_s": 1.35,
+  "shelf_glow_s": 0.45,
+  "block_hops": [
+   [
+    0.6,
+    0.17
+   ],
+   [
+    0.18,
+    0.09
+   ]
+  ]
+ },
+ "music": {
+  "notes": "a harp note per landing: the row's chord as eight column pitches, low on the left",
+  "row_chords": [
+   "C",
+   "Am",
+   "F",
+   "G",
+   "C",
+   "Am",
+   "Dm",
+   "G7"
+  ],
+  "cues": "a click per landing, a pop per throw, the row's bass at its start and halfway, a riser and a pop per vanishing shelf, a thud and a rattle when the block lands, a run up the columns and a sparkle at the end"
+ },
+ "copy": {
+  "title": "128 Marbles Find Their Color 🌈",
+  "description": [
+   "A fountain throws every marble into its own color, then the whole rainbow drops.",
+   "Which color is your favorite? Pick in the comments 🟣🩷🔴🟠🟡🟢🩵🔵",
+   "#marbles #satisfying #rainbow #asmr",
+   "Made by Marble Pop with our own 3D animation"
+  ],
+  "thumbnail": "frame 556: the fountain at its busiest with the columns half full, no text"
+ },
+ "model_3d": "3d/falling-sort-rack.glb (../../shared/glb-export)"
+}
