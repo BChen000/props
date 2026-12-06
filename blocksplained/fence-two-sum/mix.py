@@ -9,7 +9,7 @@ import json, os, subprocess, numpy as np, soundfile as sf, pyloudnorm as pyln
 from scipy.ndimage import uniform_filter1d, minimum_filter1d
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SR = 48000; DUR = 56.5; N = int(SR * DUR)
+SR = 48000; DUR = 54.0; N = int(SR * DUR)
 BPM = 104; BEAT = 60 / BPM; BAR = 4 * BEAT
 # chords as note offsets from F# (the note-block sample pitch): D, A, Bm, G
 PROG = [(-4, [-4, 0, 3]), (3, [3, 7, 10]), (5, [5, 8, 12]), (1, [1, 5, 8])]

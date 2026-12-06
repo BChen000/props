@@ -1,4 +1,4 @@
-# fence-two-sum: The complete code behind "Two Sum in Minecraft", the fifth Blocksplained Short (Dec 2026; 56.5 s, 1,695 frames, 1080×1920, 30 fps), a three.js story Short in which Sussy Steve is wedged in an oak fence and gets out by solving LeetCode's Two Sum with Blockrates' hints.
+# fence-two-sum: The complete code behind "Two Sum in Minecraft", the fifth Blocksplained Short (Dec 2026; 54.0 s, 1,620 frames, 1080×1920, 30 fps), a three.js story Short in which Sussy Steve is wedged in an oak fence and gets out by solving LeetCode's Two Sum with Blockrates' hints.
 
 ![preview](preview.png)
 
@@ -8,24 +8,28 @@ Sussy Steve is stuck! The Short opens on his panic face (drawn onto his own skin
 
 ## Files
 - `index.html`: the whole Short. Settings at the top: `NUMS`/`TARGET`, `HIP`/`LEAN` (where and how far forward he's wedged), rail heights, `STRUG` (struggle bursts: start, end, strength), `STEP` (hash-map walk beats), shot cuts `T`.
-  - **Faces:** `makeFaces()` paints five faces onto copies of his skin (normal, panic, strain `><`, thinking, happy); `face(t)` swaps them by struggle strength and story beat.
+  - **Face:** Sussy Steve keeps his own skin face (GJ's note); `makeFaces()` still builds panic/strain/happy textures if a later Short wants them.
   - **Stuck rig:** `stuckPose()` pivots the root about the hips so the torso goes between the rails, counter-rotates the legs to dangle behind, lifts the head to the camera, and drives kicks, head shakes, roll/yaw wiggle and post-pushing arms from `strug(t)`. `fenceShake()` rattles the nearby posts and rails and throws the top rail on the escape.
   - **GUI:** `listPanel()`, `guessGUI()`, `bruteGUI()`, `needGUI()`, `mapGUI()` (chest-style slots, emeralds with stack counts, the hotbar selector as the pointer), `passTag()`, `chat()`, `toast()`.
 - `get_assets.py`: adds grass, dirt path, trees, flowers and fence/wood/hurt/attack sounds to the washing-machine list.
 - `narration/narrate.py`: the 16-line script and the offline scratch voice; `caps.json` comes from it.
-- `warp.json`: identity for the scratch voice. With GJ's ElevenLabs read, rebuild it from line starts/ends (as in `../washing-machine-puzzle`) and the animation follows the read.
+- `warp.json`: video time → animation (scratch) time at every line's start and end in GJ's read.
+- `narration/place_sp.py`: the read's speech spans per line. `narration/fix_el_endings.py` now also takes one span of a line (`13.0`).
+- `narration/make_ahh.py`: Steve's struggle yells (`snd/ahh1–5.ogg`), offline Kokoro takes stretched, pitched to ~200–270 Hz and shaken; an original stand-in for the "ahhh" in GJ's reference clip, which came from another creator's video.
 - `mix.py`: voice + note-block soundtrack by section + cues.
 
 ## Reuse
 ```bash
 ./setup.sh stickman-stories; pip install librosa pyloudnorm praat-parselmouth onnx
 python get_assets.py --jar 26_3.jar --index 34.json --objects objects.zip
+python narration/make_ahh.py
 python narration/narrate.py && cp out/narration/caps.json caps.json
-node render.mjs info && VO=out/narration/vo.wav python mix.py
-node render.mjs video 0 848 out/p1.mp4 & node render.mjs video 848 1695 out/p2.mp4   # concat + mux out/mix.wav
+ffmpeg -i el.mp3 -ac 1 -ar 48000 el/el.wav; python narration/fix_el_endings.py el/el.wav el/el_fixed.wav 8,13.0,14; python place_elevenlabs.py el/el_fixed.wav
+node render.mjs info && VO=out/vo_el.wav python mix.py
+node render.mjs video 0 810 out/p1.mp4 & node render.mjs video 810 1620 out/p2.mp4   # concat + mux out/mix.wav
 THUMB='{"t":0.3,"pos":[1.0,1.3,2.5],"tgt":[0.5,0.95,0.6],"fov":52}' node render.mjs thumb
 ```
-With an ElevenLabs read: `place_elevenlabs.py` (from `../washing-machine-puzzle`) → `caps.json` and `out/vo_el.wav`, then write `warp.json` as `[[new_time, scratch_time], …]` line anchors and `VO=out/vo_el.wav python mix.py`.
+`warp.json` here is built from the line starts and ends in `out/narration/words.json` (scratch) and `out/words_el.json` (the read), plus the end at read end + 1.25 s → 56.5.
 
 **YouTube copy:** title "Two Sum in Minecraft"; description "Can you find two numbers that add up to 9 in one pass? 💎 / Two Sum, explained in under a minute." + `#minecraft #leetcode #coding #blocksplained`; pinned comment "What's the first thing you'd try: sorting, brute force or a hash map? 🧠".
 
@@ -34,6 +38,8 @@ With an ElevenLabs read: `place_elevenlabs.py` (from `../washing-machine-puzzle`
 - **Struggle reads best in the close-ups:** the shake is scaled down in the wide GUI shots (`close` in `camAt`).
 - Tall grass is kept out of a box around the fence gap and the sign, or it blocks the behind and sign shots.
 - `STRUG` bursts over 0.5 switch to the panic/strain faces; keep calm stretches under 0.3.
+
+- `fix_el_endings.py`'s last-word finder can grab the wrong word on long lines: check its before/after print (here it misfired on lines 1 and 11, which were left as read).
 
 ## What it can't do
 - No lip sync; faces are swapped textures, not blended.
