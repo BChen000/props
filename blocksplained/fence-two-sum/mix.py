@@ -9,7 +9,7 @@ import json, os, subprocess, numpy as np, soundfile as sf, pyloudnorm as pyln
 from scipy.ndimage import uniform_filter1d, minimum_filter1d
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SR = 48000; DUR = 54.0; N = int(SR * DUR)
+SR = 48000; DUR = float(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'warp.json')))[-1][0]); N = int(SR * DUR)
 BPM = 104; BEAT = 60 / BPM; BAR = 4 * BEAT
 # chords as note offsets from F# (the note-block sample pitch): D, A, Bm, G
 PROG = [(-4, [-4, 0, 3]), (3, [3, 7, 10]), (5, [5, 8, 12]), (1, [1, 5, 8])]
@@ -48,6 +48,13 @@ SECTIONS = [(fw(a), fw(b), m_) for a, b, m_ in SECTIONS]
 for c in json.load(open(os.path.join(HERE, 'out', 'cues.json'))):
     if c['v'] > 0:
         put(sfx, c['n'], fw(c['t']), c.get('r', 1), c['v'])
+
+
+INS = os.path.join(HERE, 'insert.json')
+if os.path.exists(INS):  # the extra piston shot spliced into the read: its sounds in video time
+    i0, i1 = json.load(open(INS)); d = i1 - i0
+    for f, n, r, v in [(0.5, 'bassn', 0.5, 0.45), (0.52, 'piston', 0.9, 0.7), (0.55, 'ahh5', 1.0, 0.5), (0.74, 'pistonin', 1.0, 0.5), (0.8, 'piston', 1.1, 0.35)]:
+        put(sfx, n, i0 + f * d, r, v)
 
 
 def mode_at(t):

@@ -29,7 +29,7 @@ def tight(s, e):
     i0, i1 = int(s * 100), min(int(e * 100), len(env))
     idx = np.nonzero(env[i0:i1] > thr)[0]
     return max(0.0, (i0 + idx[0]) / 100 - 0.03), (i0 + idx[-1] + 1) / 100 + 0.04
-track = np.zeros(int(56 * sr), np.float32); words = []; prev = 0.0
+track = np.zeros(int(58 * sr), np.float32); words = []; prev = 0.0
 for li, spans in enumerate(SP):
     spans = [tight(*s) for s in spans]
     L0, L1 = spans[0][0], spans[-1][1]
@@ -48,7 +48,7 @@ for li, spans in enumerate(SP):
 m = pyln.Meter(sr); track = track * 10 ** ((-16 - m.integrated_loudness(track)) / 20)
 pk = np.abs(track).max(); lim = 10 ** (-1.5 / 20)
 if pk > lim: track = np.tanh(track / lim) * lim
-sf.write(os.path.join(OUTD, 'vo_el.wav'), track[:int(55.5 * sr)], sr, subtype='FLOAT')
+sf.write(os.path.join(OUTD, 'vo_el.wav'), track[:int(57.5 * sr)], sr, subtype='FLOAT')
 chunks = []
 for w in words:
     c = chunks[-1] if chunks else None

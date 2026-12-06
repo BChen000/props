@@ -6,7 +6,7 @@
   1920
  ],
  "fps": 30,
- "duration_s": 54.0,
+ "duration_s": 56.7,
  "renderer": "three.js r170 on SwiftShader in headless Chrome; EffectComposer + UnrealBloom + ACES + grade (red pulse on wrong answers, dim under GUIs)",
  "world": "sunny meadow: tinted grass, dirt path, oak and birch trees, grass terraces behind, poppies/dandelions/cornflowers, oak fence along z=0, oak sign SOLVE TWO SUM TO GET OUT, sky #8fc0ff with fog",
  "cast": {
