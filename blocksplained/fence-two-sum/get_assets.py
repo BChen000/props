@@ -71,12 +71,21 @@ SOUNDS = {'dig1': 'dig/stone1', 'dig2': 'dig/stone2', 'dig3': 'dig/stone3', 'dig
           'nbell': 'note/bell', 'wood1': 'dig/wood1', 'wood2': 'dig/wood2', 'wood3': 'dig/wood3', 'wood4': 'dig/wood4', 'snow1': 'step/snow1', 'snow2': 'step/snow2', 'snow3': 'step/snow3', 'piston': 'tile/piston/out', 'pistonin': 'tile/piston/in', 'chestopen': 'block/chest/open', 'chestclose': 'block/chest/close1', 'grass1': 'dig/grass1', 'cane': 'dig/grass2', 'xp': 'random/orb', 'flute': 'note/flute', 'chimes': 'note/icechime', 'guitar': 'note/guitar', 'cowbell': 'note/cow_bell', 'didg': 'note/didgeridoo', 'bit': 'note/bit', 'wind': 'liquid/water', 'campfire': 'block/campfire/crackle1', 'enchant': 'block/enchantment_table/enchant1', 'smith': 'block/smithing_table/smithing_table1', 'blast': 'block/blastfurnace/blastfurnace1', 'pickup': 'random/pop', 'baby': 'mob/villager/yes3', 'heart': 'random/levelup', 'trade': 'mob/villager/haggle3', 'xylo': 'note/iron_xylophone', 'pling': 'note/pling', 'harp': 'note/harp', 'chime': 'note/icechime', 'splash': 'liquid/splash', 'hsplash': 'liquid/heavy_splash', 'swim': 'liquid/swim1', 'bubbles': 'block/bubble_column/whirlpool_ambient1', 'bub1': 'block/bubble_column/bubble1', 'ignite': 'fire/ignite', 'irono': 'block/iron_door/open1', 'ironc': 'block/iron_door/close1', 'hit': 'damage/hit1', 'water': 'liquid/water', 'step1': 'step/wood1', 'step2': 'step/wood2', 'drown': 'entity/player/hurt/drown1', 'didgn': 'note/didgeridoo', 'bassn': 'note/bass', 'woodhit': 'dig/wood1', 'break': 'random/break', 'hurt': 'damage/hit2', 'hit3': 'damage/hit3', 'gstep1': 'step/grass1', 'gstep2': 'step/grass2', 'gstep3': 'step/grass3', 'attack': 'entity/player/attack/strong1', 'swoosh': 'entity/player/attack/sweep1', 'fenceo': 'block/fence_gate/open1', 'fencec': 'block/fence_gate/close1'}
 
 
+def copy_gj_sfx(snd):
+    # GJ's own ElevenLabs struggle effects (grunt, fence creak, shout, moans), committed in assets/sfx
+    src = os.path.join(HERE, 'assets', 'sfx')
+    if os.path.isdir(src):
+        for f in os.listdir(src):
+            shutil.copy(os.path.join(src, f), os.path.join(snd, f))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--jar', required=True); ap.add_argument('--index', required=True); ap.add_argument('--objects', required=True)
     a = ap.parse_args()
     tex, snd = os.path.join(HERE, 'tex'), os.path.join(HERE, 'snd')
     os.makedirs(tex, exist_ok=True); os.makedirs(snd, exist_ok=True)
+    copy_gj_sfx(snd)
     with zipfile.ZipFile(a.jar) as z:
         names = set(z.namelist())
         os.makedirs(os.path.join(tex, 'clock'), exist_ok=True)

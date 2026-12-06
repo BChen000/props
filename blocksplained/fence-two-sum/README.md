@@ -7,6 +7,7 @@ Sussy Steve is stuck! The Short opens on his panic face (drawn onto his own skin
 **Used in:** Blocksplained, Dec 5 2026, built from `../washing-machine-puzzle` (same rigs, GUI, captions, wipes, mix). GJ's direction: start like the washing machine one ("Sussy Steve is stuck!"), Steve stuck in the fence like his reference picture (leaning out, panicked), struggling after each wrong answer, dynamic, expressive and fluid. Verified: stills of every shot, full render as two halves (~1 s a frame each on 2 cores, ~15 min), `mix.py` (−16.3 LUFS, −1 dBFS) with the offline scratch voice.
 
 ## Files
+- `assets/sfx/`: GJ's ElevenLabs struggle effects as .ogg cuts (176 KB).
 - `index.html`: the whole Short. Settings at the top: `NUMS`/`TARGET`, `HIP`/`LEAN` (where and how far forward he's wedged), rail heights, `STRUG` (struggle bursts: start, end, strength), `STEP` (hash-map walk beats), shot cuts `T`.
   - **Face:** Sussy Steve keeps his own skin face (GJ's note); `makeFaces()` still builds panic/strain/happy textures if a later Short wants them.
   - **Stuck rig:** `stuckPose()` pivots the root about the hips so the torso goes between the rails, counter-rotates the legs to dangle behind, lifts the head to the camera, and drives kicks, head shakes, roll/yaw wiggle and post-pushing arms from `strug(t)`. `fenceShake()` rattles the nearby posts and rails and throws the top rail on the escape.
