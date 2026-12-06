@@ -2,7 +2,7 @@
 
 ![preview](preview.png)
 
-**Used in:** Bricksplained (formerly Blocksplained), Dec 6 2026. GJ's brief: a new character on buff Steve's body, with Sussy Steve's head and maid outfit, whose weapon is a sticky piston with an end rod, carried in one hand. The anatomy was measured from GJ's front-view buff Steve picture: an 8-voxel head, then everything in voxels from that. `node render.mjs ref` draws him at the picture's own scale to check against it. GJ's notes along the way: small head and no neck; upward-tilting clavicles; slightly thinner shoulders, with the sleeve the arm's size; the forearm a little smaller than the upper arm, with a slight bend between them; arms not glued together (a gap at the elbow, and space between arm and waist); the sides from ribs to waist a smooth ramp, not pixel steps; abs (soft, no hard shadow) and knees; legs a touch thicker than buff Steve's but with his taper; grippy hands with fingers; fingers round the piston's stone part, not the rod; no pecs (a pec line in the cloth only). Verified from a fresh clone: `get_assets.py`, `render.mjs` and `render.mjs ref` redrew all five stills pixel-identical to the ones GJ reviewed.
+**Used in:** Bricksplained (formerly Blocksplained), Dec 6 2026. GJ's brief: a new character on buff Steve's body, with Sussy Steve's head and maid outfit, whose weapon is a sticky piston with an end rod, carried in one hand. The anatomy was measured from GJ's front-view buff Steve picture: an 8-voxel head, then everything in voxels from that. `node render.mjs ref` draws him at the picture's own scale to check against it. GJ's notes along the way: small head and no neck; upward-tilting clavicles; slightly thinner shoulders, with the sleeve the arm's size; the forearm a little smaller than the upper arm, with a slight bend between them; arms not glued together (a gap at the elbow, and space between arm and waist); the sides from ribs to waist a smooth ramp, not pixel steps; abs (soft, no hard shadow) and knees; legs a touch thicker than buff Steve's but with his taper; grippy hands with fingers; fingers round the piston's stone part, not the rod; no pecs (a pec line in the cloth only). Verified from a fresh clone: `get_assets.py`, `render.mjs` and `render.mjs ref` redraw all five stills pixel-identical to the working copy's (re-checked after the jointed hands and the bending torso were added for `../block-buster-slam`; at rest the jointed hand rebuilds the old claw).
 
 | Part | Size (voxels) |
 |---|---|
@@ -18,7 +18,12 @@
 | Weapon | sticky piston 10 (`PISTON`), end rod 14 (`ROD`) |
 
 ## Files
-- `block_buster.js`: `makeBlockBuster(THREE, IMG)` builds him from boxes with painted pixel faces (`ramp()` tapers a box's sides, `gable()` slopes its top); colours, head scale and weapon size in `SETTINGS`. It returns the parts `makePlayer` has (`root, body, head, armR, armL, legR, legL, hand`, `kind: 'player'`), so `pose()` from the three.js Shorts drives him, plus the joints `foreR/foreL` (elbows), `handR/handL` (wrists), `shinR/shinL` (knees), `grip`, `weapon` and `setArmed(on)` (false: drops the piston and shows a free right hand). `makePistonHammer()` builds the weapon on its own (`weapon.userData.strikeY` is the rod's tip).
+- `block_buster.js`: `makeBlockBuster(THREE, IMG)` builds him from boxes with painted pixel faces (`ramp()` tapers a box's sides, `gable()` slopes its top); colours, head scale and weapon size in `SETTINGS`. It returns the parts `makePlayer` has (`root, body, head, armR, armL, legR, legL, hand`, `kind: 'player'`), so `pose()` from the three.js Shorts drives him, plus:
+  - joints: `torso` (bends at the hips, so he can lean or kneel while the legs stay put), `foreR/foreL` (elbows), `handR/handL` (wrists), `shinR/shinL` (knees);
+  - hands: four jointed fingers and a thumb on each free hand (`handsR/handsL`), posed with `curl(side, [[knuckle, middle, tip] × 4], [thumb bend, swing, tip])`; with no arguments it rests in buff Steve's claw;
+  - `armIK(side, worldTarget, worldPole)` puts a wrist on a point with the elbow towards the pole, and `handAim(side, fingerDir, palmDir)` turns the hand (both in world space);
+  - the weapon: `grip`, `weapon` and `setArmed(on)` (false: drops the piston and shows the free right hand).
+  `makePistonHammer()` builds the weapon on its own (`weapon.userData.strikeY` is the rod's tip). `../block-buster-slam` uses all of it for hand signs and a kneeling ground slam.
 - `preview.html`, `render.mjs`: the hero pose (holding the piston out, rod up) from the front, three-quarter, side and back → `out/`; `ref` mode renders the orthographic front view at 7.5 px a voxel.
 - `get_assets.py`: piston textures from the client jar, three.js r170.
 
@@ -36,7 +41,7 @@ In a Short: `IMG.sussy` = `../mascots/assets/sussy_steve.png`, `IMG.piston_side 
 
 ## What it can't do
 - No facial expressions (Sussy Steve's face as is) and no skin file: he's a box model with painted faces, not a 64×64 skin.
-- The fingers are fixed: a grip on the right hand, a claw on the left.
+- The fingers bend only towards the palm (no spreading), and the grip hand's fingers are fixed round the piston.
 
 ## Dependencies (tested)
 Node 22 + Playwright + Chrome (SwiftShader), three.js 0.170.0, Python 3 (for `get_assets.py`).

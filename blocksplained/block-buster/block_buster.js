@@ -51,12 +51,13 @@ export function makeBlockBuster(THREE, IMG = {}, S = SETTINGS) {
 
   const c = { kind: 'player', root: new THREE.Group(), body: new THREE.Group(), head: new THREE.Group() };
   c.root.add(c.body);
+  c.torso = g(c.body, 0, 25.5); const TB = g(c.torso, 0, -25.5);          // the torso bends at the hips; its parts keep standing heights
 
   // ================= torso =================
   const NECK = 56.3;                                                       // top of the chest under the head
   // upper chest: 22.4 wide, its top rising from the shoulders (55) to the neck: bow tie at the collar, bib apron with buttons
   const bowRows = [[S.BOW, S.BOW_L, 0, 0, 0, 0, S.BOW_L, S.BOW], [S.BOW, S.BOW, S.BOW_D, S.BOW_D, S.BOW_D, S.BOW_D, S.BOW, S.BOW], [S.BOW, S.BOW_D, 0, 0, 0, 0, S.BOW_D, S.BOW]];
-  gable(c.body, 22.4, 46.5, 55, NECK, 4, 11, S.DRESS, {
+  gable(TB, 22.4, 46.5, 55, NECK, 4, 11, S.DRESS, {
     front: (i, j, W, H) => { const x = cx(i, W), ax = Math.abs(x);
       if (j <= 2 && ax < 4) return bowRows[j][Math.floor(x + 4)] || (j === 0 ? S.SKIN : S.APRON);
       if (ax < 4.5) return ax > 3.5 ? S.FRILL : (ax < 0.6 && (j === 5 || j === 8) ? S.BUTTON : S.APRON);
@@ -64,31 +65,31 @@ export function makeBlockBuster(THREE, IMG = {}, S = SETTINGS) {
     back: (i, j, W) => { const ax = Math.abs(cx(i, W)); return Math.abs(ax - 4) < 0.6 ? S.APRON : (ax < 0.6 && j > 1 ? S.DRESS_D : null); },
     top: (i, j, W) => Math.abs(Math.abs(cx(i, W)) - 4) < 0.6 ? S.APRON : null });
   // lower chest: 20.4 wide down to the ribs, bib continuing
-  span(c.body, 20.4, 43, 46.5, 10.6, S.DRESS, { front: (i, j, W) => { const ax = Math.abs(cx(i, W)); return ax < 4.5 ? (ax > 3.5 ? S.FRILL : (ax < 0.6 && j === 1 ? S.BUTTON : S.APRON)) : (ax > 8.6 ? S.DRESS_D : null); },
+  span(TB, 20.4, 43, 46.5, 10.6, S.DRESS, { front: (i, j, W) => { const ax = Math.abs(cx(i, W)); return ax < 4.5 ? (ax > 3.5 ? S.FRILL : (ax < 0.6 && j === 1 ? S.BUTTON : S.APRON)) : (ax > 8.6 ? S.DRESS_D : null); },
     back: (i, j, W) => { const ax = Math.abs(cx(i, W)); return Math.abs(ax - 4) < 0.6 ? S.APRON : (ax < 0.6 ? S.DRESS_D : null); }, bottom: () => S.DRESS_D });
   // ribs to waist: one smooth taper from 14 to 10.4 (the apron stays 7.6 wide all the way down)
   const RW0 = 10.4, RW1 = 14;
   const rampApron = half => (i, j, W, H) => { const t = 1 - (j + 0.5) / H, x = Math.abs(cx(i, W)) / W * (RW0 + (RW1 - RW0) * t); return x < half ? (x > half - 1 ? S.FRILL : S.APRON) : null; };
-  ramp(c.body, RW0, RW1, 36.4, 43, 8.6, 8.6, S.DRESS, { front: rampApron(3.8), back: (i, j, W) => Math.abs(cx(i, W)) < 0.6 ? S.DRESS_D : null });
+  ramp(TB, RW0, RW1, 36.4, 43, 8.6, 8.6, S.DRESS, { front: rampApron(3.8), back: (i, j, W) => Math.abs(cx(i, W)) < 0.6 ? S.DRESS_D : null });
   // waist, with the apron strings round it
-  span(c.body, RW0, 31.3, 36.4, 8.6, S.DRESS, { front: apron(3.8),
+  span(TB, RW0, 31.3, 36.4, 8.6, S.DRESS, { front: apron(3.8),
     side: (i, j, W, H) => j === H - 1 ? S.APRON : null, back: (i, j, W, H) => j === H - 1 ? S.APRON : (Math.abs(cx(i, W)) < 0.6 ? S.DRESS_D : null) });
   // obliques: a small flare each side near the bottom of the waist, ramped in and out
-  ramp(c.body, RW0, 12.2, 32.4, 34.5, 6, 6, S.DRESS, { side: (i, j, W, H) => j === 0 ? S.DRESS_D : null });
-  ramp(c.body, 12.2, RW0, 34.5, 35.7, 6, 6, S.DRESS, {});
+  ramp(TB, RW0, 12.2, 32.4, 34.5, 6, 6, S.DRESS, { side: (i, j, W, H) => j === 0 ? S.DRESS_D : null });
+  ramp(TB, 12.2, RW0, 34.5, 35.7, 6, 6, S.DRESS, {});
   // six-pack: 2 x 4 blocks standing out of the apron
   for (const s of [-1, 1]) for (const y of [41.3, 39.1, 36.9, 34.7])
-    span(c.body, 3, y - 0.95, y + 0.95, 0.6, S.APRON, { front: (i, j, W, H) => j === H - 1 ? S.APRON_D : null }, s * 1.7, 4.3).userData.soft = true;   // 0.3 out, casts no shadow
+    span(TB, 3, y - 0.95, y + 0.95, 0.6, S.APRON, { front: (i, j, W, H) => j === H - 1 ? S.APRON_D : null }, s * 1.7, 4.3).userData.soft = true;   // 0.3 out, casts no shadow
   // hips: the skirt, apron down the front, apron bow at the back
-  span(c.body, 12.2, 25.5, 31.3, 9.2, S.DRESS, { front: (i, j, W, H) => { const r = apron(3.8)(i, j, W); return r && j === H - 1 ? S.FRILL : r; } });
+  span(TB, 12.2, 25.5, 31.3, 9.2, S.DRESS, { front: (i, j, W, H) => { const r = apron(3.8)(i, j, W); return r && j === H - 1 ? S.FRILL : r; } });
   for (const s of [-1, 1]) {
-    span(c.body, 2.2, 30.2, 32.2, 1, S.APRON, { front: (i, j, W) => i === (s < 0 ? W - 1 : 0) ? S.APRON_D : null }, s * 1.6, -4.8);    // bow loops
-    span(c.body, 1, 27.4, 30.4, 0.6, S.APRON, {}, s * 0.7, -5);                                                                       // bow tails
+    span(TB, 2.2, 30.2, 32.2, 1, S.APRON, { front: (i, j, W) => i === (s < 0 ? W - 1 : 0) ? S.APRON_D : null }, s * 1.6, -4.8);    // bow loops
+    span(TB, 1, 27.4, 30.4, 0.6, S.APRON, {}, s * 0.7, -5);                                                                       // bow tails
   }
-  span(c.body, 1.2, 30.6, 31.8, 1.2, S.APRON_D, {}, 0, -4.9);                                                                         // bow knot
+  span(TB, 1.2, 30.6, 31.8, 1.2, S.APRON_D, {}, 0, -4.9);                                                                         // bow knot
 
   // ================= head: Sussy Steve's own, straight on the shoulders (no neck) =================
-  c.head.position.set(0, P(NECK - 0.3), P(1)); c.head.scale.setScalar(S.HEAD); c.body.add(c.head);
+  c.head.position.set(0, P(NECK - 0.3), P(1)); c.head.scale.setScalar(S.HEAD); TB.add(c.head);
   const skinFaces = (ox, oy, n) => ({ left: [ox + 2 * n, oy + n], right: [ox, oy + n], top: [ox + n, oy], bottom: [ox + 2 * n, oy], front: [ox + n, oy + n], back: [ox + 3 * n, oy + n] });
   const skinBox = (ox, oy, size, clear) => { const f = skinFaces(ox, oy, 8);
     const mats = ['left', 'right', 'top', 'bottom', 'front', 'back'].map(k => { const cv = document.createElement('canvas'); cv.width = cv.height = 8; const x = cv.getContext('2d');
@@ -115,16 +116,24 @@ export function makeBlockBuster(THREE, IMG = {}, S = SETTINGS) {
   const sk = (w, y0, y1, d, x, z, G, fn) => span(G, w, y0, y1, d, S.SKIN, fn || { all: (i, j) => j === 0 ? S.SKIN_D : null, bottom: () => S.SKIN_D }, x, z);
   // a free hand, palm to the body, fingers curled in like a hook; hand space: wrist at the origin, fingers down -y, the body on the -s side
   const PT = 3.6, pf = PT / 2 - 0.5;                                                                         // palm thickness, its inner face (towards the body)
-  const freeHand = (H, s) => { const G = g(H, 0, 0), inw = -s;
+  // fingers are jointed (knuckle, middle, tip) and curl towards the palm; finger order: index, middle, ring, little
+  const freeHand = (H, s) => { const G = g(H, 0, 0), inw = -s, hand = { G, s, f: [], th: null };
     sk(4.6, -1.5, 0, 5.4, 0, 0, G);                                                                          // wrist
     sk(PT, -6, -1.5, 6, s * 0.5, 0, G, { side: (i, j, W, H) => j === H - 1 ? S.SKIN_D : null, front: (i, j) => j === 1 ? S.SKIN_D : null });  // palm
-    for (const z of FZ) {
-      sk(1.8, -8.4, -6, 1.3, s * 0.3, z, G);                                                                 // finger, down
-      sk(2.6, -9.7, -8.4, 1.3, s * 0.3 + inw * 1.3, z, G);                                                   // curling in
-      sk(1.1, -9.7, -8.2, 1.3, s * 0.3 + inw * 2.9, z, G, { all: (i, j) => j === 0 ? S.SKIN_D : null });     // fingertip hooking up
-    }
-    sk(1.5, -5, -2, 1.5, inw * (pf - 0.2), 3.7, G); sk(2, -6.3, -5, 1.5, inw * (pf + 0.6), 3.7, G);                                       // thumb
-    return G; };
+    for (const z of [2.25, 0.75, -0.75, -2.25]) {
+      const k = g(G, s * 0.3, -6, z); sk(1.8, -3.05, 0, 1.3, 0, 0, k);                                       // knuckle + first bone
+      const m = g(k, 0, -3.05); sk(1.4, -2.6, 0, 1.3, 0, 0, m, { all: () => null });                         // middle bone
+      const t = g(m, 0, -2.6); sk(1.2, -0.85, 0.65, 1.3, 0, 0, t, { all: (i, j, W, H) => j === H - 1 ? S.SKIN_D : null });   // fingertip
+      hand.f.push({ k, m, t }); }
+    const tb = g(G, inw * (pf - 0.2), -2, 3.7); sk(1.5, -3, 0, 1.5, 0, 0, tb);                              // thumb
+    const tt = g(tb, 0, -3); sk(1.5, -2, 0, 1.5, -inw * 0.65, 0, tt, { all: (i, j, W, H) => j === H - 1 ? S.SKIN_D : null });
+    hand.th = { b: tb, t: tt };
+    return hand; };
+  // curl a hand: four [knuckle, middle, tip] bends (radians, towards the palm) and the thumb [bend, swing forward, tip]
+  const Q = Math.PI / 2, CLAW = [[0, Q, Q], [0, Q, Q], [0, Q, Q], [0, Q, Q]], CLAW_T = [0, 0, Q];   // the resting claw, buff Steve's
+  const curl = (hand, f = CLAW, th = CLAW_T) => { const cs = -hand.s;
+    hand.f.forEach((d, i) => { d.k.rotation.z = cs * f[i][0]; d.m.rotation.z = cs * f[i][1]; d.t.rotation.z = cs * f[i][2]; });
+    hand.th.b.rotation.set(th[1], 0, cs * th[0]); hand.th.t.rotation.z = cs * th[2]; };
   // the right hand's grip: palm flat on the sticky piston's stone side, fingers along it and curled round its edge, thumb round the other edge
   const gripHand = (H, s) => { const G = g(H, 0, 0), inw = -s, B = S.PISTON, pc = -0.6 - B / 2;
     sk(4.6, -1.5, 0, 5.4, 0, 0, G);
@@ -137,7 +146,7 @@ export function makeBlockBuster(THREE, IMG = {}, S = SETTINGS) {
     c.weapon = w; return G; };
   const AW = 7.8, FW = 7.4, BEND = -0.22;                                                                  // upper arm (and sleeve), forearm, resting elbow bend
   const arm = s => {
-    const A = g(c.body, s * 14.6, 52.5);
+    const A = g(TB, s * 14.6, 52.5);
     span(A, AW + 0.2, -5.5, 2.4, AW + 0.4, S.DRESS, { all: (i, j, W, H) => j === H - 1 ? (i % 2 ? S.FRILL : S.STOCK_D) : (j === H - 2 && i % 3 === 0 ? S.DRESS_D : null),
       bottom: () => S.FRILL, top: (i, j) => (i + j) % 5 === 0 ? S.DRESS_D : null });                                                     // shoulder: a sleeve the arm's size, its inner edge under the chest
     sk(AW, -15, -5.3, AW, 0, 0, A, { front: (i, j, W, H) => (j > 1 && j < 6 && Math.abs(cx(i, W)) < 1) ? S.SKIN_D : (j === H - 1 ? S.SKIN_D : null),
@@ -148,7 +157,29 @@ export function makeBlockBuster(THREE, IMG = {}, S = SETTINGS) {
     c[s < 0 ? 'foreR' : 'foreL'] = F; c[s < 0 ? 'handR' : 'handL'] = H;
     return A; };
   c.armR = arm(-1); c.armL = arm(1);
-  c.freeR = freeHand(c.handR, -1); c.freeL = freeHand(c.handL, 1);
+  c.handsR = freeHand(c.handR, -1); c.handsL = freeHand(c.handL, 1); c.freeR = c.handsR.G; c.freeL = c.handsL.G;
+  c.curl = (side, f, th) => curl(side === 'R' ? c.handsR : c.handsL, f, th);
+  c.curl('R'); c.curl('L');
+  // two-bone arm IK: put the wrist on a world-space target, the elbow bending towards a world-space pole direction
+  c.armIK = (side, target, pole) => {
+    const A = side === 'R' ? c.armR : c.armL, F = side === 'R' ? c.foreR : c.foreL, L1 = P(15.25), L2 = P(11.25);
+    A.updateWorldMatrix(true, false); const S0 = new THREE.Vector3().setFromMatrixPosition(A.matrixWorld);
+    const d = target.clone().sub(S0); const dist = Math.min(Math.max(d.length(), L1 - L2 + 1e-4), L1 + L2 - 1e-4); d.normalize();
+    const a = Math.acos(Math.min(1, Math.max(-1, (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist))));
+    const v = pole.clone().sub(d.clone().multiplyScalar(pole.dot(d))).normalize();
+    const E = S0.clone().addScaledVector(d, L1 * Math.cos(a)).addScaledVector(v, L1 * Math.sin(a)), T = S0.clone().addScaledVector(d, dist);
+    const du = E.clone().sub(S0).normalize(), df = T.clone().sub(E).normalize();
+    let z = df.clone().sub(du.clone().multiplyScalar(df.dot(du))); if (z.lengthSq() < 1e-8) z = v.clone(); z.normalize();
+    const y = du.clone().negate(), x = new THREE.Vector3().crossVectors(y, z);
+    const qw = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), pq = new THREE.Quaternion();
+    A.parent.getWorldQuaternion(pq); A.quaternion.copy(pq.invert().multiply(qw));
+    const dl = df.clone().applyQuaternion(qw.clone().invert()); F.rotation.set(Math.atan2(-dl.z, -dl.y), 0, 0); };
+  // turn a hand so its fingers point along fdir and its palm faces palm (world-space directions)
+  c.handAim = (side, fdir, palm) => {
+    const H = side === 'R' ? c.handR : c.handL, inw = side === 'R' ? 1 : -1;
+    const y = fdir.clone().normalize().negate(), x = palm.clone().sub(y.clone().multiplyScalar(palm.dot(y))).normalize().multiplyScalar(inw);
+    const z = new THREE.Vector3().crossVectors(x, y), qw = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), pq = new THREE.Quaternion();
+    H.parent.getWorldQuaternion(pq); H.quaternion.copy(pq.invert().multiply(qw)); };
   c.grip = gripHand(c.handR, -1); c.hand = c.grip;
   c.setArmed = on => { c.grip.visible = on; c.freeR.visible = !on; };
   c.setArmed(true);
