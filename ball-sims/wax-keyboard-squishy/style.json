@@ -1,0 +1,9 @@
+{
+  "prop": "wax-keyboard-squishy",
+  "canvas": {"width": 1080, "height": 1920, "fps": 30, "length_s": 22.0, "frames": 660},
+  "palette": {"wax_mint": "#A8EBD9", "wax_dark": "#36190F", "goo": "#14AD99", "case": "#C28C61", "desk": "#EDECE9"},
+  "camera": {"elevation_deg": 52, "distance_m": 0.45, "lens_mm": 50, "fstop": 8.0, "keyboard_yaw_deg": 66},
+  "render": {"engine": "Cycles CPU", "spp": 16, "denoiser": "OpenImageDenoise", "view": "AgX Base Contrast"},
+  "video_encode": {"codec": "H.264 (libx264)", "preset": "veryfast", "crf": 17, "filter": "vignette angle 0.35", "audio": "AAC 192k, -27 LUFS"},
+  "text_on_screen": "none"
+}
