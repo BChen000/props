@@ -4,7 +4,7 @@
 
 The routine, on a 136 BPM grid (19 beats): a wide squat with his hands behind his head, bouncing on every beat; hands down to the chest; arms open into wings; a deep side swoop; a spring up into a V; the knee-up with hands on his head; a hop back into the wide stance for a groove (hip sway and dip on every beat); a hair flip with his right arm; one more groove beat, a V, and back into the hands-behind-head squat. The camera sits low and looks up, as in the reference, with a slow push that loops and a small zoom punch on the big hits.
 
-**Used in:** GJ's request (Dec 6 2026) for Sussy Steve doing a dance trend from a screen recording of a "New Obsession" dance compilation, kept to 5–10 s. Verified: stills of every pose, a half-beat contact sheet, the full render as two halves (~0.96 s a frame each on 2 cores, about 2 min), the joined 8.4 s file, `thumb`, and `SKIN=../mascots/assets/blockrates.png` (Blockrates dances too).
+**Used in:** GJ's request (Dec 6 2026) for Sussy Steve doing a dance trend from a screen recording of a "New Obsession" dance compilation, kept to 5–10 s. GJ added the sound himself and kept the clip as rendered (his finished file is 8.4 s, and its music beat-tracks at 136 BPM, the grid the moves are on). Verified: stills of every pose, a half-beat contact sheet, the full render as two halves (~0.96 s a frame each on 2 cores, about 2 min), the joined 8.4 s file, `thumb`, and `SKIN=../mascots/assets/blockrates.png` (Blockrates dances too).
 
 ## Files
 - `index.html`: the whole clip. Settings at the top:
