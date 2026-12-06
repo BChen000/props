@@ -378,7 +378,7 @@ const matB=(img,o={})=>new THREE.MeshLambertMaterial(Object.assign({map:texFrom(
 function cropC(img,sx,sy,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,sx,sy,w,h,0,0,w,h);return c;}
 const BOX1=new THREE.BoxGeometry(1,1,1);
 function blockB(mats,x,y,z){const b=new THREE.Mesh(BOX1,mats);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;sceneB.add(b);return b;}
-let DOORB=[],LAMP,LAMPON,LAMPOFF,ANVILS=[],HOPPERS=[];
+let HILL=[],DOORB=[],LAMP,LAMPON,LAMPOFF,ANVILS=[],HOPPERS=[];
 function buildWorldB(){const R=rng(17);
  // sky
  const sky=new THREE.Mesh(new THREE.SphereGeometry(300,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
@@ -391,6 +391,7 @@ function buildWorldB(){const R=rng(17);
  const cells=[];for(let i=-14;i<=14;i++)for(let j=-10;j<=20;j++){const x=i,z=j;if(z<=-2&&Math.abs(x)<=4)continue;cells.push([x,z]);}
  const gim=new THREE.InstancedMesh(BOX1,GB,cells.length);cells.forEach(([x,z],k)=>{_m4.makeTranslation(x,-0.5,z);gim.setMatrixAt(k,_m4);});gim.receiveShadow=true;sceneB.add(gim);
  const ft=texFrom(gt);ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(400,400);const far=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({map:ft}));far.rotation.x=-Math.PI/2;far.position.y=-0.004;far.receiveShadow=true;sceneB.add(far);
+ const hill0=sceneB.children.length;
  // a floor under the hill and in the tunnel
  const sf=new THREE.Mesh(new THREE.PlaneGeometry(1,5),new THREE.MeshLambertMaterial({map:(()=>{const t=texFrom(IMG.stone_bricks);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,5);return t;})()}));sf.rotation.x=-Math.PI/2;sf.position.set(0,0.003,-4.0);sf.receiveShadow=true;sceneB.add(sf);
  // the hideout hill: stone, andesite and cobblestone, a stone brick frame round the door, a redstone lamp above it
@@ -412,6 +413,7 @@ function buildWorldB(){const R=rng(17);
  const tm=new THREE.MeshLambertMaterial({map:tx('torch'),alphaTest:0.5,side:THREE.DoubleSide,emissive:new THREE.Color('#ffcc66'),emissiveMap:tx('torch'),emissiveIntensity:0.7});
  for(const[x,y,z]of[[-1.55,1.2,-1.42],[0.42,1.3,-4.3]])for(const a of[Math.PI/4,-Math.PI/4]){const p=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.62),tm);p.position.set(x,y,z);p.rotation.y=a;sceneB.add(p);}
  const tl=new THREE.PointLight('#ffc070',0.6,4,1.6);tl.position.set(-1.55,1.45,-1.2);sceneB.add(tl);
+ HILL=sceneB.children.slice(hill0);
  // the anvils: the game's anvil model (base, foot, waist, top), long side along x
  const an=M('anvil'),at=M('anvil_top');
  for(const[x,,z]of ANV){const g=new THREE.Group();g.position.set(x,0,z);sceneB.add(g);
@@ -472,16 +474,16 @@ function hop(t,t0,dur=0.6,h=0.5){const u=(t-t0)/dur;if(u<0||u>1.3)return{y:0,sq:
  const k=(u-0.85)/0.45;return{y:0,sq:1-0.2*Math.exp(-5*k)*Math.cos(k*13)};}
 
 // struggle bursts [start, end, strength]: kicks, head shakes, the anvils rattling
-const STRUG=[[13.54,15.4,1],[15.4,15.6,0.4],[15.6,16.3,1],[16.3,18.6,0.55],[18.6,23.4,0.2],[23.4,29.5,0.14],[29.5,31.4,0.25],[31.45,33.2,1],[33.2,35.0,0.35],[35.05,35.15,0.3],[36.1,37.0,1],[37.0,39.5,0.3],[39.5,49.6,0.14],[49.6,50.6,0.2],[50.6,58.9,0.12],[58.9,61.4,0.2],[61.42,61.8,0.9]];
+const STRUG=[[8.62,9.25,0.85],[9.25,11.35,0.6],[11.35,11.79,1],[13.54,15.4,1],[15.4,15.6,0.4],[15.6,16.3,1],[16.3,18.6,0.55],[18.6,23.4,0.2],[23.4,29.5,0.14],[29.5,31.4,0.25],[31.45,33.2,1],[33.2,35.0,0.35],[35.05,35.15,0.3],[36.1,37.0,1],[37.0,39.5,0.3],[39.5,49.6,0.14],[49.6,50.6,0.2],[50.6,58.9,0.12],[58.9,61.4,0.2],[61.42,61.8,0.9]];
 function strug(t){let s=0;for(const[a,b,k]of STRUG){if(t>=a&&t<b){const env=k>0.5?clamp((t-a)/0.12)*clamp((b-t)/0.25):1;s=Math.max(s,k*env);}}return s;}
 // the stuck pose: pivot about the hips so the torso leans out over the anvils, legs dangling and kicking behind
 function stuckPose(t,ffLook=0){const s=strug(t);const ph=t*(9+11*s);
- const a=LEAN+0.08*s*Math.sin(ph*0.5+1)+0.03*Math.sin(t*1.7)-0.5*ffLook;const push=-0.05*s*Math.max(0,Math.sin(ph*0.5));
+ const a=LEAN+0.08*s*Math.sin(ph*0.5+1)+0.03*Math.sin(t*1.7)-0.2*ffLook;const push=-0.05*s*Math.max(0,Math.sin(ph*0.5));
  pose(steve,{});const r=steve.root;r.rotation.set(a,0.16*s*Math.sin(ph*0.37),0.1*s*Math.sin(ph*0.71)+0.02*Math.sin(t*1.3),'YXZ');
  r.updateMatrix();_v3.set(0,0.75,0).applyEuler(r.rotation);r.position.set(HIP[0]-_v3.x,HIP[1]-_v3.y,HIP[2]+push-_v3.z);
  steve.body.rotation.set(0,0,0);steve.body.position.y=0;steve.body.scale.set(1,1,1);
  const kick=lerp(0.12,0.9,s);steve.legR.rotation.set(-a+0.55+kick*Math.sin(ph),0,0.05);steve.legL.rotation.set(-a+0.55-kick*Math.sin(ph),0,-0.05);
- steve.head.rotation.set(-a-0.08+0.12*s*Math.sin(ph*0.9)-0.5*ffLook,0.45*s*Math.sin(ph*0.63)+0.08*Math.sin(t*0.9),0.12*s*Math.sin(ph*0.4));
+ steve.head.rotation.set(-a-0.08+0.12*s*Math.sin(ph*0.9)+0.25*ffLook,0.45*s*Math.sin(ph*0.63)*(1-ffLook)+0.08*Math.sin(t*0.9)+1.15*ffLook,0.12*s*Math.sin(ph*0.4));
  // arms: push down on the anvils while struggling, or rest on them
  const pr=s>0.4?1:s/0.4;
  steve.armR.rotation.set(lerp(-a+0.55,-a-1.0+0.5*Math.sin(ph*1.1),pr),0,lerp(0.2,0.9+0.35*Math.sin(ph*0.8),pr));
@@ -605,14 +607,14 @@ function lance(t,o={}){ // the piston held out forward like a lance, the left ha
  armTo('R',V(-12,o.wy??40,o.wz??20).add(V(0,0.6*Math.sin(t*16),0)),o.fdir||V(0,-1,0.05),V(1,0,0),null,null,V(-1,-0.4,-0.6));
  armTo('L',V(9,30,17),V(0,-0.4,1),V(-1,0,0),FIST,FIST_T,V(1,-0.5,-0.3));}
 // the flash-forward: he stomps in, raises the piston and brings it down
-const FF={x:-0.75,z:2.35};
-function poseFF(t){bb.root.visible=true;const wk=clamp((t-B.ff)/(B.stomp-B.ff));const x=lerp(4.6,FF.x,E.out(wk));bb.root.position.set(x,0,FF.z);bb.root.rotation.set(0,Math.PI+0.12,0);
+const FF={x:0.75,z:-1.75};   // GJ: he attacks Sussy Steve from behind
+function poseFF(t){bb.root.visible=true;const wk=clamp((t-B.ff)/(B.stomp-B.ff));const x=lerp(5.4,FF.x,E.out(wk));bb.root.position.set(x,0,FF.z);bb.root.rotation.set(0,-0.12,0);
  const raise=E.io(clamp((t-B.raise)/0.6)),sw=t<B.swing?0:E.in(clamp((t-B.swing)/(B.hit-B.swing)));
- standPose({by:-1-4*sw+1.2*pulse(t,B.stomp-0.05,0.25),lean:0.05-0.08*raise+0.62*sw,head:0.25+0.2*sw,walk:wk<1?1:0,ph:t*9,spread:0.14});
+ standPose({by:-1-4*sw+1.2*pulse(t,B.stomp-0.05,0.25),lean:0.05-0.08*raise+0.62*sw,head:0.08+0.25*sw,walk:wk<1?1:0,ph:t*9,spread:0.14});
  let wrist,fd;if(sw<=0){wrist=V(-11,lerp(46,82,raise),lerp(14,-6,raise));fd=raise<0.01?V(0,-1,0.1):V(0,-1,0.1).lerp(V(0,0.6,-0.8),raise);}
  else{wrist=V(-11,82,-6).lerp(V(-6,26,34),sw);fd=V(0,0.6,-0.8).lerp(V(0,-0.85,-0.5),sw);}
  armTo('R',wrist,fd,V(1,0,0),null,null,V(-1,-0.2,-0.5));
- armTo('L',V(lerp(18,10,raise),lerp(38,60,raise),lerp(10,8,raise)),V(0,-1,0.3),V(-1,0,0),FIST,FIST_T,V(1,-0.5,-0.3));
+ armTo('L',V(lerp(18,21,raise),lerp(38,34,raise),lerp(10,4,raise)),V(0,-1,0.3),V(-1,0,0),FIST,FIST_T,V(1,-0.5,-0.3));
  const e=t<B.hit-0.02?0:0.4*E.out(clamp((t-B.hit+0.02)/0.06));extend(bb.weapon,e);bb.setArmed(true);}
 function poseBB_B(t){
  for(const h of horses){h.root.visible=false;}
@@ -642,7 +644,7 @@ function hopperRot(i,t){let r=0;
 function hopperLift(i,t){let y=0;for(const f of[i===0?B.flip0:-9,i===0?B.then:-9,B.STEPS[i][1]])y=Math.max(y,0.32*pulse(t,f,0.38));return y;}
 const gone=t=>t>=B.gone&&t<B.then+0.45;
 function ghostK(t){return t<B.gone?0:t<B.then?E.out(clamp((t-B.gone)/0.6)):1-E.io(clamp((t-B.then)/0.45));}
-function updHoppers(t){HOPPERS.forEach((h,i)=>{h.visible=t>=B.real;const r=hopperRot(i,t);h.userData.spin.rotation.y=r;const g=i>0?ghostK(t):0;
+function updHoppers(t){for(const o of HILL)o.visible=t>=B.real;HOPPERS.forEach((h,i)=>{h.visible=t>=B.real;const r=hopperRot(i,t);h.userData.spin.rotation.y=r;const g=i>0?ghostK(t):0;
  h.position.y=hopperLift(i,t)-0.62*g+0.02*Math.sin(t*30)*strug(t)*(t<B.free?1:0);
  for(const m of h.userData.mats){m.transparent=g>0.01;m.opacity=1-0.62*g;m.color.setRGB(1-0.2*g,1-0.55*g,1-0.55*g);m.depthWrite=g<0.5;}
  // the current hopper glows during the walk
@@ -697,7 +699,7 @@ function emittersB(){const R=rng(31);
  for(const tt of[13.8,15.7,31.6,32.7,36.3])EMIT.push({t:tt,kind:'angry',pos:[0.2,1.45,0.85],life:0.8,n:2,spread:0.15,r:0.35});
  EMIT.push({t:B.gone2,kind:'red',pos:[0.5,0.9,1.8],life:0.8,n:16,spread:0.01,r:1.2});
  // the impact in the flash-forward
- EMIT.push({t:B.hit,kind:'dust',pos:[0,0.9,0.8],life:1.6,n:40,spread:0.004,r:1.2,sz:1.5,sp:2.6,up:0.9});EMIT.push({t:B.hit,kind:'stone',pos:[0,0.9,0.7],life:1.0,n:30,spread:0.003,r:0.5});
+ EMIT.push({t:B.hit,kind:'dust',pos:[0,0.9,0.15],life:1.6,n:40,spread:0.004,r:1.2,sz:1.5,sp:2.6,up:0.9});EMIT.push({t:B.hit,kind:'stone',pos:[0,0.9,0.15],life:1.0,n:30,spread:0.003,r:0.5});
  // the rewind brings the lost hoppers back
  for(let k=0;k<3;k++)EMIT.push({t:B.then+k*0.08,kind:'aqua',pos:[HOP.xs[1]+k*0.5,0.6,HOP.z],life:0.7,n:6,spread:0.02,r:0.9});
  for(let k=0;k<6;k++)EMIT.push({t:B.gets+k*0.18,kind:'note',pos:[0.3,1.35,0.9],life:0.9,n:1,r:0.4});
@@ -720,10 +722,10 @@ function emittersB(){const R=rng(31);
 // ================= cameras =================
 function camB(t){let p,l,fov=50;const S=strug(t);
  const GUIP=[0,5.0,8.3],GUIL=[0,0.5,1.25];   // the wide shot of the chain
- if(t<B.stomp){const u=clamp((t-B.ff)/(B.stomp-B.ff));p=[-7.6,2.5,1.4];l=[lerp(1.4,-0.2,E.out(u)),2.4,1.4];fov=58;}
- else if(t<B.raise){p=K(t,[[B.stomp,[0.35,1.72,2.55]],[B.raise,[0.3,1.66,2.35]]]);l=[0,1.2,0.85];fov=56;}
- else if(t<B.hit+0.08){p=K(t,[[B.raise,[-7.6,2.6,1.4]],[B.swing,[-6.9,2.6,1.4]],[B.hit,[-5.2,2.1,1.2]]]);l=K(t,[[B.raise,[-0.3,2.55,1.3]],[B.swing,[-0.3,2.55,1.3]],[B.hit,[-0.2,1.7,1.1]]]);fov=58;}
- else if(t<B.real){p=K(t,[[B.hit+0.08,[-7.4,2.5,1.4]],[B.real,[-6.4,2.4,1.4]]]);l=[-0.2,2.2,1.2];fov=58;}
+ if(t<B.stomp){const u=clamp((t-B.ff)/(B.stomp-B.ff));p=[7.8,2.7,-0.6];l=[lerp(3.2,0.3,E.out(u)),2.7,-0.6];fov=58;}
+ else if(t<B.raise){p=K(t,[[B.stomp,[0.45,1.5,2.9]],[B.raise,[0.4,1.5,2.6]]]);l=[0.15,1.85,0.0];fov=64;}
+ else if(t<B.hit+0.08){p=K(t,[[B.raise,[7.8,2.8,-0.5]],[B.swing,[7.1,2.8,-0.5]],[B.hit,[5.4,2.2,-0.3]]]);l=K(t,[[B.raise,[0.3,2.85,-0.6]],[B.swing,[0.3,2.85,-0.6]],[B.hit,[0.2,1.7,-0.2]]]);fov=58;}
+ else if(t<B.real){p=K(t,[[B.hit+0.08,[-1.3,1.6,3.6]],[B.real,[-1.1,1.8,3.1]]]);l=[0.3,2.0,-0.6];fov=62;}
  // real: the hook on his face, "again", the anvils, the hideout, the chain
  else if(t<B.again){p=K(t,[[B.real,[0.35,1.85,2.95]],[B.again,[0.3,1.78,2.65]]]);l=[0,1.08,0.85];fov=K(t,[[B.real,62],[B.real+0.5,52],[B.again,50]]);}
  else if(t<B.wedge){p=[0.22,1.62,2.3];l=[0,1.08,0.85];fov=lerp(46,40,clamp((t-B.again)/0.6));}
@@ -903,6 +905,11 @@ function buildCues(){const R=rng(5);
  cue(B.ff,'swoosh',0.5,0.6);cue(B.ff,'deplete',0.35,0.7);for(const s of[8.25,8.45])cue(s,'stone1',0.6,0.7);cue(B.stomp,'thud1',0.8,0.8);cue(B.stomp,'land',0.55,0.7);
  cue(B.raise,'cloth3',0.5,0.85);cue(B.raise+0.1,'charge',0.35,0.8);cue(B.raise+0.6,'rattle',0.35,0.75);cue(9.6,'gj_moan2',0.55,1.05);
  cue(B.swing,'air1',0.8,0.8);cue(B.hit-0.03,'pistonout',0.7,0.8);cue(B.hit,'slam',1.0,0.85);cue(B.hit,'boom1',0.5,0.7);cue(B.hit,'smash1',0.6,0.9);cue(B.hit+0.02,'crit',0.6,0.7);cue(B.hit+0.1,'ominous',0.45,0.7);
+ // GJ: more moaning, above all in the encounters with the Block Buster and getting out of the anvils
+ for(const[tt,n,v,r]of[[8.66,'gj_moan',0.6,1.08],[9.1,'gj_grunt2',0.5,1.0],[9.4,'gj_moan2',0.5,1.12],[10.3,'gj_moan',0.5,0.95],[10.62,'gj_grunt3',0.55,1.05],[11.3,'gj_moan2',0.55,1.18],[11.5,'gj_shout5',0.7,1.0],
+  [35.3,'gj_moan2',0.35,1.05],[36.55,'gj_moan',0.6,1.1],[37.05,'gj_grunt1',0.4,1.0],
+  [60.95,'gj_grunt3',0.5,1.0],[61.4,'gj_moan2',0.65,1.0],[61.68,'gj_shout1',0.55,1.1],[62.2,'gj_moan',0.6,0.95],[62.62,'gj_shout5',0.5,1.05],
+  [64.5,'gj_moan2',0.32,1.1],[65.3,'gj_moan',0.3,1.15],[66.15,'gj_moan2',0.5,0.92],[67.45,'gj_moan',0.45,0.88]])cue(tt,n,v,r);
  // act B: stuck between the anvils
  cue(B.real,'gj_shout1',0.65,1.0);cue(B.real+0.05,'anvil',0.35,1.1);for(let t=B.real;t<B.free;t+=0.12){const s=strug(t);if(s<0.5)continue;if(R()<0.35)cue(t,'stone'+(1+Math.floor(R()*2)),0.18*s,1.4+R()*0.3);if(R()<0.15)cue(t,'anvil',0.06*s,1.5+R()*0.3);}
  cue(13.9,'gj_grunt1',0.5);cue(B.again,'gj_shout3',0.6,1.05);cue(B.again,'swoosh',0.25,1.3);cue(16.8,'gj_grunt2',0.45);

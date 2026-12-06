@@ -28,7 +28,7 @@ if (mode === 'info') {
   if (process.env.CLEAN) await page.evaluate(() => window.CLEAN = true);
   for (const t of a.split(',')) { await page.evaluate(t => window.renderAt(t), +t); await page.screenshot({ path: path.join(HERE, 'out', 'stills', `s_${t}.jpg`), type: 'jpeg', quality: 85 }); }
 } else if (mode === 'thumb') {
-  const th = process.env.THUMB ? JSON.parse(process.env.THUMB) : { t: 10.6, p: [0.9, 1.35, -1.3], l: [-0.45, 2.5, 1.8], fov: 74 };
+  const th = process.env.THUMB ? JSON.parse(process.env.THUMB) : { t: 10.6, p: [0.5, 1.45, 2.8], l: [0.2, 2.1, 0.0], fov: 66 };
   await page.evaluate(s => { window.CLEAN = true; window.TCOL = true; if (s.p) window.TCAM = s; window.renderAt(s.t); }, th);
   await page.screenshot({ path: path.join(HERE, 'out', 'thumb.jpg'), type: 'jpeg', quality: 92 });
 } else {
