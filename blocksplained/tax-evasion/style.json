@@ -1,15 +1,18 @@
 {
  "prop": "tax-evasion",
  "channel": "Bricksplained (folder blocksplained/)",
- "frame": [1080, 1920],
+ "frame": [
+  1080,
+  1920
+ ],
  "fps": 30,
  "duration_s": 66.93,
  "renderer": "three.js r170 on SwiftShader in headless Chrome, UnrealBloom + ACES + grade (GUI dims, red pulses), a sky shader through gold, sunset, day, evening, night and dawn",
  "world": {
   "village": "cherry trees with falling petals, dirt paths, four lanterns, tax chest on a plinth at [1.6, -3.2], lectern [-1.3, -3.2], toolsmith's stall [6.2, -4.0], Steve's cherry-plank house [-6.5, -5.5] with a trapdoor and a chest under the floor",
   "bars": "iron bars along z = 8 with a gap of +-0.27 between two posts at x = 0; he sticks at the hips at [0, 0.68, 8.05], leaning out",
-  "pistons": "two sticky pistons at x = +-0.5, y = 0.5, base at z = 5.4, pushing +z (at his back) in four clunks, stopping about 0.6 m short",
-  "block_buster": "stakes: outside the bars at sunset; end: walks in to [0.3, 3.6] behind the pistons"
+  "pistons": "two sticky pistons at x = +-0.5, y = 0.5, base at z = 4.3, pushing +z (at his back) in four clunks, each with a glowing end rod (4x4x1 base, 2x2x15 rod) whose tip stops just short of him",
+  "block_buster": "stakes: outside the bars at sunset; end: walks in to [0.3, 2.9] behind the pistons"
  },
  "motion": "constant-speed travel with short ramps (trap), leg cycles from distance covered, integrated struggle phase, blended hand curls; pop check: no part jumps more than 0.3 m a frame inside a shot except the Block Buster's swings and the dive",
  "gui": {
@@ -22,7 +25,21 @@
   "toast": "Advancement Made! / Paid Your Taxes",
   "title": "TAX BRACKET (letter drop)"
  },
- "voice": {"read": "GJ's ElevenLabs read (Dec 6 2026), from 0.25 s; Blockrates spelled Blockruh-teez", "endings_fixed": "phrases 2, 10, 14, 15 (narration/fix_el_endings.py)"},
- "captions": {"y_px": 1470, "words": "1-3 per caption"},
- "mix": {"voice_lufs": -16, "score_lufs": -27, "sfx_lufs": -21, "limit_dbfs": -1, "score": "D minor, 136 BPM, sections from words.json"}
+ "voice": {
+  "read": "GJ's ElevenLabs read (Dec 6 2026), from 0.25 s; Blockrates spelled Blockruh-teez",
+  "endings_fixed": "phrases 2, 10, 14, 15 (narration/fix_el_endings.py)"
+ },
+ "captions": {
+  "y_px": 1470,
+  "words": "1-3 per caption"
+ },
+ "mix": {
+  "voice_lufs": -16,
+  "score_lufs": -27,
+  "sfx_lufs": -21,
+  "limit_dbfs": -1,
+  "score": "D minor, 136 BPM, sections from words.json"
+ },
+ "hook": "mascot-dance from beat 10 (the side-to-side groove), 136 BPM",
+ "moans": "GJ's own clips (gj_moan, gj_moan2) in the gaps between lines: 2.6, 5.7, 9.3, 23.6, 24.9, 32.1, 44.7, 50.8 s, plus the end's shouts, grunt and moans at 52.3-62.6 s"
 }
