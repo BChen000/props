@@ -8,7 +8,7 @@
 - `make_blockrates.py`: draws the Blockrates 64×64 skin → `out/blockrates.png`. A copy of the delivered skin is in `assets/blockrates.png`.
 - `add_bowtie.py [base_skin.png]`: adds the pink bow tie (settings at the top) → `out/sussy_steve.png`.
 - `render_mascots.py`: renders both skins in 3D with skinview3d in headless Chrome (Blockrates turned right, Sussy Steve turned left and waving) → `out/r_a.png`, `out/r_b.png` on transparent backgrounds.
-- `make_art.py`: builds `out/banner_2560x1440.png` and `out/profile_800x800.png` from the renders, with the game's oak planks, grass and font read from the client jar.
+- `make_art.py`: builds `out/banner_2560x1440.png` and `out/profile_800x800.png` from the renders, with the game's oak planks, grass and font read from the client jar. The name is drawn in two colours from `NAME_A` (yellow, default `BRICK`) and `NAME_B` (green, default `SPLAINED`): GJ renamed the channel Bricksplained on Dec 6 2026; `NAME_A=BLOCK` draws the first banner.
 
 ## Reuse
 Put GJ's Sussy Steve base skin at `assets/sussy_steve_base.png` and his client jar at `26_3.jar` (or set `MC_JAR`); neither is committed. Then `npm i`, `python3 make_blockrates.py`, `python3 add_bowtie.py`, `python3 render_mascots.py`, `python3 make_art.py` (about 15 s in total). The skins drop into skinview3d, Blender rigs or the three.js Shorts like any 64×64 skin.
