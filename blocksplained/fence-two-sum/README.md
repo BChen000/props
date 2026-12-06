@@ -17,14 +17,12 @@ Sussy Steve is stuck! The Short opens on his panic face (drawn onto his own skin
 - `narration/place_sp.py`: the read's speech spans per line, and `PISTON`, the extra line's spans.
 - `narration/inplace_line.py`: puts the piston line into the placed read, adds its captions, writes `insert.json` (the video window that plays the piston pan; `renderAt` runs the struggle there at anim 6.4–8.8 s) and rebuilds `warp.json`. `narration/insert_line.py` splices a line into a read that lacks it (offline voice, or `LINE_WAV`).
 - **Piston:** `buildPiston()` (sticky piston at z −2.55, end rod 0.95 long on the face, redstone torch on cobblestone beside it), `pistonExt(t)` (inches 0.2 then 0.42 of a block after the wrong answers, retracts at the answer), the orbit in `camAt` while `INS` is set; its pan sounds are added in video time by `mix.py` from `insert.json`. `narration/fix_el_endings.py` now also takes one span of a line (`13.0`).
-- `narration/make_ahh.py`: Steve's struggle yells (`snd/ahh1–5.ogg`), offline Kokoro takes stretched, pitched to ~200–270 Hz and shaken; an original stand-in for the "ahhh" in GJ's reference clip, which came from another creator's video.
 - `mix.py`: voice + note-block soundtrack by section + cues.
 
 ## Reuse
 ```bash
 ./setup.sh stickman-stories; pip install librosa pyloudnorm praat-parselmouth onnx
 python get_assets.py --jar 26_3.jar --index 34.json --objects objects.zip
-python narration/make_ahh.py
 python narration/narrate.py && cp out/narration/caps.json caps.json
 ffmpeg -i el.mp3 -ac 1 -ar 48000 el/el2.wav; python narration/fix_el_endings.py el/el2.wav el/el2_fixed.wav 8,11,13; python place_elevenlabs.py el/el2_fixed.wav
 python narration/inplace_line.py el/el2_fixed.wav "If he can't solve it, he gets the piston." piston
