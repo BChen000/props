@@ -1,0 +1,386 @@
+[
+ {
+  "line": 0,
+  "s": 0.0,
+  "e": 1.1,
+  "f0": 0,
+  "f1": 26,
+  "txt": "Insider trading."
+ },
+ {
+  "line": 0,
+  "s": 1.49,
+  "e": 2.15,
+  "f0": 36,
+  "f1": 52,
+  "txt": "Explained"
+ },
+ {
+  "line": 0,
+  "s": 2.28,
+  "e": 3.28,
+  "f0": 55,
+  "f1": 79,
+  "txt": "Using Minecraft"
+ },
+ {
+  "line": 0,
+  "s": 4.37,
+  "e": 6.53,
+  "f0": 105,
+  "f1": 157,
+  "txt": "This is the Deep Slate Mining Company."
+ },
+ {
+  "line": 0,
+  "s": 7.13,
+  "e": 8.65,
+  "f0": 171,
+  "f1": 208,
+  "txt": "You can buy a small piece of it."
+ },
+ {
+  "line": 0,
+  "s": 8.85,
+  "e": 9.62,
+  "f0": 212,
+  "f1": 231,
+  "txt": "call to share"
+ },
+ {
+  "line": 0,
+  "s": 9.78,
+  "e": 11.06,
+  "f0": 235,
+  "f1": 265,
+  "txt": "for 10 minecoins."
+ },
+ {
+  "line": 0,
+  "s": 11.68,
+  "e": 12.77,
+  "f0": 280,
+  "f1": 306,
+  "txt": "When the mind does well,"
+ },
+ {
+  "line": 0,
+  "s": 13.06,
+  "e": 14.29,
+  "f0": 313,
+  "f1": 343,
+  "txt": "Everyone wants a share."
+ },
+ {
+  "line": 0,
+  "s": 14.44,
+  "e": 15.41,
+  "f0": 347,
+  "f1": 370,
+  "txt": "And the price goes up."
+ },
+ {
+  "line": 0,
+  "s": 16.4,
+  "e": 18.11,
+  "f0": 394,
+  "f1": 435,
+  "txt": "Now meet Senator Goldbloch."
+ },
+ {
+  "line": 0,
+  "s": 18.74,
+  "e": 19.42,
+  "f0": 450,
+  "f1": 466,
+  "txt": "On Monday."
+ },
+ {
+  "line": 0,
+  "s": 19.58,
+  "e": 20.77,
+  "f0": 470,
+  "f1": 498,
+  "txt": "Behind closed doors."
+ },
+ {
+  "line": 0,
+  "s": 21.18,
+  "e": 22.83,
+  "f0": 508,
+  "f1": 548,
+  "txt": "The village council votes to buy"
+ },
+ {
+  "line": 0,
+  "s": 22.95,
+  "e": 24.86,
+  "f0": 551,
+  "f1": 597,
+  "txt": "Every diamond this mine digs up."
+ },
+ {
+  "line": 0,
+  "s": 25.52,
+  "e": 27.2,
+  "f0": 612,
+  "f1": 653,
+  "txt": "The deal goes public on Friday."
+ },
+ {
+  "line": 0,
+  "s": 27.74,
+  "e": 28.41,
+  "f0": 666,
+  "f1": 682,
+  "txt": "Until then..."
+ },
+ {
+  "line": 0,
+  "s": 28.75,
+  "e": 30.74,
+  "f0": 690,
+  "f1": 738,
+  "txt": "Nobody outside that room knows."
+ },
+ {
+  "line": 0,
+  "s": 31.56,
+  "e": 31.96,
+  "f0": 757,
+  "f1": 767,
+  "txt": "So..."
+ },
+ {
+  "line": 0,
+  "s": 32.08,
+  "e": 34.21,
+  "f0": 770,
+  "f1": 821,
+  "txt": "The senator buys a thousand shares."
+ },
+ {
+  "line": 0,
+  "s": 34.36,
+  "e": 34.45,
+  "f0": 825,
+  "f1": 827,
+  "txt": "at"
+ },
+ {
+  "line": 0,
+  "s": 34.58,
+  "e": 35.83,
+  "f0": 830,
+  "f1": 860,
+  "txt": "10 minecoins each."
+ },
+ {
+  "line": 0,
+  "s": 36.71,
+  "e": 37.51,
+  "f0": 881,
+  "f1": 900,
+  "txt": "Friday comes."
+ },
+ {
+  "line": 0,
+  "s": 37.92,
+  "e": 38.71,
+  "f0": 910,
+  "f1": 929,
+  "txt": "The news is out."
+ },
+ {
+  "line": 0,
+  "s": 38.92,
+  "e": 40.63,
+  "f0": 934,
+  "f1": 975,
+  "txt": "and the price jumps to 50."
+ },
+ {
+  "line": 0,
+  "s": 41.36,
+  "e": 41.94,
+  "f0": 993,
+  "f1": 1007,
+  "txt": "He sells."
+ },
+ {
+  "line": 0,
+  "s": 42.19,
+  "e": 45.41,
+  "f0": 1013,
+  "f1": 1090,
+  "txt": "and turns 10,000 Minecoins into 50,000."
+ },
+ {
+  "line": 0,
+  "s": 46.06,
+  "e": 47.59,
+  "f0": 1105,
+  "f1": 1142,
+  "txt": "That's insider trading."
+ },
+ {
+  "line": 0,
+  "s": 48.13,
+  "e": 51.6,
+  "f0": 1155,
+  "f1": 1238,
+  "txt": "buying or selling with important news the public doesn't have yet."
+ },
+ {
+  "line": 0,
+  "s": 52.52,
+  "e": 53.63,
+  "f0": 1260,
+  "f1": 1287,
+  "txt": "Why is that a crime?"
+ },
+ {
+  "line": 0,
+  "s": 54.32,
+  "e": 57.5,
+  "f0": 1304,
+  "f1": 1380,
+  "txt": "The players who sold him those shares didn't know about the deal."
+ },
+ {
+  "line": 0,
+  "s": 58.04,
+  "e": 60.74,
+  "f0": 1393,
+  "f1": 1458,
+  "txt": "He won because he peaked at everyone's cards."
+ },
+ {
+  "line": 0,
+  "s": 61.44,
+  "e": 62.89,
+  "f0": 1475,
+  "f1": 1509,
+  "txt": "Telling a friend counts, too."
+ },
+ {
+  "line": 0,
+  "s": 63.45,
+  "e": 66.59,
+  "f0": 1523,
+  "f1": 1598,
+  "txt": "If the senator tips off his golf buddy and his buddy buys,"
+ },
+ {
+  "line": 0,
+  "s": 66.82,
+  "e": 67.79,
+  "f0": 1604,
+  "f1": 1627,
+  "txt": "They're both guilty."
+ },
+ {
+  "line": 0,
+  "s": 68.76,
+  "e": 70.25,
+  "f0": 1650,
+  "f1": 1686,
+  "txt": "Lawmakers aren't exempt."
+ },
+ {
+  "line": 0,
+  "s": 70.84,
+  "e": 71.58,
+  "f0": 1700,
+  "f1": 1718,
+  "txt": "In the U.S."
+ },
+ {
+  "line": 0,
+  "s": 71.74,
+  "e": 73.98,
+  "f0": 1722,
+  "f1": 1776,
+  "txt": "The Stock Act of 2012 says so."
+ },
+ {
+  "line": 0,
+  "s": 74.27,
+  "e": 77.27,
+  "f0": 1782,
+  "f1": 1854,
+  "txt": "and makes them report their trades within 45 days."
+ },
+ {
+  "line": 0,
+  "s": 77.92,
+  "e": 82.21,
+  "f0": 1870,
+  "f1": 1973,
+  "txt": "Big trades right before big news are the first thing investigators check."
+ },
+ {
+  "line": 0,
+  "s": 83.13,
+  "e": 83.87,
+  "f0": 1995,
+  "f1": 2013,
+  "txt": "In real life,"
+ },
+ {
+  "line": 0,
+  "s": 84.06,
+  "e": 85.99,
+  "f0": 2017,
+  "f1": 2064,
+  "txt": "That means giving back every coin."
+ },
+ {
+  "line": 0,
+  "s": 86.25,
+  "e": 88.23,
+  "f0": 2070,
+  "f1": 2118,
+  "txt": "Finds up to 3 times the profit."
+ },
+ {
+  "line": 0,
+  "s": 88.6,
+  "e": 90.47,
+  "f0": 2126,
+  "f1": 2171,
+  "txt": "and up to 20 years in prison."
+ },
+ {
+  "line": 0,
+  "s": 91.43,
+  "e": 92.52,
+  "f0": 2194,
+  "f1": 2220,
+  "txt": "As I always say..."
+ },
+ {
+  "line": 0,
+  "s": 92.76,
+  "e": 95.85,
+  "f0": 2226,
+  "f1": 2300,
+  "txt": "The only true wisdom is knowing you know nothing."
+ },
+ {
+  "line": 0,
+  "s": 96.47,
+  "e": 97.34,
+  "f0": 2315,
+  "f1": 2336,
+  "txt": "On the stock market"
+ },
+ {
+  "line": 0,
+  "s": 97.68,
+  "e": 98.96,
+  "f0": 2344,
+  "f1": 2375,
+  "txt": "It's also the law."
+ }
+]
