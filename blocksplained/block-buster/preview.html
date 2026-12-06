@@ -1,0 +1,32 @@
+<!doctype html><html><head><style>body{margin:0;background:#cfe7f5}</style>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head><body><script type="module">
+import * as THREE from 'three';
+import { makeBlockBuster, P, SETTINGS } from './block_buster.js';
+const Q = new URLSearchParams(location.search);
+const SRC = { sussy: '../mascots/assets/sussy_steve.png' };
+const names = ['sussy', 'piston_side', 'piston_top', 'piston_top_sticky', 'piston_bottom', 'grass_block_top'];
+const IMG = {}; await Promise.all(names.map(n => new Promise(r => { const i = new Image(); i.onload = () => { IMG[n] = i; r(); }; i.onerror = r; i.src = SRC[n] || 'out/tex/' + n + '.png'; })));
+const W = innerWidth, H = innerHeight, rd = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); rd.setSize(W, H); rd.shadowMap.enabled = true; document.body.appendChild(rd.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color('#cfe7f5');
+sc.add(new THREE.HemisphereLight('#ffffff', '#7a8a6a', 1.6)); const sun = new THREE.DirectionalLight('#fff4e0', 2.2); sun.position.set(3, 7, 5); sun.castShadow = true;
+sun.shadow.camera.left = sun.shadow.camera.bottom = -4; sun.shadow.camera.right = sun.shadow.camera.top = 4; sun.shadow.mapSize.set(2048, 2048); sc.add(sun);
+const gt = IMG.grass_block_top ? new THREE.Texture(IMG.grass_block_top) : null; if (gt) { gt.needsUpdate = true; gt.magFilter = THREE.NearestFilter; gt.wrapS = gt.wrapT = THREE.RepeatWrapping; gt.repeat.set(12, 12); gt.colorSpace = THREE.SRGBColorSpace; }
+const gr = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshLambertMaterial({ map: gt, color: '#7cbd5a' })); gr.rotation.x = -Math.PI / 2; gr.receiveShadow = true; sc.add(gr);
+const bb = makeBlockBuster(THREE, IMG, { ...SETTINGS, HEAD: +(Q.get('head') || SETTINGS.HEAD) }); sc.add(bb.root); window.bb = bb;
+const persp = new THREE.PerspectiveCamera(30, W / H, 0.05, 80);
+// hero pose: holding the piston out in front, rod forward and up; the free hand hangs, fingers curled
+// grip.rotation.x = rod pitch - (arm + forearm pitch): -PI/2 + 0.3 stands the rod up, leaning a little forward, fingers round the front of the piston
+const hero = () => { bb.setArmed(true);
+  bb.armR.rotation.set(-0.3, 0, -0.2); bb.foreR.rotation.set(-1.25, 0, 0); bb.grip.rotation.set(-Math.PI / 2 + 0.3 - (-0.3 - 1.25), 0, 0);
+  bb.armL.rotation.set(0.05, 0, 0.06); bb.foreL.rotation.set(-0.22, 0, 0); };
+// reference pose: unarmed, arms straight down, like buff Steve's front view
+const refPose = () => { bb.setArmed(false); for (const k of ['armR', 'armL', 'grip']) bb[k].rotation.set(0, 0, 0); for (const k of ['foreR', 'foreL']) bb[k].rotation.set(-0.22, 0, 0); };
+window.shot = (yaw, mode = 'hero') => {
+  if (mode === 'ref') {   // orthographic, 7.5 px per voxel, ground at y = 525 of a 500 x 606 canvas: the same scale as the reference picture
+    refPose(); bb.root.rotation.y = yaw; gr.visible = false; sc.background = new THREE.Color('#f2e6c8');
+    const v = n => P(n / 7.5), cam = new THREE.OrthographicCamera(-v(W / 2), v(W / 2), v(525), -v(H - 525), 0.1, 50); cam.position.set(0, 0, 20); cam.lookAt(0, 0, 0);
+    rd.render(sc, cam); return; }
+  hero(); bb.root.rotation.y = yaw; gr.visible = true; sc.background = new THREE.Color('#cfe7f5');
+  persp.position.set(0, 2.5, 10.8); persp.lookAt(0, 2.1, 0); rd.render(sc, persp); };
+window.ready = true;
+</script></body></html>
