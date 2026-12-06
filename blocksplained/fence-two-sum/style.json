@@ -1,0 +1,49 @@
+{
+ "prop": "fence-two-sum",
+ "channel": "Blocksplained",
+ "frame": [
+  1080,
+  1920
+ ],
+ "fps": 30,
+ "duration_s": 56.7,
+ "renderer": "three.js r170 on SwiftShader in headless Chrome; EffectComposer + UnrealBloom + ACES + grade (red pulse on wrong answers, dim under GUIs)",
+ "world": "sunny meadow: tinted grass, dirt path, oak and birch trees, grass terraces behind, poppies/dandelions/cornflowers, oak fence along z=0, oak sign SOLVE TWO SUM TO GET OUT, sky #8fc0ff with fog",
+ "cast": {
+  "Sussy Steve": "../mascots/assets/sussy_steve.png, wedged between the rails (hips at [0.5,0.6,-0.1], lean 1.12 rad), five painted faces (own face kept, per GJ)",
+  "Blockrates": "../mascots/assets/blockrates.png, walks in, two hints, cheers"
+ },
+ "gui": {
+  "slots": "chest-style 18px slots at scale 7, emeralds with stack counts",
+  "pointer": "hud hotbar_selection",
+  "map": "second panel, emerald flies in on store",
+  "chat": "<Name> lines, scale 4",
+  "toast": "Advancement Made! / Two Sum Solved"
+ },
+ "puzzle": {
+  "nums": [
+   4,
+   11,
+   2,
+   7,
+   15
+  ],
+  "target": 9,
+  "answer": [
+   2,
+   3
+  ]
+ },
+ "captions": {
+  "scale": 8,
+  "y_px": "1468, 1600 under GUIs"
+ },
+ "voice": {
+  "published": "GJ ElevenLabs read (Dec 5 2026); endings of 8, 13.0, 14 lowered; animation retimed via warp.json",
+  "struggle": "narration/make_ahh.py yells, original stand-ins for GJ reference"
+ },
+ "mix": {
+  "lufs": -16,
+  "limit_dbfs": -1
+ }
+}
