@@ -1,0 +1,114 @@
+{
+  "prop": "marble-calliope",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "aspect": "9:16 Short"
+  },
+  "video": {
+    "file": "Marble_Calliope.mp4",
+    "length_s": 35.73,
+    "frames": 1072,
+    "made": "Dec 6 2026, Marble Pop (music machine 3)",
+    "song": "Daisy Bell (Harry Dacre, 1892, public domain): the first half of the chorus twice in C, the second time ending on C, then a run up the eight whistles and a last chord",
+    "bpm": 192,
+    "meter": "3/4 waltz",
+    "notes": 48,
+    "structure": "each whistle keeps one marble in its crown cup; every note's steam pops it up (flight = 92% of the note, 0.20-0.86 s, always back before the whistle's next note); the whistle's band and bell glow and steam billows from its mouth; the finale throws all eight up at once",
+    "rules": "No words on screen (Marble Pop rule, Dec 2026)."
+  },
+  "studio": {
+    "hue": -30,
+    "sat": 1.15,
+    "bright": 0.48
+  },
+  "whistles": [
+    {
+      "midi": 67,
+      "marble_srgb": "#EC3834"
+    },
+    {
+      "midi": 69,
+      "marble_srgb": "#FA8C1E"
+    },
+    {
+      "midi": 71,
+      "marble_srgb": "#F8CC28"
+    },
+    {
+      "midi": 72,
+      "marble_srgb": "#78CE3C"
+    },
+    {
+      "midi": 74,
+      "marble_srgb": "#20BA78"
+    },
+    {
+      "midi": 76,
+      "marble_srgb": "#20B0D6"
+    },
+    {
+      "midi": 77,
+      "marble_srgb": "#4070EC"
+    },
+    {
+      "midi": 79,
+      "marble_srgb": "#9C52E4"
+    }
+  ],
+  "set": {
+    "spacing": 3.7,
+    "bell_height": [
+      9.0,
+      4.6
+    ],
+    "bell_radius": [
+      1.35,
+      1.05
+    ],
+    "deck_y": 11.0,
+    "wagon_half": [
+      16.4,
+      5.0
+    ],
+    "jar": {
+      "pos": [
+        0.0,
+        0.0,
+        -10.5
+      ],
+      "stand": 13.0
+    },
+    "pop_gravity": 90.0
+  },
+  "camera": {
+    "target_y": 16.5,
+    "az_deg": -8,
+    "el_deg": 9,
+    "dist": 126,
+    "fovy_deg": 30
+  },
+  "sound": {
+    "whistle_harmonics": [
+      1.0,
+      0.42,
+      0.22,
+      0.12,
+      0.05
+    ],
+    "voices": "two voices detuned +-0.3%, 6.2 Hz wobble, band-passed steam noise",
+    "waltz": "bass on the bar, chord on beats 2 and 3",
+    "extras": "steam hiss per pop, clink as each marble lands, sparkle at the end"
+  },
+  "youtube": {
+    "title": "This Steam Organ Juggles Marbles 🎪",
+    "description": [
+      "Every note blows a puff of steam that pops a marble into the air. Song: Daisy Bell.",
+      "Which whistle is your favorite? Pick in the comments 🔴🟠🟡🟢🩵🔵🟣",
+      "#marbles #marblemusic #satisfying #calliope",
+      "Made by Marble Pop with our own 3D animation"
+    ],
+    "thumbnail": "the finale, all eight marbles in the air over the glowing whistles, with no text"
+  }
+}

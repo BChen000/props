@@ -1,12 +1,21 @@
 # marble-stair-designs (game template)
 
-One command for a staircase marble music Short in a new staircase design, a spiral staircase or a zigzag staircase, where marbles hop down the steps one beat apart, every hit plays the next note of the song, each round brings more marbles, and the first marble of every round paints a new gradient down the stairs. There are no words on screen. Built on `../marble-raytrace-kit` (its mesh path tracer, compositor and bells).
+One command for a staircase marble music Short in a new staircase design (a spiral, a zigzag, a wide or a thin staircase), where marbles hop down the steps one beat apart, every hit plays the next note of the song, each round brings more marbles, and the first marble of every round paints a new gradient down the stairs. There are no words on screen. Built on `../marble-raytrace-kit` (its mesh path tracer, compositor and bells).
 
 ![preview](preview.png)
 
 **Used in:** made for Marble Pop on Dec 5 2026, when GJ asked for new staircase designs that change the tile shape and thickness, the spirality, the camera angle, the song, the number of marbles and the gradient (not starting from red), and then for "the gradient change as the video progresses". His notes on the first drafts shaped them: floating thin hexagons and a Christmas-tree spiral of pie slices "didn't read as stairs", so both designs stand every tile on a dark pillar like the hit staircase, with tiles that glow all the time.
 - `christmas-tree`: *O Christmas Tree* on the **spiral staircase**. 24 chunky wedge steps (0.85 thick, the old tiles were 0.7) on wedge pillars wind 276° round a circle, from the back right, round the back and the left, down to the front; marbles drop out of a tube onto the top step and leap from the bottom step into a glass dish in the middle. Rounds of 1, 4 and 13 marbles (18). Gradients: sunset, then aurora, then a rainbow that starts at gold. Deep teal studio, camera 33° up from the front.
 - `pop-goes-the-weasel`: *Pop Goes the Weasel* on the **zigzag staircase**. 24 hexagon tiles on hexagon columns in four rows of six that switch back and forth, each row one lane nearer the camera; a chute feeds the back row from the left and a clear glass trough at the front catches the marbles, filling from its right end. Rounds of 1, 4 and 16 marbles (21). Every tile flashes and a cork "pop" sounds on each "POP!". Gradients: ice, then candy, then neon. Dark plum studio, camera 25° up.
+
+Two more designs were added on Dec 6 2026, when GJ asked for staircase videos that "change something up", such as a "wide marble staircase" or a "really thin marble staircase":
+- `saints`: *When the Saints Go Marching In* on the **wide staircase**. 12 long steps, each 14.8 wide, on dark risers like a grand staircase, fed by a wide ramp and ending in a wide tray. Marbles that enter on the same beat ride side by side in a row (the design's `LAT` and `LAT_STEP`), so a row lands on one step together and plays the melody note with its chord (the lowest row plays the melody, bass and chord tones). One marble, then rows of 3 every 4 beats, then rows of 5 every 3 beats (43 marbles); every marble in a row shares a colour. Gradients: royal (gold to violet), mint, rainbow. Deep navy studio, camera 30° up from the front right. One beat is a quarter note at 132 bpm, 63 beats.
+- `morning-mood`: *Morning Mood* (Grieg) on the **thin staircase**. 24 slats a quarter as thick as the old tiles and barely wider than a marble (2.6 across), each floating on one needle-thin rod, in one long straight line from high up down to a glass jar. Rounds of 1, 3 and 7 marbles; gradients night, dawn and sunrise, so the stairs brighten with the tune. Soft rose studio, camera 16° up looking down the line. One beat is an eighth note at 176 bpm, 96 beats.
+- Since rows put several marbles on one tile on the same beat, a tile now flashes once per beat however many marbles hit it (the other designs never had two on one tile, so they render as before).
+- Verified on a 2-core cloud session: cameras and studio colours were tried with `preview_set.py`, half-size drafts of both songs (`BUILD_DIR=build/draft MARBLE_RES=540x960 STATIC_SAMPLES=9,16`, under a minute each) were looked at across every round (the first wide draft showed rows washing out under five stacked tile flashes, hence the one-flash rule; the first thin camera cut the jar off), and `python3 check_song.py saints morning-mood` passes. Full builds in this folder:
+  - `saints`: about 20 min (two traces of about 2.5 min each, then the frames). 32.30 s, 969 frames, 43 marbles, −13.0 LUFS; the automatic thumbnail is frame 696, rows of five on the stairs. It ran with `SPLIT=even`, which was the wrong choice here: the crowded last round all fell to one worker, which took 14 min while the other finished in under 5. Use the default balanced split for the wide staircase.
+  - `morning-mood`: its two traces ran alongside another render (about 8 min), then 6 min 50 s of frames with `SPLIT=even`. 35.47 s, 1,064 frames, 11 marbles, −13.0 LUFS; the automatic thumbnail is frame 819.
+  - Eight frames from each mp4 were looked at: the rows march down in their colours and fill the tray, and the thin stairs brighten round by round from night to sunrise, with the jar filling. No frame has any words.
 
 Verified on a 2-core cloud session (Dec 5 2026), from this folder:
 - `python3 check_song.py christmas-tree pop-goes-the-weasel`: every one of the 96 beats of each song plays the written melody note, bass and chord tones.
@@ -22,9 +31,9 @@ Verified on a 2-core cloud session (Dec 5 2026), from this folder:
 |---|---|
 | `make_video.py` | the whole pipeline: two static path traces (tiles white, tiles black) → choreography and catcher physics → marble lighting table → music → frames (2 workers) → mp4 at −13 LUFS → thumbnail |
 | `songs.py` | the songs (one note per beat, chords, rounds, the beats that flash), each tied to a design |
-| `designs/spiral_ring.py`, `designs/zigzag.py` | the two designs: geometry, gradients (`PALETTES`, `ROUND_PALETTES`), feeder, catcher, camera, studio colour (`LOOK`), constant glow (`BASE_GLOW`) |
+| `designs/spiral_ring.py`, `designs/zigzag.py`, `designs/wide.py`, `designs/thin.py` | the four designs: geometry, gradients (`PALETTES`, `ROUND_PALETTES`), feeder, catcher, camera, studio colour (`LOOK`), constant glow (`BASE_GLOW`); `wide.py` adds `LAT` and `LAT_STEP` for rows |
 | `designs/__init__.py` | reads a design's `LOOK` before import, and the gradient helper |
-| `choreo.py` | any tile path: exact hops (a parabola per beat between landing points), the feeder, and the catcher sim (a ring or a box, with an optional tilt) at 1/1200 s |
+| `choreo.py` | any tile path: exact hops (a parabola per beat between landing points), the feeder, rows of marbles side by side (`lateral()`, for designs with `LAT`), and the catcher sim (a ring or a box, with an optional tilt) at 1/1200 s |
 | `palette.py` | tiles that change colour: rebuilds the tile pixels each frame from the white and black passes, so each round's gradient can be painted on by its first marble |
 | `music.py` | hits → melody, bass, chord tones and sparkles (at most 8 voices), catcher clacks, the "pop", finale chord |
 | `meshkit.py` | the meshes: beveled prisms (wedges, hexagons, stars), cylinders, rings, boxes, for `meshtrace` |
@@ -48,6 +57,8 @@ python3 make_video.py christmas-tree --thumb-only --thumb-frame 870
 
 **A new song** on an existing design: add it to `SONGS` in `songs.py` with `design`, `bpm` (one beat is an eighth note in both songs), `melody` and `chords` (one per beat), `offsets` (the beat each marble lands on the top step, per round), `bar` and `pickup` (for downbeats), and optionally `flash_beats`. The rounds play `sum(last offset + 24)` beats; `make_video.py` warns if the melody is shorter. Run `check_song.py`, then `--stills`.
 
+**Rows of marbles**: give a design `LAT` (a unit vector across the stairs) and `LAT_STEP` (the spacing), and give a round's offsets the same beat several times (`[0, 0, 0, 4, 4, 4]` is two rows of three): marbles that enter on the same beat ride side by side, centred on the path, and share a colour.
+
 **A new design**: copy a module in `designs/`, add its name to `NAMES`, and keep the interface: `T`, `land(k)` (the marble centre landing on tile k), `tile_top(k)`, `exit_land()`, `feeder(t_to_land)`, `hidden(c)`, `CATCHER` (`kind` `ring` or `box`), `build_mesh(tile_alb=None)` with tile k's material on object id `OID_TILE0 + k`, `spill`, `pan`, `PALETTES`, `ROUND_PALETTES`, `BASE_GLOW`, `LOOK` and the camera. Hops need no other code: `choreo.py` solves gravity from the beat and the design's `HOP_APEX`, and any drop between landing points works (the zigzag's turns drop further than its steps).
 
 ## Gotchas
@@ -59,14 +70,17 @@ python3 make_video.py christmas-tree --thumb-only --thumb-frame 870
 - **Pillars limit spirality.** Every step stands on a pillar to the floor, so a spiral can't pass over itself: the ring spans 276°, and the zigzag's rows step toward the camera instead of stacking.
 - **The zigzag trough tips a hair to the right** (`slope` in `CATCHER`, 4 units/s² along x, not drawn), so marbles roll to its right end and fill it from there instead of piling up under the last tile.
 - A design's `LOOK` must reach `look.set_hue()` before the design module is imported (it copies the studio colours): `designs.look_of()` reads it from the source, and `make_video.py` and `preview_set.py` do this for you.
-- **`SPLIT=even` renders faster here.** The kit's balanced split weighs frames by the marbles on screen, but the constant glow and the repaint give every frame a large fixed cost: in the first spiral build one worker took 442 s and the other 246 s.
+- **`SPLIT=even` renders faster here**, except for the wide staircase, where the rows make the last round much heavier than the rest. The kit's balanced split weighs frames by the marbles on screen, but the constant glow and the repaint give every frame a large fixed cost: in the first spiral build one worker took 442 s and the other 246 s.
 - Don't commit `build/`: the G-buffers are about 450 MB per trace.
+
+- **Wide rows and the tray**: 43 marbles fill the wide tray about two layers deep; more rows need a bigger `TRAY_X`.
+- **The thin staircase's jar** is narrow (radius 3.1): its 11 marbles end in two layers. Many more would stack high and bounce out over the rim.
 
 ## What it can't do
 - No camera move: each design has one fixed camera (the static set is traced once).
 - Tiles change colour only between gradients; they can't move or press down.
 - Marbles are glossy plastic, all the same size. Glass is a single clear sheet (no refraction).
-- Chords are C, F, G, G7, Dm and Am (add more to `VOICING` in `songs.py`).
+- Chords are C, F, G, G7, Dm, Am and C7 (add more to `VOICING` in `songs.py`).
 - No words on screen at all (Marble Pop's rule); there's no round-title option.
 
 ## Dependencies (tested)

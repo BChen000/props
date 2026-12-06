@@ -25,6 +25,8 @@ So that they don't look like the shipped videos or like each other, each new son
 
 `silent-night` (*Silent Night*, Nov 28 2026) is the first song in 6/8: one beat per eighth note at 150 bpm (a dotted quarter of 50), 72 beats, 31.43 s, 943 frames. The dotted rhythms are evened out to eighths (G A G E), and long notes are holds, so they sparkle an octave up. To fit 72 beats, round 4 spreads its five marbles over offsets 0, 2, 5, 8 and 11. The look is a candlelight-gold studio (`hue` 172, `sat` 1.4, `bright` 0.42) with a royal-blue first marble (`marble_shift` 11). Verified on a 2-core cloud session: `check_song.py silent-night` passes all 72 beats, stills 120, 520, 800 and 900 were looked at before the full render, the full build took about 5 minutes after the stills run (which had traced the main camera's set for the new look), the mp4 measures −13.0 LUFS, and the automatic thumbnail is frame 793.
 
+`yankee-doodle` (*Yankee Doodle*, Dec 6 2026) is the first staircase Short from a new angle and with no words on screen: the camera looks **head-on**, from the tray end up the stairs at the chute (`cam` in `songs.py`: 86° round, 28° up, 72 away), so the marbles hop straight toward the viewer and pile into the tray in front. GJ asked for "classic marble staircase at a different angle". The verse twice in C at 120 bpm (one beat a quarter note) and a 3-note rise, 67 beats; rounds of 1, 2, 3, 5 and 8 marbles with the second and third rounds spread 4 beats apart; a mint studio (`hue` −70, `sat` 1.1) and an orange first marble (`marble_shift` 3); `words=False` drops the round titles and the watermark. A song with its own `cam` makes its thumbnail from that camera (no separate thumbnail trace). Verified on a 2-core cloud session: six cameras and five studio colours were tried with `preview_look.py` (`CAM_AZ`, `CAM_EL`, `CAM_DIST`, `CAM_TARGET`, `CAM_FOVY` now come from the environment), `check_song.py yankee-doodle` passes all 67 beats, stills 100, 420, 760 and 960 were looked at, the full build took about 13 minutes while another render shared the cores (36.77 s, 1,103 frames, −13.0 LUFS), and the automatic thumbnail is frame 916. Songs without `cam` or `words` render as before.
+
 **Long-form arrangements** (Nov 2026): the 16:9 rounds of `../longform-compilation` used their own arrangements of three tunes that also have posted Shorts above, so those keep `-longform` keys: `mary-lamb-longform`, `old-macdonald-longform` and `joy-to-the-world-longform`, next to `deck-the-halls` and `merry-christmas`. All five were written from the public-domain tunes, one note per beat, not pitch-tracked from recordings. They were rendered under their old keys (`mary-lamb`, `old-macdonald`, `joy-to-the-world`) before the two branches were merged; the key only names the build folder.
 - `joy-to-the-world-longform`: the never-posted bonus round of the long-form. It reuses Jingle Bells' rounds and entry offsets with a 64-beat melody whose first round is the hymn's falling scale, one note per tile as the first marble rolls down. Rendered with `WATERMARK="" python3 make_video.py joy-to-the-world --no-thumb`: 1128 frames, 37.6 s, music −11.1 LUFS gained to −13; stills 300 and 850 were checked by eye.
 - **16:9 versions** for the full-screen long-form: `twinkle`, `mary-lamb-longform`, `old-macdonald-longform`, `jingle-bells`, `deck-the-halls`, `merry-christmas` and `joy-to-the-world-longform`, rendered with `MARBLE_RES=1920x1080 MARBLE_CAM=wide BUILD_DIR=build_wide WATERMARK=""`. Each came out 1920×1080 with its video and audio streams the same length (968 to 1256 frames), and the rounds were checked by eye in the long-form's segments. From a fresh clone, `--stills 300` of the long-form Mary at 16:9 gave the same scene hash and a byte-identical timeline, and the still matches frame 300 of the render to 42.2 dB PSNR (H.264 noise). The close 16:9 thumbnail camera (`widethumb`) made the long-form's staircase thumbnail.
@@ -35,7 +37,7 @@ So that they don't look like the shipped videos or like each other, each new son
 | file | what |
 |---|---|
 | `make_video.py` | the whole pipeline: static set → choreography → music → frames (2 workers) → mp4 at −13 LUFS → thumbnail |
-| `songs.py` | the songs: melody (one note per beat), chords, rounds and when each marble leaves the chute, plus an optional look (studio colour, marble colour order) |
+| `songs.py` | the songs: melody (one note per beat), chords, rounds and when each marble leaves the chute, plus an optional look (studio colour, marble colour order), camera (`cam`) and `words=False` |
 | `check_song.py` | checks a song's soundtrack against `songs.py` beat by beat (melody, holds, rests, bass and chord tones), without listening |
 | `preview_look.py` | a 540×960 preview of a studio colour (`hue`, `sat`, `bright`) without marbles, in a few seconds |
 | `scene.py` | the set: 8 tiles, pillars, chute with feeder tube, tray; hop physics from the BPM; main and thumbnail cameras, plus 16:9 `wide` and `widethumb` |
@@ -51,6 +53,9 @@ So that they don't look like the shipped videos or like each other, each new son
 python3 make_video.py twinkle              # -> build/twinkle/Marble_Staircase_Twinkle.mp4 + thumbnail.png
 python3 make_video.py jingle-bells         # -> build/jingle-bells/Marble_Staircase_Jingle_Bells.mp4 + thumbnail.png
 python3 make_video.py mary-lamb            # also: old-macdonald, frere-jacques, joy-to-the-world, silent-night, this-old-man
+python3 make_video.py yankee-doodle        # head-on camera, no words on screen
+NO_WORDS=1 python3 make_video.py twinkle   # any song with no round titles and no watermark (Marble Pop's rule)
+CAM_AZ=86 CAM_EL=28 CAM_DIST=72 CAM_TARGET=15,10.5,0 python3 preview_look.py -70 1.1   # try a camera on the empty set
 python3 check_song.py mary-lamb            # every beat's voices vs songs.py (~4 s a song)
 python3 preview_look.py 100 0.9            # or a song name: its studio colour -> build/look_previews/*.png
 python3 make_video.py twinkle --stills 300,650,900    # PNG stills only, to check a change
@@ -83,9 +88,11 @@ On a 2-core cloud session, *Jingle Bells* takes 5.4 minutes once the static sets
 - **Each look renders its own static sets.** A song with a new `hue`/`sat`/`bright` path-traces the set again for both cameras (about 1.5 min each, cached per look as `build/g_hue…` and `build/thumb_g_hue…`).
 - Don't commit `build/`: it holds the G-buffers (about 450 MB per camera and look), the WAVs and the mp4s.
 
+- **A song's camera** (`cam`) is set through the environment before `scene.py` is imported, and environment values win. The static set is cached per look in one `g…` folder, so a song with its own camera on a look another song uses re-traces it; give it its own look or `BUILD_DIR`.
+
 ## What it can't do
 - The staircase always has 8 tiles. The tile pans, the voicing order and the camera framing assume 8.
-- There's no pause between rounds, no tempo change within a video, and no camera move.
+- There's no pause between rounds, no tempo change within a video, and no camera move (one fixed camera per song).
 - Only C-major voicings are defined (C, F, G, G7). Other keys need new `VOICING` entries.
 - All marbles drop from the same chute. For two staircases, use `../marble-twin-stairs`; for a round (canon), use `../marble-spiral-round`.
 - It can't play back the Twinkle upload's original bell sound (see **Used in**).

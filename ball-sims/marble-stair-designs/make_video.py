@@ -127,7 +127,7 @@ def compositor():
     end = tl["n_frames"] / D.FPS + 1.0
     glows = []
     for k in range(D.T):
-        ev = [(h["t"], 1.0, GLOW_DECAY) for h in tl["hits"] if h["tile"] == k]
+        ev = [(t, 1.0, GLOW_DECAY) for t in sorted({h["t"] for h in tl["hits"] if h["tile"] == k})]   # a row: one flash
         ev.append((tl["finale_t"] + 0.035 + k * FINALE_STEP, *FINALE_GLOW))
         ev += [(t + k * FLASH_STEP, *FLASH_GLOW) for t in tl.get("flashes", [])]
         glows.append(dict(oid=D.OID_TILE0 + k, col=colors(0.0)[k], events=ev, hold=[(-1.0, end)]))

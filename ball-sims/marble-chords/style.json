@@ -1,0 +1,74 @@
+{
+  "prop": "marble-chords",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "aspect": "9:16 Short"
+  },
+  "video": {
+    "file": "Marble_Chords.mp4",
+    "length_s": 28.27,
+    "frames": 848,
+    "made": "Dec 6 2026, Marble Pop (explainer)",
+    "story": [
+      "red drops on C",
+      "yellow drops on C# and counts up to E (4 steps)",
+      "blue drops on F and counts up to G (3 steps): C major",
+      "yellow steps down to E flat: C minor (3 + 4), then back up",
+      "the shape moves to F and G",
+      "broken chords: C, G, A minor, F, then a last C with a jump"
+    ],
+    "rules": "No words on screen (Marble Pop rule, Dec 2026)."
+  },
+  "studio": {
+    "hue": 40,
+    "sat": 0.7,
+    "bright": 0.62
+  },
+  "marbles": {
+    "root": "#EC343A",
+    "third": "#FCCE28",
+    "fifth": "#346EF4"
+  },
+  "keyboard": {
+    "low": 60,
+    "high": 76,
+    "white_key": [
+      2.6,
+      12.0
+    ],
+    "black_key": [
+      1.55,
+      7.4
+    ],
+    "tops": [
+      2.4,
+      3.5
+    ]
+  },
+  "glow": {
+    "under_marble": 0.32,
+    "trail": 0.2,
+    "hold_level": 0.6,
+    "warm_edges": "#FFCC60",
+    "cool_edges": "#468CFF"
+  },
+  "camera": {
+    "az_deg": 0,
+    "el_deg": 50,
+    "dist": 104,
+    "fovy_deg": 30,
+    "shift_y": -0.06
+  },
+  "youtube": {
+    "title": "Chords Explained With Marbles 🎹",
+    "description": [
+      "Count the glowing keys: 4 then 3 makes a happy chord, 3 then 4 makes a sad one.",
+      "Did the sad chord sound sad to you? Tell us in the comments 🔴🟡🔵",
+      "#marbles #music #chords #satisfying",
+      "Made by Marble Pop with our own 3D animation"
+    ],
+    "thumbnail": "the first C major chord with the counting trails lit, with no text"
+  }
+}

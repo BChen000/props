@@ -33,18 +33,23 @@ import compositor as C
 import pipeline as P
 import bells as B
 
-BUILD = os.environ.get("BUILD_DIR", os.path.join(HERE, "build", *([S.EPISODE] if S.EP2 else []), f"{S.W}x{S.H}"))
+BUILD = os.environ.get("BUILD_DIR", os.path.join(HERE, "build", *([S.EPISODE] if (S.EP2 or S.EP3) else []),
+                                                   f"{S.W}x{S.H}"))
 WORKERS = int(os.environ.get("WORKERS", "2"))
 CRF = int(os.environ.get("CRF", "17"))
 SAMPLES = tuple(int(v) for v in os.environ.get("SAMPLES", "36,49").split(","))
 GPREFIX = os.path.join(BUILD, "g")
 SCENE_TXT = os.path.join(BUILD, "scene.txt")
 MESH = os.path.join(BUILD, "mesh.bin")
-FILE = "Marble_Red_Light_Green_Light_2" if S.EP2 else "Marble_Red_Light_Green_Light"
+FILE = ("Marble_Red_Light_Green_Light_3" if S.EP3 else "Marble_Red_Light_Green_Light_2" if S.EP2
+        else "Marble_Red_Light_Green_Light")
 log = P.log
 _CROWN = []
 RED_LIN = (1.0, 0.07, 0.05)
 GREEN_LIN = (0.10, 1.0, 0.30)
+YELLOW_LIN = (1.0, 0.62, 0.04)
+EP3_BPM = 168.0             # Camptown Races on green; on yellow it plays at half speed (slow motion)
+EP3_YELLOW_RATE = 0.5
 
 
 def static_render():
@@ -113,6 +118,48 @@ def mountain_king():
     return sorted(notes), 64
 
 
+def camptown():
+    """Camptown Races (Stephen Foster, 1850, public domain), verse and chorus in C, as [(beat, midi, kind)] over a
+    64-beat loop (one beat = a quarter note), with an oom-pah bass and off-beat chords."""
+    G4, C5, D5, E5, F5, G5, A5, C6 = 67, 72, 74, 76, 77, 79, 81, 84
+    mel = [(0, G5), (1, G5), (2, E5), (3, G5), (4, A5), (5, G5), (6, E5),          # Camp-town la-dies sing this song,
+           (8, E5), (9, D5), (12, E5), (13, D5),                                     # doo-dah! doo-dah!
+           (16, G5), (17, G5), (18, E5), (19, G5), (20, A5), (21, G5), (22, E5),   # Camp-town race-track five miles long,
+           (24, D5), (26, E5), (27, D5), (28, C5),                                   # oh, doo-dah day!
+           (32, C5), (33.5, C5), (34, E5), (35, G5), (36, C6),                      # Goin' to run all night!
+           (40, A5), (41.5, A5), (42, C6), (43, A5), (44, G5),                      # Goin' to run all day!
+           (48, G5), (49, G5), (50, E5), (51, E5), (52, G5), (53, G5), (54, E5),   # I'll bet my mon-ey on the bob-tail nag,
+           (56, D5), (57, D5), (58, E5), (59, D5), (60, C5)]                         # some-bod-y bet on the bay.
+    bars = ["C", "C", "CG", "CG", "C", "C", "G", "C", "C", "C", "F", "C", "C", "C", "G", "C"]
+    root = {"C": 48, "F": 41, "G": 43}
+    tones = {"C": (64, 67, 72), "F": (65, 69, 72), "G": (62, 67, 71)}
+    notes = [(b, p, "lead") for b, p in mel]
+    for k, bar in enumerate(bars):
+        for h in range(2):
+            ch = bar[h] if len(bar) == 2 else bar
+            b0 = 4 * k + 2 * h
+            notes.append((b0, root[ch], "bass"))
+            notes += [(b0 + 1, q, "inner") for q in tones[ch][:2]]
+    return sorted(notes), 64
+
+
+def music_clock(windows):
+    """windows: [(t0, t1, rate)] in time order. Returns a function from song position (beats) to absolute time, so
+    the song picks up where it stopped and plays at `rate` x speed inside each window (None outside them)."""
+    spb = 60.0 / EP3_BPM
+    segs, pos = [], 0.0
+    for a, b, rate in windows:
+        segs.append((a, b, pos, rate))
+        pos += (b - a) / spb * rate
+    def at(p):
+        for a, b, p0, rate in segs:
+            t = a + (p - p0) * spb / rate
+            if a - 1e-6 <= t < b:
+                return t
+        return None
+    return at, pos
+
+
 def sound(tl, out_wav):
     B.reset_rng()
     rng = np.random.default_rng(21)
@@ -129,7 +176,25 @@ def sound(tl, out_wav):
 
     gate = np.zeros(mus.shape[1])
     gains = {"lead": 0.30, "inner": 0.09, "bass": 0.17}
-    if S.EP2:
+    if S.EP3:
+        # Camptown Races on green, at half speed on yellow (it slows down with the marbles), silent on red
+        mel, L = camptown()
+        wins = sorted([(a, b, 1.0) for a, b in tl["greens"]] + [(a, b, EP3_YELLOW_RATE) for a, b in tl["yellows"]])
+        at, total_pos = music_clock(wins)
+        for rep in range(int(total_pos // L) + 2):
+            for bt, p, kind in mel:
+                tabs = at(rep * L + bt)
+                if tabs is not None:
+                    B.add(mus, bell(p, kind), tabs, gains[kind], 0.0 if kind == "bass" else rng.uniform(-0.3, 0.3))
+        for a, b, _ in wins:
+            i0, i1 = int(a * sr), int(b * sr)
+            gate[i0:i1] = 1.0
+        for a, b, _ in wins:
+            i1 = int(b * sr)
+            if gate[min(i1, len(gate) - 1)] == 0:
+                nf = int(0.06 * sr)
+                gate[i1:i1 + nf] = np.linspace(1, 0, min(nf, len(gate) - i1))
+    elif S.EP2:
         # the Mountain King picks up where it stopped, a little faster every green
         mel, L = mountain_king()
         pos = 0.0                                   # in eighth notes
@@ -175,6 +240,14 @@ def sound(tl, out_wav):
     for t in tl["go"]:
         for j, p in enumerate((84, 91)):
             B.add(fx, bell(p, "spark"), t + 0.04 * j, 0.16, 0.0)
+    for t in tl.get("slows", []):
+        n = int(0.55 * sr)
+        tt = np.arange(n) / sr
+        f = 520 * np.exp(-tt * 2.2) + 140
+        y = np.sin(2 * np.pi * np.cumsum(f) / sr) * np.sin(np.pi * np.minimum(1, tt / 0.55)) * 0.45
+        B.add(fx, y, t, 0.35, 0.0)
+        for j, p in enumerate((79, 76)):
+            B.add(fx, bell(p, "inner"), t + 0.05 + 0.09 * j, 0.14, 0.0)
     for t in tl["stops"]:
         n = int(0.34 * sr)
         tt = np.arange(n) / sr
@@ -306,6 +379,10 @@ class Frames:
         if red > 0.01:
             a = self.edge * (0.30 * red)
             out = out * (1 - a) + np.array([235, 30, 36], np.float32) * a
+        yel = windows_level(t, tl.get("yellows", []))
+        if yel > 0.01:
+            a = self.edge * (0.24 * yel)
+            out = out * (1 - a) + np.array([255, 190, 30], np.float32) * a
         if t >= tl["t_win"]:
             g = min(1.0, (t - tl["t_win"]) / 0.3)
             a = self.edge * (0.16 * g)
@@ -388,6 +465,9 @@ def compositor():
                       hold=[(a, b - 0.15) for a, b in greens]),
                  dict(oid=S.OID_FINW, col=(1.0, 0.85, 0.45), events=[(tl["t_win"], 1.0, 0.6)], hold=[]),
                  ]
+        if S.EP3:
+            glows.append(dict(oid=S.OID_YELLOW, col=YELLOW_LIN, events=[(a, 0.6, 0.25) for a, b in tl["yellows"]],
+                              hold=[(a, b - 0.15) for a, b in tl["yellows"]]))
     for k in range(len(S.TEAM)):
         col = S.srgb2lin(S.TEAM[k][1])
         ev = [(t1, 0.9, 0.5) for t0, t1, i, s0 in tl["resets"] if i == k]
@@ -434,7 +514,7 @@ def main():
     log(f"video -> {out}")
     if not args.no_thumb:
         fr, _ = compositor()
-        thumb_name = "YELLOW" if S.EP2 else "RED"     # the catch nearest the finish (episode 1: the leader)
+        thumb_name = "BLUE" if S.EP3 else "YELLOW" if S.EP2 else "RED"   # the catch nearest the finish
         caught_at = [tc for tc, i in tl["caught"] if tl["names"][i] == thumb_name]
         f = args.thumb_frame if args.thumb_frame is not None else int((caught_at[0] + 0.12) * S.FPS)
         Image.fromarray(fr.render(f)).save(os.path.join(BUILD, "thumbnail.png"))

@@ -49,11 +49,33 @@ def beat_time(D, b):
     return (T0_BEATS + b) * D.TAU
 
 
+def lateral(D, ent):
+    """Marbles that enter on the same beat ride side by side in a row: each gets an offset along the design's LAT
+    direction, LAT_STEP apart, centred on the path (designs without LAT: no offset, one marble per beat)."""
+    out = [np.zeros(3) for _ in ent]
+    lat = getattr(D, "LAT", None)
+    if lat is None:
+        return out
+    rows = {}
+    for m, (_, b) in enumerate(ent):
+        rows.setdefault(b, []).append(m)
+    for ms in rows.values():
+        n = len(ms)
+        for j, m in enumerate(ms):
+            out[m] = np.asarray(lat, float) * ((j - (n - 1) / 2) * D.LAT_STEP)
+    return out
+
+
 class Kin:
-    def __init__(self, D, ent, jit):
+    def __init__(self, D, ent, jit, lat=None):
         self.D, self.ent, self.jit = D, ent, jit
+        self.lat = lat if lat is not None else [np.zeros(3) for _ in ent]
 
     def __call__(self, m, t):
+        p, v = self._path(m, t)
+        return p + self.lat[m], v
+
+    def _path(self, m, t):
         D = self.D
         t0 = beat_time(D, self.ent[m][1])
         if t < t0:
@@ -205,18 +227,26 @@ def build(D, song, outdir):
     nm = len(ent)
     rng = np.random.default_rng(SEED)
     jit = []
+    jr = getattr(D, "EXIT_JITTER", EXIT_JITTER)
     for m in range(nm):
         a = rng.uniform(0, 2 * math.pi)
-        r = EXIT_JITTER * math.sqrt(rng.uniform(0, 1))
+        r = jr * math.sqrt(rng.uniform(0, 1))
         jit.append(np.array([r * math.cos(a), 0.0, r * math.sin(a)]))
-    kin = Kin(D, ent, jit)
+    kin = Kin(D, ent, jit, lateral(D, ent))
     shift = song.get("marble_shift", 0)
-    colors, seen = [], {}
-    for (r, _) in ent:                  # each round's marbles take the colours of the gradient it paints
+    colors, seen, row_of = [], {}, {}
+    by_row = getattr(D, "LAT", None) is not None
+    for (r, b) in ent:                  # each round's marbles take the colours of the gradient it paints
         names = getattr(D, "ROUND_PALETTES", None)
         pal = D.PALETTES[names[min(r, len(names) - 1)]]["marbles"] if names else list(D.MARBLE_SRGB)
-        i = seen.get(r, 0)
-        seen[r] = i + 1
+        if by_row:                      # a row shares one colour
+            if (r, b) not in row_of:
+                row_of[(r, b)] = seen.get(r, 0)
+                seen[r] = row_of[(r, b)] + 1
+            i = row_of[(r, b)]
+        else:
+            i = seen.get(r, 0)
+            seen[r] = i + 1
         colors.append(pal[(i + shift) % len(pal)])
     last_beat = ent[-1][1] + D.T
     finale_t = beat_time(D, last_beat)
