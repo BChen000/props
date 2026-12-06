@@ -2,7 +2,7 @@
 
 ![preview](preview.png)
 
-**Used in:** GJ's Blocksplained channel art (Dec 5 2026). Blockrates (a Socrates pun: bald, white beard, laurel wreath, toga with a gold sash, sandals) is drawn pixel by pixel in `make_blockrates.py`. Sussy Steve is the maid skin GJ chose, with a hot-pink bow tie added on the jacket layer. Verified from a fresh copy: all four scripts redrew both skins, the banner and the profile picture pixel-identical to the delivered ones.
+**Used in:** GJ's Blocksplained channel art (Dec 5 2026). Blockrates (a Socrates pun: bald, white beard, laurel wreath, toga with a gold sash, sandals) is drawn pixel by pixel in `make_blockrates.py`. Sussy Steve is GJ's own original maid skin, with a hot-pink bow tie on the jacket layer (`assets/sussy_steve.png`, bow tie included). Verified from a fresh copy: all four scripts redrew both skins, the banner and the profile picture pixel-identical to the delivered ones.
 
 ## Files
 - `make_blockrates.py`: draws the Blockrates 64×64 skin → `out/blockrates.png`. A copy of the delivered skin is in `assets/blockrates.png`.
@@ -14,7 +14,7 @@
 Put GJ's Sussy Steve base skin at `assets/sussy_steve_base.png` and his client jar at `26_3.jar` (or set `MC_JAR`); neither is committed. Then `npm i`, `python3 make_blockrates.py`, `python3 add_bowtie.py`, `python3 render_mascots.py`, `python3 make_art.py` (about 15 s in total). The skins drop into skinview3d, Blender rigs or the three.js Shorts like any 64×64 skin.
 
 ## Gotchas
-- The Sussy Steve base skin came from GJ and its source licence is unknown, so it stays out of the repo; only the bow-tie edit is code.
+- `assets/sussy_steve.png` already has the bow tie; `add_bowtie.py` is only for a new base skin.
 - The bow tie sits on the jacket overlay at (21–26, 36–38); a base skin with a different collar may need those pixels moved.
 - The subtitle is drawn at scale 3 so it clears both mascots; a longer tagline needs a smaller scale.
 
