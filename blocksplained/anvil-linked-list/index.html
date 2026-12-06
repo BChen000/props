@@ -905,11 +905,8 @@ function buildCues(){const R=rng(5);
  cue(B.ff,'swoosh',0.5,0.6);cue(B.ff,'deplete',0.35,0.7);for(const s of[8.25,8.45])cue(s,'stone1',0.6,0.7);cue(B.stomp,'thud1',0.8,0.8);cue(B.stomp,'land',0.55,0.7);
  cue(B.raise,'cloth3',0.5,0.85);cue(B.raise+0.1,'charge',0.35,0.8);cue(B.raise+0.6,'rattle',0.35,0.75);cue(9.6,'gj_moan2',0.55,1.05);
  cue(B.swing,'air1',0.8,0.8);cue(B.hit-0.03,'pistonout',0.7,0.8);cue(B.hit,'slam',1.0,0.85);cue(B.hit,'boom1',0.5,0.7);cue(B.hit,'smash1',0.6,0.9);cue(B.hit+0.02,'crit',0.6,0.7);cue(B.hit+0.1,'ominous',0.45,0.7);
- // GJ: more moaning, above all in the encounters with the Block Buster and getting out of the anvils
- for(const[tt,n,v,r]of[[8.66,'gj_moan',0.6,1.08],[9.1,'gj_grunt2',0.5,1.0],[9.4,'gj_moan2',0.5,1.12],[10.3,'gj_moan',0.5,0.95],[10.62,'gj_grunt3',0.55,1.05],[11.3,'gj_moan2',0.55,1.18],[11.5,'gj_shout5',0.7,1.0],
-  [35.3,'gj_moan2',0.35,1.05],[36.55,'gj_moan',0.6,1.1],[37.05,'gj_grunt1',0.4,1.0],
-  [60.95,'gj_grunt3',0.5,1.0],[61.4,'gj_moan2',0.65,1.0],[61.68,'gj_shout1',0.55,1.1],[62.2,'gj_moan',0.6,0.95],[62.62,'gj_shout5',0.5,1.05],
-  [64.5,'gj_moan2',0.32,1.1],[65.3,'gj_moan',0.3,1.15],[66.15,'gj_moan2',0.5,0.92],[67.45,'gj_moan',0.45,0.88]])cue(tt,n,v,r);
+ // GJ: two moans when the Block Buster finds him (with the one under "the piston" below), no more than that
+ cue(8.66,'gj_moan',0.6,1.08);
  // act B: stuck between the anvils
  cue(B.real,'gj_shout1',0.65,1.0);cue(B.real+0.05,'anvil',0.35,1.1);for(let t=B.real;t<B.free;t+=0.12){const s=strug(t);if(s<0.5)continue;if(R()<0.35)cue(t,'stone'+(1+Math.floor(R()*2)),0.18*s,1.4+R()*0.3);if(R()<0.15)cue(t,'anvil',0.06*s,1.5+R()*0.3);}
  cue(13.9,'gj_grunt1',0.5);cue(B.again,'gj_shout3',0.6,1.05);cue(B.again,'swoosh',0.25,1.3);cue(16.8,'gj_grunt2',0.45);
