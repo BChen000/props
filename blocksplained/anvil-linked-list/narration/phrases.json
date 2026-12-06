@@ -1,0 +1,346 @@
+[
+{
+"line": 0,
+"s": 0.0,
+"e": 2.69,
+"f0": 0,
+"f1": 81,
+"txt": "The blockbuster is coming for Sussy Steve."
+},
+{
+"line": 0,
+"s": 3.06,
+"e": 3.88,
+"f0": 92,
+"f1": 116,
+"txt": "If he finds him..."
+},
+{
+"line": 0,
+"s": 4.08,
+"e": 5.36,
+"f0": 122,
+"f1": 161,
+"txt": "Steve gets the piston."
+},
+{
+"line": 0,
+"s": 5.73,
+"e": 7.86,
+"f0": 172,
+"f1": 236,
+"txt": "He gets busted down by the blockbuster."
+},
+{
+"line": 0,
+"s": 8.34,
+"e": 10.06,
+"f0": 250,
+"f1": 302,
+"txt": "And Sussie Steve is stuck."
+},
+{
+"line": 0,
+"s": 10.43,
+"e": 10.93,
+"f0": 313,
+"f1": 328,
+"txt": "again"
+},
+{
+"line": 0,
+"s": 11.36,
+"e": 13.21,
+"f0": 341,
+"f1": 396,
+"txt": "wedged between two anvils"
+},
+{
+"line": 0,
+"s": 13.57,
+"e": 15.4,
+"f0": 407,
+"f1": 462,
+"txt": "His only hideout is right behind him."
+},
+{
+"line": 0,
+"s": 15.62,
+"e": 17.93,
+"f0": 469,
+"f1": 538,
+"txt": "But the door is locked by a chain of hoppers."
+},
+{
+"line": 0,
+"s": 18.22,
+"e": 19.99,
+"f0": 547,
+"f1": 600,
+"txt": "Each hopper points to the next one."
+},
+{
+"line": 0,
+"s": 20.32,
+"e": 21.34,
+"f0": 610,
+"f1": 640,
+"txt": "That's a linked list."
+},
+{
+"line": 0,
+"s": 21.71,
+"e": 22.55,
+"f0": 651,
+"f1": 676,
+"txt": "To open the door..."
+},
+{
+"line": 0,
+"s": 22.71,
+"e": 23.65,
+"f0": 681,
+"f1": 710,
+"txt": "He has to reverse it."
+},
+{
+"line": 0,
+"s": 24.04,
+"e": 26.01,
+"f0": 721,
+"f1": 780,
+"txt": "Steve flips the first hopper around."
+},
+{
+"line": 0,
+"s": 26.19,
+"e": 27.82,
+"f0": 786,
+"f1": 835,
+"txt": "and the rest of the chain is gone."
+},
+{
+"line": 0,
+"s": 28.17,
+"e": 29.5,
+"f0": 845,
+"f1": 885,
+"txt": "He forgot where it was pointing."
+},
+{
+"line": 0,
+"s": 29.9,
+"e": 31.43,
+"f0": 897,
+"f1": 943,
+"txt": "The hoof beats are getting closer."
+},
+{
+"line": 0,
+"s": 31.81,
+"e": 32.21,
+"f0": 954,
+"f1": 966,
+"txt": "then"
+},
+{
+"line": 0,
+"s": 32.38,
+"e": 33.86,
+"f0": 971,
+"f1": 1016,
+"txt": "Block Routies walks over."
+},
+{
+"line": 0,
+"s": 34.39,
+"e": 34.94,
+"f0": 1032,
+"f1": 1048,
+"txt": "Hint 1."
+},
+{
+"line": 0,
+"s": 35.36,
+"e": 36.62,
+"f0": 1061,
+"f1": 1099,
+"txt": "Before you flip a hopper,"
+},
+{
+"line": 0,
+"s": 36.82,
+"e": 37.98,
+"f0": 1105,
+"f1": 1139,
+"txt": "Remember the next one."
+},
+{
+"line": 0,
+"s": 38.42,
+"e": 39.0,
+"f0": 1153,
+"f1": 1170,
+"txt": "Hint 2"
+},
+{
+"line": 0,
+"s": 39.31,
+"e": 40.92,
+"f0": 1179,
+"f1": 1228,
+"txt": "Keep track of three things."
+},
+{
+"line": 0,
+"s": 41.19,
+"e": 42.09,
+"f0": 1236,
+"f1": 1263,
+"txt": "Where you came from?"
+},
+{
+"line": 0,
+"s": 42.33,
+"e": 43.07,
+"f0": 1270,
+"f1": 1292,
+"txt": "Where you are."
+},
+{
+"line": 0,
+"s": 43.29,
+"e": 44.15,
+"f0": 1299,
+"f1": 1324,
+"txt": "And what's next?"
+},
+{
+"line": 0,
+"s": 44.51,
+"e": 45.19,
+"f0": 1335,
+"f1": 1356,
+"txt": "Steve Gets It"
+},
+{
+"line": 0,
+"s": 45.54,
+"e": 46.55,
+"f0": 1366,
+"f1": 1397,
+"txt": "Save the next one."
+},
+{
+"line": 0,
+"s": 46.83,
+"e": 47.72,
+"f0": 1405,
+"f1": 1432,
+"txt": "Flip this one back."
+},
+{
+"line": 0,
+"s": 48.19,
+"e": 49.0,
+"f0": 1446,
+"f1": 1470,
+"txt": "Step forward."
+},
+{
+"line": 0,
+"s": 49.23,
+"e": 49.8,
+"f0": 1477,
+"f1": 1494,
+"txt": "save"
+},
+{
+"line": 0,
+"s": 50.06,
+"e": 50.58,
+"f0": 1502,
+"f1": 1517,
+"txt": "Flip"
+},
+{
+"line": 0,
+"s": 50.75,
+"e": 51.29,
+"f0": 1522,
+"f1": 1539,
+"txt": "Step."
+},
+{
+"line": 0,
+"s": 51.47,
+"e": 52.04,
+"f0": 1544,
+"f1": 1561,
+"txt": "save"
+},
+{
+"line": 0,
+"s": 52.26,
+"e": 52.74,
+"f0": 1568,
+"f1": 1582,
+"txt": "Flip"
+},
+{
+"line": 0,
+"s": 52.94,
+"e": 53.48,
+"f0": 1588,
+"f1": 1604,
+"txt": "Step"
+},
+{
+"line": 0,
+"s": 53.78,
+"e": 55.37,
+"f0": 1613,
+"f1": 1661,
+"txt": "The last hopper is the new head."
+},
+{
+"line": 0,
+"s": 55.55,
+"e": 56.95,
+"f0": 1667,
+"f1": 1708,
+"txt": "and the door slides open."
+},
+{
+"line": 0,
+"s": 57.31,
+"e": 60.71,
+"f0": 1719,
+"f1": 1821,
+"txt": "Steve dives inside just as the blockbuster rides past."
+},
+{
+"line": 0,
+"s": 61.01,
+"e": 62.01,
+"f0": 1830,
+"f1": 1860,
+"txt": "No piston today."
+},
+{
+"line": 0,
+"s": 62.38,
+"e": 62.9,
+"f0": 1871,
+"f1": 1887,
+"txt": "safe"
+},
+{
+"line": 0,
+"s": 63.24,
+"e": 63.95,
+"f0": 1897,
+"f1": 1918,
+"txt": "for now."
+}
+]

@@ -1,0 +1,31 @@
+{
+ "prop": "anvil-linked-list",
+ "channel": "Bricksplained (folder blocksplained/)",
+ "frame": [1080, 1920],
+ "fps": 30,
+ "duration_s": 70.4,
+ "renderer": "three.js r170 on SwiftShader in headless Chrome; two scenes (the summon's golden-hour plain, the story's meadow and hideout) through one EffectComposer: UnrealBloom + ACES + grade (grey sepia for the flash-forward, red pulses, a cool rewind)",
+ "acts": {
+  "summon": "0-4.4 s, ../block-buster-slam unchanged",
+  "draw": "4.4-5.22 s: from the kneel he reaches over his right shoulder, grips the sticky piston by its stone part, draws it overhead and holds it out; the horses rear; the piston fires at 6.43 s",
+  "flash_forward": "8.1-13.54 s, grey: he stomps in, raises the piston, brings it down on Sussy Steve (11.79 s), dust, black",
+  "story": "13.54-70.4 s: Sussy Steve wedged between two anvils, the hopper chain 3 -> 7 -> 1 -> null, the wrong first flip, the hoofbeats, the rewind, Blockrates' hints, Save/Flip/Step x3, the door, the ride past, For now"
+ },
+ "world": {
+  "anvils": "the game's anvil model, long side along x, at x = +-0.78; his hips at [0, 0.68, -0.05], lean 1.1 rad",
+  "hoppers": "x = -1, 0, 1 at z = 2.05; values 3, 7, 1; spout +x (next) or -x (back); nulls are barrier icons at x = +-1.9",
+  "hideout": "stone/andesite/cobblestone hill, stone brick frame, iron door (2 blocks) that sinks into the floor, redstone lamp above that lights when the list is reversed, torch-lit tunnel",
+  "ridge": "grass ridge at z = 27 where the Block Buster rides"
+ },
+ "gui": {
+  "arrows": "3D arcs drawn flat: yellow = next, green = reversed, red = the wrong flip, dashed = lost or preview",
+  "tags": "HEAD (green), PREV (blue), CURRENT (gold), NEXT (green), values, ANVIL, HIDEOUT, LOCKED",
+  "words": "SAVE / FLIP / STEP pop at the top on each beat",
+  "titles": "LINKED LIST, REVERSE IT (letter drop)",
+  "chat": "<Name> lines, scale 4",
+  "toast": "Advancement Made! / List Reversed"
+ },
+ "voice": {"read": "GJ's ElevenLabs read (Dec 6 2026), whole, from 5.2 s; Blockrates spelled Blockruh-teez", "endings_fixed": "phrases 8, 15, 30, 32, 33, 34, 35, 42 (narration/fix_el_endings.py)"},
+ "captions": {"scale": 8, "y_px": 1470, "words": "1-3 per caption, max 16 characters"},
+ "mix": {"voice_lufs": -16, "score_lufs": -27, "sfx_lufs": -21, "limit_dbfs": -1}
+}

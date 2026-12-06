@@ -1,0 +1,5 @@
+{"height_vx": 64, "scale": "1 voxel = 1/16 block (one skin pixel)", "anatomy": "buff Steve, measured from GJ's front-view reference",
+ "head": "sussy_steve.png head + hat layer, no neck", "upper_arm_vx": 7.8, "forearm_vx": 7.4, "elbow_bend_rad": -0.22,
+ "legs_vx": {"thigh": 7.8, "knee": 5.2, "shin": 3.2, "shoe": 4},
+ "outfit": {"dress": "#242424", "apron": "#F0EEEE", "bow": "#E84896", "stockings": "#FAF6F4", "skin": "#8A5B45"},
+ "weapon": "sticky piston (10) with an end rod (14) on its sticky face, gripped by the stone part in the right hand"}
