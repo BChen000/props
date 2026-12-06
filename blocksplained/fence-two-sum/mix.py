@@ -53,7 +53,7 @@ for c in json.load(open(os.path.join(HERE, 'out', 'cues.json'))):
 INS = os.path.join(HERE, 'insert.json')
 if os.path.exists(INS):  # the extra piston shot spliced into the read: its sounds in video time
     i0, i1 = json.load(open(INS)); d = i1 - i0
-    for f, n, r, v in [(0.5, 'bassn', 0.5, 0.45), (0.52, 'piston', 0.9, 0.7), (0.74, 'pistonin', 1.0, 0.5), (0.8, 'piston', 1.1, 0.35)]:
+    for f, n, r, v in [(0.5, 'bassn', 0.5, 0.45), (0.52, 'piston', 0.9, 0.7), (0.56, 'gj_shout3', 1.0, 0.55), (0.74, 'pistonin', 1.0, 0.5), (0.8, 'piston', 1.1, 0.35)]:
         put(sfx, n, i0 + f * d, r, v)
 
 
