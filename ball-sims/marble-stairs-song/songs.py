@@ -192,7 +192,22 @@ def _old_man():
     return mel, ch
 
 
+def _yankee():
+    """Yankee Doodle (traditional, public domain), the verse twice in C, one quarter note per beat, then a 3-note rise."""
+    B4 = 71
+    town = [C5, C5, D5, E5, C5, E5, D5, G4]         # Yan-kee Doo-dle went to town, a-
+    pony = [C5, C5, D5, E5, C5, -C5, B4, -B4]       # rid-ing on a po-ny,
+    cap = [C5, C5, D5, E5, F5, E5, D5, C5]          # stuck a feath-er in his cap and
+    mac = [B4, G4, A4, B4, C5, -C5, C5, -C5]        # called it mac-a-ro-ni
+    verse = town + pony + cap + mac
+    cv = (["C"] * 4 + ["C", "C", "G", "G"] + ["C"] * 4 + ["C", "C", "G", "G"] + ["C"] * 4 + ["F", "F", "C", "C"]
+          + ["G"] * 4 + ["C"] * 4)
+    end = [E5, G5, C6]
+    return verse + verse + end, cv + cv + ["C"] * len(end)
+
+
 _tw_mel, _tw_ch = _twinkle()
+_yd_mel, _yd_ch = _yankee()
 _om2_mel, _om2_ch = _old_man()
 _sn_mel, _sn_ch = _silent()
 _jb_mel, _jb_ch = _jingle()
@@ -208,6 +223,21 @@ _deck_mel, _deck_ch = _deck()
 _merry_mel, _merry_ch = _merry()
 
 SONGS = {
+    "yankee-doodle": dict(
+        name="Yankee Doodle",
+        file="Marble_Staircase_Yankee_Doodle_Head_On",
+        bpm=120.0,
+        hue=-70.0,
+        sat=1.1,
+        marble_shift=3,
+        words=False,
+        # head-on: from the tray end, looking up the stairs at the chute, so the marbles hop toward the camera
+        cam={"CAM_AZ": 86, "CAM_EL": 28, "CAM_DIST": 72, "CAM_TARGET": "15,10.5,0", "CAM_FOVY": 30},
+        rounds=[1, 2, 3, 5, 8],
+        offsets=[[0], [0, 4], [0, 4, 8], [0, 2, 4, 6, 8], [0, 1, 2, 3, 4, 5, 6, 7]],
+        melody=_yd_mel,
+        chords=_yd_ch,
+    ),
     "twinkle": dict(
         name="Twinkle Twinkle Little Star",
         file="Marble_Staircase_Twinkle",

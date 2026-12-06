@@ -119,7 +119,8 @@ def marble_box_set(name, prop):
     return glb.write(out_path(prop, name), meshes, up='y', name=name)
 
 
-STAIR_DESIGNS = {'spiral-staircase': 'spiral_ring', 'zigzag-staircase': 'zigzag'}
+STAIR_DESIGNS = {'spiral-staircase': 'spiral_ring', 'zigzag-staircase': 'zigzag', 'wide-staircase': 'wide',
+                 'thin-staircase': 'thin'}
 
 
 def marble_mesh_set(name, prop):
@@ -260,6 +261,9 @@ SCENE_SETS = {
     'bell-cannon': ({}, ()),
     'pythagoras-board': ({}, ()),
     'red-light-green-light-2': ({'EPISODE': 'mountain-king'}, ()),
+    'red-light-green-light-3': ({'EPISODE': 'yellow-light'}, ()),
+    'calliope': ({}, ()),
+    'chords-keyboard': ({}, ()),
     'states-of-matter-tank': ({}, ()),
 }
 
@@ -301,8 +305,11 @@ MODELS = {
     'avenger': ('kids-songs/bermuda-triangle', kit_vehicle, 'numpy'),
     'rainbow-stairs': ('ball-sims/marble-stairs-song', marble_box_set, 'numpy'),
     'twin-stairs': ('ball-sims/marble-twin-stairs', marble_box_set, 'numpy'),
+    'triple-stairs': ('ball-sims/marble-triple-stairs', marble_box_set, 'numpy'),
     'spiral-staircase': ('ball-sims/marble-stair-designs', marble_mesh_set, 'numpy'),
     'zigzag-staircase': ('ball-sims/marble-stair-designs', marble_mesh_set, 'numpy'),
+    'wide-staircase': ('ball-sims/marble-stair-designs', marble_mesh_set, 'numpy'),
+    'thin-staircase': ('ball-sims/marble-stair-designs', marble_mesh_set, 'numpy'),
     'griffin-adult': ('animal-docs/griffin', griffin, 'bpy 5.3'),
     'griffin-chick': ('animal-docs/griffin', griffin, 'bpy 5.3'),
     'western-dragon': ('animal-docs/dragons', dragon, 'bpy 5.3'),
@@ -313,6 +320,9 @@ MODELS = {
     'bell-cannon': ('ball-sims/marble-bell-cannon', marble_scene_mesh, 'numpy'),
     'pythagoras-board': ('ball-sims/marble-pythagoras', marble_scene_mesh, 'numpy'),
     'red-light-green-light-2': ('ball-sims/marble-red-light-green-light', marble_scene_mesh, 'numpy'),
+    'red-light-green-light-3': ('ball-sims/marble-red-light-green-light', marble_scene_mesh, 'numpy'),
+    'calliope': ('ball-sims/marble-calliope', marble_scene_mesh, 'numpy'),
+    'chords-keyboard': ('ball-sims/marble-chords', marble_scene_mesh, 'numpy'),
     'states-of-matter-tank': ('ball-sims/marble-states-of-matter', marble_scene_mesh, 'numpy, numba'),
 }
 

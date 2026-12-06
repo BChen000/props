@@ -13,6 +13,7 @@ Verified before committing:
 - **Repeatable:** 14 of the 16 files came out byte for byte the same as the committed ones. The two dragons came out the same size, with different bytes.
 - **Viewer:** every model loads in model-viewer 3.5.0 (headless Chrome, SwiftShader) with no console errors. Dragging turns them.
 - **Round trip:** the packed files import back into bpy 5.3 and Blender 4.0.2 with their vertex colours and true sizes: the hooded man is 1.83 m tall and the robin 8 cm.
+- **Marble Pop sets (Dec 6 2026):** `python3 export_models.py <name>` wrote `triple-stairs`, `wide-staircase`, `thin-staircase`, `red-light-green-light-3`, `calliope` and `chords-keyboard` one at a time, quantised by gltfpack (`npm i -g gltfpack`), so their sizes in the table are packed sizes.
 - **Marble Pop sets (Dec 5 2026):** `python3 export_models.py falling-sort-rack pipe-organ bell-cannon pythagoras-board red-light-green-light-2 states-of-matter-tank` wrote the six sets from their props' `scene.build_mesh()` (the meshes the path tracer renders) in 1.3 s, and a second run wrote the same bytes. They are in the tracer's units (a marble's radius is 1), with Y up and see-through glass.
 
 ## Files
@@ -61,8 +62,14 @@ Verified before committing:
 | `pythagoras-board` | `ball-sims/marble-pythagoras` | 422 | 45 KB | `scene.build_mesh()` |
 | `red-light-green-light-2` | `ball-sims/marble-red-light-green-light` | 2,046 | 197 KB | `scene.build_mesh()` with `EPISODE=mountain-king` |
 | `states-of-matter-tank` | `ball-sims/marble-states-of-matter` | 7,664 | 725 KB | `scene.build_mesh()`: the glass tank on its heater, with the thermometer |
+| `triple-stairs` | `ball-sims/marble-triple-stairs` | 1,212 | 46 KB | `scene.boxes()` |
+| `wide-staircase` | `ball-sims/marble-stair-designs` | 576 | 22 KB | `designs/wide.build_mesh()` in its first gradient, ramp trimmed |
+| `thin-staircase` | `ball-sims/marble-stair-designs` | 12,618 | 284 KB | `designs/thin.build_mesh()` in its first gradient, chute trimmed, the jar see-through |
+| `red-light-green-light-3` | `ball-sims/marble-red-light-green-light` | 16,060 | 387 KB | `scene.build_mesh()` with `EPISODE=yellow-light` (the three-lamp light) |
+| `calliope` | `ball-sims/marble-calliope` | 26,092 | 602 KB | `scene.build_mesh()`: the wagon, eight whistles and the Marble Pop jar |
+| `chords-keyboard` | `ball-sims/marble-chords` | 14,860 | 360 KB | `scene.build_mesh()`: the 17-key keyboard and the Marble Pop jar |
 
-All 24 come to 9.8 MB. The xylophone ramp's own `xylophone-ramp.glb` is written by that prop's `build_set.py`, not by this tool.
+The first 24 came to 9.8 MB; the six of Dec 6 add 1.7 MB. The xylophone ramp's own `xylophone-ramp.glb` is written by that prop's `build_set.py`, not by this tool.
 
 ## Reuse
 ```bash

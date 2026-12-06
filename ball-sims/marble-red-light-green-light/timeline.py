@@ -26,7 +26,22 @@ T_INTRO = 1.5                # red at the start: everyone waits
 RESET_V = 34.0               # caught marbles roll back to the start at up to this speed
 
 # rounds: green time, red time, how far each marble gets this round (radii), and who is caught. Speeds follow.
-if S.EP2:
+YELLOW_SLOW, RUSH = 0.30, 1.30   # episode 3: on yellow the careful marbles crawl, the rushers speed up
+if S.EP3:
+    # episode 3: a yellow light between green and red. Everyone slows to a crawl on yellow except the rushers, who
+    # speed up to beat the red and can't stop in time. Round 2 has no yellow at all (a surprise red). Purple, who
+    # always slows down, wins.
+    #            PINK  BLUE  LIME  ORANGE PURPLE TEAL
+    ROUNDS = [
+        dict(green=1.5, yellow=1.0, red=2.3, adv=[7.0, 7.5, 7.0, 7.5, 6.5, 7.0], rush=[3], caught=[3]),
+        dict(green=1.3, yellow=0.0, red=2.0, adv=[6.0, 6.5, 6.5, 7.5, 6.0, 7.0], rush=[], caught=[5]),
+        dict(green=1.4, yellow=1.1, red=2.6, adv=[7.5, 7.0, 7.5, 8.5, 6.5, 6.5], rush=[0, 2], caught=[0, 2]),
+        dict(green=1.5, yellow=1.0, red=3.0, adv=[6.0, 7.5, 6.0, 8.5, 7.0, 6.5], rush=[1], caught=[1]),
+        dict(green=9.0, yellow=0.0, red=0.0, v=[5.6, 5.8, 5.9, 6.4, 6.2, 5.6]),
+    ]
+    REACT = [0.07, 0.05, 0.09, 0.06, 0.05, 0.10]
+    GO_DELAY = [0.10, 0.06, 0.13, 0.08, 0.11, 0.15]
+elif S.EP2:
     # episode 2: a five-lamp countdown at the start, In the Hall of the Mountain King faster every green (bpm), and
     # Pink, caught in round 1 and sent home, comes back to win
     T_INTRO = 3.0
@@ -72,6 +87,7 @@ def build(outdir):
     t = 0.0
     log_s, log_t = [s.copy()], [0.0]
     greens, reds, caught, resets, go_ev, stop_ev = [], [], [], [], [], []
+    yellows, slow_ev = [], []
     t_win, winner = None, None
     reds.append((0.0, T_INTRO))
 
@@ -117,6 +133,21 @@ def build(outdir):
         if final:
             break
         greens.append((g0, g1))
+        yl = rd.get("yellow", 0.0)
+        if yl > 0:
+            # yellow: the careful ones brake to a crawl after their reaction time, the rushers speed up
+            rush = rd.get("rush", [])
+            slow_ev.append(g1)
+
+            def tv_yellow(i, tt, g1=g1, speeds=speeds, rush=rush):
+                if i in rush:
+                    return speeds[i] * RUSH
+                return speeds[i] if tt < g1 + REACT[i] else speeds[i] * YELLOW_SLOW
+
+            step(tv_yellow, ACC, g1 + yl, "yellow")
+            yellows.append((g1, g1 + yl))
+            speeds = [speeds[i] * (RUSH if i in rush else YELLOW_SLOW) for i in range(n)]
+            g1 = g1 + yl
         stop_ev.append(g1)
         reacts = react
         r1 = g1 + rd["red"]
@@ -184,6 +215,9 @@ def build(outdir):
     tl = dict(fps=FPS, n_frames=n_frames, colors=[c for _, c in S.TEAM], names=[nm for nm, _ in S.TEAM],
               greens=greens, reds=reds, go=go_ev, stops=stop_ev, caught=caught, resets=resets, t_win=t_win,
               winner=winner, s_fin=S_FIN)
+    if S.EP3:
+        tl["yellows"] = yellows
+        tl["slows"] = slow_ev
     if S.EP2:
         tl["bpm"] = [rd["bpm"] for rd in ROUNDS[:len(greens)]]
         tl["t_intro"] = T_INTRO
@@ -200,7 +234,7 @@ if __name__ == "__main__":
     for tc, i in tl["caught"]:
         f = int(tc * FPS)
         print(f"  caught {tl['names'][i]:7s} at {tc:5.2f} s, {S.Z_START - pos[f, i, 2]:5.1f} along")
-    for g0, g1 in tl["greens"]:
+    for g0, g1 in tl["greens"] + tl.get("yellows", []):
         f = min(int(g1 * FPS), tl["n_frames"] - 1)
         prog = S.Z_START - pos[f, :, 2]
         print(f"  green {g0:5.2f}-{g1:5.2f}: " + " ".join(f"{tl['names'][i][:3]} {prog[i]:4.1f}"

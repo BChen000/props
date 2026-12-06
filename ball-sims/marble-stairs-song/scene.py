@@ -92,6 +92,16 @@ CAM_SHIFT = (0.0, 0.0)
 
 # ================================================================= END SETTINGS
 
+if os.environ.get("CAM_TARGET"):        # a song's own camera (songs.py `cam`, set by make_video.py) or a test
+    CAM_TARGET = np.array([float(v) for v in os.environ["CAM_TARGET"].split(",")])
+for _k in ("CAM_AZ", "CAM_EL", "CAM_FOVY"):
+    if os.environ.get(_k):
+        globals()[_k] = math.radians(float(os.environ[_k]))
+if os.environ.get("CAM_DIST"):
+    CAM_DIST = float(os.environ["CAM_DIST"])
+if os.environ.get("CAM_SY"):
+    CAM_SHIFT = (0.0, float(os.environ["CAM_SY"]))
+
 
 def camera():
     return look.camera_from(CAM_TARGET, CAM_AZ, CAM_EL, CAM_DIST)

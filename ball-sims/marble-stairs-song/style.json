@@ -7,6 +7,81 @@
     "aspect": "9:16 Short"
   },
   "videos": {
+    "yankee-doodle": {
+      "title_card": "Yankee Doodle",
+      "length_s": 36.77,
+      "frames": 1103,
+      "bpm": 120.0,
+      "beats": 67,
+      "marbles": 19,
+      "rounds": [
+        1,
+        2,
+        3,
+        5,
+        8
+      ],
+      "offsets": [
+        [
+          0
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          4,
+          8
+        ],
+        [
+          0,
+          2,
+          4,
+          6,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "look": {
+        "hue": -70.0,
+        "sat": 1.1
+      },
+      "marble_shift": 3,
+      "words": false,
+      "camera": {
+        "target": [
+          15,
+          10.5,
+          0
+        ],
+        "azimuth_deg": 86,
+        "elevation_deg": 28,
+        "distance": 72,
+        "fovy_deg": 30,
+        "note": "head-on, from the tray end up the stairs: the marbles hop toward the camera; the thumbnail uses it too"
+      },
+      "thumbnail_frame": 916,
+      "loudness_lufs": -13.0,
+      "youtube": {
+        "title": "Yankee Doodle, But the Marbles Come at You 😲",
+        "description": [
+          "Every hop plays a note, and every round more marbles join in. Song: Yankee Doodle.",
+          "Which round sounded best? Tell us in the comments 🔴🟠🟡🟢🔵🟣",
+          "#marbles #marblemusic #satisfying #yankeedoodle",
+          "Made by Marble Pop with our own 3D animation"
+        ]
+      }
+    },
     "twinkle": {
       "title_card": "Twinkle Twinkle Little Star",
       "length_s": 32.27,

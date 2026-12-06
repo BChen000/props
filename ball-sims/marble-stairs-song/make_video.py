@@ -51,6 +51,11 @@ ap.add_argument("--worker", nargs=3, metavar=("F0", "F1", "OUT"))
 args = ap.parse_args()
 SONG = SONGS[args.song]
 os.environ.setdefault("MARBLE_BPM", str(SONG["bpm"]))
+for _k, _v in SONG.get("cam", {}).items():     # a song can move the camera (read by scene.py)
+    os.environ.setdefault(_k, str(_v))
+NO_WORDS = os.environ.get("NO_WORDS", "") not in ("", "0") or not SONG.get("words", True)
+if NO_WORDS:                                    # Marble Pop's rule since Dec 2026: no words on screen
+    WATERMARK = ""
 
 import numpy as np
 from PIL import Image
@@ -66,7 +71,7 @@ import compositor as C
 import pipeline as P
 
 SONG_DIR = os.path.join(BUILD, args.song)
-THUMB = os.environ.get("MARBLE_CAM") in ("thumb", "widethumb")
+THUMB = os.environ.get("MARBLE_CAM") in ("thumb", "widethumb") and not SONG.get("cam")
 LOOK_TAG = ((f"_hue{HUE:g}" if HUE else "") + (f"_sat{SAT:g}" if SAT != 1.0 else "")
             + (f"_bright{BRIGHT:g}" if BRIGHT != 1.0 else ""))
 GPREFIX = os.path.join(BUILD, ("thumb_g" if THUMB else "g") + LOOK_TAG)
@@ -101,7 +106,7 @@ def compositor(watermark):
         tx, ty = S.tile_top(k)
         return np.array([min(max(c[0], tx - S.TILE_HX), tx + S.TILE_HX), ty, min(max(c[2], -S.TILE_HZ), S.TILE_HZ)])
 
-    return C.Compositor(GPREFIX, m["pos"], m["vis"], tl["colors"], glows, titles=tl["titles"],
+    return C.Compositor(GPREFIX, m["pos"], m["vis"], tl["colors"], glows, titles=[] if NO_WORDS else tl["titles"],
                         watermark=watermark or None, hidden_fn=hidden, spill_fn=spill), tl, m
 
 
@@ -146,6 +151,9 @@ def main():
     log(f"timeline: {tl['n_frames']} frames ({tl['n_frames'] / S.FPS:.2f} s), {len(tl['entries'])} marbles, "
         f"{len(tl['impacts'])} tray impacts")
     env = dict(os.environ, MARBLE_CAM="widethumb" if os.environ.get("MARBLE_CAM") in ("wide", "widethumb") else "thumb")
+    if args.thumb_only and SONG.get("cam"):     # a song with its own camera makes its thumbnail from that camera
+        thumbnail()
+        return
     if args.thumb_only:
         subprocess.run([sys.executable, __file__, args.song, *sys.argv[2:]], env=env, check=True)
         return
@@ -165,7 +173,9 @@ def main():
     out = os.path.join(SONG_DIR, SONG["file"] + ".mp4")
     P.mux(parts, wav, out)
     log(f"video -> {out}")
-    if not args.no_thumb:
+    if not args.no_thumb and SONG.get("cam"):
+        thumbnail()
+    elif not args.no_thumb:
         extra = [a for a in sys.argv[2:] if a != "--no-thumb"]
         subprocess.run([sys.executable, __file__, args.song, *extra], env=env, check=True)
 

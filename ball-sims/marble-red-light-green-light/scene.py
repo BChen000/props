@@ -20,9 +20,13 @@ sys.path.insert(0, KIT)
 import look
 
 EPISODE = os.environ.get("EPISODE", "jingle-bells")
-assert EPISODE in ("jingle-bells", "mountain-king"), f"unknown EPISODE {EPISODE}"
+assert EPISODE in ("jingle-bells", "mountain-king", "yellow-light"), f"unknown EPISODE {EPISODE}"
 EP2 = EPISODE == "mountain-king"
-if EP2:
+EP3 = EPISODE == "yellow-light"
+if EP3:     # episode 3: a mint studio, a cherry board with forest-green felt, and a three-lamp traffic light
+    look.set_hue(float(os.environ.get("HUE", "-80")), float(os.environ.get("SAT", "0.9")),
+                 float(os.environ.get("BRIGHT", "0.85")))
+elif EP2:
     look.set_hue(float(os.environ.get("HUE", "20")), float(os.environ.get("SAT", "1.2")),
                  float(os.environ.get("BRIGHT", "0.40")))
 else:
@@ -35,6 +39,10 @@ if EP2:
     TEAM = [("RED", (242, 52, 46)), ("ORANGE", (250, 138, 28)), ("YELLOW", (252, 214, 40)), ("GREEN", (58, 206, 78)),
             ("TEAL", (26, 194, 186)), ("BLUE", (54, 112, 246)), ("PURPLE", (152, 64, 236)), ("PINK", (246, 92, 178))]
     LANE_W = 3.1
+elif EP3:
+    TEAM = [("PINK", (248, 90, 176)), ("BLUE", (50, 114, 248)), ("LIME", (150, 222, 46)), ("ORANGE", (250, 134, 24)),
+            ("PURPLE", (150, 60, 238)), ("TEAL", (24, 196, 188))]
+    LANE_W = 3.6
 else:
     TEAM = [("RED", (243, 48, 39)), ("BLUE", (48, 115, 249)), ("GREEN", (56, 221, 69)), ("YELLOW", (253, 221, 39)),
             ("PURPLE", (149, 48, 237)), ("ORANGE", (249, 134, 25))]
@@ -52,10 +60,16 @@ LIGHT_X = 0.0
 RED_C = (LIGHT_X, 22.6)
 GREEN_C = (LIGHT_X, 15.4)
 LAMP_R = 2.75
+if EP3:                              # three lamps: red on top, yellow in the middle, green at the bottom
+    RED_C, YELLOW_C, GREEN_C = (LIGHT_X, 29.2), (LIGHT_X, 22.0), (LIGHT_X, 14.8)
+    HOUSING_Y = (11.0, 33.0)
+else:
+    HOUSING_Y = (11.4, 26.6)
 JAR_POS = np.array([14.5, 0.0, -36.0])          # episode 2 has no jar: its wider board fills the frame
 JAR_STAND = 6.0
 
 OID_RED, OID_GREEN, OID_FINW, OID_PAD0 = 1, 2, 3, 10
+OID_YELLOW = 4
 OID_WOOD, OID_FELT, OID_DARK, OID_BRASS, OID_JAR, OID_JARM0, OID_LINE, OID_FINB = 40, 41, 42, 43, 51, 60, 44, 45
 # episode 2: the gantry's five lamps (each lights red or green), the glowing rails, the lane felts
 N_LAMPS = 5
@@ -66,7 +80,9 @@ LAMP_R2 = 1.75
 LAMP_Y = (GANTRY_Y0 + GANTRY_Y1) / 2
 LAMP_X = [(k - (N_LAMPS - 1) / 2) * 5.0 for k in range(N_LAMPS)]
 
-if EP2:
+if EP3:
+    _CAM = dict(ty="10.0", tz="-6.0", az="0", el="33", dist="146", fovy="30", sy="-0.10")
+elif EP2:
     _CAM = dict(ty="5.0", tz="-3.0", az="0", el="33", dist="172", fovy="21", sy="-0.07")
 else:
     _CAM = dict(ty="8.0", tz="-5.0", az="0", el="36", dist="142", fovy="30", sy="-0.09")
@@ -231,9 +247,9 @@ def build_mesh():
     if EP2:
         return build_mesh_ep2()
     M = Mesh()
-    m_wood = M.mat(srgb2lin((196, 136, 80)), 0.8, 0.3, OID_WOOD)
-    m_rail = M.mat(srgb2lin((226, 184, 128)), 0.9, 0.25, OID_WOOD)
-    m_felt = M.mat(srgb2lin((44, 58, 92)), 0.12, 0.85, OID_FELT)
+    m_wood = M.mat(srgb2lin((150, 70, 46) if EP3 else (196, 136, 80)), 0.8, 0.3, OID_WOOD)
+    m_rail = M.mat(srgb2lin((200, 120, 84) if EP3 else (226, 184, 128)), 0.9, 0.25, OID_WOOD)
+    m_felt = M.mat(srgb2lin((30, 84, 58) if EP3 else (44, 58, 92)), 0.12, 0.85, OID_FELT)
     m_line = M.mat(srgb2lin((246, 246, 240)), 0.4, 0.5, OID_LINE)
     m_finw = M.mat(srgb2lin((246, 246, 240)), 0.4, 0.5, OID_FINW)
     m_finb = M.mat(srgb2lin((24, 24, 28)), 0.4, 0.5, OID_FINB)
@@ -241,6 +257,7 @@ def build_mesh():
     m_brass = M.mat(srgb2lin((224, 172, 84)), 1.5, 0.16, OID_BRASS)
     m_red = M.mat(srgb2lin((96, 14, 14)), 1.6, 0.08, OID_RED)
     m_green = M.mat(srgb2lin((12, 70, 30)), 1.6, 0.08, OID_GREEN)
+    m_yellow = M.mat(srgb2lin((96, 72, 10)), 1.6, 0.08, OID_YELLOW) if EP3 else None
     m_pads = [M.mat(srgb2lin(tuple(int(0.55 * v + 0.45 * 60) for v in c)), 0.3, 0.6, OID_PAD0 + k)
               for k, (_, c) in enumerate(TEAM)]
     half = N_LANES * LANE_W / 2
@@ -282,14 +299,16 @@ def build_mesh():
             M.flatquad((x0, y, z0 + dz), (x0 + sq, y, z0 + dz), (x0 + sq, y, z0), (x0, y, z0), m)
     # the traffic light: pole, housing, two lamps with bezels and hoods
     M.mark("traffic_light")
-    M.lathe(LIGHT_X, LIGHT_Z - 1.6, [(1.6, BOARD_Y), (1.6, BOARD_Y + 0.5), (0.75, BOARD_Y + 0.5), (0.75, 11.6)],
+    hy0, hy1 = HOUSING_Y
+    M.lathe(LIGHT_X, LIGHT_Z - 1.6, [(1.6, BOARD_Y), (1.6, BOARD_Y + 0.5), (0.75, BOARD_Y + 0.5), (0.75, hy0 + 0.2)],
             m_dark, n=32)
-    M.aabox((LIGHT_X - 4.0, 11.4, LIGHT_Z - 3.2), (LIGHT_X + 4.0, 26.6, LIGHT_Z), m_dark)
-    for (cx, cy), mlamp in ((RED_C, m_red), (GREEN_C, m_green)):
+    M.aabox((LIGHT_X - 4.0, hy0, LIGHT_Z - 3.2), (LIGHT_X + 4.0, hy1, LIGHT_Z), m_dark)
+    lamps = ((RED_C, m_red), (YELLOW_C, m_yellow), (GREEN_C, m_green)) if EP3 else ((RED_C, m_red), (GREEN_C, m_green))
+    for (cx, cy), mlamp in lamps:
         disc(M, cx, cy, LIGHT_Z + 0.02, LAMP_R, mlamp)
         ring(M, cx, cy, LIGHT_Z + 0.06, LAMP_R, LAMP_R + 0.45, 0.06, m_dark)
         visor(M, cx, cy, LIGHT_Z, LAMP_R + 0.5, m_dark)
-    M.aabox((LIGHT_X - 4.2, 26.6, LIGHT_Z - 3.4), (LIGHT_X + 4.2, 27.1, LIGHT_Z + 0.2), m_brass)
+    M.aabox((LIGHT_X - 4.2, hy1, LIGHT_Z - 3.4), (LIGHT_X + 4.2, hy1 + 0.5, LIGHT_Z + 0.2), m_brass)
     # the jar on a stand beside it
     M.mark("jar_stand")
     jx, _, jz = JAR_POS
