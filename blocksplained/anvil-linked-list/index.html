@@ -907,6 +907,7 @@ function buildCues(){const R=rng(5);
  cue(B.swing,'air1',0.8,0.8);cue(B.hit-0.03,'pistonout',0.7,0.8);cue(B.hit,'slam',1.0,0.85);cue(B.hit,'boom1',0.5,0.7);cue(B.hit,'smash1',0.6,0.9);cue(B.hit+0.02,'crit',0.6,0.7);cue(B.hit+0.1,'ominous',0.45,0.7);
  // GJ: two moans when the Block Buster finds him (with the one under "the piston" below), no more than that
  cue(8.66,'gj_moan',0.6,1.08);
+ cue(66.15,'gj_moan2',0.5,0.92);   // relieved, safe behind the door (GJ kept this one)
  // act B: stuck between the anvils
  cue(B.real,'gj_shout1',0.65,1.0);cue(B.real+0.05,'anvil',0.35,1.1);for(let t=B.real;t<B.free;t+=0.12){const s=strug(t);if(s<0.5)continue;if(R()<0.35)cue(t,'stone'+(1+Math.floor(R()*2)),0.18*s,1.4+R()*0.3);if(R()<0.15)cue(t,'anvil',0.06*s,1.5+R()*0.3);}
  cue(13.9,'gj_grunt1',0.5);cue(B.again,'gj_shout3',0.6,1.05);cue(B.again,'swoosh',0.25,1.3);cue(16.8,'gj_grunt2',0.45);
