@@ -7,6 +7,8 @@ The complete code behind the **Sword Roulette** Short (Marble Pop, Nov 2026; 39.
 - The final blow plays in slow motion with a zoom and a hit-stop.
 - "GREEN WINS!" and the SUBSCRIBE button appear on the same frame, followed by "What do you want to see next?".
 
+**Used in:** the posted Marble Pop Short named in the summary above. Nothing was re-run when this line was added.
+
 Running `bash build.sh` with the shipped settings replays that exact match, with the same story, timing and layout. Since the Ring Escape update (Nov 2026) it differs from the posted video in four places, because the repo now keeps one copy of each piece:
 - **Slow-motion vignette** (`../battle-fx`): it now follows the playback speed and darkens the whole frame around the action, so the title dims during slow motion. Before, a fixed vignette sat inside the arena.
 - **Crown** (`../winner-card`, from `../crown-icon`): the winner's crown has a gold gradient, a band and jewels, and is slightly larger.
@@ -27,7 +29,7 @@ Frames outside slow motion and before the winner's crown are unchanged: stills a
 | `tune.py` | balance check: big-sword win rate and fight length over many seeds |
 | `build.sh` | full render: 4 chunks, 2 at a time, then concat and mux the audio (normalised to -14 LUFS) into `out/sword_roulette.mp4` |
 
-## Make a new episode
+## Reuse
 ```bash
 python search.py 0 6000 --outcome upset     # or --outcome big / any; prints candidate seeds + KO order
 # put the seed you like in settings.py -> SEED
@@ -50,6 +52,12 @@ Every event gets both `t` and `v`. Particles age on sim time, while damage numbe
 
 ## Uses these props
 `../style-kit`, `../arena-board`, `../color-chips`, `../glossy-ball`, `../sword`, `../roulette-spinner`, `../battle-fx`, `../winner-card` (with `../crown-icon`), `../subscribe-cta`, `../battle-audio`. They're imported from the sibling folders, so keep the `ball-sims/` layout.
+
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
 
 ## Dependencies (tested)
 - Python 3.13.18

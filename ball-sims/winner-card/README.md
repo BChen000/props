@@ -30,7 +30,13 @@ wc.draw_winner_box(ctx, age, "GREEN WINS!", (50, 198, 100), "Took down the BIG s
 ```
 Draw order in the video: reveal, then chips/status, then confetti, then winner box, then `subscribe-cta`. Show the subscribe button on the same frame as the winner, so people who swipe right after the result still see it. The settings to change (target, timings, crown, box, confetti) are at the top of the file.
 
-## Dependencies
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
+## Dependencies (tested)
 - `../style-kit`, `../glossy-ball`, `../crown-icon`
 - `../arena-board`, only for the preview
 - pycairo 1.29.2, Python 3.13.18

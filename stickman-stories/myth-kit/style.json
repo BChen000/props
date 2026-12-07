@@ -1,0 +1,14 @@
+{
+  "prop": "myth-kit",
+  "note": "Values copied from the constants in myth_look.py, narrator.py, shots.py (the code is the source of truth).",
+  "look": "the no-outline look",
+  "output": "used by the episodes' build.py",
+  "values": {
+    "myth_look.py:CUT_INK": 0.0,
+    "narrator.py:VOICE": [
+      "am_michael:0.5+am_fenrir:0.3+am_puck:0.2",
+      1.08
+    ],
+    "narrator.py:REV": "own7"
+  }
+}

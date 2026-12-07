@@ -22,7 +22,13 @@ The settings to change are at the top of the file: `BALL_R`, the gradient lighte
 ## Faces or photos on balls
 This prop never used photos, and none are included. If a video needs a face on a ball (for example the Final Form merge videos), keep the photo outside this repo, e.g. in a local `faces/` folder that isn't committed. Paint it inside `ctx.arc(x, y, r)` with `ctx.clip()` before the rim and specular are drawn, and pass the image path in at render time.
 
-## Dependencies
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
+## Dependencies (tested)
 - `../style-kit`
 - pycairo 1.29.2, Python 3.13.18
 - Poppins ExtraBold, for labels

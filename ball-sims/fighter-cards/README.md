@@ -6,7 +6,14 @@ A row of four fighter cards for a 1080-wide Shorts canvas. Each card has a color
 
 **Used in:** POWER BALLS (Marble Pop, Nov 2026), at y = 262..394 under the title. `cards.py` is the same file the game template uses.
 
-## Use
+## Files
+- `README.md`: this file
+- `cards.py`: cards: the POWER BALLS scoreboard, a row of 4 fighter cards (skia).
+- `drawkit.py`: drawkit: shared skia helpers for the POWER BALLS props.
+- `preview.png`: the preview above
+- `style.json`: the shipped values
+
+## Reuse
 
 ```bash
 python cards.py --preview preview.png                        # the image above
@@ -30,9 +37,12 @@ dk.save_png(surf, 'cards.png')
 - Settings at the top: `NAMES`, `COLORS`, `LABELS`, `MAX_HP`, `MAX_LEVEL`, plus one dict each for card geometry, name, hearts, label, power bar, crown, K.O. stamp and shake. Every color is hex.
 - The preview's purple background matches `../battle-screen-layout`.
 
-## Not in this folder
+## Gotchas
 
 The Poppins font files: run `python drawkit.py --fetch-fonts`, or see `drawkit.py` for where it looks.
+
+## What it can't do
+Not recorded when this prop was added.
 
 ## Dependencies (tested)
 

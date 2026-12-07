@@ -10,7 +10,15 @@ The synthesized music from POWER BALLS: 128 BPM EDM in A minor (Am–F–C–G, 
 - `loop_main.wav` and `loop_duel.wav`: seamless 4-bar loops (7.5 s, stereo) of the full arrangement and the duel section
 - `victory_fanfare.wav`: the E–A–C#–E arpeggio over an A-major pad, with kick, crash and party poppers (4.4 s)
 
-## Use
+## Files
+- `README.md`: this file
+- `music.py`: music: the POWER BALLS music bed (synthesized 128 BPM EDM in A minor) + tape stop + victory fanfare.
+- `preview.png`: the preview above
+- `sfx.py`: sfx: synthesized sound effects for POWER BALLS (numpy + scipy, no samples).
+- `style.json`: the shipped values
+- `assets/`
+
+## Reuse
 
 ```bash
 python music.py --export assets          # regenerate the three WAVs
@@ -28,6 +36,12 @@ music.fanfare(26.0, bed)                                    # winner jingle on t
 
 - Settings at the top: `BPM`, `CHORDS`, `LEAD`, `LAYERS` (when each layer enters), `GAINS`, `CUTOFFS`, `SIDECHAIN`, `FANFARE_NOTES` and `FANFARE_CHORD`.
 - `build_bed(..., bar_offset=4)` starts with the full arrangement; that's how the loops are made.
+
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
 
 ## Dependencies (tested)
 

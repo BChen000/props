@@ -33,6 +33,12 @@ The font isn't in the repo. DejaVu Sans is free (Bitstream Vera licence plus pub
 
 The reference renders were made on Linux x86-64. On another OS or CPU, skia's anti-aliasing can differ by a few pixel levels.
 
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
 ## Dependencies (tested)
 - Python 3.13.18
 - skia-python 144.1 (`pip install skia-python==144.1`)

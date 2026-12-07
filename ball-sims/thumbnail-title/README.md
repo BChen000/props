@@ -10,6 +10,12 @@ The `no-text` preset just zooms in slightly on the marbles.
 
 ![preview](preview.png)
 
+## Files
+- `README.md`: this file
+- `make_thumbnail.py`: Shorts thumbnail (1080x1920) from a rendered frame: crop/zoom + title text in one of two looks.
+- `preview.png`: the preview above
+- `style.json`: the shipped values
+
 ## Reuse
 Render a frame with `../marble-plate-compositor/render_frame.py ... --ns 16` first. Then:
 ```bash
@@ -25,7 +31,13 @@ No font files are included. Download them from Google Fonts (all SIL Open Font L
 - Montserrat variable: `Montserrat[wght].ttf`, https://fonts.google.com/specimen/Montserrat
 - Noto Color Emoji: `NotoColorEmoji.ttf`, https://fonts.google.com/noto/specimen/Noto+Color+Emoji (only for the ⭐ preset)
 
-## Dependencies
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
+## Dependencies (tested)
 - numpy 2.5.3
 - Pillow 12.3.0 (needs FreeType with variable-font support, standard in the PyPI wheels)
 - matplotlib 3.11.2 (only to find system fonts)

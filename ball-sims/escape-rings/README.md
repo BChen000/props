@@ -31,6 +31,12 @@ draw_rings(c, 540, 990, radii, phases, gaps, broken, cur=9, final_active=True, p
 - The physics that goes with the board (collisions with arcs and the rounded gap ends) is in `../ring-escape/sim.py`.
 - The settings to change are at the top of the file: ring count, radii, gaps, colours, widths, glow, pulse and shatter.
 
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
 ## Dependencies (tested)
 - `../neon-kit`
 - skia-python 144.1, Python 3.13.18

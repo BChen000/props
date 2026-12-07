@@ -16,6 +16,12 @@ thumbnail-title          thumbnail from a 16-sample frame       -> _thumbnail.jp
 
 ![preview](preview.png)
 
+## Files
+- `README.md`: this file
+- `make_video.py`: One command for a whole marble-xylophone Short: set -> plates -> drop schedule -> physics -> sound -> frames -> mp4 + thumbnail.
+- `preview.png`: the preview above
+- `style.json`: the shipped values
+
 ## Reuse
 ```bash
 python3 make_video.py twinkle            # -> build/twinkle.mp4, build/twinkle_thumbnail.jpg, build/twinkle_strip.png
@@ -31,7 +37,13 @@ To make a new song video:
 
 Outputs go to `build/`. Don't commit them; upload the mp4 to YouTube instead. Use `twinkle_strip.png` to check the result at a glance.
 
-## Dependencies
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
+## Dependencies (tested)
 Everything the chained props need:
 - Python 3.13
 - Blender 5.3.0 (`pip install bpy==5.3.0`)

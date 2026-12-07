@@ -54,6 +54,12 @@ af = ba.loudnorm_filter("audio.wav")                        # -14 LUFS, -1 dBTP,
 - To make an event sound slow-motion, use `ba.slowdown(x, 1 / rate)`, capped at 1.9.
 - If you only need the sounds in an editor, use the files in `assets/`.
 
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
 ## Dependencies (tested)
 - Python 3.13.18
 - numpy 2.5.3

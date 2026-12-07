@@ -2,7 +2,7 @@
 
 Blender marble-music Shorts in the "X or Y?" song-battle format (modeled on the viral "Backrooms or Dreamcore?" marble videos). A gold marble falls through an obstacle course and every bounce plays the next note of a song. Six rounds alternate between two teams, three songs each. Every round has its own course shape, obstacles, glow colour and lighting mood. The HUD shows the question, the current team and song, and 3-vs-3 score dots. The video loops seamlessly, and all the sound is synthesized from public-domain melodies, so there is no licensed audio and nothing for Content ID to claim. A ~64 s video takes about 1 h 50 min on 2 CPU cores, almost all of it the Blender render.
 
-**Made for:** the "Naughty or Nice?" Christmas Short (Marble Pop, Nov 2026): 🔴 Naughty = Carol of the Bells, Sugar Plum Fairy, God Rest Ye Merry Gentlemen; 🟢 Nice = Jingle Bells, Deck the Halls, We Wish You a Merry Christmas. Running this code with the shipped settings reproduces that video and its text-free thumbnail pixel for pixel (checked: plan, audio, mood LUT, a rendered frame, finished frames and the thumbnail all match).
+**Used in:** the "Naughty or Nice?" Christmas Short (Marble Pop, Nov 2026): 🔴 Naughty = Carol of the Bells, Sugar Plum Fairy, God Rest Ye Merry Gentlemen; 🟢 Nice = Jingle Bells, Deck the Halls, We Wish You a Merry Christmas. Running this code with the shipped settings reproduces that video and its text-free thumbnail pixel for pixel (checked: plan, audio, mood LUT, a rendered frame, finished frames and the thumbnail all match).
 
 ![preview](preview.png)
 
@@ -77,7 +77,7 @@ To make a new matchup:
 - The camera style follows the course style (top-down for funnels, chase cam otherwise).
 - Each song's melody, chords and backing style have to be written out by hand in `music.py`.
 
-## Dependencies
+## Dependencies (tested)
 - Blender 4.0.2 (Ubuntu package) for `scene.py`, `mood_lut.py` and `thumb_render.py`
 - Python 3 with numpy, scipy and Pillow
 - ffmpeg

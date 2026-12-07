@@ -47,7 +47,13 @@ The sims are deterministic: the same settings give exactly the same marble paths
 
 Everything these scripts write goes to `build/`. It's generated, so don't commit it.
 
-## Dependencies
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
+## Dependencies (tested)
 - Blender 5.3.0 (`pip install bpy==5.3.0`, Python 3.13) for `sim.py` and `calibrate.py`
 - numpy 2.5.3
 - matplotlib 3.11.2 (only for `plot_preview.py`)

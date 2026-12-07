@@ -28,7 +28,13 @@ sound_clicks = rl.ticks           # video times for a "tick" sound
 - `chosen` decides where the needle stops. In Sword Roulette the physics seed picks it.
 - Settings are the constructor arguments, with defaults at the top of the file: timings, `turns`, `start_angle`, `ring_r`, `label`, sword dims, and `glow_until` (how long the chosen ball keeps pulsing).
 
-## Dependencies
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
+## Dependencies (tested)
 - `../style-kit`, `../glossy-ball`, `../sword`
 - `../arena-board`, only for the preview
 - pycairo 1.29.2, Python 3.13.18

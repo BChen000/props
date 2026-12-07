@@ -6,7 +6,14 @@ The static frame of the POWER BALLS screen: a purple radial background, a yellow
 
 **Used in:** POWER BALLS (Marble Pop, Nov 2026); it matches the Sword Balls layout. `layout.py` is the same file the game template uses. The empty band at y = 262..394 is where `../fighter-cards` goes.
 
-## Use
+## Files
+- `README.md`: this file
+- `drawkit.py`: drawkit: shared skia helpers for the POWER BALLS props.
+- `layout.py`: layout: the 1080x1920 POWER BALLS screen (board).
+- `preview.png`: the preview above
+- `style.json`: the shipped values
+
+## Reuse
 
 ```bash
 python layout.py --preview preview.png
@@ -30,9 +37,12 @@ dk.save_png(surf, 'screen.png')
 - `begin_arena(c, ox, oy, zoom, focus)` zooms the camera around `focus`; the final blow uses 1.32.
 - Settings at the top: canvas size, background stops, title/subtitle/winner-title text and styles, arena position, size and grid, and the caption texts and styles. Call `configure(TITLE='...')` to override settings at runtime.
 
-## Not in this folder
+## Gotchas
 
 The Poppins font files: run `python drawkit.py --fetch-fonts`, or see `drawkit.py` for where it looks.
+
+## What it can't do
+Not recorded when this prop was added.
 
 ## Dependencies (tested)
 

@@ -36,6 +36,12 @@ draw_marble(canvas, big, x, y, label="85", flash=0.6, r=40)
 - `marble_sprite(rgb, r=22, big=1.0, pad=None)` returns `(skia.Image, half_size)`. `big` multiplies the radius.
 - The settings to change are at the top of the file: radius, gradient strengths, shadow, trail, holder ring, glow, dim and flash.
 
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
 ## Dependencies (tested)
 - `../neon-kit` (colours and the DejaVu Sans Bold label font)
 - skia-python 144.1, Python 3.13.18

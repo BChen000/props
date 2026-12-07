@@ -32,6 +32,12 @@ hud.draw_bar(canvas, 0.3)
 - The chip grid is laid out for 8 colours. For fewer, pass fewer names; for more, change `CHIP_XS`/`CHIP_YS`.
 - The settings to change are at the top of the file: chip positions and size, headline/status/caption rows, the bar and its colours. The text colours come from `../neon-kit`.
 
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
 ## Dependencies (tested)
 - `../neon-kit` (colours, DejaVu Sans Bold) and `../crown-icon`
 - skia-python 144.1, Python 3.13.18

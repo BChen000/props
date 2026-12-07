@@ -29,10 +29,13 @@ Common edits:
 - Retune the bars: change `SCALE` and `TOP_MIDI`. Bar 0 is the far, highest bar.
 - Restyle: change the colors, `KEY_LIGHT`, or `CAMERA_*` at the top of `build_set.py`. After a camera, light or geometry change, re-render the plates in `marble-plate-compositor` and re-run `marble-drop-sim/calibrate.py`.
 
-## Limits of the .glb
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
 glTF can't hold Blender's procedural shaders or area lights. The .glb has the meshes (bevels applied), flat material colors and the camera. The basket weave, brushed-metal roughness, paper bump and the three area lights exist only in the .blend.
 
-## Dependencies
+## Dependencies (tested)
 - Blender 5.3.0: `pip install bpy==5.3.0` on Python 3.13 (tested), or Blender 5.3 desktop
 - numpy 2.5.3
 - Pillow 12.3.0 (only for `render_preview.py`)

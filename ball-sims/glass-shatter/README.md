@@ -60,7 +60,7 @@ To change the stack, edit `N_P`, `GAP` and `PANE_COLORS`. To change the weights,
 - The glass has no real refraction, and there are no caustics.
 - The camera can't move, because the plate is rendered once.
 
-## Dependencies
+## Dependencies (tested)
 - pybullet 3.2.7 (`pip install pybullet==3.2.7`; on Python 3.13 pip builds it from source)
 - Blender 5.3.0 as a Python module (`pip install bpy==5.3.0`, Python 3.13)
 - numpy, scipy, Pillow, OpenEXR 3.5

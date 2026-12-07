@@ -37,6 +37,12 @@ fx.start_ring(canvas, 540, 990, tau)
 - Ring Escape passes sim time for the burst, sparks and break shake, so they slow down in slow motion, and video time for the win effects, so they stay lively. It shows edge sparks only on the last ring.
 - The settings to change are at the top of the file: lifetimes, spark speed threshold, gold colours, extra confetti colours and shake strength.
 
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
 ## Dependencies (tested)
 - `../neon-kit`, and its DejaVu Sans Bold font for the preview labels only
 - skia-python 144.1, Python 3.13.18

@@ -6,6 +6,12 @@ The pop-in round counter from the 40 marbles video: "×1", "×2", "×3", "×4", 
 
 ![preview](preview.png)
 
+## Files
+- `README.md`: this file
+- `counter.py`: Pop-in round counter overlay ("x1", "x2", ... "x40!") from the 40 marbles video.
+- `preview.png`: the preview above
+- `style.json`: the shipped values
+
 ## Reuse
 ```bash
 # the preview: a 40 marbles frame at 8.0 s (render it with marble-plate-compositor first)
@@ -26,7 +32,13 @@ The labels show whatever text you give them, so "1 MARBLE" style works too.
 ## Font
 The font file is not included. Download **Archivo Black** (`ArchivoBlack-Regular.ttf`, SIL Open Font License) from https://fonts.google.com/specimen/Archivo+Black. Put it in a `fonts/` folder next to `counter.py`, in `shared/fonts/` at the repo root, or install it system-wide; the script finds it in any of those places. Keep the font file out of git.
 
-## Dependencies
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
+## Dependencies (tested)
 - numpy 2.5.3
 - Pillow 12.3.0
 - matplotlib 3.11.2 (only to find system-installed fonts)
