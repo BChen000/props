@@ -30,7 +30,13 @@ Poppins is free under the SIL Open Font License 1.1. You can get it from https:/
 
 The reference renders were made on Linux, where fontconfig resolves names like "Poppins ExtraBold". On macOS, cairo's toy font API may pick a different face. `check_fonts()` measures text widths to catch that, so render in Linux (or Docker) if it warns.
 
-## Dependencies (tested versions)
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
+## Dependencies (tested)
 - Python 3.13.18
 - pycairo 1.29.2 (cairo 1.18.0)
 - Poppins fonts

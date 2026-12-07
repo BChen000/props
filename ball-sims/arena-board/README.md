@@ -35,7 +35,13 @@ board.draw_banner(ctx, "FIGHT!", age, 1.0)              # size=104 for "FINAL DU
 ```
 The settings to change are at the top of `arena_board.py`: the arena centre and radius, the grid, the rim colours, and the title, status and message positions.
 
-## Dependencies
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
+## Dependencies (tested)
 - `../style-kit`
 - pycairo 1.29.2, Python 3.13.18
 - Poppins ExtraBold, Black, Bold and Regular

@@ -28,7 +28,14 @@ All 21 sound effects from POWER BALLS. Each is built from oscillators, filtered 
 
 Inside the slow-motion window, every event sound plays at half speed (an octave down) with gain ×1.1. The video mixes the effects bus at ×0.9 over the music at ×0.2, limits it, then normalizes to -14 LUFS.
 
-## Use
+## Files
+- `README.md`: this file
+- `preview.png`: the preview above
+- `sfx.py`: sfx: synthesized sound effects for POWER BALLS (numpy + scipy, no samples).
+- `style.json`: the shipped values
+- `assets/`
+
+## Reuse
 
 ```bash
 python sfx.py --export assets          # regenerate every WAV
@@ -46,6 +53,12 @@ sfx.add(buf, sfx.resample_rate(sfx.sfx_ko(), 0.5), at=1.2)        # slow-motion 
 - Each `sfx_*` function returns a mono numpy array; `add()` mixes it into a stereo buffer.
 - Settings at the top: `SR`, `SEED` (the noise texture) and `HIT_PITCH`. Every random draw goes through one generator (`reseed()`), so the same call order always gives the same audio.
 - The WAVs here are fresh renders of the same patches. Their noise textures differ sample by sample from the copies mixed into the video, which `../ability-battle-template` regenerates exactly.
+
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
 
 ## Dependencies (tested)
 

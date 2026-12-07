@@ -48,7 +48,7 @@ python search.py show 1774                            # hit-by-hit story of a se
 
 The prop modules are copied into the sibling folders unchanged, so this folder runs on its own. `render.py` overrides their top-of-file settings from `settings.py`.
 
-## Reusing it
+## Reuse
 
 - **New look or text:** edit `NAMES`, `COLORS`, `TITLE`, the captions and the timing in `settings.py`. The fight itself stays the same.
 - **New fight:** run `python search.py seeds`, pick a seed from the top of the list, then set `SEED` (or pass `--seed`). The renderer finds the final blow by itself and stages the slow-mo, zoom and winner screen around it. A seed that ends in a draw is refused.
@@ -56,11 +56,14 @@ The prop modules are copied into the sibling folders unchanged, so this folder r
 - **New ability:** add a `do_<name>` method to `sim.py` that emits events, a branch in `fighters.draw_weapon`, its event-to-effect mapping in `render.GameFX.on_event`, and a sound in `audio.build`.
 - Changing anything under SIMULATION or ABILITY TUNING changes what a seed plays out, while text, colors and timing never do.
 
-## Not in this folder (and where they go)
+## Gotchas
 
 - **Fonts:** Poppins SemiBold, Bold, ExtraBold and Black. Fetch them with `python drawkit.py --fetch-fonts`, or download them from <https://fonts.google.com/specimen/Poppins> into `fonts/`, or set `PROPS_FONT_DIR`. The video used the `@fontsource/poppins@5.3.0` latin subset, which is what `--fetch-fonts` downloads first. On macOS, a certificate error means you need to run Python's "Install Certificates.command" or download the fonts by hand.
 - **Finished video and intermediates:** these go to `out/` (timeline.json, audio.wav, power_balls.mp4), which is local only. The posted video lives on the channel.
 - **The Sword Balls reference video** this layout copies lives on the channel, not here.
+
+## What it can't do
+Not recorded when this prop was added.
 
 ## Dependencies (tested)
 

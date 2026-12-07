@@ -28,7 +28,13 @@ chips.draw_chips(ctx, [
 ```
 The layout is built for 6 chips across 1080 px. For more balls, change `CHIP_STEP` and `CHIP_W` at the top of the file.
 
-## Dependencies
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
+## Dependencies (tested)
 - `../style-kit`
 - pycairo 1.29.2, Python 3.13.18
 - Poppins Bold and ExtraBold

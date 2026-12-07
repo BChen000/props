@@ -7,6 +7,8 @@ The complete code behind the **Ring Escape** Short (Marble Pop, Nov 2026, posted
 - The winning escape plays in slow motion. "CYAN WINS!" follows, with confetti and a like/subscribe prompt.
 - In the last 16 frames everything glides back to frame 0, so the Short loops seamlessly.
 
+**Used in:** the posted Marble Pop Short named in the summary above. Nothing was re-run when this line was added.
+
 The physics really decides the race. `search.py` only picks which race to show.
 
 ## Rebuilding the posted video
@@ -29,7 +31,7 @@ The soundtrack is not identical. The posted video used Ring Escape's own copies 
 | `style.json` | every value: episode facts, physics, timing, text, encoding, sound cues |
 | `preview.png` | frame 330 (11 s): GREEN has the crown, 4 rings left |
 
-## Make a new episode
+## Reuse
 ```bash
 python search.py 0 40000        # about 10 min on 2 cores; prints the top 12, saves out/top_seeds.json
 # put the seed you like in settings.py -> SEED
@@ -49,6 +51,12 @@ The physics runs at 240 Hz in **sim time** `t`. The video runs at 30 fps in **vi
 
 ## Uses these props
 `../neon-kit`, `../escape-rings`, `../neon-marble`, `../crown-icon`, `../neon-hud`, `../neon-fx`, `../battle-fx` (slow-motion vignette) and `../battle-audio`. They're imported from the sibling folders, so keep the `ball-sims/` layout. `../battle-fx` in turn imports `../style-kit` and `../sword`.
+
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
 
 ## Dependencies (tested)
 - Python 3.13.18

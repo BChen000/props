@@ -1,0 +1,15 @@
+{
+  "prop": "ibycus",
+  "note": "Values copied from the constants in story.py, look.py (the code is the source of truth).",
+  "look": "the Pearl Vase \"(no outline)\" look from ../myth-kit/myth_look.py",
+  "output": "1080x1920, 30 fps (build.py)",
+  "values": {
+    "story.py:TITLE": "The Cranes of Ibycus",
+    "story.py:THUMB_T": [
+      "cranes",
+      2.6
+    ],
+    "story.py:THUMB_CAPTION": false,
+    "story.py:MUSIC_DB": -19.0
+  }
+}

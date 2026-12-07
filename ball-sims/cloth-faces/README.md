@@ -69,7 +69,7 @@ To put a new object under the blankets, write a builder like `add_duck()` in `sc
 - The camera can't move, because the plates are rendered once.
 - What's seen through a translucent sheet keeps its tint, but the floor's reflections of the cloth are skipped.
 
-## Dependencies
+## Dependencies (tested)
 - Blender 5.3.0 as a Python module (`pip install bpy==5.3.0`, Python 3.13)
 - numpy, scipy, Pillow, OpenEXR 3.5, scikit-image 0.26 (only for `duck.py`)
 - ffmpeg 6.1

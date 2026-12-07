@@ -8,7 +8,14 @@ The preview shows each preset at 0.04, 0.12, 0.24 and 0.40 s, at half scale.
 
 **Used in:** POWER BALLS (Marble Pop, Nov 2026). `fx.py` is the same file the game template uses, and its `render.GameFX` maps sim events onto these presets.
 
-## Use
+## Files
+- `README.md`: this file
+- `drawkit.py`: drawkit: shared skia helpers for the POWER BALLS props.
+- `fx.py`: fx: impact effects engine for POWER BALLS (skia).
+- `preview.png`: the preview above
+- `style.json`: the shipped values
+
+## Reuse
 
 ```bash
 python fx.py --preview preview.png
@@ -35,9 +42,12 @@ dk.save_png(surf, 'fx.png')
 - Settings at the top: the preset dicts (`HIT`, `KO`, `EXPLOSION`, `DAMAGE_TEXT`, `LABEL_TEXT`, `TEXT_STYLE`), the spark, smoke and ring colors, and the decay rates. Every color is hex.
 - Randomness comes only from `FX.rng`, so the same calls in the same order always give the same frames.
 
-## Not in this folder
+## Gotchas
 
 The Poppins font files (for "-1" and the labels): run `python drawkit.py --fetch-fonts`, or see `drawkit.py` for where it looks.
+
+## What it can't do
+Not recorded when this prop was added.
 
 ## Dependencies (tested)
 

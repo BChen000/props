@@ -31,13 +31,16 @@ To use a different Blender set, it needs a camera named `cam`, area lights named
 
 `build/` holds about 250 MB of float plates. It's generated, so don't commit it.
 
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
 ## What it can't do
 - Marbles are perfect solid-color spheres, so their spin isn't visible.
 - Marbles don't move anything in the scene.
 - Reflections between marbles are one bounce.
 - The reflections in the bars are a blurred approximation, not true brushed anisotropy.
 
-## Dependencies
+## Dependencies (tested)
 - Blender 5.3.0 (`pip install bpy==5.3.0`, Python 3.13) for `render_plates.py`
 - numpy 2.5.3, opencv-python 5.0.0.93, Pillow 12.3.0
 - ffmpeg 6.1 (for `render_video.py`)

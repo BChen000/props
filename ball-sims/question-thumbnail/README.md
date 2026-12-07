@@ -23,6 +23,12 @@ python question_thumbnail.py --scene ../ring-escape/out/stills/f0330.png --line1
 - Custom Shorts thumbnails are uploaded in YouTube Studio on a computer. If your channel can't upload one yet, pick the video's first frame in the frame picker; Ring Escape's frame 0 is built to work as a cover.
 - Don't commit `out/`.
 
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
 ## Dependencies (tested)
 - `../neon-kit` and `../crown-icon`
 - skia-python 144.1, Pillow 12.3.0 (JPEG), Python 3.13.18

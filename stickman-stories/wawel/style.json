@@ -1,0 +1,15 @@
+{
+  "prop": "wawel",
+  "note": "Values copied from the constants in story.py, look.py (the code is the source of truth).",
+  "look": "the Pearl Vase \"(no outline)\" look from ../myth-kit/myth_look.py",
+  "output": "1080x1920, 30 fps (build.py)",
+  "values": {
+    "story.py:TITLE": "The Dragon Under the Hill",
+    "story.py:THUMB_T": [
+      "swallowed",
+      1.0
+    ],
+    "story.py:THUMB_CAPTION": false,
+    "story.py:MUSIC_DB": -19.0
+  }
+}

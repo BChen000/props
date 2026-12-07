@@ -16,7 +16,15 @@ The POWER BALLS overlays, drawn in arena coordinates (0..872 px) over the grid:
 
 **Used in:** POWER BALLS (Marble Pop, Nov 2026). `overlays.py` is the same file the game template uses. The fighters come from `fighters.py`, a copy of `../ability-fighters`. The red arena frame for the final blow is `layout.draw_arena_frame(alert=1)` in `../battle-screen-layout`.
 
-## Use
+## Files
+- `README.md`: this file
+- `drawkit.py`: drawkit: shared skia helpers for the POWER BALLS props.
+- `fighters.py`: fighters: the four POWER BALLS fighters and their ability visuals (skia).
+- `overlays.py`: overlays: the POWER BALLS on-arena overlays (skia), drawn in arena coordinates (0..ARENA px).
+- `preview.png`: the preview above
+- `style.json`: the shipped values
+
+## Reuse
 
 ```bash
 python overlays.py --preview preview.png     # 2x2 sheet: intro, OUT + FIGHT!, final blow, winner
@@ -34,9 +42,12 @@ dk.save_png(surf, 'overlay.png')
 - Settings at the top: names, colors, abilities and ability names, every text template (`OUT_TEXT = '{name} IS OUT!'` and so on), and one dict of geometry and timing per overlay (`INTRO`, `FIGHT`, `OUT`, `FINAL`, `VIGNETTE`, `WINNER`, `CONFETTI`).
 - Call `Confetti.update(tau, tau_win, winner_color)` once per video frame and `draw(c)` in 1080x1920 screen coordinates.
 
-## Not in this folder
+## Gotchas
 
 The Poppins font files: run `python drawkit.py --fetch-fonts`, or see `drawkit.py` for where it looks.
+
+## What it can't do
+Not recorded when this prop was added.
 
 ## Dependencies (tested)
 

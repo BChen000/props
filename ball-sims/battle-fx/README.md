@@ -45,7 +45,13 @@ The event format is the one produced by `../sword-roulette/sim.py`: `t` sim time
 - Vignette focus: Sword Roulette uses the point 80 % of the way from the arena centre to the nearest KO, and averages the strength over the last 0.12 s of video (`VIGNETTE_SMOOTH`) so it fades smoothly. Ring Escape uses the point 80 % of the way to the winner's exit.
 - On a skia-python canvas, call `fx.draw_slowmo_vignette_skia(c, fx_x, fx_y, strength)`.
 
-## Dependencies
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
+## Dependencies (tested)
 - `../style-kit`, `../sword`
 - `../glossy-ball` and `../arena-board`, only for the preview
 - pycairo 1.29.2, Python 3.13.18

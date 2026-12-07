@@ -3,6 +3,12 @@
 This folder is shared by the Fedora Fables myth Shorts: `../ten-suns`, `../blue-jackal` and `../giant-king`. They are drawn in
 The Pearl Vase "(no outline)" look, on the `../ballhead-toon` renderer.
 
+![preview](preview.png)
+
+**Used in:** every Fedora Fables myth Short: `../anansi`, `../blue-jackal`, `../giant-king`, `../ibycus`, `../ten-suns`, `../tenali`, `../urashima`, `../wawel`, `../weinsberg`. Nothing was re-run when this line was added.
+
+## Files
+
 | File | What it does |
 |---|---|
 | `myth_look.py` | The no-outline look: no ink on people or sets, white sans captions. Each episode's `look.py` imports it. |
@@ -71,3 +77,15 @@ breathy "-al" or "-le" ending ("jackal.", "jungle.") can still show up as a fals
 about 77 Hz apart, so the voice is really low there, and the check drops anything 9 or more semitones over the line.
 
 Whisper can't tell sound-alike words apart (sun/son, two/to). Those aren't errors.
+
+## Reuse
+See the summary and `## Files` above.
+
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
+## Dependencies (tested)
+Not recorded when this prop was added.

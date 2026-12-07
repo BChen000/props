@@ -24,7 +24,13 @@ draw_subscribe_cta(ctx, age, next_lines=None)                       # button + c
 ```
 The settings to change (button position, size, label, colours, tap time, cursor path, prompt text and positions) are at the top of the file. The matching sounds (`click` and `bell`) are in `../battle-audio`.
 
-## Dependencies
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
+## Dependencies (tested)
 - `../style-kit`
 - pycairo 1.29.2, Python 3.13.18
 - Poppins ExtraBold and Bold

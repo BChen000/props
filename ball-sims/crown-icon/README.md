@@ -27,6 +27,12 @@ draw_crown_cairo(ctx, 540, 760, s=1.9, alpha=0.8)      # pycairo: winner-card si
 - Sizes used so far: 0.55 in a chip, 1.0 with glow 0.6 on a marble, 1.9 in the winner reveal, and 3.0 with glow 1.6 on a thumbnail.
 - The two backends differ only in the glow: skia blurs a disc, and pycairo uses a radial gradient with the same profile.
 
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
 ## Dependencies (tested)
 - Python 3.13.18
 - skia-python 144.1, for `draw_crown()`

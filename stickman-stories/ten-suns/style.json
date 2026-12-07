@@ -1,0 +1,15 @@
+{
+  "prop": "ten-suns",
+  "note": "Values copied from the constants in story.py, look.py (the code is the source of truth).",
+  "look": "the Pearl Vase \"(no outline)\" look from ../myth-kit/myth_look.py",
+  "output": "1080x1920, 30 fps (build.py)",
+  "values": {
+    "story.py:TITLE": "The Ten Suns",
+    "story.py:THUMB_T": [
+      "climb",
+      2.32
+    ],
+    "story.py:THUMB_CAPTION": true,
+    "story.py:MUSIC_DB": -18.0
+  }
+}

@@ -27,7 +27,13 @@ draw_sword(ctx, x, y, th, 38, False, col, scale=0.8, alpha=0.5)
 - In the video, small swords spin at 4.2 rad/s and the BIG sword at 2.4 rad/s. They reverse when two blades clash.
 - To change the size, edit `SMALL` and `BIG` at the top of the file. If you change them for a game, change the physics dims too (`sword-roulette/settings.py`, `PHYSICS`) so the hitbox matches.
 
-## Dependencies
+## Gotchas
+None recorded when this prop was added; add any you run into.
+
+## What it can't do
+Not recorded when this prop was added.
+
+## Dependencies (tested)
 - `../style-kit`
 - `../glossy-ball`, only for the preview
 - pycairo 1.29.2, Python 3.13.18
