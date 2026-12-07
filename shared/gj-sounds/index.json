@@ -1,0 +1,254 @@
+[
+ {
+  "name": "gj_creak1",
+  "kind": "struggle",
+  "file": "sfx/gj_creak1.ogg",
+  "seconds": 0.8,
+  "note": "a strained creak while wedged in; fence-two-sum, tax-evasion, monty-hall"
+ },
+ {
+  "name": "gj_creak2",
+  "kind": "struggle",
+  "file": "sfx/gj_creak2.ogg",
+  "seconds": 0.75,
+  "note": "a strained creak while wedged in; fence-two-sum, tax-evasion, monty-hall"
+ },
+ {
+  "name": "gj_creak3",
+  "kind": "struggle",
+  "file": "sfx/gj_creak3.ogg",
+  "seconds": 0.7,
+  "note": "a strained creak while wedged in; fence-two-sum, tax-evasion, monty-hall"
+ },
+ {
+  "name": "gj_creak4",
+  "kind": "struggle",
+  "file": "sfx/gj_creak4.ogg",
+  "seconds": 0.65,
+  "note": "a strained creak while wedged in; fence-two-sum, tax-evasion, monty-hall"
+ },
+ {
+  "name": "gj_groan",
+  "kind": "groan",
+  "file": "sfx/gj_groan.ogg",
+  "seconds": 3.0,
+  "note": "both groans, as .ogg"
+ },
+ {
+  "name": "gj_groan1",
+  "kind": "groan",
+  "file": "sfx/gj_groan1.ogg",
+  "seconds": 0.85,
+  "note": "its first groan (0.85 s); after the wrong-door slam in monty-hall"
+ },
+ {
+  "name": "gj_groan2",
+  "kind": "groan",
+  "file": "sfx/gj_groan2.ogg",
+  "seconds": 1.75,
+  "note": "its second, longer groan (1.75 s); after \"he gets the piston\" in monty-hall"
+ },
+ {
+  "name": "gj_groan_original",
+  "kind": "groan",
+  "file": "sfx/gj_groan_original.mp3",
+  "seconds": 3.03,
+  "note": "the low blocky groan exactly as GJ sent it (ElevenLabs sound effect, Dec 6 2026): two groans"
+ },
+ {
+  "name": "gj_grunt1",
+  "kind": "struggle",
+  "file": "sfx/gj_grunt1.ogg",
+  "seconds": 0.82,
+  "note": "a short push or effort grunt; the wrong-door clunks in monty-hall"
+ },
+ {
+  "name": "gj_grunt2",
+  "kind": "struggle",
+  "file": "sfx/gj_grunt2.ogg",
+  "seconds": 0.5,
+  "note": "a short push or effort grunt; the wrong-door clunks in monty-hall"
+ },
+ {
+  "name": "gj_grunt3",
+  "kind": "struggle",
+  "file": "sfx/gj_grunt3.ogg",
+  "seconds": 1.03,
+  "note": "a short push or effort grunt; the wrong-door clunks in monty-hall"
+ },
+ {
+  "name": "gj_moan",
+  "kind": "struggle",
+  "file": "sfx/gj_moan.ogg",
+  "seconds": 2.0,
+  "note": "a stuck moan; hooks and the piston in tax-evasion and monty-hall"
+ },
+ {
+  "name": "gj_moan2",
+  "kind": "struggle",
+  "file": "sfx/gj_moan2.ogg",
+  "seconds": 1.6,
+  "note": "a stuck moan; hooks and the piston in tax-evasion and monty-hall"
+ },
+ {
+  "name": "gj_shout1",
+  "kind": "struggle",
+  "file": "sfx/gj_shout1.ogg",
+  "seconds": 0.52,
+  "note": "a sharp yelp when the piston hits; tax-evasion, monty-hall"
+ },
+ {
+  "name": "gj_shout2",
+  "kind": "struggle",
+  "file": "sfx/gj_shout2.ogg",
+  "seconds": 0.42,
+  "note": "a sharp yelp when the piston hits; tax-evasion, monty-hall"
+ },
+ {
+  "name": "gj_shout3",
+  "kind": "struggle",
+  "file": "sfx/gj_shout3.ogg",
+  "seconds": 0.42,
+  "note": "a sharp yelp when the piston hits; tax-evasion, monty-hall"
+ },
+ {
+  "name": "gj_shout4",
+  "kind": "struggle",
+  "file": "sfx/gj_shout4.ogg",
+  "seconds": 0.42,
+  "note": "a sharp yelp when the piston hits; tax-evasion, monty-hall"
+ },
+ {
+  "name": "gj_shout5",
+  "kind": "struggle",
+  "file": "sfx/gj_shout5.ogg",
+  "seconds": 0.47,
+  "note": "a sharp yelp when the piston hits; tax-evasion, monty-hall"
+ },
+ {
+  "name": "generate_me_butter_s_1",
+  "kind": "butter",
+  "file": "sfx/butter/generate_me_butter_s_1.mp3",
+  "seconds": 1.51,
+  "note": "a ~1.5 s wax crack (Dec 5 2026); butter-squishy"
+ },
+ {
+  "name": "generate_me_butter_s_2",
+  "kind": "butter",
+  "file": "sfx/butter/generate_me_butter_s_2.mp3",
+  "seconds": 1.51,
+  "note": "a ~1.5 s wax crack (Dec 5 2026); butter-squishy"
+ },
+ {
+  "name": "generate_me_butter_s_3",
+  "kind": "butter",
+  "file": "sfx/butter/generate_me_butter_s_3.mp3",
+  "seconds": 1.51,
+  "note": "a ~1.5 s wax crack (Dec 5 2026); butter-squishy"
+ },
+ {
+  "name": "generate_me_butter_s_4",
+  "kind": "butter",
+  "file": "sfx/butter/generate_me_butter_s_4.mp3",
+  "seconds": 1.51,
+  "note": "a ~1.5 s wax crack (Dec 5 2026); butter-squishy"
+ },
+ {
+  "name": "generate_me_more_but_1",
+  "kind": "butter",
+  "file": "sfx/butter/generate_me_more_but_1.mp3",
+  "seconds": 3.02,
+  "note": "a ~3 s crackle texture (Dec 5 2026); butter-squishy"
+ },
+ {
+  "name": "generate_me_more_but_2",
+  "kind": "butter",
+  "file": "sfx/butter/generate_me_more_but_2.mp3",
+  "seconds": 3.02,
+  "note": "a ~3 s crackle texture (Dec 5 2026); butter-squishy"
+ },
+ {
+  "name": "generate_me_more_but_3",
+  "kind": "butter",
+  "file": "sfx/butter/generate_me_more_but_3.mp3",
+  "seconds": 3.02,
+  "note": "a ~3 s crackle texture (Dec 5 2026); butter-squishy"
+ },
+ {
+  "name": "generate_me_more_but_4",
+  "kind": "butter",
+  "file": "sfx/butter/generate_me_more_but_4.mp3",
+  "seconds": 3.02,
+  "note": "a ~3 s crackle texture (Dec 5 2026); butter-squishy"
+ },
+ {
+  "name": "insider-trading",
+  "kind": "read",
+  "file": "reads/insider-trading.mp3",
+  "seconds": 99.0,
+  "note": "GJ's ElevenLabs narration of Insider Trading in Minecraft (insider-trading), Dec 6 2026; the gj-voice default reference"
+ },
+ {
+  "name": "linked-list",
+  "kind": "read",
+  "file": "reads/linked-list.mp3",
+  "seconds": 63.95,
+  "note": "GJ's ElevenLabs narration of Reverse a Linked List in Minecraft (anvil-linked-list), Dec 6 2026"
+ },
+ {
+  "name": "monty-hall",
+  "kind": "read",
+  "file": "reads/monty-hall.mp3",
+  "seconds": 76.83,
+  "note": "GJ's ElevenLabs narration of The Monty Hall Problem in Minecraft (monty-hall), Dec 6 2026, \"cold, menacing\""
+ },
+ {
+  "name": "tax-fraud",
+  "kind": "read",
+  "file": "reads/tax-fraud.mp3",
+  "seconds": 65.31,
+  "note": "GJ's ElevenLabs narration of Tax Fraud in Minecraft (tax-evasion), Dec 6 2026"
+ },
+ {
+  "name": "fedora-anansi",
+  "kind": "fedora-read",
+  "file": "../../stickman-stories/anansi/narration.mp3",
+  "seconds": 66.69,
+  "note": "GJ's ElevenLabs narration of the Fedora Fables Short anansi (kept with its prop)"
+ },
+ {
+  "name": "fedora-ibycus",
+  "kind": "fedora-read",
+  "file": "../../stickman-stories/ibycus/narration.mp3",
+  "seconds": 67.71,
+  "note": "GJ's ElevenLabs narration of the Fedora Fables Short ibycus (kept with its prop)"
+ },
+ {
+  "name": "fedora-tenali",
+  "kind": "fedora-read",
+  "file": "../../stickman-stories/tenali/narration.mp3",
+  "seconds": 70.69,
+  "note": "GJ's ElevenLabs narration of the Fedora Fables Short tenali (kept with its prop)"
+ },
+ {
+  "name": "fedora-urashima",
+  "kind": "fedora-read",
+  "file": "../../stickman-stories/urashima/narration.mp3",
+  "seconds": 62.04,
+  "note": "GJ's ElevenLabs narration of the Fedora Fables Short urashima (kept with its prop)"
+ },
+ {
+  "name": "fedora-wawel",
+  "kind": "fedora-read",
+  "file": "../../stickman-stories/wawel/narration.mp3",
+  "seconds": 78.84,
+  "note": "GJ's ElevenLabs narration of the Fedora Fables Short wawel (kept with its prop)"
+ },
+ {
+  "name": "fedora-weinsberg",
+  "kind": "fedora-read",
+  "file": "../../stickman-stories/weinsberg/narration.mp3",
+  "seconds": 65.31,
+  "note": "GJ's ElevenLabs narration of the Fedora Fables Short weinsberg (kept with its prop)"
+ }
+]

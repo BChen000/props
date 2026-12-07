@@ -29,6 +29,9 @@
 #   ./setup.sh 3d-models                shared/3d-models: numpy, scipy, matplotlib, mapbox-earcut, Pillow, and
 #                                       moderngl + OpenCV for its contact sheets (shared/lowpoly-gl); --bpy adds
 #                                       bpy 5.3 for blender_import.py, test_blender.py and blender_demo.py
+#   ./setup.sh gj-voice                 shared/gj-voice (GJ's narrator, offline): sherpa-onnx, soundfile, scipy,
+#                                       Praat (parselmouth), pyloudnorm, the Pocket TTS model (~98 MB) and the two
+#                                       speaker models for check_voice.py (~56 MB); ffmpeg check
 #   ./setup.sh all                      every channel
 #   ./setup.sh <channel> --check        only report what's missing, install nothing
 #
@@ -259,15 +262,26 @@ models_3d() {
   if [ "$BPY" = 1 ]; then pkgs bpy==5.3.0:bpy; fi
 }
 
+gj_voice() {
+  echo "== gj-voice (shared/gj-voice: GJ's Bricksplained narrator, cloned offline with Pocket TTS)"
+  echo "-- Python packages"
+  pkgs sherpa-onnx:sherpa_onnx soundfile:soundfile scipy:scipy praat-parselmouth:parselmouth pyloudnorm:pyloudnorm
+  echo "-- models (Pocket TTS int8 + two speaker-recognition models, SHA-256 checked)"
+  if [ "$NO_MODELS" = 1 ]; then echo "  skipped (--no-models)"; else run shared/gj-voice/get_models.py --check; fi
+  echo "-- tools"
+  tool ffmpeg "apt-get install -y ffmpeg / brew install ffmpeg"
+}
+
 case "$CH" in
   animal-docs) animal_docs ;;
+  gj-voice) gj_voice ;;
   ball-sims) ball_sims ;;
   kids-songs) kids_songs ;;
   stickman-stories) kids_songs; stickman_extra ;;
   cartoon-shorts) cartoon_shorts ;;
   3d-models) models_3d ;;
   marble-girl) marble_girl ;;
-  all) animal_docs; ball_sims; cartoon_shorts; stickman_extra; models_3d; marble_girl ;;   # cartoon_shorts runs kids_songs
+  all) animal_docs; ball_sims; cartoon_shorts; stickman_extra; models_3d; marble_girl; gj_voice ;;   # cartoon_shorts runs kids_songs
   -h|--help|"") usage; exit 0 ;;
   *) echo "unknown channel '$CH'"; usage; exit 2 ;;
 esac
