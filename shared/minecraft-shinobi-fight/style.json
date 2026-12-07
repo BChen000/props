@@ -1,0 +1,14 @@
+{
+  "prop": "minecraft-shinobi-fight",
+  "output": { "width": 1280, "height": 720, "fps": 30, "frames": 405, "seconds": 13.5, "codec": "H.264 crf 16 + AAC 192k" },
+  "renderer": { "engine": "Cycles (bpy 5.3, CPU)", "samples": 8, "denoise": "OpenImageDenoise", "view": "AgX, Medium High Contrast, exposure 0.5" },
+  "fighters": {
+    "shinobi": { "skin": "Steve's skin repainted: green flak vest with scroll pockets, navy sleeves and pants, white-striped shin wraps, steel-plate headband", "weapon": "kunai (pixel item, 14 voxels)", "jutsu": ["earth wall", "earth spikes", "water dragon", "giant toad summon"] },
+    "akatsuki": { "skin": "Steve's skin repainted: black cloak with red clouds, red seam, collar over the mouth", "weapon": "karambit (pixel item, red edge)", "jutsu": ["fire ball", "lightning hand", "fire dragon", "fire wolf summon"], "eyes": "glowing red quads keyed on" }
+  },
+  "hand_signs": ["tiger", "serpent", "dog", "ram", "horse", "bird", "boar", "monkey", "ox", "hare"],
+  "beats": { "standoff": 1, "dash_clash": 28, "sweep_and_kick": 50, "karambit_combo": 65, "palm_strike": 81, "signs": 97, "earth_wall": 121, "fireball_hit": 139,
+             "water_dragon": 165, "lightning_through_dragon": 186, "kunai_block": 200, "aerial_clash": 220, "thrown_kunai": 238, "earth_spikes": 254,
+             "summon_slam": 294, "summons_collide": 331, "slowmo_clash": 336, "dragons_collide": 384, "faceoff": 391, "end": 405 },
+  "render_time_2core": "about 22 s a full-size frame; about 2.5 h for 405 frames with two workers"
+}
