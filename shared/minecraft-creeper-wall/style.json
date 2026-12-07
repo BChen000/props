@@ -1,0 +1,22 @@
+{
+  "prop": "minecraft-creeper-wall",
+  "output": { "width": 1280, "height": 720, "fps": 30, "frames": 405, "seconds": 13.5, "codec": "H.264 crf 16 + AAC 192k" },
+  "renderer": { "engine": "Cycles (bpy 5.3, CPU)", "samples": 8, "denoise": "OpenImageDenoise", "max_bounces": 2, "diffuse_bounces": 1, "view": "AgX, Medium High Contrast, exposure 0.55" },
+  "scale": "1 block = 1 unit, 1 pixel = 1/16; Steve root scale 0.94",
+  "shots_first_frame": { "sunset": 1, "front_sneak": 71, "side_turn_and_wall": 129, "creeper_closeup": 204, "explosion_wide": 215, "final_peek": 293, "end": 405 },
+  "fuse_frame": 146,
+  "textures_from_jar": [
+    "entity/player/wide/steve", "entity/creeper/creeper",
+    "block/grass_block_top", "block/grass_block_side", "block/grass_block_side_overlay", "block/dirt", "block/stone", "block/cobblestone",
+    "block/oak_log", "block/oak_log_top", "block/oak_leaves", "block/short_grass", "block/poppy", "block/dandelion",
+    "particle/explosion_0..15", "particle/big_smoke_0..11", "particle/flash", "environment/celestial/sun", "environment/clouds"
+  ],
+  "sounds_from_objects": ["step/grass1-6", "dig/stone1-4", "dig/grass1-4", "random/fuse", "random/explode1-4", "damage/hit2", "random/pop", "random/levelup"],
+  "tints": { "grass": [124, 189, 75], "leaves": [88, 160, 48] },
+  "sky": { "ramp_horizon_to_zenith": ["#ff5c12 orange", "pink", "purple", "indigo"], "strength_for_lighting": 2.1, "strength_seen_by_camera": 0.62, "sun_glow_power": 5 },
+  "lights": { "sun": { "energy": 5.0, "color": [1.0, 0.56, 0.27], "from": [-1, -0.62, 0.3] }, "sun_disc_direction": [-1, 0.14, 0.15], "final_shot_fill_area_W": 420, "blast_point_W_peak": 26000 },
+  "steve_faces": ["normal", "alert", "panic", "blink", "lookA", "lookB", "happy", "wink"],
+  "wall": { "blocks": 9, "size": "3 wide x 3 high cobblestone at x 1..2", "frames_per_block": 3, "first_place_frame": 168 },
+  "explosion": { "wall_fragments": 56, "ground_fragments": 46, "gravity": 24, "sprites": { "explosion": 18, "smoke": 30, "wisps": 16 }, "crater": "depth 1-2 blocks, radius about 2, centre (3.3, 0)" },
+  "render_time_2core": "about 85 min for 405 frames (two workers, about 11.5 s a frame together); draft SCALE=25 SAMPLES=4 in 3.5 min"
+}
