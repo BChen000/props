@@ -89,6 +89,90 @@ def _morning():
     return mel, ca + cb1 + ca + cb2
 
 
+F4, G4_, A4_ = 65, 67, 69
+
+
+def _pad(mel, ch, n):
+    """Cuts or pads (holding the last note and chord) a song to exactly n beats."""
+    last = -abs([m for m in mel if m][-1])
+    mel, ch = list(mel[:n]), list(ch[:n])
+    return mel + [last] * (n - len(mel)), ch + [ch[-1]] * (n - len(ch))
+
+
+def _lullaby():
+    """Brahms' Lullaby (Wiegenlied, 1868), in C, 3/4, one beat per eighth note."""
+    a = [E5, E5, G5, -G5, -G5, E5, E5, -E5, G5, -G5, -G5, -G5, E5, G5,      # lul-la-by and good night
+         C6, -C6, B5, -B5, A5, -A5, A5, -A5, G5, -G5, -G5, -G5,             # with ro-ses be-dight
+         D5, E5, F5, -F5, D5, -D5, D5, E5, F5, -F5, -F5, -F5, D5, F5,       # with lil-ies o'er-spread
+         B5, A5, -A5, G5, -G5, B5, C6, -C6, -C6, -C6, -C6, -C6]             # is ba-by's wee bed
+    ca = ["C"] * 14 + ["F"] * 6 + ["C"] * 6 + ["G7"] * 14 + ["G7"] * 6 + ["C"] * 6
+    b = [C5, C5, C6, -C6, -C6, -C6, A5, F5, G5, -G5, -G5, -G5,             # lay thee down now and rest
+         E5, C5, F5, -F5, G5, -G5, A5, -A5, G5, -G5, -G5, -G5,              # may thy slum-ber be blessed
+         C5, C5, C6, -C6, -C6, -C6, A5, F5, G5, -G5, -G5, -G5,
+         E5, C5, F5, -F5, E5, -E5, D5, -D5, C5, -C5, -C5, -C5]
+    cb = ["C"] * 6 + ["F"] * 6 + ["C"] * 6 + ["G7"] * 6 + ["C"] * 6 + ["F"] * 6 + ["G7", "G7", "G7", "G7", "C", "C"] + ["C"] * 6
+    return a + b, ca + cb
+
+
+def _susanna():
+    """Oh! Susanna (Foster, 1848), in C, one beat per eighth note: verse, answer, chorus, answer."""
+    A = [C5, D5, E5, G5, G5, A5, G5, E5, C5, D5, E5, E5, D5, C5, D5, -D5, -D5, 0]
+    B = [C5, D5, E5, G5, G5, A5, G5, E5, C5, D5, E5, E5, D5, D5, C5, -C5, -C5, 0]
+    Ch = [F5, -F5, A5, -A5, A5, -A5, G5, G5, E5, C5, D5, -D5, -D5, 0]
+    ca = ["C"] * 12 + ["G7"] * 6
+    cb = ["C"] * 12 + ["G7", "G7", "C", "C", "C", "C"]
+    cc = ["F"] * 6 + ["C"] * 4 + ["G7"] * 4
+    return A + B + Ch + B + Ch + B, ca + cb + cc + cb + cc + cb
+
+
+def _amazing_grace():
+    """Amazing Grace (the tune New Britain, 1835), in C, 3/4, one beat per quarter note."""
+    mel = [G4, C5, -C5, E5, C5, E5, -E5, D5, C5, -C5, A4, G4, -G4, G4,      # a-ma-zing grace how sweet the sound
+           C5, -C5, E5, C5, E5, -E5, D5, G5, -G5, -G5, -G5, -G5, E5,          # that saved a wretch like me, I
+           G5, -G5, E5, G5, E5, -E5, C5, G4, -G4, A4, C5, -C5, A4, G4, -G4, G4,   # once was lost but now am found was
+           C5, -C5, E5, C5, E5, -E5, D5, C5, -C5, -C5, -C5, -C5]             # blind but now I see
+    ch = (["C"] * 2 + ["C"] * 3 + ["C"] * 3 + ["F"] * 3 + ["C"] * 3
+          + ["C"] * 3 + ["C"] * 3 + ["G"] * 6 + ["C"]
+          + ["C"] * 3 + ["C"] * 3 + ["C"] * 3 + ["F"] * 3 + ["C"] * 3 + ["C"]
+          + ["C"] * 3 + ["G7"] * 3 + ["C"] * 6)
+    return mel, ch
+
+
+def _itsy():
+    """The Itsy Bitsy Spider (traditional), in C, 6/8, one beat per eighth note."""
+    a = [G4, C5, -C5, C5, C5, -C5, D5, E5, -E5, -E5, E5, -E5, D5,          # the it-sy bit-sy spi-der
+         C5, -C5, D5, E5, -E5, C5, -C5, -C5, -C5, -C5, 0, E5]              # up the wa-ter spout, down
+    b = [-E5, -E5, F5, G5, -G5, -G5, G5, -G5, F5, E5, -E5, F5,             # came the rain and washed the
+         G5, -G5, E5, -E5, -E5, -E5, -E5, -E5, 0, C5, -C5, -C5]            # spi-der out, out
+    c = [D5, -D5, E5, E5, -E5, -E5, E5, -E5, D5, C5, -C5, D5,              # came the sun and dried up
+         E5, -E5, C5, -C5, -C5, -C5, G4, -G4, G4, C5, -C5, C5]             # all the rain, and the it-sy
+    d = [C5, -C5, D5, E5, -E5, E5, E5, -E5, D5, C5, -C5, D5,               # bit-sy spi-der went up the
+         E5, -E5, C5, -C5, -C5, -C5, -C5, -C5, -C5, -C5, -C5, -C5]         # spout a-gain
+    ch = (["C"] * 7 + ["G7"] * 6 + ["G7"] * 6 + ["C"] * 6
+          + ["C"] * 6 + ["F"] * 6 + ["C"] * 6 + ["C"] * 6
+          + ["G7"] * 6 + ["C"] * 6 + ["C"] * 12
+          + ["C"] * 6 + ["G7"] * 6 + ["C"] * 12)
+    return a + b + c + d, ch
+
+
+def _hark():
+    """Hark! The Herald Angels Sing (Mendelssohn, 1840), in C, one beat per quarter note."""
+    mel = [G4, C5, -C5, C5, B4, C5, E5, -E5, D5,                     # hark the her-ald an-gels sing
+           G5, G5, -G5, G5, F5, E5, D5, E5, -E5, -E5, -E5,            # glo-ry to the new-born king
+           G4, C5, -C5, C5, B4, C5, E5, -E5, D5,                     # peace on earth and mer-cy mild
+           G5, D5, -D5, D5, B4, A4, G4, -G4, -G4, -G4,               # God and sin-ners rec-on-ciled
+           G5, G5, G5, C5, F5, E5, -E5, D5,                          # joy-ful all ye na-tions rise
+           G5, G5, G5, C5, F5, E5, -E5, D5,                          # join the tri-umph of the skies
+           A5, A5, A5, G5, F5, E5, F5, -F5, D5,                      # with th'an-gel-ic host pro-claim
+           E5, F5, G5, -G5, C5, C5, D5, E5, -E5, D5, C5, -C5, -C5, -C5]   # Christ is born in Beth-le-hem
+    ch = (["C"] * 6 + ["C", "G", "G"] + ["C"] * 4 + ["G"] * 2 + ["G7", "C"] + ["C"] * 3
+          + ["C"] * 6 + ["C", "G", "G"] + ["G"] * 4 + ["G7", "G7"] + ["G"] * 4
+          + ["C"] * 3 + ["F", "F", "C", "C", "G"] + ["C"] * 3 + ["F", "F", "C", "C", "G"]
+          + ["F"] * 3 + ["C"] * 3 + ["F", "F", "G"]
+          + ["C", "F", "C", "C", "F", "F", "C", "C", "C", "G7", "C", "C", "C", "C"])
+    return mel, ch
+
+
 VOICING = {
     "C": dict(bass=48, inner=[64, 67, 60], sp=[84, 88, 91]),
     "F": dict(bass=41, inner=[69, 60, 65], sp=[89, 93, 84]),
@@ -104,6 +188,11 @@ _tree_mel, _tree_ch = _christmas_tree()
 _weasel_mel, _weasel_ch = _weasel()
 _saints_mel, _saints_ch = _saints()
 _morning_mel, _morning_ch = _morning()
+_lull_mel, _lull_ch = _pad(*_lullaby(), 100)
+_sus_mel, _sus_ch = _pad(*_susanna(), 100)
+_grace_mel, _grace_ch = _pad(*_amazing_grace(), 54)
+_itsy_mel, _itsy_ch = _pad(*_itsy(), 96)
+_hark_mel, _hark_ch = _pad(*_hark(), 78)
 
 SONGS = {
     "christmas-tree": dict(
@@ -128,4 +217,30 @@ SONGS = {
         offsets=[[0], [0, 6, 12], [0, 2, 4, 6, 8, 10, 12]],
         bar=6, pickup=0, marble_shift=0, flash_beats=[],
         file="Marble_Thin_Staircase_Morning_Mood"),
+    # Dec 6 2026 batch: five more staircase designs
+    "lullaby": dict(
+        design="star_stairs", bpm=150.0, melody=_lull_mel, chords=_lull_ch,
+        offsets=[[0], [0, 6, 12], list(range(0, 18, 2))],
+        bar=6, pickup=2, marble_shift=0, flash_beats=[],
+        file="Marble_Star_Staircase_Brahms_Lullaby"),
+    "amazing-grace": dict(
+        design="rainbow_arch", bpm=96.0, melody=_grace_mel, chords=_grace_ch,
+        offsets=[[0], list(range(0, 21, 3))],
+        bar=3, pickup=1, marble_shift=0, flash_beats=[],
+        file="Marble_Rainbow_Bridge_Amazing_Grace"),
+    "oh-susanna": dict(
+        design="stepping_stones", bpm=200.0, melody=_sus_mel, chords=_sus_ch,
+        offsets=[[0], list(range(0, 17, 4)), list(range(0, 25, 2))],
+        bar=4, pickup=2, marble_shift=0, flash_beats=[],
+        file="Marble_Stepping_Stones_Oh_Susanna"),
+    "itsy-bitsy": dict(
+        design="diamond_slalom", bpm=190.0, melody=_itsy_mel, chords=_itsy_ch,
+        offsets=[[0], [0, 6, 12], list(range(0, 25, 3))],
+        bar=6, pickup=1, marble_shift=0, flash_beats=[],
+        file="Marble_Slalom_Stairs_Itsy_Bitsy_Spider"),
+    "hark-the-herald": dict(
+        design="giant_steps", bpm=140.0, melody=_hark_mel, chords=_hark_ch,
+        offsets=[[0], list(range(0, 17, 4)), list(range(0, 27, 2))],
+        bar=4, pickup=1, marble_shift=0, flash_beats=[],
+        file="Marble_Giant_Steps_Hark_the_Herald"),
 }

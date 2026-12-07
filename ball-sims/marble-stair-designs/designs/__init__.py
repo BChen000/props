@@ -7,7 +7,8 @@ import ast
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-NAMES = ("spiral_ring", "zigzag", "wide", "thin")
+NAMES = ("spiral_ring", "zigzag", "wide", "thin", "star_stairs", "rainbow_arch", "stepping_stones", "diamond_slalom",
+         "giant_steps")
 
 
 def look_of(name):
