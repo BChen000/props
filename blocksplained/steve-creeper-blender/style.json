@@ -1,0 +1,11 @@
+{
+  "prop": "steve-creeper-blender",
+  "channel": "Blocksplained / Bricksplained (Minecraft explainer channel); also usable for any Minecraft-look clip",
+  "frame": [960, 540], "fps": 24, "duration_s": 8.0, "frames": 192,
+  "renderer": "Blender bpy 5.3, Cycles CPU, 24 samples + denoise; Nishita sky with sun at 12 degrees",
+  "textures": "Minecraft client textures (steve, creeper, grass top/side, dirt, cobblestone), read from the user's own jar by get_assets.py; nearest-neighbour sampling",
+  "models": "blocky bmesh parts: Steve (wide skin, 64x64) and creeper (64x32), 1 unit = 1 block, 1 px = 1/16",
+  "beats": {"creeper_arrives": 50, "turn": 52, "wall_pops": "66-76", "hiss": 74, "explosion": 92, "crater": "92-104", "fragments": "92-132", "thumbs_up": 124, "final_zoom": "130-180"},
+  "sound": {"explode": "random/explode1.ogg at 3.79 s", "hiss": "mob/creeper/say1.ogg at 3.04 s", "source": "objects.zip via get_assets.py"},
+  "time_on_2_cores": {"per_frame_s": 11, "full_render_min": 36}
+}
