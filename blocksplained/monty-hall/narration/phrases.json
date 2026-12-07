@@ -1,0 +1,346 @@
+[
+ {
+  "line": 0,
+  "s": 0.0,
+  "e": 1.45,
+  "f0": 0,
+  "f1": 35,
+  "txt": "Sussy Steve is stuck"
+ },
+ {
+  "line": 0,
+  "s": 1.57,
+  "e": 6.2,
+  "f0": 38,
+  "f1": 149,
+  "txt": "Between two magma blocks and only one of these three doors gets him out."
+ },
+ {
+  "line": 0,
+  "s": 6.74,
+  "e": 9.12,
+  "f0": 162,
+  "f1": 219,
+  "txt": "Behind one door is a lever that sets him free."
+ },
+ {
+  "line": 0,
+  "s": 9.68,
+  "e": 10.63,
+  "f0": 232,
+  "f1": 255,
+  "txt": "behind the other two"
+ },
+ {
+  "line": 0,
+  "s": 11.12,
+  "e": 11.85,
+  "f0": 267,
+  "f1": 284,
+  "txt": "Creepers"
+ },
+ {
+  "line": 0,
+  "s": 12.33,
+  "e": 13.15,
+  "f0": 296,
+  "f1": 316,
+  "txt": "Pick a creeper."
+ },
+ {
+  "line": 0,
+  "s": 13.36,
+  "e": 13.78,
+  "f0": 321,
+  "f1": 331,
+  "txt": "and"
+ },
+ {
+  "line": 0,
+  "s": 14.14,
+  "e": 14.67,
+  "f0": 339,
+  "f1": 352,
+  "txt": "He gets..."
+ },
+ {
+  "line": 0,
+  "s": 14.96,
+  "e": 15.52,
+  "f0": 359,
+  "f1": 372,
+  "txt": "The Piston"
+ },
+ {
+  "line": 0,
+  "s": 16.14,
+  "e": 17.36,
+  "f0": 387,
+  "f1": 417,
+  "txt": "He picks door number one."
+ },
+ {
+  "line": 0,
+  "s": 17.77,
+  "e": 20.15,
+  "f0": 426,
+  "f1": 484,
+  "txt": "Then the blockbuster, who knows where the lever is..."
+ },
+ {
+  "line": 0,
+  "s": 20.27,
+  "e": 21.82,
+  "f0": 486,
+  "f1": 524,
+  "txt": "Blast open door number three."
+ },
+ {
+  "line": 0,
+  "s": 22.3,
+  "e": 23.01,
+  "f0": 535,
+  "f1": 552,
+  "txt": "It's a creeper."
+ },
+ {
+  "line": 0,
+  "s": 23.48,
+  "e": 24.85,
+  "f0": 564,
+  "f1": 596,
+  "txt": "Now he offers Steve a deal."
+ },
+ {
+  "line": 0,
+  "s": 25.28,
+  "e": 26.13,
+  "f0": 607,
+  "f1": 627,
+  "txt": "Keep Door One"
+ },
+ {
+  "line": 0,
+  "s": 26.36,
+  "e": 27.42,
+  "f0": 633,
+  "f1": 658,
+  "txt": "or switch to door 2."
+ },
+ {
+  "line": 0,
+  "s": 27.83,
+  "e": 29.18,
+  "f0": 668,
+  "f1": 700,
+  "txt": "Steve figures it doesn't matter."
+ },
+ {
+  "line": 0,
+  "s": 29.46,
+  "e": 31.33,
+  "f0": 707,
+  "f1": 752,
+  "txt": "Two doors left, so it's 50/50."
+ },
+ {
+  "line": 0,
+  "s": 31.78,
+  "e": 33.07,
+  "f0": 763,
+  "f1": 794,
+  "txt": "But Blockrates says"
+ },
+ {
+  "line": 0,
+  "s": 33.44,
+  "e": 34.49,
+  "f0": 803,
+  "f1": 828,
+  "txt": "Always switch."
+ },
+ {
+  "line": 0,
+  "s": 34.96,
+  "e": 35.84,
+  "f0": 839,
+  "f1": 860,
+  "txt": "When Steve picked"
+ },
+ {
+  "line": 0,
+  "s": 35.96,
+  "e": 38.0,
+  "f0": 863,
+  "f1": 912,
+  "txt": "He had a one in three chance of being right."
+ },
+ {
+  "line": 0,
+  "s": 38.38,
+  "e": 41.55,
+  "f0": 921,
+  "f1": 997,
+  "txt": "That means two times out of three, the lever was behind one of the..."
+ },
+ {
+  "line": 0,
+  "s": 41.67,
+  "e": 42.41,
+  "f0": 1000,
+  "f1": 1018,
+  "txt": "Other doors"
+ },
+ {
+  "line": 0,
+  "s": 42.72,
+  "e": 45.28,
+  "f0": 1025,
+  "f1": 1087,
+  "txt": "And the blockbuster will never open the lever's door."
+ },
+ {
+  "line": 0,
+  "s": 45.52,
+  "e": 45.64,
+  "f0": 1092,
+  "f1": 1095,
+  "txt": "He"
+ },
+ {
+  "line": 0,
+  "s": 45.79,
+  "e": 46.93,
+  "f0": 1099,
+  "f1": 1126,
+  "txt": "Always shows a creeper."
+ },
+ {
+  "line": 0,
+  "s": 47.27,
+  "e": 48.94,
+  "f0": 1134,
+  "f1": 1175,
+  "txt": "So whenever the lever was over there..."
+ },
+ {
+  "line": 0,
+  "s": 49.16,
+  "e": 50.59,
+  "f0": 1180,
+  "f1": 1214,
+  "txt": "It's now behind door two."
+ },
+ {
+  "line": 0,
+  "s": 51.01,
+  "e": 52.85,
+  "f0": 1224,
+  "f1": 1268,
+  "txt": "Staying wins one time in three."
+ },
+ {
+  "line": 0,
+  "s": 53.2,
+  "e": 55.14,
+  "f0": 1277,
+  "f1": 1323,
+  "txt": "Switching wins two times in three."
+ },
+ {
+  "line": 0,
+  "s": 55.62,
+  "e": 56.74,
+  "f0": 1335,
+  "f1": 1362,
+  "txt": "Still not convinced?"
+ },
+ {
+  "line": 0,
+  "s": 57.07,
+  "e": 58.62,
+  "f0": 1370,
+  "f1": 1407,
+  "txt": "Imagine a hundred doors."
+ },
+ {
+  "line": 0,
+  "s": 58.94,
+  "e": 63.16,
+  "f0": 1415,
+  "f1": 1516,
+  "txt": "Steve picks one and the blockbuster blasts open 98 creeper doors."
+ },
+ {
+  "line": 0,
+  "s": 63.49,
+  "e": 65.2,
+  "f0": 1524,
+  "f1": 1565,
+  "txt": "Would you really keep your first guess?"
+ },
+ {
+  "line": 0,
+  "s": 65.49,
+  "e": 66.99,
+  "f0": 1572,
+  "f1": 1608,
+  "txt": "Or take the one door he skipped."
+ },
+ {
+  "line": 0,
+  "s": 67.12,
+  "e": 67.16,
+  "f0": 1611,
+  "f1": 1612,
+  "txt": "[BLANK_AUDIO"
+ },
+ {
+  "line": 0,
+  "s": 67.53,
+  "e": 69.08,
+  "f0": 1621,
+  "f1": 1658,
+  "txt": "Steve switches to door two."
+ },
+ {
+  "line": 0,
+  "s": 69.47,
+  "e": 69.91,
+  "f0": 1667,
+  "f1": 1678,
+  "txt": "The lever."
+ },
+ {
+  "line": 0,
+  "s": 70.3,
+  "e": 70.77,
+  "f0": 1687,
+  "f1": 1698,
+  "txt": "He's free."
+ },
+ {
+  "line": 0,
+  "s": 71.22,
+  "e": 72.7,
+  "f0": 1709,
+  "f1": 1745,
+  "txt": "That's the Monty Hall problem."
+ },
+ {
+  "line": 0,
+  "s": 73.1,
+  "e": 73.59,
+  "f0": 1754,
+  "f1": 1766,
+  "txt": "and then..."
+ },
+ {
+  "line": 0,
+  "s": 73.94,
+  "e": 76.8,
+  "f0": 1775,
+  "f1": 1843,
+  "txt": "He steps right onto another magma block."
+ }
+]

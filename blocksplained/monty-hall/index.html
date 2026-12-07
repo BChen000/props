@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="icon" href="data:,"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{position:absolute;left:0;top:0}</style>
+<script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {makeBlockBuster, makePistonHammer} from '../block-buster/block_buster.js';
+
+// "The Monty Hall Problem in Minecraft" (Bricksplained): a Nether game show. Sussy Steve is wedged between two magma
+// blocks; one of three doors hides the lever that frees him, two hide creepers, and a creeper means the Block Buster's
+// piston (the stakes, looming behind him). The Block Buster, the host, blasts open a creeper door; Blockrates says always
+// switch, and explains why with the odds over the doors and a wall of a hundred doors.
+// Every beat is found by its words in words.json (the draft voice or GJ's read, see narration/), so the picture follows the read.
+// ================= settings =================
+const W=1080,H=1920,FPS=30;
+
+// ================= helpers =================
+const P=v=>v/16;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const sstep=(a,b,x)=>{const u=clamp((x-a)/(b-a));return u*u*(3-2*u);};
+const E={lin:t=>t,io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,out:t=>1-Math.pow(1-t,3),in:t=>t*t*t,sio:t=>t*t*(3-2*t),
+ back:t=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2);}};
+function K(t,keys){if(t<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++){if(t<=keys[i][0]){const[t0,v0]=keys[i-1],[t1,v1,e]=keys[i];const u=E[e||'io']((t-t0)/Math.max(1e-6,t1-t0));return Array.isArray(v0)?v0.map((a,j)=>lerp(a,v1[j],u)):lerp(v0,v1,u);}}return keys[keys.length-1][1];}
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let r=Math.imul(s^(s>>>15),1|s);r^=r+Math.imul(r^(r>>>7),61|r);return((r^(r>>>14))>>>0)/4294967296;};}
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const pulse=(t,t0,d)=>t>=t0&&t<=t0+d?Math.sin(Math.PI*(t-t0)/d):0;
+const _m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_s1=V(1,1,1),_v3=V(0,0,0);
+
+// ================= renderer, post =================
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
+renderer.setSize(W,H);renderer.setPixelRatio(1);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog('#f1d9c8',30,120);
+const camera=new THREE.PerspectiveCamera(50,W/H,0.03,700);scene.add(camera);
+const hemi=new THREE.HemisphereLight('#dfe9ff','#8a7a62',1.1);scene.add(hemi);
+const sun=new THREE.DirectionalLight('#ffe7c4',2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;
+Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:80});scene.add(sun);scene.add(sun.target);
+const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4}));
+composer.addPass(new RenderPass(scene,camera));
+const bloom=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),0.4,0.5,0.88);composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},uSat:{value:1.1},uCon:{value:1.06},uVig:{value:0.32},uSeed:{value:0},uFlash:{value:0},uTint:{value:new THREE.Vector3(1,1,1)},uDim:{value:0}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform sampler2D tDiffuse;uniform vec3 uTint;uniform float uSat,uCon,uVig,uSeed,uFlash,uDim;varying vec2 vUv;
+ float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb*uTint;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,uSat);c=(c-.5)*uCon+.5;
+ vec2 d=vUv-.5;d.x*=.62;c*=1.-uVig*smoothstep(.22,.78,length(d)*1.35);c*=1.-uDim;c=mix(c,vec3(1.,.97,.99),uFlash);c+=(h(vUv*vec2(1080.,1920.)+uSeed)-.5)*.02;gl_FragColor=vec4(clamp(c,0.,1.),1.);}`});
+composer.addPass(grade);
+
+// ================= textures =================
+const IMG={};
+const NAMES=['crimson_door_top','crimson_door_bottom','warped_door_top','warped_door_bottom','magma','netherrack','blackstone','polished_blackstone_bricks',
+ 'polished_blackstone','chiseled_polished_blackstone','gilded_blackstone','glowstone','lava_still','lava_flow','lever','soul_lantern','gold_block','cobblestone','basalt_side',
+ 'creeper','gui_toast','ascii','sussy','blockrates','piston_side','piston_top','piston_top_sticky','piston_bottom','generic0','generic2','glint','drip','smoke0','angry'];
+const SRC={sussy:'../mascots/assets/sussy_steve.png'};
+const loadImg=n=>new Promise((r,j)=>{const i=new Image();i.onload=()=>{IMG[n]=i;r();};i.onerror=()=>j(new Error('missing texture '+n));i.src=SRC[n]||('tex/'+n+'.png');});
+function canvasOf(img){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);return c;}
+function tint(img,col){const c=canvasOf(img),x=c.getContext('2d');x.globalCompositeOperation='multiply';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(img,0,0);return c;}
+function crop(img,sx,sy,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,sx,sy,w,h,0,0,w,h);return c;}
+function texFrom(src,rep){const t=new THREE.Texture(src);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapLinearFilter;t.colorSpace=THREE.SRGBColorSpace;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);}t.needsUpdate=true;return t;}
+const TX={};const tx=(n,img)=>TX[n]||(TX[n]=texFrom(img||IMG[n]));
+const M=(n,o={})=>new THREE.MeshLambertMaterial(Object.assign({map:tx(n),alphaTest:o.alpha?0.5:0,side:o.double?THREE.DoubleSide:THREE.FrontSide},o.extra||{}));
+function boxUV(g,u,v,w,h,d,TW=64,TH=64){const uv=g.attributes.uv;const R=(x0,y0,x1,y1)=>[x0/TW,1-y0/TH,x1/TW,1-y0/TH,x0/TW,1-y1/TH,x1/TW,1-y1/TH];
+ const F=[R(u+d+w,v+d,u+2*d+w,v+d+h),R(u,v+d,u+d,v+d+h),R(u+d,v,u+d+w,v+d),R(u+d+w,v,u+d+2*w,v+d),R(u+d,v+d,u+d+w,v+d+h),R(u+2*d+w,v+d,u+2*d+2*w,v+d+h)];
+ F.forEach((f,i)=>{for(let k=0;k<4;k++)uv.setXY(i*4+k,f[2*k],f[2*k+1]);});}
+
+// ================= the read: every word with its time; beats are found by their words =================
+let WORDS=[],DUR=71.2;const B={};
+function at(phrase,n=1,end=false){const ks=phrase.toLowerCase().split(' ');let c=0;
+ for(let i=0;i+ks.length<=WORDS.length;i++){let ok=true;for(let j=0;j<ks.length;j++)if(WORDS[i+j].k!==ks[j]){ok=false;break;}
+  if(ok&&++c===n)return end?WORDS[i+ks.length-1].e:WORDS[i].s;}
+ throw new Error('no words "'+phrase+'" #'+n);}
+const Lst=i=>WORDS.find(w=>w.line===i).s,Lend=i=>{let e=0;for(const w of WORDS)if(w.line===i)e=w.e;return e;};
+function beats(){
+ for(let i=0;i<=17;i++){B['L'+i]=Lst(i);B['E'+i]=Lend(i);}
+ Object.assign(B,{magma:at('magma'),three:at('three doors'),out:at('gets him out'),lever1:at('lever'),free1:at('free'),creepers:at('creepers'),pick:at('pick a creeper'),piston:at('piston'),
+  picks:at('he picks'),one2:at('number one'),knows:at('who knows'),blasts:at('blasts'),three2:at('number three'),creeper1:at("it's a creeper"),
+  deal:at('deal'),keep:at('keep door'),switch1:at('switch to'),matter:at('matter'),fifty:at('fifty-fifty'),always:at('always switch'),
+  onein3:at('one in three'),right:at('right'),twotimes:at('two times'),other:at('other doors'),never:at('never'),shows:at('always shows'),
+  whenever:at('whenever'),now2:at('now behind'),door2:at('door two'),staying:at('staying'),switching:at('switching'),
+  convinced:at('convinced'),hundred:at('hundred'),picks2:at('steve picks one'),blasts2:at('blasts',2),ninety:at('ninety-eight'),
+  first:at('first guess'),skipped:at('skipped'),switches:at('switches'),lever3:WORDS.find(w=>w.k==='lever'&&w.line===15).s,freeAt:at("he's free"),monty:at('monty'),
+  steps:at('steps'),magma2:at('magma',2)});}
+
+// ================= the world: a Nether game show, and the 100-door wall =================
+const WORLD=new THREE.Group();scene.add(WORLD);const VIL=WORLD;
+const BOX1=new THREE.BoxGeometry(1,1,1);
+function blkAt(mats,x,y,z,grp=WORLD,s=[1,1,1]){const b=new THREE.Mesh(BOX1,mats);b.position.set(x,y,z);b.scale.set(...s);b.castShadow=b.receiveShadow=true;grp.add(b);return b;}
+function tiles(name,w,h,p,rot,o={}){const t=texFrom(o.img||IMG[name],[w,h]);const m=new THREE.MeshLambertMaterial(Object.assign({map:t,side:o.double?THREE.DoubleSide:THREE.FrontSide,alphaTest:o.alpha?0.5:0},o.mat||{}));
+ const me=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);me.position.set(...p);me.rotation.set(...rot);me.receiveShadow=true;(o.grp||WORLD).add(me);return me;}
+const FLOOR=[-Math.PI/2,0,0],CEIL=[Math.PI/2,0,0],BACKW=[0,0,0],LEFTW=[0,Math.PI/2,0],RIGHTW=[0,-Math.PI/2,0],FRONTW=[0,Math.PI,0];
+const LIGHTS=[];function plight(col,i,d,p){const l=new THREE.PointLight(col,i,d,1.6);l.position.set(...p);scene.add(l);LIGHTS.push(l);return l;}
+// animated block textures (magma, lava): one canvas per strip, redrawn with the frame for the time
+const ANIM=[];function animTex(name,fps,rep){const img=IMG[name];const n=Math.max(1,Math.floor(img.height/img.width));const c=document.createElement('canvas');c.width=img.width;c.height=img.width;
+ const t=texFrom(c,rep);const a={img,n,c,t,fps,last:-1};ANIM.push(a);a.draw=f=>{if(f===a.last)return;a.last=f;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.width);x.drawImage(img,0,(f%n)*img.width,img.width,img.width,0,0,img.width,img.width);t.needsUpdate=true;};a.draw(0);return t;}
+function updAnim(t){for(const a of ANIM)a.draw(Math.floor(t*a.fps));}
+
+// a sign: glowing game-font text on a blackstone plate
+function signTex(str,col,w=32,h=24,sc=2){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ x.drawImage(IMG.polished_blackstone,0,0,w,h);x.fillStyle='rgba(0,0,0,0.35)';x.fillRect(0,0,w,h);glyphs(x,str,Math.round((w-textW(str,sc))/2),Math.round((h-8*sc)/2),sc,col);
+ const t=texFrom(c);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;return t;}
+
+// the creeper, from the game's creeper.png (64x32): head, body and four legs
+function makeCreeper(grp=WORLD,headOnly=false){const m=new THREE.MeshLambertMaterial({map:tx('creeper'),alphaTest:0.5});const root=new THREE.Group();grp.add(root);
+ const part=(u,v,w,h,d,par)=>{const g=new THREE.BoxGeometry(P(w),P(h),P(d));boxUV(g,u,v,w,h,d,64,32);const me=new THREE.Mesh(g,m);me.castShadow=true;par.add(me);return me;};
+ const c={root};c.head=new THREE.Group();c.head.position.y=headOnly?0:P(18);root.add(c.head);part(0,0,8,8,8,c.head).position.y=P(4);
+ if(!headOnly){part(16,16,8,12,4,root).position.y=P(12);c.legs=[];for(const[x,z]of[[-2,-4],[2,-4],[-2,4],[2,4]]){const g=new THREE.Group();g.position.set(P(x),P(6),P(z));root.add(g);part(0,16,4,6,4,g).position.y=P(-3);c.legs.push(g);}}
+ return c;}
+
+const DOOR_X=[2.4,0,-2.4],DOOR_Z=4.5,STUCK=[0,0.68,0.0];
+let DOORS=[],SIGNS=[],CREEP=[],LEVER,MAGMA=[],FLOOR_MAGMA,WALL100,D100=[],MAGMA_MAT;
+function buildStage(){const g=new THREE.Group();WORLD.add(g);const o={grp:g};
+ tiles('polished_blackstone_bricks',16,14,[0,0,0.5],FLOOR,o);tiles('netherrack',20,10,[0,5,6.6],FRONTW,o);
+ tiles('basalt_side',14,10,[-8,5,0.5],LEFTW,o);tiles('basalt_side',14,10,[8,5,0.5],RIGHTW,o);tiles('netherrack',16,10,[0,5,-6.5],BACKW,o);
+ tiles('netherrack',16,14,[0,9.5,0.5],CEIL,o);
+ // lava falls down the side walls, a lava moat along them
+ const lf=animTex('lava_flow',8,[2,8]);const lm=new THREE.MeshBasicMaterial({map:lf,toneMapped:false,color:new THREE.Color(1.25,1.1,1.0)});
+ for(const[x,r]of[[-7.95,Math.PI/2],[7.95,-Math.PI/2]])for(const z of[-3,3.5]){const p=new THREE.Mesh(new THREE.PlaneGeometry(2,8),lm);p.position.set(x,4,z);p.rotation.y=r;g.add(p);plight('#ff7a20',8,10,[x*0.85,2.5,z]);}
+ const ls=animTex('lava_still',6,[2,14]);const lsm=new THREE.MeshBasicMaterial({map:ls,toneMapped:false,color:new THREE.Color(1.2,1.05,1)});
+ for(const x of[-7,7]){const p=new THREE.Mesh(new THREE.PlaneGeometry(2,14),lsm);p.rotation.x=-Math.PI/2;p.position.set(x,0.02,0.5);g.add(p);}
+ // the three doors: gilded frames, numbered signs, an alcove behind each (creeper, lever, creeper)
+ const gb=M('gilded_blackstone'),pb=M('polished_blackstone'),cpb=M('chiseled_polished_blackstone');
+ DOOR_X.forEach((x,i)=>{for(const s of[-1,1])for(let y=0;y<3;y++)blkAt(y===2?cpb:gb,x+s*0.75,y+0.5,DOOR_Z,g,[0.5,1,1]);blkAt(gb,x,2.25,DOOR_Z,g,[1,0.5,1]);
+  for(const[sx,sy,sz,px,py,pz]of[[1.1,2.2,0.1,0,1.1,DOOR_Z+1.1],[0.1,2.2,1.2,-0.55,1.1,DOOR_Z+0.55],[0.1,2.2,1.2,0.55,1.1,DOOR_Z+0.55],[1.1,0.1,1.2,0,2.2,DOOR_Z+0.55]])blkAt(pb,x+px,py,pz,g,[sx,sy,sz]);
+  const kind=i===1?'warped':'crimson';const dm=[M(kind+'_door_bottom',{alpha:true,double:true}),M(kind+'_door_top',{alpha:true,double:true})];
+  const h=new THREE.Group();h.position.set(x-0.5,0,DOOR_Z-0.42);g.add(h);for(let k=0;k<2;k++){const p=new THREE.Mesh(new THREE.BoxGeometry(1,1,0.16),dm[k]);p.position.set(0.5,0.5+k,0);p.castShadow=true;h.add(p);}DOORS.push(h);
+  const sm=new THREE.MeshBasicMaterial({map:signTex(String(i+1),'#ffcc33'),toneMapped:false});const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.0,0.75),sm);sg.position.set(x,2.95,DOOR_Z-0.52);sg.rotation.y=Math.PI;g.add(sg);
+  sg.userData={plain:sm.map,pick:signTex(String(i+1),'#55ff55'),out:signTex(String(i+1),'#ff5555')};SIGNS.push(sg);
+  plight(i===1?'#55ffcc':'#ffb060',2.5,4,[x,1.6,DOOR_Z+0.6]);});
+ // the creepers behind doors 1 and 3, the lever on a gold block behind door 2
+ for(const i of[0,2]){const c=makeCreeper(g);c.root.position.set(DOOR_X[i],0.05,DOOR_Z+0.5);c.root.rotation.y=Math.PI;CREEP[i]=c;}
+ LEVER=new THREE.Group();LEVER.position.set(DOOR_X[1],0,DOOR_Z+0.6);g.add(LEVER);blkAt([M('gold_block'),M('gold_block'),M('gold_block'),M('gold_block'),M('gold_block'),M('gold_block')],0,0.5,0,LEVER);
+ const base=new THREE.Mesh(BOX1,M('cobblestone'));base.scale.set(0.4,0.15,0.5);base.position.set(0,1.07,0);LEVER.add(base);
+ const arm=new THREE.Group();arm.position.set(0,1.12,0);LEVER.add(arm);const stick=new THREE.Mesh(BOX1,new THREE.MeshLambertMaterial({color:'#8a6a3a'}));stick.scale.set(0.08,0.5,0.08);stick.position.y=0.25;arm.add(stick);LEVER.userData.arm=arm;
+ // the two magma pillars he is wedged between, and the magma block he steps onto at the end
+ const mg=animTex('magma',4);const mm=new THREE.MeshLambertMaterial({map:mg,emissive:new THREE.Color('#ff5a10'),emissiveMap:mg,emissiveIntensity:0.9});MAGMA_MAT=mm;
+ for(const s of[-1,1]){const p=new THREE.Group();g.add(p);blkAt(mm,0,0.5,0,p);p.position.set(STUCK[0]+s*0.77,0,STUCK[2]);MAGMA.push(p);}plight('#ff6a20',5,4,[0,1.0,0.6]);
+ FLOOR_MAGMA=blkAt(mm,0.0,-0.48,2.4,g,[1,1,1]);
+ // glowstone in the ceiling, soul lanterns by the doors
+ const gs=new THREE.MeshBasicMaterial({map:tx('glowstone'),toneMapped:false});for(const x of[-4,0,4])for(const z of[-3,1,4.5]){const m=new THREE.Mesh(BOX1,gs);m.position.set(x,9.45,z);m.scale.set(1,0.1,1);g.add(m);}
+ for(const x of[-3.9,3.9]){const sl=new THREE.Mesh(BOX1,M('soul_lantern',{alpha:true}));sl.scale.set(0.4,0.5,0.4);sl.position.set(x,2.1,DOOR_Z-0.3);g.add(sl);plight('#5ff0ff',4,5,[x,2.2,DOOR_Z-0.6]);}
+ plight('#ffb070',9,14,[0,6,1.5]);}
+
+// the 100-door wall: 20 doors a row, 5 rows, on a blackstone wall (x = 40), with a creeper head behind each
+const W100=[40,0],PICK100=27,SKIP100=74;   // the door Steve picks and the one door the Block Buster skips
+function build100(){const g=new THREE.Group();g.position.set(W100[0],0,W100[1]);WORLD.add(g);WALL100=g;const o={grp:g};
+ tiles('polished_blackstone_bricks',26,16,[0,0,3],FLOOR,o);tiles('blackstone',26,14,[0,7,8.2],FRONTW,o);tiles('netherrack',26,14,[0,7,-6],BACKW,o);
+ const dm=[[M('crimson_door_bottom',{alpha:true,double:true}),M('crimson_door_top',{alpha:true,double:true})],[M('warped_door_bottom',{alpha:true,double:true}),M('warped_door_top',{alpha:true,double:true})]];
+ const pb=M('polished_blackstone');for(let r=0;r<5;r++)for(let c=0;c<20;c++){const i=r*20+c;const x=(c-9.5)*1.15,y=r*2.35+0.1;
+  const h=new THREE.Group();h.position.set(x-0.5,y,8.0);g.add(h);const set=dm[(r+c)%2];for(let k=0;k<2;k++){const p=new THREE.Mesh(new THREE.BoxGeometry(1,1,0.12),set[k]);p.position.set(0.5,0.5+k,0);h.add(p);}
+  const hd=makeCreeper(g,true);hd.root.position.set(x,y+0.75,8.25);hd.root.rotation.y=Math.PI;hd.root.scale.setScalar(1.4);D100.push({h,hd,x,y});
+  if(r>0)blkAt(pb,x,y-0.12,8.05,g,[1.15,0.22,0.4]);}
+ for(const s of[-1,1])blkAt(MAGMA_MAT,s*0.77,0.5,1.0,g);plight('#ff6a20',5,4,[W100[0],1.0,W100[1]+1.6]);
+ for(let r=0;r<5;r++){const s=new THREE.Mesh(BOX1,pb);s.scale.set(23.5,0.2,1.2);s.position.set(0,r*2.35+0.05,7.6);g.add(s);}
+ plight('#c080ff',12,26,[W100[0],8,W100[1]+2]);plight('#ffb070',8,20,[W100[0],3,W100[1]-2]);}
+
+// ================= the cast =================
+let steve,blk,bb;
+function makePlayer(img){const m=new THREE.MeshLambertMaterial({map:texFrom(img),alphaTest:0.5});const root=new THREE.Group(),body=new THREE.Group(),head=new THREE.Group();root.add(body);VIL.add(root);
+ const c={root,body,head,kind:'player'};
+ const part=(u,v,w,h,d,inf=0)=>{const g=new THREE.BoxGeometry(P(w+2*inf),P(h+2*inf),P(d+2*inf));boxUV(g,u,v,w,h,d);const me=new THREE.Mesh(g,m);me.castShadow=true;return me;};
+ const torso=part(16,16,8,12,4);torso.position.y=P(18);body.add(torso);const jk=part(16,32,8,12,4,0.25);jk.position.y=P(18);body.add(jk);
+ head.position.y=P(24);body.add(head);const hm=part(0,0,8,8,8);hm.position.y=P(4);head.add(hm);const hat=part(32,0,8,8,8,0.5);hat.position.y=P(4);head.add(hat);
+ const limb=(x,y,u,v,ou,ov,dy)=>{const g=new THREE.Group();g.position.set(P(x),P(y),0);body.add(g);const a=part(u,v,4,12,4);a.position.y=P(dy);g.add(a);const o=part(ou,ov,4,12,4,0.25);o.position.y=P(dy);g.add(o);return g;};
+ c.armR=limb(-6,22,40,16,40,32,-4);c.armL=limb(6,22,32,48,48,48,-4);c.legR=limb(-2,12,0,16,0,32,-6);c.legL=limb(2,12,16,48,0,48,-6);
+ c.hand=new THREE.Group();c.hand.position.set(0,P(-10),P(-1));c.armR.add(c.hand);c.handL=new THREE.Group();c.handL.position.set(0,P(-10),P(-1));c.armL.add(c.handL);return c;}
+function makeVillager(prof){const cv=document.createElement('canvas');cv.width=64;cv.height=64;const x=cv.getContext('2d');x.drawImage(IMG['villager/villager'],0,0);x.drawImage(IMG['villager/type/plains'],0,0);x.drawImage(IMG['villager/profession/'+prof],0,0);
+ const m=new THREE.MeshLambertMaterial({map:texFrom(cv),alphaTest:0.5});const root=new THREE.Group(),body=new THREE.Group(),head=new THREE.Group();root.add(body);VIL.add(root);const c={root,body,head,kind:'villager'};
+ const part=(u,v,w,h,d,inf=0)=>{const g=new THREE.BoxGeometry(P(w+2*inf),P(h+2*inf),P(d+2*inf));boxUV(g,u,v,w,h,d);const me=new THREE.Mesh(g,m);me.castShadow=true;return me;};
+ const torso=part(16,20,8,12,6);torso.position.y=P(18);body.add(torso);const robe=part(0,38,8,20,6,0.5);robe.position.y=P(14);body.add(robe);
+ head.position.y=P(24);body.add(head);const hm=part(0,0,8,10,8);hm.position.y=P(5);head.add(hm);const ht=part(32,0,8,10,8,0.5);ht.position.y=P(5);head.add(ht);const nose=part(24,0,2,4,2);nose.position.set(0,P(1),P(5));head.add(nose);
+ c.arms=new THREE.Group();c.arms.position.set(0,P(21),P(1));body.add(c.arms);for(const s of[-1,1]){const a=part(44,22,4,8,4);a.position.set(P(6*s),P(-2),0);c.arms.add(a);}const mid=part(40,38,8,4,4);mid.position.set(0,P(-4),0);c.arms.add(mid);
+ const leg=xx=>{const g=new THREE.Group();g.position.set(P(xx),P(12),0);body.add(g);const l=part(0,22,4,12,4);l.position.y=P(-6);g.add(l);return g;};c.legR=leg(-2);c.legL=leg(2);
+ c.hand=new THREE.Group();c.hand.position.set(0,P(-2),P(4.5));c.arms.add(c.hand);return c;}
+// the iron golem, the game's model (IronGolemModel: head with nose, body, waist, 30 px arms, legs) on iron_golem.png (128x128)
+function makeGolem(){const m=new THREE.MeshLambertMaterial({map:tx('iron_golem'),alphaTest:0.5});const root=new THREE.Group();VIL.add(root);
+ const box=(par,u,v,x0,y0,z0,w,h,d,inf=0)=>{const g=new THREE.BoxGeometry(P(w+2*inf),P(h+2*inf),P(d+2*inf));boxUV(g,u,v,w,h,d,128,128);const me=new THREE.Mesh(g,m);
+  me.position.set(P(x0+w/2),-P(y0+h/2),-P(z0+d/2));me.castShadow=true;par.add(me);return me;};
+ const piv=(x,y,z)=>{const g=new THREE.Group();g.position.set(P(x),P(24-y),-P(z));root.add(g);return g;};
+ const c={root,kind:'golem'};c.head=piv(0,-7,-2);box(c.head,0,0,-4,-12,-5.5,8,10,8);box(c.head,24,0,-1,-5,-7.5,2,4,2);
+ c.body=piv(0,-7,0);box(c.body,0,40,-9,-2,-6,18,12,11);box(c.body,0,70,-4.5,10,-3,9,5,6,0.5);
+ c.armR=piv(0,-7,0);box(c.armR,60,21,-13,-2.5,-3,4,30,6);c.armL=piv(0,-7,0);box(c.armL,60,58,9,-2.5,-3,4,30,6);
+ c.legR=piv(-4,11,0);box(c.legR,37,0,-3.5,-3,-3,6,16,5);c.legL=piv(5,11,0);box(c.legL,60,0,-3.5,-3,-3,6,16,5);return c;}
+function poseGolem(o){const g=golem;g.root.visible=true;g.root.position.set(o.x,0,o.z);g.root.rotation.y=o.yaw||0;const sw=Math.sin(o.ph||0)*(o.wa||0);
+ g.legR.rotation.x=sw*0.6;g.legL.rotation.x=-sw*0.6;g.armR.rotation.x=-sw*0.55+(o.aR||0);g.armL.rotation.x=sw*0.55+(o.aL||0);g.head.rotation.set(o.hp||0,o.hy||0,0);g.body.rotation.y=o.by||0;}
+function pose(c,s){const d=Object.assign({x:0,y:0,z:0,yaw:0,ph:0,wa:0,hy:0,hp:0,hr:0,lean:0,side:0,sq:1,aRx:0,aLx:0,aRz:0,aLz:0,armsX:0},s);
+ c.root.visible=true;c.root.position.set(d.x,d.y,d.z);c.root.rotation.set(0,d.yaw,0);
+ const sw=Math.sin(d.ph)*d.wa;c.legR.rotation.set(sw*0.8,0,0);c.legL.rotation.set(-sw*0.8,0,0);
+ c.body.position.y=Math.abs(Math.cos(d.ph))*0.05*d.wa;c.body.rotation.set(d.lean+d.wa*0.06,0,d.side);c.body.scale.set(1/Math.sqrt(d.sq),d.sq,1/Math.sqrt(d.sq));
+ c.head.rotation.set(d.hp,d.hy,d.hr);
+ if(c.kind==='player'){c.armR.rotation.set(-sw*0.75+d.aRx,0,d.aRz+0.04);c.armL.rotation.set(sw*0.75+d.aLx,0,d.aLz-0.04);}else c.arms.rotation.x=-0.75+d.armsX;}
+const look=(from,to)=>Math.atan2(to[0]-from[0],to[1]-from[1]);
+function angLerp(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t;}
+function walker(posFn,t,face){const a=posFn(t-0.03),b=posFn(t+0.03);const sp=Math.hypot(b[0]-a[0],b[1]-a[1])/0.06;const wa=clamp(sp/2.2);const yaw=sp>0.15?Math.atan2(b[0]-a[0],b[1]-a[1]):null;return{wa,yaw:yaw===null?face:angLerp(face,yaw,clamp(sp/0.6)),sp};}
+function pathDist(posFn,t,t0){let d=0,prev=posFn(t0);for(let s=t0+1/30;s<=t;s+=1/30){const q=posFn(s);d+=Math.hypot(q[0]-prev[0],q[1]-prev[1]);prev=q;}return d;}
+function hop(t,t0,dur=0.6,h=0.5){const u=(t-t0)/dur;if(u<0||u>1.3)return{y:0,sq:1};
+ if(u<0.22)return{y:0,sq:1-0.22*Math.sin(Math.PI*0.5*u/0.22)};if(u<0.85){const k=(u-0.22)/0.63;const vel=1-2*k;return{y:4*h*k*(1-k),sq:lerp(0.78,1+0.16*vel,clamp(k/0.18))};}
+ const k=(u-0.85)/0.45;return{y:0,sq:1-0.2*Math.exp(-5*k)*Math.cos(k*13)};}
+function headPos(c){c.head.updateWorldMatrix(true,false);return c.head.localToWorld(V(0,P(5),0));}
+
+// even travel: speed ramps up over the first a, holds, and ramps down over the last b (fractions of the move)
+function trap(u,a,b){u=clamp(u);const A=1-a/2-b/2;let f;if(u<a)f=a>0?u*u/(2*a):0;else if(u<1-b)f=a/2+(u-a);else{const r=1-u;f=A-(b>0?r*r/(2*b):0);}return f/A;}
+
+// ================= the Block Buster (../block-buster) and his piston =================
+function addPistonArm(w){const a=new THREE.Mesh(new THREE.BoxGeometry(P(2.4),1,P(2.4)),new THREE.MeshLambertMaterial({color:'#b9ab8a'}));a.castShadow=true;w.add(a);a.visible=false;
+ const u=w.userData;u.arm=a;u.plate=w.children.find(o=>o!==u.head&&o!==u.rod&&o.isMesh&&o!==a);u.y0={plate:u.plate.position.y,rod:u.rod.position.y};return w;}
+function extend(w,e){const u=w.userData,b=P(10);u.plate.position.y=u.y0.plate+e;u.rod.position.y=u.y0.rod+e;u.arm.visible=e>0.005;u.arm.scale.y=Math.max(0.001,e);u.arm.position.y=b/2+e/2;}
+function setHandQ(side,q){const Hh=side==='R'?bb.handR:bb.handL;const pq=new THREE.Quaternion();Hh.parent.getWorldQuaternion(pq);Hh.quaternion.copy(pq.invert().multiply(q));}
+function handQ(side,fdir,palm){const inw=side==='R'?1:-1;const y=fdir.clone().normalize().negate(),x=palm.clone().sub(y.clone().multiplyScalar(palm.dot(y))).normalize().multiplyScalar(inw);
+ const z=new THREE.Vector3().crossVectors(x,y);return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));}
+const bw=v=>bb.root.localToWorld(v.clone().multiplyScalar(1/16));
+const bdir=v=>v.clone().normalize().applyQuaternion(bb.root.quaternion);
+function standPose(o={}){const d=Object.assign({by:0,lean:0.06,tilt:0,head:0,hy:0,spread:0.12,walk:0,ph:0},o);
+ bb.body.position.y=P(d.by);bb.torso.rotation.set(d.lean,d.hy*0.3,d.tilt);
+ const sw=Math.sin(d.ph)*d.walk;bb.legR.rotation.set(sw*0.55,0,-d.spread);bb.legL.rotation.set(-sw*0.55,0,d.spread);
+ bb.shinR.rotation.set(Math.max(0,-Math.sin(d.ph))*0.7*d.walk+0.05,0,0);bb.shinL.rotation.set(Math.max(0,Math.sin(d.ph))*0.7*d.walk+0.05,0,0);
+ bb.head.rotation.set(d.head,d.hy*0.7,0);bb.root.updateMatrixWorld(true);}
+function armTo(side,wristBody,fdir,palm,curlF,curlT,pole){bb.root.updateMatrixWorld(true);bb.armIK(side,bw(wristBody),bdir(pole||(side==='R'?V(-1,-0.6,-0.3):V(1,-0.6,-0.3))));
+ if(fdir){const q=handQ(side,bdir(fdir),bdir(palm));setHandQ(side,q);}if(curlF)bb.curl(side,curlF,curlT);}
+const FIST=[[1.5,1.6,1.3],[1.5,1.6,1.3],[1.5,1.6,1.3],[1.5,1.6,1.3]],FIST_T=[0.9,0.3,0.9],OPEN=[[0.1,0.15,0.1],[0.1,0.15,0.1],[0.1,0.15,0.1],[0.1,0.15,0.1]],OPEN_T=[0.1,0,0.1];
+const mixC=(a,b,u)=>a.map((x,i)=>Array.isArray(x)?mixC(x,b[i],u):lerp(x,b[i],u));
+// ================= motion helpers =================
+function KP(t,keys){const f={};const fields=new Set();keys.forEach(k=>Object.keys(k[1]).forEach(n=>fields.add(n)));for(const n of fields)f[n]=K(t,keys.map(([tt,o])=>[tt,o[n]||0]));return f;}
+const wob=(t,f,a,ph=0)=>Math.sin(t*f+ph)*a;
+
+// ================= the doors, the creepers, the lever, the magma =================
+function doorAng(i,t){const blast=(t0)=>t<t0?0:1.95*(1-Math.exp(-(t-t0)*9)*Math.cos((t-t0)*14));   // blown open: fast, with a bounce
+ if(i===2){if(t>=B.blasts+0.1&&t<B.L7)return blast(B.blasts+0.1);if(t>=B.L7&&t<B.shows+0.1)return 0;if(t>=B.shows+0.1)return blast(B.shows+0.1);return 0;}
+ if(i===1){return t>=B.switches+0.35?blast(B.switches+0.35):0;}return 0;}
+function updWorld(t){updAnim(t);DOORS.forEach((h,i)=>h.rotation.y=doorAng(i,t));
+ SIGNS.forEach((s,i)=>{let m=s.userData.plain;if(i===0&&t>=B.one2&&t<B.L5)m=s.userData.pick;if(i===2&&doorAng(2,t)>0.3)m=s.userData.out;if(i===1&&t>=B.L15)m=s.userData.pick;
+  if(i===0&&t>=B.L15)m=s.userData.plain;s.material.map=m;const k=(i===0&&t>=B.one2-0.05&&t<B.one2+0.4)||(i===1&&t>=B.switches&&t<B.switches+0.4)?1+0.15*Math.sin(Math.PI*clamp((t-(i===0?B.one2:B.switches))/0.4)):1;s.scale.set(k,k,1);});
+ // the revealed creeper hisses and swells
+ const c=CREEP[2];const hiss=(t0)=>t>=t0&&t<t0+1.6?Math.max(0,Math.sin((t-t0)*18))*Math.exp(-(t-t0)*1.2):0;const sw=Math.max(hiss(B.blasts+0.3),hiss(B.shows+0.3));
+ c.root.scale.set(1+0.12*sw,1+0.06*sw,1+0.12*sw);c.head.rotation.set(0,wob(t,2.1,0.25),0);c.legs.forEach((l,k)=>l.rotation.x=wob(t,6,0.15*sw,k*1.6));
+ CREEP[0].head.rotation.y=wob(t,1.3,0.2);
+ LEVER.userData.arm.rotation.z=lerp(0.55,-0.55,E.back(clamp((t-B.freeAt+0.25)/0.3)));
+ const sink=E.in(clamp((t-B.freeAt-0.05)/0.45));MAGMA.forEach(p=>p.position.y=-1.1*sink);
+ // the 100 doors: blasted open in a wave, all but his pick and the one the Block Buster skips
+ let k=0;D100.forEach((d,i)=>{if(i===PICK100||i===SKIP100){d.h.rotation.y=0;d.hd.root.visible=false;return;}const t0=B.blasts2+0.05+(k++)*0.024;const u=t<t0?0:1.7*(1-Math.exp(-(t-t0)*10)*Math.cos((t-t0)*15));
+  d.h.rotation.y=u;d.hd.root.visible=u>0.05;d.hd.head.rotation.y=wob(t,1.7,0.2,i);});}
+
+// ================= Sussy Steve: wedged between the magma blocks =================
+let HIP=[STUCK[0],STUCK[1],STUCK[2]];const LEAN=0.55;
+function strug(t){const s=(t0,d)=>E.io(clamp((t-t0)/d));let v=1-0.3*s(B.L1-0.2,0.5);   // fights hard in the hook, then simmers
+ v+=0.5*pulse(t,B.piston,1.1)+0.55*pulse(t,B.creeper1-0.1,1.3)+0.35*pulse(t,B.ninety,1.2)-0.1*s(B.L7,0.4)*(1-s(B.L12,0.4));return clamp(v,0.5,1);}   // never still: GJ wants the struggle visible the whole time
+function strugPh(t){let p=9*t;for(let u=0;u<t;u+=1/60)p+=11*strug(u)/60;return p;}   // the phase integrates the kick rate, so it never jumps
+function stuckPose(t){const s=strug(t);const ph=strugPh(t);const a=LEAN+0.08*s*Math.sin(ph*0.5+1)+0.03*Math.sin(t*1.7);
+ pose(steve,{});const r=steve.root;r.rotation.set(a,0.16*s*Math.sin(ph*0.37),0.1*s*Math.sin(ph*0.71),'YXZ');
+ _v3.set(0,0.75,0).applyEuler(r.rotation);r.position.set(HIP[0]-_v3.x,HIP[1]-_v3.y,HIP[2]-_v3.z);steve.body.rotation.set(0,0,0);steve.body.position.y=0;steve.body.scale.set(1,1,1);
+ const kick=lerp(0.12,0.9,s);steve.legR.rotation.set(-a+0.55+kick*Math.sin(ph),0,0.05);steve.legL.rotation.set(-a+0.55-kick*Math.sin(ph),0,-0.05);
+ steve.head.rotation.set(-a-0.08+0.12*s*Math.sin(ph*0.9),0.45*s*Math.sin(ph*0.63),0.12*s*Math.sin(ph*0.4));
+ const pr=s>0.4?1:s/0.4;steve.armR.rotation.set(lerp(-a+0.55,-a-1.0+0.5*Math.sin(ph*1.1),pr),0,lerp(0.2,0.9+0.35*Math.sin(ph*0.8),pr));
+ steve.armL.rotation.set(lerp(-a+0.55,-a-1.0+0.5*Math.sin(ph*1.1+2),pr),0,-lerp(0.2,0.9+0.35*Math.sin(ph*0.8+1.5),pr));return a;}
+// arms that act over the struggle: point at a door, shrug, flinch
+function armAct(t,a){const blendTo=(armR,armL,w)=>{if(w<=0)return;if(armR){steve.armR.rotation.x=lerp(steve.armR.rotation.x,armR[0],w);steve.armR.rotation.z=lerp(steve.armR.rotation.z,armR[1],w);}
+  if(armL){steve.armL.rotation.x=lerp(steve.armL.rotation.x,armL[0],w);steve.armL.rotation.z=lerp(steve.armL.rotation.z,armL[1],w);}};
+ const win=(t0,t1,r=0.25)=>Math.min(E.io(clamp((t-t0)/r)),E.io(clamp((t1-t)/r)));
+ blendTo(null,[-a-1.45,0.35],win(B.picks-0.1,B.L3));                     // points at door 1 (his left)
+ blendTo([-a-1.3,0.95],[-a-1.3,-0.95],win(B.matter-0.1,B.L6));           // shrugs: fifty-fifty
+ steve.head.rotation.z+=0.25*win(B.matter-0.1,B.L6)*Math.sin(t*2.5);
+ blendTo([-a-1.5,0.05],null,win(B.picks2-0.05,B.blasts2));                // points at one of the hundred
+ blendTo([-a-2.0,0.1],[-a-0.6,-0.4],win(B.switches-0.1,B.freeAt));        // switches: points at door 2, eager
+ const fl=pulse(t,B.piston,0.7);steve.head.rotation.y+=1.1*fl;steve.root.position.z+=0.06*fl;}   // the piston behind him: he flinches round
+
+function poseSteve(t){steve.root.visible=true;steve.armR.scale.set(1,1,1);steve.armL.scale.set(1,1,1);
+ if(t>=B.L12&&t<B.L15){HIP=[W100[0],0.68,W100[1]+1.0];}else HIP=[...STUCK];
+ if(t<B.freeAt+0.12||(t>=B.L12&&t<B.L15)){const a=stuckPose(t);armAct(t,a);return;}
+ // free: pops upright, cheers, then walks forward onto the magma block in the floor; the root eases out of the
+ // stuck pose's place over 0.3 s so it doesn't jump on the switch
+ const t0=B.freeAt+0.12;if(!poseSteve.d){stuckPose(t0-1e-3);const s0=steve.root.position.clone();freePose(t0);poseSteve.d=s0.sub(steve.root.position);}
+ freePose(t);steve.root.position.addScaledVector(poseSteve.d,1-E.io(clamp((t-t0)/0.3)));}
+function freePose(t){
+ const u=E.out(clamp((t-B.freeAt-0.12)/0.35));const j=hop(t,B.freeAt+0.15,0.65,0.45);const j2=hop(t,B.freeAt+0.95,0.55,0.3);
+ const pf=tt=>{const f=trap((tt-B.L17-0.15)/(B.magma2-B.L17-0.15),0.3,0.35);return[0,lerp(0.15,2.4,f)];};const p=pf(t);const wk=walker(pf,t,0);
+ const hot=t>=B.magma2-0.05;const fr=E.out(clamp((t-B.magma2+0.05)/0.15));const hh=hot?fr*Math.abs(Math.sin((t-B.magma2+0.05)*9))*0.35:0;const flail=fr;
+ pose(steve,{x:p[0],y:j.y+j2.y+hh+0.02*flail,z:p[1],yaw:0,sq:j.sq,lean:lerp(0.45,0,u)+0.08*wk.wa,wa:wk.wa,ph:pathDist(pf,t,B.L17)*3.2,hp:lerp(-0.1,-0.35+wob(t,11,0.15),flail),hr:flail*wob(t,9,0.2),
+  aRx:lerp(-0.5,-2.7,clamp((t-B.freeAt-0.12)/0.3))*(1-E.io(clamp((t-B.L17)/0.4)))+flail*(-2.4+wob(t,13,0.6)),aLx:lerp(-0.5,-2.7,clamp((t-B.freeAt-0.12)/0.3))*(1-E.io(clamp((t-B.L17)/0.4)))+flail*(-2.4+wob(t,13,0.6,1.5)),
+  aRz:-0.4*flail,aLz:0.4*flail});}
+
+// ================= the Block Buster: the stakes behind Steve, then the host who blasts doors =================
+const BB_BEHIND=[0.55,-2.25],BB_DOORS=[-3.95,3.25];
+function poseBB(t){bb.root.visible=true;bb.setArmed(true);
+ const inHundred=t>=B.L12&&t<B.L15;
+ if(t<B.L3&&!inHundred){   // behind Steve, piston up; it fires at his back end on "piston"
+  bb.root.position.set(BB_BEHIND[0],0,BB_BEHIND[1]);bb.root.rotation.set(0,0,0);standPose({by:-0.6+0.25*Math.sin(t*3.5),lean:0.08,head:0.25,spread:0.14});
+  const fire=t>=B.piston-0.12&&t<B.piston+0.8;const st=fire?E.in(clamp((t-B.piston+0.12)/0.12))*(1-E.io(clamp((t-B.piston-0.35)/0.4))):0;
+  let wr=V(-13,80,-4).lerp(V(-8,38,22),st),fd=V(0,0.6,-0.8).lerp(V(0,-0.7,-0.7),st);armTo('R',wr,fd,V(1,0,0),null,null,V(-1,-0.2,-0.5));
+  armTo('L',V(17,38,8),V(0,-1,0.2),V(-1,0,0),FIST,FIST_T,V(1,-0.5,-0.3));extend(bb.weapon,t>=B.piston?0.5*Math.exp(-(t-B.piston)*3.5):0);return;}
+ if(inHundred){   // in front of the wall: one blast after another as the doors fly open
+  bb.root.position.set(W100[0]+3.2,0,W100[1]+3.6);bb.root.rotation.set(0,-0.35,0);const t0=B.blasts2;const beat=t>=t0&&t<t0+2.5?Math.abs(Math.sin((t-t0)*Math.PI*3.2)):0;
+  standPose({by:-0.5-0.6*beat,lean:0.1+0.12*beat,head:-0.1,spread:0.16});armTo('R',V(-12,lerp(60,44,beat),lerp(6,22,beat)),V(0,lerp(0.3,-0.2,beat),1).normalize(),V(1,0,0),null,null,V(-1,-0.2,-0.5));
+  armTo('L',V(17,38,8),V(0,-1,0.2),V(-1,0,0),FIST,FIST_T,V(1,-0.5,-0.3));extend(bb.weapon,0.45*beat);return;}
+ // the host by the doors: blasts door 3, offers the deal (points at 1, then 2), blasts door 3 again, opens door 2
+ const atDoor3=(t>=B.L3&&t<B.L5)||(t>=B.shows-0.6&&t<B.L12);const atDoor2=t>=B.switches-0.4;
+ const pos=atDoor2?[-1.75,3.3]:BB_DOORS;bb.root.position.set(pos[0],0,pos[1]);
+ const faceDoor3=Math.atan2(DOOR_X[2]-pos[0],DOOR_Z-pos[1]),faceDoor2=Math.atan2(DOOR_X[1]-pos[0],DOOR_Z-pos[1]),faceCam=Math.PI*1.05;
+ let yaw=faceCam;if(atDoor3&&(t<B.deal-0.2||t>=B.shows-0.6&&t<B.shows+0.6))yaw=faceDoor3;if(atDoor2)yaw=faceDoor2;
+ if(t>=B.deal-0.2&&t<B.deal+0.3)yaw=angLerp(faceDoor3,faceCam,E.io(clamp((t-B.deal+0.2)/0.5)));
+ if(t>=B.shows+0.6&&t<B.shows+1.1)yaw=angLerp(faceDoor3,faceCam,E.io(clamp((t-B.shows-0.6)/0.5)));
+ bb.root.rotation.set(0,yaw,0);
+ const blastAt=atDoor2?B.switches+0.25:(t<B.L5?B.blasts:B.shows);const st=t>=blastAt-0.15&&t<blastAt+0.8?E.in(clamp((t-blastAt+0.15)/0.15))*(1-E.io(clamp((t-blastAt-0.25)/0.45))):0;
+ standPose({by:-0.6-0.9*st,lean:0.06+0.3*st,head:0.1,spread:0.14,hy:0});
+ let wr=V(-13,72,0).lerp(V(-8,40,24),st),fd=V(0,0.6,-0.8).lerp(V(0,-0.5,0.86),st);
+ // the deal: the piston points at door 1, then at door 2 (he faces the camera, so door 1 is on his left)
+ const p1=pulse(t,B.keep-0.1,1.0),p2=pulse(t,B.switch1-0.1,1.0);if(!atDoor2&&t>=B.deal-0.2&&t<B.L6){wr=wr.clone().lerp(V(-16,60,18),Math.max(p1,p2));fd=fd.clone().lerp(V(p1>p2?-0.9:-0.45,0.1,1).normalize(),Math.max(p1,p2));}
+ armTo('R',wr,fd,V(1,0,0),null,null,V(-1,-0.2,-0.5));
+ const facepalm=E.io(clamp((t-B.magma2-0.2)/0.6));const fpm=Math.sin(Math.PI*facepalm);armTo('L',V(17,38,8).lerp(V(4,78,12),facepalm).add(V(0,0,14*fpm)),V(0,-1,0.2).lerp(V(0,1,-0.2),facepalm).add(V(0,0,0.9*fpm)).normalize(),V(-1,0,0),FIST,FIST_T,V(1,-0.5,-0.3));
+ if(facepalm>0)bb.head.rotation.x+=0.3*facepalm;extend(bb.weapon,t>=blastAt?0.55*Math.exp(-(t-blastAt)*4):0);}
+
+// ================= Blockrates: walks on to say "always switch", then explains =================
+const BLK_AT=[2.45,1.3];
+function poseBlk(t){if(t<B.L6-0.1||t>=B.L12){blk.root.visible=false;return;}
+ const pf=tt=>{const f=trap((tt-B.L6+0.1)/0.9,0.3,0.4);return[lerp(5.6,BLK_AT[0],f),lerp(1.8,BLK_AT[1],f)];};const p=pf(t);const wk=walker(pf,t,-0.75);
+ const k=KP(t,[[B.L6,{}],[B.always-0.2,{}],[B.always+0.15,{aRx:-2.75,aRz:0.1,hp:-0.15}],[B.L7,{aRx:-2.6,aRz:0.1}],[B.L7+0.5,{aRx:-1.2,aLx:-1.2,aRz:-0.4,aLz:0.4}],
+  [B.twotimes,{aRx:-1.3,aRz:-0.5,aLx:-0.4}],[B.twotimes+0.4,{aRx:-1.6,aRz:-1.1,hy:0.5}],[B.never,{aRx:-1.6,aRz:-1.0,hy:0.5}],[B.never+0.4,{aRx:-0.5,aLx:-0.5,hy:0.2}],
+  [B.whenever+0.3,{aRx:-1.7,aRz:-0.75,hy:0.4}],[B.L11,{aRx:-1.6,aRz:-0.7,hy:0.4}],[B.staying,{aRx:-1.3,aLx:-1.3,aRz:-0.5,aLz:0.5,hr:0.15}],[B.switching,{aRx:-1.3,aLx:-2.6,aRz:-0.5,aLz:0.2,hr:-0.12}],[B.L12,{aLx:-2.5}]]);
+ pose(blk,{x:p[0],z:p[1],yaw:wk.wa>0.2?wk.yaw:angLerp(wk.yaw,-0.75,1),wa:wk.wa,ph:pathDist(pf,t,B.L6-0.1)*3.2,hp:k.hp+wob(t,1.6,0.03),hy:k.hy+wob(t,0.9,0.05),hr:k.hr,
+  aRx:k.aRx+wob(t,2,0.04),aRz:k.aRz,aLx:k.aLx+wob(t,1.8,0.04,1),aLz:k.aLz,lean:wob(t,1.2,0.02)});}
+
+function poseCast(t){poseSteve(t);poseBB(t);poseBlk(t);updWorld(t);}
+
+// ================= particles =================
+const PART=[],PM={},EMIT=[];
+function initParticles(){const add=(n,img,o={})=>PM[n]=new THREE.SpriteMaterial(Object.assign({map:texFrom(img),transparent:true,depthWrite:false},o));
+ add('sweat',IMG.drip,{color:'#bfe4ff'});add('puff',IMG.generic2);add('smoke',IMG.smoke0,{color:'#6a6a6a'});add('happy',tint(IMG.glint,'#7dff7d'),{blending:THREE.AdditiveBlending});
+ add('sizzle',IMG.smoke0,{color:'#f0dccb'});add('ember',tint(IMG.glint,'#ff8a2a'),{blending:THREE.AdditiveBlending});add('angry',IMG.angry);
+ for(let i=0;i<320;i++){const s=new THREE.Sprite(PM.puff);s.visible=false;WORLD.add(s);PART.push(s);}}
+function emitters(){const R=rng(31);
+ for(let t=0;t<B.freeAt+0.3;t+=0.22){for(const s of[-1,1]){EMIT.push({t:t+R()*0.1,kind:'smoke',pos:[s*0.77,1.05,0],life:1.4,n:1,r:0.5});EMIT.push({t:t+R()*0.15,kind:'ember',pos:[s*0.77,0.7+R()*0.3,0.4],life:0.9,n:1,r:0.5});}}
+ for(let t=B.L12;t<B.L15;t+=0.25)for(const s of[-1,1])EMIT.push({t,kind:'smoke',pos:[W100[0]+s*0.77,1.05,W100[1]+1.0],life:1.4,n:1,r:0.5});
+ // the struggle, all the time he's stuck: sweat off his head and the magma sizzling where his hips rub it (GJ: make it visible)
+ for(let t=0.3;t<B.freeAt;t+=0.55){EMIT.push({t:t+R()*0.2,kind:'sweat',pos:()=>{const h=headPos(steve);return[h.x,h.y+0.1,h.z];},life:0.5,n:1,r:0.2});
+  for(const sd of[-1,1]){EMIT.push({t:t+R()*0.3,kind:'sizzle',pos:()=>[HIP[0]+sd*0.32,HIP[1]+0.3,HIP[2]],life:1.1,n:1,r:0.15});EMIT.push({t:t+0.25+R()*0.3,kind:'ember',pos:()=>[HIP[0]+sd*0.3,HIP[1]+0.1,HIP[2]+0.1],life:0.8,n:1,r:0.15});}}
+ for(let t=2.5;t<B.freeAt;t+=4.2+R()*1.5)EMIT.push({t,kind:'angry',pos:()=>{const h=headPos(steve);return[h.x,h.y+0.35,h.z];},life:0.6,n:1,r:0.2});
+ for(const t0 of[0.2,0.9,1.6,B.piston+0.1,B.creeper1,B.ninety])for(let k=0;k<3;k++)EMIT.push({t:t0+k*0.18,kind:'sweat',pos:()=>{const h=headPos(steve);return[h.x,h.y+0.1,h.z];},life:0.5,n:1,r:0.2});
+ for(const[t0,x]of[[B.blasts+0.1,DOOR_X[2]],[B.shows+0.1,DOOR_X[2]],[B.switches+0.35,DOOR_X[1]]])EMIT.push({t:t0,kind:'puff',pos:[x,1.0,DOOR_Z-0.6],life:0.7,n:10,r:1.2,spread:0.01});
+ for(let k=0;k<10;k++)EMIT.push({t:B.lever3-0.1+k*0.12,kind:'happy',pos:[DOOR_X[1],1.5,DOOR_Z+0.3],life:0.8,n:2,r:0.6});
+ for(let k=0;k<12;k++)EMIT.push({t:B.freeAt+k*0.1,kind:'happy',pos:()=>{const h=headPos(steve);return[h.x,h.y+0.4,h.z];},life:0.8,n:2,r:0.7});
+ for(let k=0;k<16;k++){EMIT.push({t:B.magma2+k*0.12,kind:'smoke',pos:[0,0.2,2.4],life:1.0,n:2,r:0.6});EMIT.push({t:B.magma2+k*0.1,kind:'ember',pos:[0,0.3,2.4],life:0.7,n:2,r:0.6});}
+ for(let k=0;k<4;k++)EMIT.push({t:B.magma2+0.2+k*0.35,kind:'angry',pos:()=>{const h=headPos(steve);return[h.x,h.y+0.3,h.z];},life:0.7,n:1,r:0.3});}
+function particles(t){let k=0;const R=rng(99);
+ for(const e of EMIT){for(let j=0;j<e.n;j++){const r1=R(),r2=R(),r3=R();const t0=e.t+j*(e.spread??0.05);const age=t-t0;if(age<0||age>e.life)continue;if(k>=PART.length)break;
+  const s=PART[k++];s.visible=true;const base=typeof e.pos==='function'?e.pos(t0):e.pos;const u=age/e.life;let x=base[0]+(r1-.5)*(e.r??0.8),y=base[1]+r2*0.1,z=base[2]+(r3-.5)*(e.r??0.8);
+  if(e.kind==='sweat'){s.material=PM.sweat;const vx=(r1-.5)*1.6,vy=0.8+r2;x=base[0]+vx*age;y=base[1]+vy*age-6*age*age;s.scale.setScalar(0.1);}
+  else if(e.kind==='puff'){s.material=PM.puff;x+=(r1-.5)*u*1.2;z+=(r3-.5)*u*1.2-u*0.6;y+=u*0.5;s.scale.setScalar(0.3*(1-u));}
+  else if(e.kind==='smoke'){s.material=PM.smoke;y+=u*1.1;x+=Math.sin(age*2+r1*6)*0.15;s.scale.setScalar(0.18+0.25*u);s.material.opacity=0.7*(1-u);}
+  else if(e.kind==='sizzle'){s.material=PM.sizzle;y+=u*0.9;x+=Math.sin(age*3+r1*6)*0.12;s.scale.setScalar(0.22+0.3*u);s.material.opacity=0.75*(1-u);}
+  else if(e.kind==='ember'){s.material=PM.ember;y+=u*0.9;x+=Math.sin(age*5+r3*6)*0.1;s.scale.setScalar(0.09*Math.sin(Math.PI*u));}
+  else if(e.kind==='happy'){s.material=PM.happy;y+=u*0.55;s.scale.setScalar(0.2*Math.sin(Math.PI*u));}
+  else if(e.kind==='angry'){s.material=PM.angry;y+=u*0.35;s.scale.setScalar(0.2*Math.sin(Math.PI*u));}
+  s.position.set(x,y,z);}}
+ for(;k<PART.length;k++)PART[k].visible=false;}
+
+// ================= light and grade =================
+function env(t){const hundred=t>=B.L12&&t<B.L15;sun.target.position.set(hundred?W100[0]:0,0,hundred?W100[1]+4:2);sun.position.set((hundred?W100[0]:0)+3,12,(hundred?W100[1]:0)-6);
+ sun.color.set('#ffc898');sun.intensity=hundred?1.2:1.6;hemi.color.set(hundred?'#c0a8ff':'#ffb090');hemi.groundColor.set('#5a2418');hemi.intensity=hundred?1.2:1.25;
+ scene.background=new THREE.Color(hundred?'#1a0f2a':'#2a0c06');scene.fog.color.set(hundred?'#1a0f2a':'#2a0c06');scene.fog.near=hundred?34:22;scene.fog.far=hundred?90:60;renderer.toneMappingExposure=1.3;
+ // "imagine": the hundred doors in a cool, dreamy tint; a rewind flash when the explanation starts over
+ const im=hundred?Math.min(clamp((t-B.L12)/0.3),clamp((B.L15-t)/0.3)):0;grade.uniforms.uTint.value.set(lerp(1,0.92,im),lerp(1,0.9,im),lerp(1,1.12,im));
+ grade.uniforms.uFlash.value=0.4*Math.exp(-Math.max(0,t-B.L7)*7)*(t>=B.L7&&t<B.L8?1:0)+0.25*Math.exp(-Math.max(0,t-B.freeAt)*6)*(t>=B.freeAt&&t<B.L17?1:0)+0.3*Math.exp(-Math.max(0,t-B.lever3)*6)*(t>=B.lever3&&t<B.freeAt?1:0);
+ const dim=(a,b,v)=>t>=a&&t<b?v*Math.min(clamp((t-a)/0.25),clamp((b-t)/0.25)):0;grade.uniforms.uDim.value=Math.max(dim(B.staying-0.1,B.L12,0.3));}
+
+// ================= the cameras =================
+function camAt(t){let p,l,fov=50;const W0=W100[0],Wz=W100[1];
+ if(t<B.three-0.35){const u=t/(B.three-0.35);p=[lerp(0.15,0.05,u),lerp(1.3,1.35,u),lerp(2.9,2.4,u)];l=[0,1.45,-0.8];fov=52;}
+ else if(t<B.L1){const u=E.io(clamp((t-B.three+0.35)/(B.L1-B.three+0.35)));p=[lerp(-1.6,-2.6,u),lerp(3.0,3.9,u),lerp(-1.7,-3.8,u)];l=[0,lerp(1.6,1.4,u),4.5];fov=lerp(56,60,u);}
+ else if(t<B.pick-0.1){const u=E.io(clamp((t-B.L1)/(B.pick-0.1-B.L1)));p=[lerp(-1.7,-1.5,u),lerp(3.4,3.2,u),lerp(-3.5,-3.1,u)];l=[0.2,1.0,4.5];fov=60;}
+ else if(t<B.L2){const u=E.io(clamp((t-B.pick+0.1)/(B.L2-B.pick+0.1)));p=[lerp(0.15,0.05,u),lerp(2.0,2.4,u),lerp(3.3,2.2,u)];l=[0.1,lerp(1.75,2.0,u),-1.4];fov=58;}
+ else if(t<B.L3){const u=E.io(clamp((t-B.L2)/(B.L3-B.L2)));p=[lerp(-1.1,-0.9,u),lerp(3.3,3.1,u),lerp(-2.2,-1.8,u)];l=[1.0,1.0,4.5];fov=56;}
+ else if(t<B.blasts-0.1){const u=E.io(clamp((t-B.L3)/(B.blasts-0.1-B.L3)));p=[lerp(1.6,1.3,u),lerp(2.3,2.2,u),lerp(0.4,0.8,u)];l=[-3.2,2.0,3.6];fov=58;}
+ else if(t<B.L4){const u=E.out(clamp((t-B.blasts+0.1)/(B.L4-B.blasts+0.1)));p=[lerp(-1.6,-2.0,u),lerp(1.5,1.35,u),lerp(1.7,2.7,u)];l=[-2.4,1.05,5.0];fov=52;}
+ else if(t<B.L5){const u=E.io(clamp((t-B.L4)/(B.L5-B.L4)));p=[lerp(-0.3,-0.6,u),1.95,lerp(0.0,0.6,u)];l=[-2.0,1.8,3.9];fov=58;}
+ else if(t<B.L6){const u=E.io(clamp((t-B.L5)/(B.L6-B.L5)));p=[lerp(0.05,0.0,u),1.45,lerp(2.3,2.0,u)];l=[0,1.4,0.2];fov=50;}
+ else if(t<B.L7){const u=E.io(clamp((t-B.L6)/(B.L7-B.L6)));p=[lerp(-0.8,-0.4,u),1.6,lerp(3.4,3.0,u)];l=[2.0,1.5,1.2];fov=56;}
+ else if(t>=B.staying-0.05&&t<B.staying+0.5){const u=E.out(clamp((t-B.staying+0.05)/0.55));p=[lerp(1.6,1.75,u),lerp(1.5,1.4,u),lerp(2.0,2.5,u)];l=[2.4,1.1,5.0];fov=54;}
+ else if(t>=B.staying+0.5&&t<B.switching-0.1){const u=E.io(clamp((t-B.staying-0.5)/(B.switching-B.staying-0.6)));p=[lerp(0.8,0.6,u),lerp(5.0,4.8,u),lerp(5.3,4.9,u)];l=[0.05,lerp(0.55,0.65,u),-2.3];fov=58;}   // what if he stays: door 1's creeper, then Steve with the piston and the Block Buster behind him
+ else if(t<B.L12){const u=E.io(clamp((t-B.L7)/(B.L12-B.L7)));p=[lerp(-1.3,-1.1,u),lerp(4.3,4.1,u),lerp(-4.7,-4.3,u)];l=[0.2,0.75,4.4];fov=60;}
+ else if(t<B.picks2){const u=E.io(clamp((t-B.L12)/(B.picks2-B.L12)));p=[W0,lerp(4.0,5.4,u),Wz+lerp(-4,-12,u)];l=[W0,5.4,Wz+8];fov=60;}
+ else if(t<B.blasts2){const u=E.io(clamp((t-B.picks2)/(B.blasts2-B.picks2)));const d=D100[PICK100];p=[W0+0.8,1.5,Wz-1.2];l=[W0+lerp(d.x*0.5,d.x,u),lerp(1.8,d.y+1,u),Wz+8];fov=58;}
+ else if(t<B.first){const u=E.io(clamp((t-B.blasts2)/(B.first-B.blasts2)));p=[W0+lerp(0,0.4,u),lerp(5.4,6.0,u),Wz+lerp(-12.5,-15,u)];l=[W0,5.6,Wz+8];fov=62;}
+ else if(t<B.L15){const u=E.io(clamp((t-B.first)/(B.L15-B.first)));const a=D100[PICK100],b=D100[SKIP100];const cx=(a.x+b.x)/2,cy=(a.y+b.y)/2+1;p=[W0+cx,cy,Wz+lerp(-7.5,-5.5,u)];l=[W0+cx,cy,Wz+8];fov=60;}
+ else if(t<B.lever3-0.1){const u=E.io(clamp((t-B.L15)/(B.lever3-0.1-B.L15)));p=[lerp(1.7,1.4,u),lerp(4.0,3.7,u),lerp(-3.9,-3.3,u)];l=[-0.45,1.1,4.5];fov=56;}
+ else if(t<B.freeAt){const u=E.out(clamp((t-B.lever3+0.1)/(B.freeAt-B.lever3+0.1)));p=[lerp(-0.5,-0.4,u),1.6,lerp(2.9,3.4,u)];l=[0,1.25,5.1];fov=50;}
+ else if(t<B.L17){const u=E.io(clamp((t-B.freeAt)/(B.L17-B.freeAt)));p=[lerp(0.9,0.7,u),lerp(1.3,1.5,u),lerp(2.6,3.0,u)];l=[0,1.1,0];fov=56;}
+ else{const u=E.io(clamp((t-B.L17)/(DUR-B.L17)));const f=trap((t-B.L17-0.15)/(B.magma2-B.L17-0.15),0.3,0.35);p=[lerp(3.6,3.3,u),lerp(1.9,1.7,u),lerp(1.2,2.4,f)+0.1];l=[0,lerp(1.15,1.0,u),lerp(0.4,2.4,f)];fov=58;}
+ const n=(f,ph)=>Math.sin(t*f+ph);p=[p[0]+n(1.3,0)*0.012,p[1]+n(1.7,2)*0.012,p[2]+n(1.1,4)*0.012];
+ const kick=(t0,a)=>t>=t0&&t<t0+0.6?a*Math.exp(-(t-t0)*7):0;const sh=kick(B.piston,0.06)+kick(B.blasts+0.1,0.05)+kick(B.shows+0.1,0.04)+kick(B.switches+0.35,0.05)+kick(B.freeAt,0.04)+kick(B.magma2,0.05)+kick(B.staying+1.75,0.06)+[0,1,2].reduce((s,j)=>s+kick(B.staying+0.5+j*0.4,0.025),0);
+ if(sh>0.001){p[0]+=Math.sin(t*61)*sh;p[1]+=Math.sin(t*47)*sh;}
+ if(window.TCAM){p=window.TCAM.p;l=window.TCAM.l;fov=window.TCAM.fov||fov;}
+ camera.position.set(...p);camera.fov=fov;camera.updateProjectionMatrix();camera.lookAt(...l);}
+
+// ================= what if he stays: the wrong door, in grey =================
+// "Staying wins one time in three": a grey flash-forward of getting it wrong. Door 1 bursts open on a creeper, a sticky
+// piston with an end rod rises behind Steve and clunks into his back end three times, and the Block Buster, behind it,
+// slams it home with his own piston (GJ: when he gets it wrong, the piston and end rod come from behind, the Block Buster too).
+const PBACK=-3.05;let BPIST=null;
+const wrongA=()=>B.staying-0.05,wrongB=()=>B.switching-0.1,inWrong=t=>t>=wrongA()&&t<wrongB();
+const clunkT=j=>wrongA()+0.55+j*0.4,slamT=()=>B.staying+1.75;
+function makeBlockPiston(){const g=new THREE.Group();scene.add(g);const side=M('piston_side'),bot=M('piston_bottom'),top=M('piston_top_sticky');
+ const base=new THREE.Mesh(new THREE.BoxGeometry(1,1,P(12)),[side,side,side,side,new THREE.MeshLambertMaterial({color:'#6a6259'}),bot]);base.position.z=-P(2);base.castShadow=base.receiveShadow=true;g.add(base);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(P(4),P(4),1),new THREE.MeshLambertMaterial({map:tx('oak_planks'),color:'#d8c9a2'}));arm.castShadow=true;g.add(arm);
+ const head=new THREE.Mesh(new THREE.BoxGeometry(1,1,P(4)),[side,side,side,side,top,M('piston_top')]);head.castShadow=true;g.add(head);
+ const rodM=new THREE.MeshLambertMaterial({color:'#f4efe4',emissive:new THREE.Color('#fffbe8'),emissiveIntensity:0.3});
+ const rb=new THREE.Mesh(new THREE.BoxGeometry(P(4),P(4),P(1)),rodM);rb.position.z=P(2)+P(0.5);head.add(rb);
+ const rod=new THREE.Mesh(new THREE.BoxGeometry(P(2),P(2),P(15)),rodM);rod.position.z=P(3)+P(7.5);rod.castShadow=true;head.add(rod);g.userData={arm,head};return g;}
+function wrongExt(t){const steps=[0,1,2].reduce((s,j)=>s+E.out(clamp((t-clunkT(j))/0.1)),0);return 0.3*steps+(t>=slamT()?0.33*E.out(clamp((t-slamT())/0.1)):0);}
+function updWrong(t){if(!BPIST)BPIST=makeBlockPiston();const g=BPIST,u=g.userData;if(!inWrong(t)){g.visible=false;return;}g.visible=true;
+ const rise=E.back(clamp((t-wrongA()-0.1)/0.3)),ext=wrongExt(t);
+ g.position.set(0,0.82-(1-rise)*1.3,PBACK);u.head.position.z=P(6)+ext*0.9+P(2);u.arm.scale.z=Math.max(0.001,ext*0.9+P(2));u.arm.position.z=P(4)+(ext*0.9+P(2))/2;}
+const _updWorld=updWorld;updWorld=function(t){_updWorld(t);updWrong(t);};
+const _doorAng=doorAng;doorAng=function(i,t){if(i===0&&inWrong(t)){const t0=wrongA()+0.05;return t<t0?0:1.95*(1-Math.exp(-(t-t0)*9)*Math.cos((t-t0)*14));}return _doorAng(i,t);};
+// the Block Buster behind the piston: piston up, then the slam
+const _poseBB=poseBB;poseBB=function(t){if(!inWrong(t))return _poseBB(t);bb.root.visible=true;bb.setArmed(true);
+ bb.root.position.set(0.35,0,PBACK-1.75);bb.root.rotation.set(0,0,0);standPose({by:-0.6+0.25*Math.sin(t*3.5),lean:0.12,head:0.3,spread:0.16});
+ const tf=slamT(),st=t>=tf-0.14&&t<tf+0.8?E.in(clamp((t-tf+0.14)/0.14))*(1-E.io(clamp((t-tf-0.35)/0.4))):0,up=E.out(clamp((t-wrongA())/0.35));
+ const wr=V(-13,lerp(62,82,up),-4).lerp(V(-8,40,24),st),fd=V(0,0.6,-0.8).lerp(V(0,-0.5,0.86),st).normalize();armTo('R',wr,fd,V(1,0,0),null,null,V(-1,-0.2,-0.5));
+ armTo('L',V(17,38,8),V(0,-1,0.2),V(-1,0,0),FIST,FIST_T,V(1,-0.5,-0.3));extend(bb.weapon,t>=tf?0.5*Math.exp(-(t-tf)*3.5):0);};
+// Steve: every clunk shoves him forward, he flinches round and kicks harder
+const _poseSteve=poseSteve;poseSteve=function(t){_poseSteve(t);if(!inWrong(t))return;
+ let p=0;for(let j=0;j<3;j++)p+=pulse(t,clunkT(j),0.45);p+=1.6*pulse(t,slamT(),0.6);
+ steve.root.position.z+=0.05*p;steve.head.rotation.y+=0.9*Math.min(1,p);steve.head.rotation.x-=0.25*Math.min(1,p);
+ steve.legR.rotation.x+=0.5*Math.sin(t*19)*Math.min(1,0.4+p);steve.legL.rotation.x-=0.5*Math.sin(t*19)*Math.min(1,0.4+p);};
+// the grey of a future that didn't happen, with a flash in and out
+const _env=env;env=function(t){_env(t);const w=inWrong(t)?Math.min(clamp((t-wrongA())/0.15),clamp((wrongB()-t)/0.15)):0;
+ grade.uniforms.uSat.value=lerp(1.1,0.22,w);if(w>0){grade.uniforms.uTint.value.set(1.06,0.98,0.94);renderer.toneMappingExposure=lerp(1.3,1.6,w);}
+ const fl=(t0)=>t>=t0&&t<t0+0.6?0.45*Math.exp(-(t-t0)*7):0;grade.uniforms.uFlash.value=Math.max(grade.uniforms.uFlash.value,fl(wrongA()),fl(wrongB()));};
+const ov=document.createElement('canvas');ov.width=W;ov.height=H;document.body.appendChild(ov);const ctx=ov.getContext('2d');ctx.imageSmoothingEnabled=false;
+let GW=[];const fontCache={};
+function initFont(){const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');x.drawImage(IMG.ascii,0,0);const d=x.getImageData(0,0,128,128).data;
+ for(let ch=0;ch<256;ch++){const cx=(ch%16)*8,cy=Math.floor(ch/16)*8;let w=0;for(let i=0;i<8;i++)for(let j=0;j<8;j++)if(d[((cy+j)*128+cx+i)*4+3]>0)w=Math.max(w,i+1);GW[ch]=w;}GW[32]=4;}
+function fontT(col){if(!fontCache[col]){const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');x.drawImage(IMG.ascii,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,128,128);fontCache[col]=c;}return fontCache[col];}
+function textW(s,sc){let w=0;for(const ch of s)w+=(GW[ch.charCodeAt(0)]+1)*sc;return w-sc;}
+function shade(col){const n=parseInt(col.slice(1),16);const r=(n>>16)&255,g=(n>>8)&255,b=n&255;return'#'+[r,g,b].map(v=>Math.floor(v/4).toString(16).padStart(2,'0')).join('');}
+function glyphs(x,s,px,py,sc,col){const img=fontT(col);let cx=px;for(const ch of s){const k=ch.charCodeAt(0);x.drawImage(img,(k%16)*8,Math.floor(k/16)*8,8,8,cx,py,8*sc,8*sc);cx+=(GW[k]+1)*sc;}}
+function mcText(s,px,py,sc,col){glyphs(ctx,s,px+sc,py+sc,sc,shade(col));glyphs(ctx,s,px,py,sc,col);}
+function drawText(x,s,px,py,sc,col){const img=fontT(col),sh=fontT(shade(col)),bl=fontT('#000000');let cx=px;
+ for(const ch of s){const k=ch.charCodeAt(0),sx=(k%16)*8,sy=Math.floor(k/16)*8,w=GW[k];
+  for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1],[1,1],[2,2],[2,1],[1,2]])x.drawImage(bl,sx,sy,8,8,cx+ox*sc*0.5,py+oy*sc*0.5,8*sc,8*sc);x.drawImage(sh,sx,sy,8,8,cx+sc,py+sc,8*sc,8*sc);
+  x.drawImage(img,sx,sy,8,8,cx,py,8*sc,8*sc);cx+=(w+1)*sc;}}
+let CAPS=[];const CAPY=1470;
+function captions(t){for(let i=0;i<CAPS.length;i++){const c=CAPS[i];const nxt=CAPS[i+1];const joined=nxt&&nxt.t0-c.t1<0.08;
+  if(t<c.t0||t>=c.t1+(joined?0:0.001))continue;const sc=8,space=4*sc,ws=c.words;const tot=ws.reduce((a,w)=>a+textW(w.t,sc),0)+space*(ws.length-1);
+  const u=clamp((t-c.t0)/0.2),out=joined?1:clamp((c.t1-t)/0.12),k=lerp(0.5,1,E.back(u))*lerp(0.85,1,out);
+  ctx.save();ctx.globalAlpha=clamp(u*5)*out;ctx.translate(W/2,CAPY);ctx.rotate((1-E.out(u))*(i%2?0.07:-0.07));ctx.scale(k,k);let x=-tot/2;
+  for(const w of ws){drawText(ctx,w.t,x,-4*sc,sc,w.c);x+=textW(w.t,sc)+space;}ctx.restore();}}
+function bigText(str,y,sc,col,a=1,k=1,x0=W/2){const w=textW(str,sc);ctx.save();ctx.globalAlpha=a;ctx.translate(x0,y);ctx.scale(k,k);drawText(ctx,str,-w/2,-4*sc,sc,col);ctx.restore();}
+function title(t,t0,t1,y,str,cols=['#ffd23f','#ffe680'],sc=13){if(t<t0||t>t1)return;const tw=textW(str,sc);let x=W/2-tw/2;const out=clamp((t1-t)/0.3);
+ for(let i=0;i<str.length;i++){const ch=str[i];const cw=textW(ch,sc);const u=clamp((t-t0-i*0.045)/0.4);if(u>0){const yy=y-(1-E.back(u))*260;ctx.save();ctx.globalAlpha=clamp(u*4)*out;
+   ctx.translate(x+cw/2,yy+4*sc);ctx.rotate((1-E.out(u))*(i%2?0.4:-0.4)+Math.sin(t*2.4+i)*0.03);ctx.scale(out,out);drawText(ctx,ch,-cw/2,-4*sc,sc,cols[i%2]);ctx.restore();}
+  x+=cw+sc;}}
+const _pv=new THREE.Vector3();
+function proj(p){_pv.set(p[0],p[1],p[2]);const dist=_pv.distanceTo(camera.position);_pv.project(camera);if(_pv.z>1)return null;return[(_pv.x+1)/2*W,(1-_pv.y)/2*H,dist];}
+function pxScale(q,f=0.022,lo=2,hi=5){const fpx=(H/2)/Math.tan(camera.fov*Math.PI/360);return clamp(fpx*f/q[2],lo,hi);}
+function tag(p,parts,o={}){const q=proj(p);if(!q)return;const sc=Math.round(pxScale(q,0.022*(o.big||1),2,o.max||5));
+ let w=0;parts.forEach((pt,i)=>{w+=pt.icon?9*sc:textW(pt.t,sc);if(i)w+=2*sc;});const bw=w+4*sc,bh=12*sc;
+ ctx.save();ctx.globalAlpha=(o.a??1);ctx.translate(q[0],q[1]-bh/2);const k=o.k??1;ctx.scale(k,k);ctx.translate(-bw/2,-bh/2);ctx.fillStyle=o.bg||'rgba(0,0,0,0.5)';ctx.fillRect(0,0,bw,bh);
+ if(o.border){ctx.strokeStyle=o.border;ctx.lineWidth=sc*0.7;ctx.strokeRect(sc*0.35,sc*0.35,bw-sc*0.7,bh-sc*0.7);}
+ let x=2*sc;parts.forEach((pt,i)=>{if(i)x+=2*sc;if(pt.icon){ctx.drawImage(IMG[pt.icon],x,1.5*sc,9*sc,9*sc);x+=9*sc;}else{glyphs(ctx,pt.t,x,2*sc,sc,pt.c||'#ffffff');x+=textW(pt.t,sc);}});ctx.restore();}
+function nameTag(c,txt,col,t,t0,t1,y=13){if(t<t0||t>=t1)return;c.head.updateWorldMatrix(true,false);const p=c.head.localToWorld(V(0,P(y),0));const a=clamp((t-t0)/0.15)*clamp((t1-t)/0.2);tag([p.x,p.y,p.z],[{t:txt,c:col}],{a,k:1+0.3*Math.exp(-(t-t0)*8)});}
+
+// ================= the game's GUI, drawn over the picture =================
+const bigTextC=(s,y,sc,col)=>bigText(s,y,sc,col,1,1,0);
+function panel(x,y,w,h,s){ctx.fillStyle='#000000';ctx.fillRect(x+s,y,(w-2)*s,s);ctx.fillRect(x+s,y+(h-1)*s,(w-2)*s,s);ctx.fillRect(x,y+s,s,(h-2)*s);ctx.fillRect(x+(w-1)*s,y+s,s,(h-2)*s);
+ ctx.fillStyle='#c6c6c6';ctx.fillRect(x+s,y+s,(w-2)*s,(h-2)*s);ctx.fillStyle='#ffffff';ctx.fillRect(x+s,y+s,(w-3)*s,2*s);ctx.fillRect(x+s,y+s,2*s,(h-3)*s);
+ ctx.fillStyle='#555555';ctx.fillRect(x+3*s,y+(h-3)*s,(w-4)*s,2*s);ctx.fillRect(x+(w-3)*s,y+3*s,2*s,(h-4)*s);}
+function darkPanel(x,y,w,h){ctx.fillStyle='rgba(16,10,24,0.9)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#2a0f5a';ctx.lineWidth=8;ctx.strokeRect(x+4,y+4,w-8,h-8);ctx.strokeStyle='#5a2fb0';ctx.lineWidth=3;ctx.strokeRect(x+10,y+10,w-20,h-20);}
+const pop=(t,t0)=>t<t0?0:E.back(clamp((t-t0)/0.25));
+function popIn(t,t0,t1){return Math.min(pop(t,t0),clamp((t1-t)/0.2));}
+function icon(n,x,y,s,a=1){ctx.save();ctx.globalAlpha*=a;ctx.drawImage(IMG[n],x-s/2,y-s/2,s,s);ctx.restore();}
+function stamp(cx,cy,str,col,t,t0,rot,sc=9){if(t<t0)return;const u=clamp((t-t0)/0.18);const k=lerp(2.2,1,E.out(u));ctx.save();ctx.globalAlpha*=clamp(u*3);ctx.translate(cx,cy);ctx.rotate(rot);ctx.scale(k,k);
+ const w=textW(str,sc)+60,h=sc*14;ctx.strokeStyle=col;ctx.lineWidth=sc*1.3;ctx.strokeRect(-w/2,-h/2,w,h);drawText(ctx,str,-textW(str,sc)/2,-4*sc,sc,col);ctx.restore();}
+// a label floating over a door (or any 3D point): game font in a dark box
+function doorPt(i){return[DOOR_X[i],3.55,DOOR_Z-0.55];}
+function label(p,str,col,t,t0,t1,sc=7){if(t<t0||t>=t1)return;const q=proj(p);if(!q)return;const u=popIn(t,t0,t1);const w=textW(str,sc)+6*sc,h=12*sc;
+ ctx.save();ctx.translate(q[0],q[1]);ctx.scale(u,u);ctx.fillStyle='rgba(0,0,0,0.62)';ctx.fillRect(-w/2,-h/2,w,h);ctx.strokeStyle=col;ctx.lineWidth=sc*0.6;ctx.strokeRect(-w/2+sc*0.3,-h/2+sc*0.3,w-sc*0.6,h-sc*0.6);
+ drawText(ctx,str,-textW(str,sc)/2,-4*sc,sc,col);ctx.restore();}
+
+// what's behind the doors: one lever, two creepers
+function behindGUI(t){const t0=B.lever1-0.1,t1=B.pick-0.1;if(t<t0||t>t1)return;const k=popIn(t,t0,t1);ctx.save();ctx.translate(W/2,520);ctx.scale(k,k);darkPanel(-440,-190,880,380);
+ const r1=pop(t,B.lever1-0.1),r2=pop(t,B.creepers-0.1);ctx.save();ctx.translate(-260,-10);ctx.scale(r1,r1);icon('lever',0,-20,170);bigTextC('1 LEVER',115,5,'#55ff55');ctx.restore();
+ for(const x of[90,300]){ctx.save();ctx.translate(x,-10);ctx.scale(r2,r2);icon('creeper_face',0,-20,150);ctx.restore();}if(r2>0){ctx.save();ctx.translate(195,105);ctx.scale(r2,r2);bigTextC('2 CREEPERS',0,5,'#ff5555');ctx.restore();}
+ ctx.restore();}
+// the stakes: a creeper means the piston
+function stakesGUI(t){const t0=B.pick-0.1,t1=B.L2-0.05;if(t<t0||t>t1)return;const k=popIn(t,t0,t1);ctx.save();ctx.translate(W/2,430);ctx.scale(k,k);
+ icon('creeper_face',-230,0,170);drawText(ctx,'=',-textW('=',10)/2,-40,10,'#ffffff');if(t>=B.piston-0.1){const u=pop(t,B.piston-0.1);ctx.save();ctx.translate(230,0);ctx.scale(u,u);icon('piston_top_sticky',0,-10,170);bigTextC('PISTON!',130,6,'#ff4040');ctx.restore();}
+ ctx.restore();}
+// the deal: keep 1 or switch to 2?
+function dealGUI(t){const t0=B.deal-0.1,t1=B.L5-0.05;if(t<t0||t>t1)return;const k=popIn(t,t0,t1);ctx.save();ctx.translate(W/2,420);ctx.scale(k,k);panel(-440,-150,176,60,5);
+ const r1=pop(t,B.keep-0.1),r2=pop(t,B.switch1-0.1);ctx.save();ctx.translate(-220,0);ctx.scale(r1,r1);bigTextC('KEEP 1',0,8,'#c08a00');ctx.restore();
+ ctx.save();ctx.scale(r2,r2);bigTextC('OR',0,5,'#3a3a3a');ctx.restore();ctx.save();ctx.translate(220,0);ctx.scale(r2,r2);bigTextC('SWITCH 2',0,7,'#18a018');ctx.restore();ctx.restore();}
+// his thought: fifty-fifty?
+function thoughtGUI(t){const t0=B.fifty-0.15,t1=B.L6-0.05;if(t<t0||t>t1)return;const h=headPos(steve);const q=proj([h.x+0.1,h.y+0.75,h.z]);if(!q)return;const u=popIn(t,t0,t1);
+ ctx.save();ctx.translate(q[0],q[1]-60);ctx.scale(u,u);ctx.fillStyle='#ffffff';ctx.strokeStyle='#000';ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(0,0,230,110,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+ for(const[x,y,r]of[[-60,150,30],[-90,205,18]]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();}drawText(ctx,'50/50?',-textW('50/50?',9)/2,-36,9,'#ff9a00');ctx.restore();}
+// the odds over the doors, moving as the explanation goes
+function oddsGUI(t){if(t<B.onein3-0.1||t>=B.L12)return;
+ label(doorPt(0),'1/3','#ffdd33',t,B.onein3-0.1,B.L12,8);
+ label(doorPt(1),'1/3','#ffdd33',t,B.onein3+0.15,B.twotimes,8);label(doorPt(2),'1/3','#ffdd33',t,B.onein3+0.3,B.twotimes,8);
+ if(t>=B.twotimes-0.05&&t<B.now2+0.2){const a=proj([DOOR_X[1],3.55,DOOR_Z-0.55]),b=proj([DOOR_X[2],3.55,DOOR_Z-0.55]);if(a&&b){const u=popIn(t,B.twotimes-0.05,B.now2+0.2);const y=Math.min(a[1],b[1])-70;
+  ctx.save();ctx.globalAlpha=u;ctx.strokeStyle='#ffaa00';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(a[0],y+40);ctx.lineTo(a[0],y);ctx.lineTo(b[0],y);ctx.lineTo(b[0],y+40);ctx.stroke();ctx.restore();
+  const mx=lerp((a[0]+b[0])/2,a[0],E.io(clamp((t-B.now2+0.1)/0.4)));ctx.save();ctx.globalAlpha=u;drawText(ctx,'2/3',mx-textW('2/3',9)/2,y-90,9,'#ffaa00');ctx.restore();}}
+ label(doorPt(1),'2/3','#55ff55',t,B.now2+0.15,B.L12,9);label(doorPt(2),'X','#ff5555',t,B.shows+0.2,B.L12,8);}
+// stay 1/3, switch 2/3
+function verdictGUI(t){const t0=B.switching-0.45,t1=B.L12-0.05;if(t<t0||t>t1)return;const k=popIn(t,t0,t1);ctx.save();ctx.translate(W/2,520);ctx.scale(k,k);darkPanel(-440,-230,880,460);
+ const g1=E.out(clamp((t-t0-0.05)/0.4)),g2=E.out(clamp((t-B.switching)/0.5));bigTextC('STAY',-160,6,'#ff5555');ctx.fillStyle='#ff5555';ctx.fillRect(-380,-110,700*g1/3,80);bigTextC('1/3',-70,5,'#ffffff');
+ if(t>=B.switching-0.1){bigTextC('SWITCH',40,6,'#55ff55');ctx.fillStyle='#55ff55';ctx.fillRect(-380,90,700*2*g2/3,80);bigTextC('2/3',130,5,'#ffffff');}ctx.restore();}
+// the hundred doors: counter, his pick, the odds
+function hundredGUI(t){if(t<B.hundred-0.1||t>=B.L15)return;
+ if(t<B.picks2){const u=popIn(t,B.hundred-0.1,B.picks2);ctx.save();ctx.translate(W/2,330);ctx.scale(u,u);bigTextC('100 DOORS',0,10,'#ffdd33');ctx.restore();}
+ const a=D100[PICK100],b=D100[SKIP100];const pa=[W100[0]+a.x,a.y+2.45,W100[1]+7.9],pb=[W100[0]+b.x,b.y+2.45,W100[1]+7.9];
+ label(pa,'PICK','#55ff55',t,B.picks2+0.2,B.first,6);
+ if(t>=B.blasts2&&t<B.first){const n=Math.min(98,Math.max(0,Math.floor((t-B.blasts2-0.05)/0.024)));ctx.save();ctx.translate(W/2,330);bigTextC(n+' OPENED',0,9,'#ff5555');ctx.restore();}
+ label(pa,'1/100','#ff5555',t,B.first-0.05,B.L15,7);label(pb,'99/100','#55ff55',t,B.skipped-0.1,B.L15,8);}
+function toast(t){const t0=B.lever3+0.2,t1=B.L17+0.4;if(t<t0||t>t1)return;const s=5;const u=E.out(clamp((t-t0)/0.3)),o=E.in(clamp((t1-t)/0.3));const y=lerp(-34*s,70,Math.min(u,o));const x=(W-160*s)/2;
+ ctx.drawImage(IMG.gui_toast,x,y,160*s,32*s);ctx.drawImage(IMG.lever,x+8*s,y+8*s,16*s,16*s);mcText('Advancement Made!',x+30*s,y+7*s,s,'#ffff00');mcText('Always Switch',x+30*s,y+18*s,s,'#ffffff');}
+function bang(t,c,t0,t1,str='!',col='#ff3030',dy=0.62){if(t<t0||t>=t1)return;const h=headPos(c);const q=proj([h.x,h.y+dy,h.z]);if(!q)return;const u=pop(t,t0);bigText(str,q[1]+Math.sin(t*14)*6,12,col,clamp((t1-t)/0.15),u,q[0]);}
+
+function overlay(t){ctx.clearRect(0,0,W,H);
+ if(!window.CLEAN){
+  if(t<B.L1)nameTag(steve,'Sussy Steve','#ff77cc',t,0.35,B.three-0.4);
+  if(t>=B.pick-0.1&&t<B.L2)nameTag(bb,'Block Buster','#ff5555',t,B.pick,B.L2-0.1,12);
+  if(t>=B.L6&&t<B.L7)nameTag(blk,'Blockrates','#55ff55',t,B.L6+0.3,B.L7-0.05);
+  behindGUI(t);stakesGUI(t);label(doorPt(0),"STEVE'S PICK",'#55ff55',t,B.one2,B.L3,6);label(doorPt(2),'CREEPER!','#ff5555',t,B.creeper1-0.05,B.L4+0.3,6);
+  dealGUI(t);thoughtGUI(t);if(t>=B.always-0.1&&t<B.L7)stamp(W/2,430,'ALWAYS SWITCH','#20c020',t,B.always-0.05,-0.08,8);
+  if(!inWrong(t))oddsGUI(t);verdictGUI(t);label(doorPt(0),'STAY','#ff5555',t,B.staying,B.switching-0.15,8);hundredGUI(t);label(doorPt(1),'LEVER!','#55ff55',t,B.lever3-0.05,B.freeAt+0.3,8);toast(t);
+  bang(t,steve,B.creeper1-0.05,B.creeper1+0.9);bang(t,steve,B.magma2-0.05,DUR+1,'!!','#ff3030',0.7);
+  title(t,B.monty-0.1,B.L17-0.05,330,'MONTY HALL PROBLEM',['#ffcc33','#fff099'],8);
+  captions(t);}
+ if(t>=DUR-0.12){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);}}
+
+// ================= sound cues (mix.py places them) =================
+const cues=[];const cue=(t,n,v=1,r=1)=>cues.push({t,n,v,r});
+function buildCues(){const R=rng(5);
+ // the Nether: lava, a ghast far off, the magma sizzling at his hips while he's stuck
+ cue(0,'nether',0.4);for(let t=0.4;t<DUR-3;t+=2.6+R()*2)cue(t,R()<0.5?'lava':'lavapop',0.18,0.9+R()*0.2);cue(9,'ghast',0.15,0.8);cue(B.L12+0.5,'ghast',0.18,0.7);
+ for(let t=0.1;t<B.freeAt;t+=1.6+R()*1.2)cue(t,'fizz',0.16,0.9+R()*0.3);
+ // GJ's own moans and struggle sounds: stuck and cooking in the hook, the piston, the creeper, the hundred doors, free, and the last magma block
+ cue(0.15,'gj_moan',0.45,1.05);cue(1.0,'gj_creak2',0.3);cue(1.7,'gj_grunt2',0.35,1.1);cue(B.out-0.1,'gj_moan2',0.42,1.1);
+ cue(B.pick+0.5,'gj_creak4',0.32,1.05);cue(B.piston-0.05,'piston',0.6,0.9);cue(B.piston,'thud1',0.45);cue(B.piston+0.05,'gj_shout1',0.55);cue(B.E1+0.03,'gj_groan2',0.45);
+ cue(B.picks,'click',0.4);cue(B.one2,'pling',0.4,1.2);
+ for(const t0 of[B.blasts,B.shows]){cue(t0-0.05,'piston',0.6,0.95);cue(t0+0.08,'ndoor',0.7,0.9);cue(t0+0.1,'explode',0.18,1.4);cue(t0+0.3,'fuse',0.45);cue(t0+0.45,'creeper',0.4);}
+ cue(B.creeper1+0.05,'gj_shout2',0.5);cue(B.E3+0.05,'gj_moan2',0.4,1.1);
+ cue(B.keep,'pop',0.35);cue(B.L5+0.05,'gj_creak3',0.32,1.05);cue(B.switch1,'pop',0.35,1.2);cue(B.fifty,'bass',0.45,0.8);
+ cue(B.L6,'gstep1',0.3,1.1);cue(B.L6+0.3,'gstep2',0.3,1.1);cue(B.L6+0.6,'gstep3',0.3,1.1);cue(B.always,'anvil',0.3,1.2);cue(B.always+0.05,'levelup',0.25,1.3);
+ cue(B.L7,'swoosh',0.4,1.2);cue(B.L7+0.05,'ndoor',0.3,1.2);for(let i=0;i<3;i++)cue(B.onein3+i*0.15,'pop',0.35,1+i*0.1);cue(B.twotimes,'chime',0.35);
+ for(let i=0;i<5;i++)cue(B.now2+i*0.07,'xylo',0.3,1+i*0.12);cue(B.staying-0.05,'swoosh',0.35,0.8);cue(B.staying,'ndoor',0.35,0.9);cue(B.staying+0.2,'fuse',0.35);cue(B.staying+0.15,'piston',0.35,0.8);
+ for(let j=0;j<3;j++){cue(B.staying+0.5+j*0.4,'piston',0.45,0.95+j*0.04);cue(B.staying+0.55+j*0.4,['gj_grunt1','gj_grunt3','gj_creak1'][j],0.42,1.05);}
+ cue(B.staying+1.75,'thud1',0.5);cue(B.staying+1.75,'piston',0.55,0.85);cue(B.staying+1.8,'gj_shout3',0.5);cue(B.staying+1.95,'gj_groan1',0.5);cue(B.switching-0.1,'swoosh',0.35,1.2);cue(B.switching,'levelup',0.3,1.1);
+ // the hundred doors
+ cue(B.hundred,'bell',0.35,0.7);cue(B.picks2+0.2,'click',0.4);for(let i=0;i<98;i+=2)cue(B.blasts2+0.05+i*0.024,'ndoor',0.12+0.1*R(),0.85+R()*0.4);
+ for(let i=0;i<8;i++)cue(B.blasts2+i*0.31,'piston',0.35,1+R()*0.2);cue(B.ninety,'gj_moan2',0.42,1.05);cue(B.skipped,'chime',0.4,1.1);
+ // door two, the lever, free
+ cue(B.switches,'gj_grunt1',0.35,1.1);cue(B.switches+0.25,'piston',0.6);cue(B.switches+0.4,'ndoor',0.7,1.0);cue(B.lever3,'levelup',0.45);cue(B.lever3+0.2,'toastin',0.4);
+ cue(B.freeAt-0.25,'click',0.6);cue(B.freeAt,'deltas',0.4);cue(B.freeAt+0.1,'fizz',0.4,0.8);cue(B.freeAt+0.2,'gj_moan',0.42,1.0);cue(B.monty,'bell',0.4,0.85);
+ // ...and onto the last magma block
+ cue(B.magma2-0.05,'fizz',0.55,1.0);cue(B.magma2,'gj_shout4',0.55);cue(B.magma2+0.15,'fizz',0.45,1.2);cue(B.magma2+0.6,'gj_moan2',0.45,1.1);cue(B.magma2+0.3,'fizz',0.4,0.9);}
+
+// ================= setup & render =================
+window.setup=async()=>{await Promise.all([...new Set(NAMES)].map(loadImg));
+ WORDS=await (await fetch('words.json')).json();CAPS=await (await fetch('caps.json')).json();try{DUR=(await (await fetch('timing.json')).json()).dur;}catch(e){}
+ beats();initFont();IMG.creeper_face=crop(IMG.creeper,8,8,8,8);buildStage();build100();
+ steve=makePlayer(IMG.sussy);blk=makePlayer(IMG.blockrates);bb=makeBlockBuster(THREE,IMG);WORLD.add(bb.root);addPistonArm(bb.weapon);
+ initParticles();emitters();buildCues();
+ window.cues=cues.sort((a,b)=>a.t-b.t);window.info={dur:DUR,frames:Math.round(DUR*FPS)};return true;};
+window.DBG=()=>({THREE,camera,camAt,pose:poseCast,rigs:{steve:steve.root,blockrates:blk.root,bb:bb.root}});   // for motion_check.mjs
+window.renderAt=t=>{poseCast(t);env(t);camAt(t);particles(t);
+ grade.uniforms.uSeed.value=(t*37.1)%100;scene.updateMatrixWorld(true);composer.render();overlay(t);return true;};
+window.ready=true;
+</script></body></html>
