@@ -51,6 +51,21 @@ node motion_check.mjs
 node render.mjs stills 1.0,14.5,21.5,26.5,33.5,46.0,52.4,61.5,69.5,76.5
 node render.mjs video 0 1177 out/a.mp4 & node render.mjs video 1177 2354 out/b.mp4   # then concat and mux out/mix.wav
 ```
+**Community post image** (Dec 7 2026): `node render.mjs post` writes `out/post.png`, 1080×1080, in colour, from the wrong-door moment: Sussy Steve wedged between the magma blocks with a sticky piston behind him and the Block Buster looming over him with his piston raised. The shipped image:
+```bash
+POST='{"t":51.68,"ext":1.05,"look":0.3,"hideBlk":1,"shut":1,"bb":[0.35,-4.45],"p":[1.5,2.3,4.4],"l":[0.05,1.75,-2.4],"fov":62,"y":290,"exp":1.8}' node render.mjs post
+```
+The `POST` keys are:
+- `t`: the time
+- `p`, `l`, `fov`: the camera
+- `ext`: how far the piston is out
+- `look`: Steve looking back, from 0 to 1
+- `hideBlk`: hides Blockrates
+- `shut`: keeps door 1 shut
+- `bb`: moves the Block Buster
+- `y`: the top of the crop
+- `exp`: the exposure
+
 A new puzzle: change `script.py`, the anchors in `beats()`, the doors and the GUI panels; the Nether stage, the stuck pose, the Block Buster's blasts and the motion helpers carry over.
 
 **YouTube copy:** title "The Monty Hall Problem in Minecraft"; description "Three doors. One lever. Two creepers. Should Sussy Steve switch? 🚪 / The Monty Hall problem, explained in about a minute." + `#minecraft #montyhall #probability #math #bricksplained`; pinned comment "Would you have switched? 🤔"; thumbnail with no text.
@@ -61,6 +76,7 @@ A new puzzle: change `script.py`, the anchors in `beats()`, the doors and the GU
 - **Keep him visible:** with 2-block pillars only his legs showed from behind; single blocks and cameras that centre him make the struggle read. Captions sit at about y 1470, so keep his body above them in the wide shots.
 - **Cameras behind Steve meet the Block Buster:** he stands at `BB_BEHIND` until line 3 and is 3 m tall, so over-the-shoulder shots go high and far back (`render.mjs pos` tells you where everyone is).
 - **The wrong-door shot looks down Steve's back from high in front:** from behind, the 3 m Block Buster fills the frame; from low in front, the magma blocks hide the piston. `PBACK` puts the rod's tip at his back end when fully out.
+- **The magma light sits low and in front** (`[0, 0.45, 1.4]`): at head height it burned Steve's face white once the pillars became single blocks; the Dec 6 render still has that glow on his face.
 - **The facepalm's hand direction passes through zero** if you lerp straight from down to up; it bulges forward on the way (`fpm`) so the IK arm doesn't flip.
 - **Moans only where they mean something:** GJ asked for them on the stuck, hot and scared moments; add none under the math.
 

@@ -140,7 +140,7 @@ function buildStage(){const g=new THREE.Group();WORLD.add(g);const o={grp:g};
  const arm=new THREE.Group();arm.position.set(0,1.12,0);LEVER.add(arm);const stick=new THREE.Mesh(BOX1,new THREE.MeshLambertMaterial({color:'#8a6a3a'}));stick.scale.set(0.08,0.5,0.08);stick.position.y=0.25;arm.add(stick);LEVER.userData.arm=arm;
  // the two magma pillars he is wedged between, and the magma block he steps onto at the end
  const mg=animTex('magma',4);const mm=new THREE.MeshLambertMaterial({map:mg,emissive:new THREE.Color('#ff5a10'),emissiveMap:mg,emissiveIntensity:0.9});MAGMA_MAT=mm;
- for(const s of[-1,1]){const p=new THREE.Group();g.add(p);blkAt(mm,0,0.5,0,p);p.position.set(STUCK[0]+s*0.77,0,STUCK[2]);MAGMA.push(p);}plight('#ff6a20',5,4,[0,1.0,0.6]);
+ for(const s of[-1,1]){const p=new THREE.Group();g.add(p);blkAt(mm,0,0.5,0,p);p.position.set(STUCK[0]+s*0.77,0,STUCK[2]);MAGMA.push(p);}plight('#ff6a20',3.5,4,[0,0.45,1.4]);   // low and in front: at head height it burned his face white
  FLOOR_MAGMA=blkAt(mm,0.0,-0.48,2.4,g,[1,1,1]);
  // glowstone in the ceiling, soul lanterns by the doors
  const gs=new THREE.MeshBasicMaterial({map:tx('glowstone'),toneMapped:false});for(const x of[-4,0,4])for(const z of[-3,1,4.5]){const m=new THREE.Mesh(BOX1,gs);m.position.set(x,9.45,z);m.scale.set(1,0.1,1);g.add(m);}
@@ -410,14 +410,16 @@ function makeBlockPiston(){const g=new THREE.Group();scene.add(g);const side=M('
  const rodM=new THREE.MeshLambertMaterial({color:'#f4efe4',emissive:new THREE.Color('#fffbe8'),emissiveIntensity:0.3});
  const rb=new THREE.Mesh(new THREE.BoxGeometry(P(4),P(4),P(1)),rodM);rb.position.z=P(2)+P(0.5);head.add(rb);
  const rod=new THREE.Mesh(new THREE.BoxGeometry(P(2),P(2),P(15)),rodM);rod.position.z=P(3)+P(7.5);rod.castShadow=true;head.add(rod);g.userData={arm,head};return g;}
-function wrongExt(t){const steps=[0,1,2].reduce((s,j)=>s+E.out(clamp((t-clunkT(j))/0.1)),0);return 0.3*steps+(t>=slamT()?0.33*E.out(clamp((t-slamT())/0.1)):0);}
+function wrongExt(t){if(window.POST&&window.POST.ext!=null)return window.POST.ext;const steps=[0,1,2].reduce((s,j)=>s+E.out(clamp((t-clunkT(j))/0.1)),0);return 0.3*steps+(t>=slamT()?0.33*E.out(clamp((t-slamT())/0.1)):0);}
 function updWrong(t){if(!BPIST)BPIST=makeBlockPiston();const g=BPIST,u=g.userData;if(!inWrong(t)){g.visible=false;return;}g.visible=true;
  const rise=E.back(clamp((t-wrongA()-0.1)/0.3)),ext=wrongExt(t);
  g.position.set(0,0.82-(1-rise)*1.3,PBACK);u.head.position.z=P(6)+ext*0.9+P(2);u.arm.scale.z=Math.max(0.001,ext*0.9+P(2));u.arm.position.z=P(4)+(ext*0.9+P(2))/2;}
 const _updWorld=updWorld;updWorld=function(t){_updWorld(t);updWrong(t);};
-const _doorAng=doorAng;doorAng=function(i,t){if(i===0&&inWrong(t)){const t0=wrongA()+0.05;return t<t0?0:1.95*(1-Math.exp(-(t-t0)*9)*Math.cos((t-t0)*14));}return _doorAng(i,t);};
+const _doorAng=doorAng;doorAng=function(i,t){if(window.POST&&window.POST.shut)return 0;if(i===0&&inWrong(t)){const t0=wrongA()+0.05;return t<t0?0:1.95*(1-Math.exp(-(t-t0)*9)*Math.cos((t-t0)*14));}return _doorAng(i,t);};
 // the Block Buster behind the piston: piston up, then the slam
-const _poseBB=poseBB;poseBB=function(t){if(!inWrong(t))return _poseBB(t);bb.root.visible=true;bb.setArmed(true);
+const _poseBB=poseBB;poseBB=function(t){_poseBBw(t);const P=window.POST;if(P){if(P.bb)bb.root.position.set(P.bb[0],0,P.bb[1]);}};
+const _poseBlk=poseBlk;poseBlk=function(t){_poseBlk(t);if(window.POST&&window.POST.hideBlk)blk.root.visible=false;};
+function _poseBBw(t){if(!inWrong(t))return _poseBB(t);bb.root.visible=true;bb.setArmed(true);
  bb.root.position.set(0.35,0,PBACK-1.75);bb.root.rotation.set(0,0,0);standPose({by:-0.6+0.25*Math.sin(t*3.5),lean:0.12,head:0.3,spread:0.16});
  const tf=slamT(),st=t>=tf-0.14&&t<tf+0.8?E.in(clamp((t-tf+0.14)/0.14))*(1-E.io(clamp((t-tf-0.35)/0.4))):0,up=E.out(clamp((t-wrongA())/0.35));
  const wr=V(-13,lerp(62,82,up),-4).lerp(V(-8,40,24),st),fd=V(0,0.6,-0.8).lerp(V(0,-0.5,0.86),st).normalize();armTo('R',wr,fd,V(1,0,0),null,null,V(-1,-0.2,-0.5));
@@ -425,10 +427,10 @@ const _poseBB=poseBB;poseBB=function(t){if(!inWrong(t))return _poseBB(t);bb.root
 // Steve: every clunk shoves him forward, he flinches round and kicks harder
 const _poseSteve=poseSteve;poseSteve=function(t){_poseSteve(t);if(!inWrong(t))return;
  let p=0;for(let j=0;j<3;j++)p+=pulse(t,clunkT(j),0.45);p+=1.6*pulse(t,slamT(),0.6);
- steve.root.position.z+=0.05*p;steve.head.rotation.y+=0.9*Math.min(1,p);steve.head.rotation.x-=0.25*Math.min(1,p);
+ if(window.POST)p=window.POST.look??p;steve.root.position.z+=0.05*p;steve.head.rotation.y+=0.9*Math.min(1,p);steve.head.rotation.x-=0.25*Math.min(1,p);
  steve.legR.rotation.x+=0.5*Math.sin(t*19)*Math.min(1,0.4+p);steve.legL.rotation.x-=0.5*Math.sin(t*19)*Math.min(1,0.4+p);};
 // the grey of a future that didn't happen, with a flash in and out
-const _env=env;env=function(t){_env(t);const w=inWrong(t)?Math.min(clamp((t-wrongA())/0.15),clamp((wrongB()-t)/0.15)):0;
+const _env=env;env=function(t){_env(t);if(window.POST&&window.POST.exp)renderer.toneMappingExposure=window.POST.exp;const w=window.POST?0:inWrong(t)?Math.min(clamp((t-wrongA())/0.15),clamp((wrongB()-t)/0.15)):0;
  grade.uniforms.uSat.value=lerp(1.1,0.22,w);if(w>0){grade.uniforms.uTint.value.set(1.06,0.98,0.94);renderer.toneMappingExposure=lerp(1.3,1.6,w);}
  const fl=(t0)=>t>=t0&&t<t0+0.6?0.45*Math.exp(-(t-t0)*7):0;grade.uniforms.uFlash.value=Math.max(grade.uniforms.uFlash.value,fl(wrongA()),fl(wrongB()));};
 const ov=document.createElement('canvas');ov.width=W;ov.height=H;document.body.appendChild(ov);const ctx=ov.getContext('2d');ctx.imageSmoothingEnabled=false;
