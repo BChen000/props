@@ -1,0 +1,48 @@
+{
+ "prop": "gj-voice",
+ "what": "GJ's Bricksplained ElevenLabs narrator, cloned offline",
+ "engine": "Pocket TTS int8 ONNX (Kyutai, CC BY 4.0) via sherpa-onnx 2.0.3, CPU",
+ "settings": {
+  "ref": "insider",
+  "steps": 5,
+  "speed": 1.0,
+  "seed": 42,
+  "max_reference_audio_len_s": 12,
+  "pause_s": {
+   "sentence": 0.38,
+   "line": 0.55,
+   "lead": 0.15,
+   "tail": 0.4
+  },
+  "lufs": -16,
+  "sample_rate_out": 48000,
+  "respell": {
+   "Blockruh-teez": "Block-ruh-teez",
+   "Blockrates": "Block-ruh-teez"
+  }
+ },
+ "endings": "statements whose last word ends above its start (+0.8 st) or above the sentence median are bent with Praat PSOLA to >= 4 st under the median; questions keep their rise",
+ "refs": {
+  "insider": "insider-trading read 0-11.35 s",
+  "tax": "tax-fraud read 20-32 s",
+  "monty": "monty-hall read 0-9.2 s",
+  "linked": "linked-list read 20-32 s"
+ },
+ "scores_monty_script_pct_of_gj": {
+  "gj-voice ref insider": 101,
+  "ref linked": 97,
+  "ref tax": 88,
+  "ref monty": 64,
+  "kokoro toon voice": 85,
+  "gj reads (in-sample)": {
+   "insider": 111,
+   "tax": 99,
+   "linked": 98,
+   "monty": 88
+  }
+ },
+ "speed_2_cores": {
+  "takes_2": "75 s of speech in 56 s",
+  "takes_3": "75.5 s in 143 s"
+ }
+}

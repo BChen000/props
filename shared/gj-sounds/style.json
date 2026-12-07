@@ -1,0 +1,15 @@
+{
+ "prop": "gj-sounds",
+ "kinds": {
+  "struggle": 14,
+  "groan": 4,
+  "butter": 8,
+  "read": 4,
+  "fedora-read": 6
+ },
+ "formats": {
+  "sfx": "ogg (the groan also as sent, mp3)",
+  "reads": "mp3 as sent"
+ },
+ "rule": "moans only on stuck, hot, scared or wrong moments"
+}
