@@ -1,0 +1,28 @@
+{
+  "prop": "prompt-comparison-video",
+  "output": { "width": 1920, "height": 1080, "fps": 30, "codec": "H.264 crf 18 veryfast + AAC 256k", "seconds_shipped": 125.8 },
+  "format": "follows the 'Same prompt, 3 AI runs' reference video (Animation Place) that GJ sent as the format to copy",
+  "scene_order": ["title", "test", "prompt", "side by side (2x2)", "per run: WITH SOUND card + clip with stats panel", "numbers", "what I saw", "which one wins"],
+  "durations_s": { "title": 5.0, "test": 9.0, "prompt": 12.5, "side": 14.0, "with_sound": 2.2, "numbers": 10.0, "saw": 12.0, "wins": 6.5, "clips": "their own length" },
+  "fonts": { "headings": "Anton", "body": "Liberation Sans or Arimo (same metrics), Regular and Bold" },
+  "sizes_px": { "title_headline": 140, "heading": 96, "body": 38, "prompt": 40, "numbers_rows": 42, "footnotes": 30, "panel_name": 54, "panel_rows": 38 },
+  "colors": {
+    "text": "#f5f6f8", "title": "#cdd0d6", "muted": "#a0a5ae", "tag": "#d68c34", "panel_bg": "#15171f",
+    "test_bullets": "#58be6e", "saw_bullets": "#5f91eb",
+    "models": { "Haiku 5.5": "#6ea0f5", "Sonnet 5.5": "#be8cf5", "Opus 5.5": "#f0a04b", "Fable 5.2": "#5fc878" }
+  },
+  "background": { "source": "a frame of one run (Fable 5.2 at 1.2 s)", "blur_px": 26, "tint": "#181c28", "tint_mix": 0.58, "slow_zoom": "1.00 to 1.06 over 130 s" },
+  "motion": { "text_in": "fade + 14 px rise, 0.45 s ease-out cubic, staggered", "scene_out": "text fades 0.4 s; title fades in from black 0.5 s; last scene fades to black 1 s" },
+  "panel_layout": { "clip": "1260x709 at x 70, vertically centred", "stats_x": 1395, "rows": ["effort", "tokens", "cost", "time", "loudness (LUFS)"] },
+  "side_by_side": { "tile": "840x472", "positions": [[100, 66], [980, 66], [100, 596], [980, 596]], "labels": "model name above each tile, in its colour", "audio": "music only" },
+  "audio": {
+    "music": "original lofi loop on Minecraft note block samples: Fmaj7 Em7 Dm7 Cmaj7, 84 BPM, swing 0.09 beat, pling keys, harp arpeggio, bass, bell melody, bd/snare/hat; 5.2 kHz low-pass, 1.4 s noise reverb at 22%",
+    "music_level": "about -20 LUFS under the text scenes, off under the WITH SOUND cards and clips, back for the numbers, 2.5 s fade at the end",
+    "clips": "each run's own soundtrack at its own level (the LUFS shown is measured from it)"
+  },
+  "thumbnail": {
+    "size": [1280, 720], "top_bar": "#d97757 (Claude orange) with a cream rule", "headline": "Anton, cream #faf9f5, up to 104 px, brown shadow",
+    "strips": "one per run at the same moment (the explosion), cream #f0eee6 5 px dividers", "names": "Anton 78 px cream with a #8c3a20 outline, no bottom bar",
+    "notes": "GJ asked for the channel's own look (white dividers, names on the image) and then for it to look more like Claude; no Claude logo (Anthropic's trademark)"
+  }
+}

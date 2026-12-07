@@ -1,0 +1,53 @@
+{
+  "name": "Same Prompt 4 AI Runs",
+  "title": {
+    "headline": "SAME PROMPT. 4 AI RUNS.",
+    "versus": "Haiku 5.5   vs   Sonnet 5.5   vs   Opus 5.5   vs   Fable 5.2",
+    "subtitle": "A Minecraft animation, made start to finish by an AI agent",
+    "tag": "AN HONEST TEST - NOT A FINISHED SHORT"
+  },
+  "test": [
+    "One written prompt, given to each model - exactly the same words",
+    "Built in Blender by the AI itself: scene, rigs, animation, camera, render",
+    "No critics, no retries and no fixes from me - this is the raw first output",
+    "Every model on effort 'low'"
+  ],
+  "prompt": [
+    "Animate this scene in blender for me using the files I provided. Keep the movements fluid dynamic, and expressive.",
+    "Steve stands in a grassy blocky field at sunset. A creeper sneaks up behind him. Steve turns around just in time, panics, and quickly places a block wall between them. The creeper flashes white, swells, and explodes. The wall shatters into flying block particles and leaves a small crater. Steve peeks over the rubble, gives a thumbs up, and the camera zooms in on him for the final shot."
+  ],
+  "effort": "low",
+  "models": [
+    {"name": "Haiku 5.5", "short": "HAIKU", "color": [110, 160, 245], "tokens": "225 K", "cost": "$0.03", "time": "about 45 min",
+     "lufs": "-11.9", "clip": "8408faa5-steve_creeper_scene.mp4", "frames": 240, "from_prop": "blocksplained/steve-creeper-blender",
+     "thumb": {"t": 4.1, "cx": 0.48, "cy": 0.42, "zoom": 0.62}},
+    {"name": "Sonnet 5.5", "short": "SONNET", "color": [190, 140, 245], "tokens": "225 K", "cost": "$0.30", "time": "about 45 min",
+     "lufs": "-15.4", "clip": "b86be869-creeper_blast.mp4", "frames": 390, "from_prop": "shared/minecraft-creeper-blast-alt",
+     "thumb": {"t": 7.25, "cx": 0.53, "cy": 0.45, "zoom": 0.8}},
+    {"name": "Opus 5.5", "short": "OPUS", "color": [240, 160, 75], "tokens": "1 M", "cost": "$1", "time": "about 2 h",
+     "lufs": "-10.8", "clip": "dacd3cab-Steve_vs_Creeper-2.mp4", "frames": 405, "from_prop": "shared/minecraft-creeper-blast",
+     "thumb": {"t": 7.2, "cx": 0.4, "cy": 0.42, "zoom": 0.72}},
+    {"name": "Fable 5.2", "short": "FABLE", "color": [95, 200, 120], "tokens": "3 M", "cost": "$5", "time": "about 1 h 55 min",
+     "lufs": "-12.1", "clip": "f47b447f-Steve_vs_Creeper.mp4", "frames": 405, "from_prop": "shared/minecraft-creeper-wall",
+     "thumb": {"t": 7.3, "cx": 0.36, "cy": 0.5, "zoom": 0.6}}
+  ],
+  "saw": [
+    "Sonnet, Opus and Fable told the whole story, creeper to thumbs up",
+    "Haiku skipped the grassy sunset field and its zoom clips through Steve's head",
+    "Opus and Fable showed the creeper flashing white behind the wall",
+    "Fable added the most extras: a smoke cloud, a sun and a big grin at the end",
+    "Sonnet got the full story for under a third of Opus's cost",
+    "Opus and Fable took about 2 hours each, mostly Blender rendering"
+  ],
+  "footnotes": [
+    "Time includes Blender rendering on a 14-inch MacBook Pro (Apple M3, 8 GB).",
+    "All times, token counts and costs are estimates. Costs are worked out from Claude API list prices."
+  ],
+  "wins": {
+    "line": "Tell me in the comments: Haiku, Sonnet, Opus or Fable",
+    "small": "Raw test output - our real Shorts get critics, fixes and polish"
+  },
+  "background": {"model": 3, "t": 1.2},
+  "durations": {"title": 5.0, "test": 9.0, "prompt": 12.5, "side": 14.0, "with_sound": 2.2, "numbers": 10.0, "saw": 12.0, "wins": 6.5},
+  "thumbnail": {"text": "SAME PROMPT - 4 CLAUDE MODELS"}
+}
