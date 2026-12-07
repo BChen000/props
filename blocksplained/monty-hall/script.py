@@ -6,7 +6,7 @@ G, R, Y, A, O, P, GR, GO = '#55ff55', '#ff5555', '#ffdd33', '#55ffff', '#ffaa00'
 LINES = [
     ("Sussy Steve is stuck between two magma blocks, and only one of these three doors gets him out.",
      {'sussy': P, 'steve': P, 'stuck': R, 'magma': O, 'blocks': O, 'one': Y, 'three': Y, 'doors': Y, 'out': G}, 0.4),
-    ("Behind one door is a lever that sets him free. Behind the other two: creepers. Pick a creeper, and he can't get out. And if he can't get out, he gets the piston.",
+    ("Behind one door is a lever that sets him free. Behind the other two: creepers. Pick a creeper, and he gets the piston.",
      {'lever': G, 'free': G, 'two': R, 'creepers': R, 'creeper': R, "can't": R, 'piston': R}, 0.4),
     ("He picks door number one.", {'picks': Y, 'one': Y}, 0.35),
     ("Then the Block Buster, who knows where the lever is, blasts open door number three. It's a creeper.",

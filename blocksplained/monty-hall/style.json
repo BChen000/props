@@ -6,12 +6,12 @@
   1920
  ],
  "fps": 30,
- "duration_s": 82.77,
+ "duration_s": 78.45,
  "renderer": "three.js r170 on SwiftShader in headless Chrome, UnrealBloom + ACES + grade (GUI dims, flashes, a purple 'imagine' tint)",
  "world": {
   "stage": "Nether game show: blackstone floor, netherrack and basalt walls, lava falls and a lava moat, glowstone and soul lanterns",
   "doors": "three doors in frames at x = 2.4, 0, -2.4 (door 1 screen-left), z = 4.5, numbered signs that turn green (pick) or red (out), alcoves: creepers behind 1 and 3 in the shipped run, the lever on a gold block behind 2",
-  "trap": "Steve wedged at the hips between two magma pillars at x = +-0.77, hip pivot [0, 0.68, 0], leaning toward the doors; a magma block in the floor at z = 2.4 for the last gag",
+  "trap": "Steve wedged at the hips between two single magma blocks at x = +-0.77, hip pivot [0, 0.68, 0], leaning toward the doors; a magma block in the floor at z = 2.4 for the last gag",
   "hundred": "a 20 x 5 wall of doors at [40, 0] + z 8, creeper heads behind 98 of them",
   "block_buster": "behind Steve at [0.55, -2.25] with the piston up until line 3, then the host at the doors [-3.95, 3.25] / door 2 [-1.75, 3.3]"
  },
@@ -28,20 +28,22 @@
  },
  "voice": {
   "draft": "ballhead-toon voice (am_michael + am_fenrir) with strict_endings.py",
-  "read": "GJ's ElevenLabs read, placed with narration/place_read.py; Blockrates spelled Blockruh-teez"
+  "read": "GJ's ElevenLabs read ('cold, menacing'), three rising statement endings fixed, placed with narration/place_read.py; Blockrates spelled Blockruh-teez"
  },
- "moans": "GJ's struggle sounds on the hook, 'he can't get out' and the piston, the creeper reveal, the fifty-fifty creak, the ninety-eight doors, his release and the last magma block",
+ "moans": "GJ's struggle sounds on the hook, the piston (+ his low groan), the creeper reveal, the fifty-fifty creak, the wrong-door clunks (grunts) and slam (shout + groan), the ninety-eight doors, his release and the last magma block",
  "music": "note-block score, D minor, 120 BPM, sections from words.json",
  "loudness": {
   "voice": -16,
   "music": -27,
   "sfx": -21,
-  "limit_dbfs": -1
+  "limit_dbfs": -1,
+  "integrated_lufs": -16.7
  },
  "youtube": {
   "title": "The Monty Hall Problem in Minecraft",
   "description": "Three doors. One lever. Two creepers. Should Sussy Steve switch? 🚪\nThe Monty Hall problem, explained in about a minute.\n#minecraft #montyhall #probability #math #bricksplained",
   "pinned_comment": "Would you have switched? 🤔",
   "thumbnail": "no text"
- }
+ },
+ "struggle": "never under half strength while stuck; sizzle smoke and embers at the hips, sweat, angry puffs"
 }

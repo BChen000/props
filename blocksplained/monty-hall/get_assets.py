@@ -41,6 +41,9 @@ def main():
     sfx = os.path.join(HERE, '..', 'fence-two-sum', 'assets', 'sfx')   # GJ's own ElevenLabs struggle grunts and moans
     for f in os.listdir(sfx):
         shutil.copy(os.path.join(sfx, f), os.path.join(snd, f))
+    own = os.path.join(HERE, 'assets', 'sfx')   # GJ's low blocky groan (ElevenLabs sound effect, Dec 6), whole and split in two
+    for f in os.listdir(own):
+        shutil.copy(os.path.join(own, f), os.path.join(snd, f))
     with zipfile.ZipFile(a.jar) as z:
         names = set(z.namelist())
         for src, dst in FILES:

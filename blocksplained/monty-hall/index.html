@@ -140,7 +140,7 @@ function buildStage(){const g=new THREE.Group();WORLD.add(g);const o={grp:g};
  const arm=new THREE.Group();arm.position.set(0,1.12,0);LEVER.add(arm);const stick=new THREE.Mesh(BOX1,new THREE.MeshLambertMaterial({color:'#8a6a3a'}));stick.scale.set(0.08,0.5,0.08);stick.position.y=0.25;arm.add(stick);LEVER.userData.arm=arm;
  // the two magma pillars he is wedged between, and the magma block he steps onto at the end
  const mg=animTex('magma',4);const mm=new THREE.MeshLambertMaterial({map:mg,emissive:new THREE.Color('#ff5a10'),emissiveMap:mg,emissiveIntensity:0.9});MAGMA_MAT=mm;
- for(const s of[-1,1]){const p=new THREE.Group();g.add(p);for(let y=0;y<2;y++)blkAt(mm,0,y+0.5,0,p);p.position.set(STUCK[0]+s*0.77,0,STUCK[2]);MAGMA.push(p);}plight('#ff6a20',5,4,[0,1.0,0.6]);
+ for(const s of[-1,1]){const p=new THREE.Group();g.add(p);blkAt(mm,0,0.5,0,p);p.position.set(STUCK[0]+s*0.77,0,STUCK[2]);MAGMA.push(p);}plight('#ff6a20',5,4,[0,1.0,0.6]);
  FLOOR_MAGMA=blkAt(mm,0.0,-0.48,2.4,g,[1,1,1]);
  // glowstone in the ceiling, soul lanterns by the doors
  const gs=new THREE.MeshBasicMaterial({map:tx('glowstone'),toneMapped:false});for(const x of[-4,0,4])for(const z of[-3,1,4.5]){const m=new THREE.Mesh(BOX1,gs);m.position.set(x,9.45,z);m.scale.set(1,0.1,1);g.add(m);}
@@ -156,7 +156,7 @@ function build100(){const g=new THREE.Group();g.position.set(W100[0],0,W100[1]);
   const h=new THREE.Group();h.position.set(x-0.5,y,8.0);g.add(h);const set=dm[(r+c)%2];for(let k=0;k<2;k++){const p=new THREE.Mesh(new THREE.BoxGeometry(1,1,0.12),set[k]);p.position.set(0.5,0.5+k,0);h.add(p);}
   const hd=makeCreeper(g,true);hd.root.position.set(x,y+0.75,8.25);hd.root.rotation.y=Math.PI;hd.root.scale.setScalar(1.4);D100.push({h,hd,x,y});
   if(r>0)blkAt(pb,x,y-0.12,8.05,g,[1.15,0.22,0.4]);}
- for(const s of[-1,1])for(let y=0;y<2;y++)blkAt(MAGMA_MAT,s*0.77,y+0.5,1.0,g);plight('#ff6a20',5,4,[W100[0],1.0,W100[1]+1.6]);
+ for(const s of[-1,1])blkAt(MAGMA_MAT,s*0.77,0.5,1.0,g);plight('#ff6a20',5,4,[W100[0],1.0,W100[1]+1.6]);
  for(let r=0;r<5;r++){const s=new THREE.Mesh(BOX1,pb);s.scale.set(23.5,0.2,1.2);s.position.set(0,r*2.35+0.05,7.6);g.add(s);}
  plight('#c080ff',12,26,[W100[0],8,W100[1]+2]);plight('#ffb070',8,20,[W100[0],3,W100[1]-2]);}
 
@@ -241,15 +241,15 @@ function updWorld(t){updAnim(t);DOORS.forEach((h,i)=>h.rotation.y=doorAng(i,t));
  c.root.scale.set(1+0.12*sw,1+0.06*sw,1+0.12*sw);c.head.rotation.set(0,wob(t,2.1,0.25),0);c.legs.forEach((l,k)=>l.rotation.x=wob(t,6,0.15*sw,k*1.6));
  CREEP[0].head.rotation.y=wob(t,1.3,0.2);
  LEVER.userData.arm.rotation.z=lerp(0.55,-0.55,E.back(clamp((t-B.freeAt+0.25)/0.3)));
- const sink=E.in(clamp((t-B.freeAt-0.05)/0.45));MAGMA.forEach(p=>p.position.y=-2.1*sink);
+ const sink=E.in(clamp((t-B.freeAt-0.05)/0.45));MAGMA.forEach(p=>p.position.y=-1.1*sink);
  // the 100 doors: blasted open in a wave, all but his pick and the one the Block Buster skips
  let k=0;D100.forEach((d,i)=>{if(i===PICK100||i===SKIP100){d.h.rotation.y=0;d.hd.root.visible=false;return;}const t0=B.blasts2+0.05+(k++)*0.024;const u=t<t0?0:1.7*(1-Math.exp(-(t-t0)*10)*Math.cos((t-t0)*15));
   d.h.rotation.y=u;d.hd.root.visible=u>0.05;d.hd.head.rotation.y=wob(t,1.7,0.2,i);});}
 
 // ================= Sussy Steve: wedged between the magma blocks =================
 let HIP=[STUCK[0],STUCK[1],STUCK[2]];const LEAN=0.55;
-function strug(t){const s=(t0,d)=>E.io(clamp((t-t0)/d));let v=1-0.55*s(B.L1-0.2,0.5);   // fights hard in the hook, then simmers
- v+=0.5*pulse(t,B.piston,1.1)+0.55*pulse(t,B.creeper1-0.1,1.3)+0.35*pulse(t,B.ninety,1.2)-0.25*s(B.L7,0.4)*(1-s(B.L12,0.4));return clamp(v,0.12,1);}
+function strug(t){const s=(t0,d)=>E.io(clamp((t-t0)/d));let v=1-0.3*s(B.L1-0.2,0.5);   // fights hard in the hook, then simmers
+ v+=0.5*pulse(t,B.piston,1.1)+0.55*pulse(t,B.creeper1-0.1,1.3)+0.35*pulse(t,B.ninety,1.2)-0.1*s(B.L7,0.4)*(1-s(B.L12,0.4));return clamp(v,0.5,1);}   // never still: GJ wants the struggle visible the whole time
 function strugPh(t){let p=9*t;for(let u=0;u<t;u+=1/60)p+=11*strug(u)/60;return p;}   // the phase integrates the kick rate, so it never jumps
 function stuckPose(t){const s=strug(t);const ph=strugPh(t);const a=LEAN+0.08*s*Math.sin(ph*0.5+1)+0.03*Math.sin(t*1.7);
  pose(steve,{});const r=steve.root;r.rotation.set(a,0.16*s*Math.sin(ph*0.37),0.1*s*Math.sin(ph*0.71),'YXZ');
@@ -330,11 +330,15 @@ function poseCast(t){poseSteve(t);poseBB(t);poseBlk(t);updWorld(t);}
 const PART=[],PM={},EMIT=[];
 function initParticles(){const add=(n,img,o={})=>PM[n]=new THREE.SpriteMaterial(Object.assign({map:texFrom(img),transparent:true,depthWrite:false},o));
  add('sweat',IMG.drip,{color:'#bfe4ff'});add('puff',IMG.generic2);add('smoke',IMG.smoke0,{color:'#6a6a6a'});add('happy',tint(IMG.glint,'#7dff7d'),{blending:THREE.AdditiveBlending});
- add('ember',tint(IMG.glint,'#ff8a2a'),{blending:THREE.AdditiveBlending});add('angry',IMG.angry);
+ add('sizzle',IMG.smoke0,{color:'#f0dccb'});add('ember',tint(IMG.glint,'#ff8a2a'),{blending:THREE.AdditiveBlending});add('angry',IMG.angry);
  for(let i=0;i<320;i++){const s=new THREE.Sprite(PM.puff);s.visible=false;WORLD.add(s);PART.push(s);}}
 function emitters(){const R=rng(31);
- for(let t=0;t<B.freeAt+0.3;t+=0.22){for(const s of[-1,1]){EMIT.push({t:t+R()*0.1,kind:'smoke',pos:[s*0.77,2.05,0],life:1.4,n:1,r:0.5});EMIT.push({t:t+R()*0.15,kind:'ember',pos:[s*0.77,1.4+R()*0.6,0.4],life:0.9,n:1,r:0.5});}}
- for(let t=B.L12;t<B.L15;t+=0.25)for(const s of[-1,1])EMIT.push({t,kind:'smoke',pos:[W100[0]+s*0.77,2.05,W100[1]+1.0],life:1.4,n:1,r:0.5});
+ for(let t=0;t<B.freeAt+0.3;t+=0.22){for(const s of[-1,1]){EMIT.push({t:t+R()*0.1,kind:'smoke',pos:[s*0.77,1.05,0],life:1.4,n:1,r:0.5});EMIT.push({t:t+R()*0.15,kind:'ember',pos:[s*0.77,0.7+R()*0.3,0.4],life:0.9,n:1,r:0.5});}}
+ for(let t=B.L12;t<B.L15;t+=0.25)for(const s of[-1,1])EMIT.push({t,kind:'smoke',pos:[W100[0]+s*0.77,1.05,W100[1]+1.0],life:1.4,n:1,r:0.5});
+ // the struggle, all the time he's stuck: sweat off his head and the magma sizzling where his hips rub it (GJ: make it visible)
+ for(let t=0.3;t<B.freeAt;t+=0.55){EMIT.push({t:t+R()*0.2,kind:'sweat',pos:()=>{const h=headPos(steve);return[h.x,h.y+0.1,h.z];},life:0.5,n:1,r:0.2});
+  for(const sd of[-1,1]){EMIT.push({t:t+R()*0.3,kind:'sizzle',pos:()=>[HIP[0]+sd*0.32,HIP[1]+0.3,HIP[2]],life:1.1,n:1,r:0.15});EMIT.push({t:t+0.25+R()*0.3,kind:'ember',pos:()=>[HIP[0]+sd*0.3,HIP[1]+0.1,HIP[2]+0.1],life:0.8,n:1,r:0.15});}}
+ for(let t=2.5;t<B.freeAt;t+=4.2+R()*1.5)EMIT.push({t,kind:'angry',pos:()=>{const h=headPos(steve);return[h.x,h.y+0.35,h.z];},life:0.6,n:1,r:0.2});
  for(const t0 of[0.2,0.9,1.6,B.piston+0.1,B.creeper1,B.ninety])for(let k=0;k<3;k++)EMIT.push({t:t0+k*0.18,kind:'sweat',pos:()=>{const h=headPos(steve);return[h.x,h.y+0.1,h.z];},life:0.5,n:1,r:0.2});
  for(const[t0,x]of[[B.blasts+0.1,DOOR_X[2]],[B.shows+0.1,DOOR_X[2]],[B.switches+0.35,DOOR_X[1]]])EMIT.push({t:t0,kind:'puff',pos:[x,1.0,DOOR_Z-0.6],life:0.7,n:10,r:1.2,spread:0.01});
  for(let k=0;k<10;k++)EMIT.push({t:B.lever3-0.1+k*0.12,kind:'happy',pos:[DOOR_X[1],1.5,DOOR_Z+0.3],life:0.8,n:2,r:0.6});
@@ -344,9 +348,10 @@ function emitters(){const R=rng(31);
 function particles(t){let k=0;const R=rng(99);
  for(const e of EMIT){for(let j=0;j<e.n;j++){const r1=R(),r2=R(),r3=R();const t0=e.t+j*(e.spread??0.05);const age=t-t0;if(age<0||age>e.life)continue;if(k>=PART.length)break;
   const s=PART[k++];s.visible=true;const base=typeof e.pos==='function'?e.pos(t0):e.pos;const u=age/e.life;let x=base[0]+(r1-.5)*(e.r??0.8),y=base[1]+r2*0.1,z=base[2]+(r3-.5)*(e.r??0.8);
-  if(e.kind==='sweat'){s.material=PM.sweat;const vx=(r1-.5)*1.6,vy=0.8+r2;x=base[0]+vx*age;y=base[1]+vy*age-6*age*age;s.scale.setScalar(0.07);}
+  if(e.kind==='sweat'){s.material=PM.sweat;const vx=(r1-.5)*1.6,vy=0.8+r2;x=base[0]+vx*age;y=base[1]+vy*age-6*age*age;s.scale.setScalar(0.1);}
   else if(e.kind==='puff'){s.material=PM.puff;x+=(r1-.5)*u*1.2;z+=(r3-.5)*u*1.2-u*0.6;y+=u*0.5;s.scale.setScalar(0.3*(1-u));}
   else if(e.kind==='smoke'){s.material=PM.smoke;y+=u*1.1;x+=Math.sin(age*2+r1*6)*0.15;s.scale.setScalar(0.18+0.25*u);s.material.opacity=0.7*(1-u);}
+  else if(e.kind==='sizzle'){s.material=PM.sizzle;y+=u*0.9;x+=Math.sin(age*3+r1*6)*0.12;s.scale.setScalar(0.22+0.3*u);s.material.opacity=0.75*(1-u);}
   else if(e.kind==='ember'){s.material=PM.ember;y+=u*0.9;x+=Math.sin(age*5+r3*6)*0.1;s.scale.setScalar(0.09*Math.sin(Math.PI*u));}
   else if(e.kind==='happy'){s.material=PM.happy;y+=u*0.55;s.scale.setScalar(0.2*Math.sin(Math.PI*u));}
   else if(e.kind==='angry'){s.material=PM.angry;y+=u*0.35;s.scale.setScalar(0.2*Math.sin(Math.PI*u));}
@@ -366,9 +371,9 @@ function env(t){const hundred=t>=B.L12&&t<B.L15;sun.target.position.set(hundred?
 function camAt(t){let p,l,fov=50;const W0=W100[0],Wz=W100[1];
  if(t<B.three-0.35){const u=t/(B.three-0.35);p=[lerp(0.15,0.05,u),lerp(1.3,1.35,u),lerp(2.9,2.4,u)];l=[0,1.45,-0.8];fov=52;}
  else if(t<B.L1){const u=E.io(clamp((t-B.three+0.35)/(B.L1-B.three+0.35)));p=[lerp(-1.6,-2.6,u),lerp(3.0,3.9,u),lerp(-1.7,-3.8,u)];l=[0,lerp(1.6,1.4,u),4.5];fov=lerp(56,60,u);}
- else if(t<B.pick-0.1){const u=E.io(clamp((t-B.L1)/(B.pick-0.1-B.L1)));p=[lerp(-2.6,-2.3,u),lerp(3.9,3.6,u),lerp(-3.8,-3.4,u)];l=[0,1.4,4.5];fov=60;}
+ else if(t<B.pick-0.1){const u=E.io(clamp((t-B.L1)/(B.pick-0.1-B.L1)));p=[lerp(-1.7,-1.5,u),lerp(3.4,3.2,u),lerp(-3.5,-3.1,u)];l=[0.2,1.0,4.5];fov=60;}
  else if(t<B.L2){const u=E.io(clamp((t-B.pick+0.1)/(B.L2-B.pick+0.1)));p=[lerp(0.15,0.05,u),lerp(2.0,2.4,u),lerp(3.3,2.2,u)];l=[0.1,lerp(1.75,2.0,u),-1.4];fov=58;}
- else if(t<B.L3){const u=E.io(clamp((t-B.L2)/(B.L3-B.L2)));p=[lerp(-1.4,-1.2,u),lerp(2.9,2.7,u),lerp(-1.6,-1.2,u)];l=[1.6,1.3,4.5];fov=54;}
+ else if(t<B.L3){const u=E.io(clamp((t-B.L2)/(B.L3-B.L2)));p=[lerp(-1.1,-0.9,u),lerp(3.3,3.1,u),lerp(-2.2,-1.8,u)];l=[1.0,1.0,4.5];fov=56;}
  else if(t<B.blasts-0.1){const u=E.io(clamp((t-B.L3)/(B.blasts-0.1-B.L3)));p=[lerp(1.6,1.3,u),lerp(2.3,2.2,u),lerp(0.4,0.8,u)];l=[-3.2,2.0,3.6];fov=58;}
  else if(t<B.L4){const u=E.out(clamp((t-B.blasts+0.1)/(B.L4-B.blasts+0.1)));p=[lerp(-1.6,-2.0,u),lerp(1.5,1.35,u),lerp(1.7,2.7,u)];l=[-2.4,1.05,5.0];fov=52;}
  else if(t<B.L5){const u=E.io(clamp((t-B.L4)/(B.L5-B.L4)));p=[lerp(-0.3,-0.6,u),1.95,lerp(0.0,0.6,u)];l=[-2.0,1.8,3.9];fov=58;}
@@ -376,7 +381,7 @@ function camAt(t){let p,l,fov=50;const W0=W100[0],Wz=W100[1];
  else if(t<B.L7){const u=E.io(clamp((t-B.L6)/(B.L7-B.L6)));p=[lerp(-0.8,-0.4,u),1.6,lerp(3.4,3.0,u)];l=[2.0,1.5,1.2];fov=56;}
  else if(t>=B.staying-0.05&&t<B.staying+0.5){const u=E.out(clamp((t-B.staying+0.05)/0.55));p=[lerp(1.6,1.75,u),lerp(1.5,1.4,u),lerp(2.0,2.5,u)];l=[2.4,1.1,5.0];fov=54;}
  else if(t>=B.staying+0.5&&t<B.switching-0.1){const u=E.io(clamp((t-B.staying-0.5)/(B.switching-B.staying-0.6)));p=[lerp(0.8,0.6,u),lerp(5.0,4.8,u),lerp(5.3,4.9,u)];l=[0.05,lerp(0.55,0.65,u),-2.3];fov=58;}   // what if he stays: door 1's creeper, then Steve with the piston and the Block Buster behind him
- else if(t<B.L12){const u=E.io(clamp((t-B.L7)/(B.L12-B.L7)));p=[lerp(-2.4,-2.0,u),lerp(4.2,4.0,u),lerp(-4.9,-4.5,u)];l=[0,1.5,4.4];fov=60;}
+ else if(t<B.L12){const u=E.io(clamp((t-B.L7)/(B.L12-B.L7)));p=[lerp(-1.3,-1.1,u),lerp(4.3,4.1,u),lerp(-4.7,-4.3,u)];l=[0.2,0.75,4.4];fov=60;}
  else if(t<B.picks2){const u=E.io(clamp((t-B.L12)/(B.picks2-B.L12)));p=[W0,lerp(4.0,5.4,u),Wz+lerp(-4,-12,u)];l=[W0,5.4,Wz+8];fov=60;}
  else if(t<B.blasts2){const u=E.io(clamp((t-B.picks2)/(B.blasts2-B.picks2)));const d=D100[PICK100];p=[W0+0.8,1.5,Wz-1.2];l=[W0+lerp(d.x*0.5,d.x,u),lerp(1.8,d.y+1,u),Wz+8];fov=58;}
  else if(t<B.first){const u=E.io(clamp((t-B.blasts2)/(B.first-B.blasts2)));p=[W0+lerp(0,0.4,u),lerp(5.4,6.0,u),Wz+lerp(-12.5,-15,u)];l=[W0,5.6,Wz+8];fov=62;}
@@ -538,7 +543,7 @@ function buildCues(){const R=rng(5);
  for(let t=0.1;t<B.freeAt;t+=1.6+R()*1.2)cue(t,'fizz',0.16,0.9+R()*0.3);
  // GJ's own moans and struggle sounds: stuck and cooking in the hook, the piston, the creeper, the hundred doors, free, and the last magma block
  cue(0.15,'gj_moan',0.45,1.05);cue(1.0,'gj_creak2',0.3);cue(1.7,'gj_grunt2',0.35,1.1);cue(B.out-0.1,'gj_moan2',0.42,1.1);
- cue(at("can't")+0.1,'gj_creak4',0.32,1.05);cue(B.piston-0.05,'piston',0.6,0.9);cue(B.piston,'thud1',0.45);cue(B.piston+0.05,'gj_shout1',0.55);cue(B.E1+0.03,'gj_moan',0.4,1.15);
+ cue(B.pick+0.5,'gj_creak4',0.32,1.05);cue(B.piston-0.05,'piston',0.6,0.9);cue(B.piston,'thud1',0.45);cue(B.piston+0.05,'gj_shout1',0.55);cue(B.E1+0.03,'gj_groan2',0.45);
  cue(B.picks,'click',0.4);cue(B.one2,'pling',0.4,1.2);
  for(const t0 of[B.blasts,B.shows]){cue(t0-0.05,'piston',0.6,0.95);cue(t0+0.08,'ndoor',0.7,0.9);cue(t0+0.1,'explode',0.18,1.4);cue(t0+0.3,'fuse',0.45);cue(t0+0.45,'creeper',0.4);}
  cue(B.creeper1+0.05,'gj_shout2',0.5);cue(B.E3+0.05,'gj_moan2',0.4,1.1);
@@ -547,7 +552,7 @@ function buildCues(){const R=rng(5);
  cue(B.L7,'swoosh',0.4,1.2);cue(B.L7+0.05,'ndoor',0.3,1.2);for(let i=0;i<3;i++)cue(B.onein3+i*0.15,'pop',0.35,1+i*0.1);cue(B.twotimes,'chime',0.35);
  for(let i=0;i<5;i++)cue(B.now2+i*0.07,'xylo',0.3,1+i*0.12);cue(B.staying-0.05,'swoosh',0.35,0.8);cue(B.staying,'ndoor',0.35,0.9);cue(B.staying+0.2,'fuse',0.35);cue(B.staying+0.15,'piston',0.35,0.8);
  for(let j=0;j<3;j++){cue(B.staying+0.5+j*0.4,'piston',0.45,0.95+j*0.04);cue(B.staying+0.55+j*0.4,['gj_grunt1','gj_grunt3','gj_creak1'][j],0.42,1.05);}
- cue(B.staying+1.75,'thud1',0.5);cue(B.staying+1.75,'piston',0.55,0.85);cue(B.staying+1.8,'gj_shout3',0.5);cue(B.staying+2.05,'gj_moan',0.42,1.1);cue(B.switching-0.1,'swoosh',0.35,1.2);cue(B.switching,'levelup',0.3,1.1);
+ cue(B.staying+1.75,'thud1',0.5);cue(B.staying+1.75,'piston',0.55,0.85);cue(B.staying+1.8,'gj_shout3',0.5);cue(B.staying+1.95,'gj_groan1',0.5);cue(B.switching-0.1,'swoosh',0.35,1.2);cue(B.switching,'levelup',0.3,1.1);
  // the hundred doors
  cue(B.hundred,'bell',0.35,0.7);cue(B.picks2+0.2,'click',0.4);for(let i=0;i<98;i+=2)cue(B.blasts2+0.05+i*0.024,'ndoor',0.12+0.1*R(),0.85+R()*0.4);
  for(let i=0;i<8;i++)cue(B.blasts2+i*0.31,'piston',0.35,1+R()*0.2);cue(B.ninety,'gj_moan2',0.42,1.05);cue(B.skipped,'chime',0.4,1.1);
