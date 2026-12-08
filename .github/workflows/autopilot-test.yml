@@ -1,0 +1,60 @@
+name: autopilot-test
+on:
+  push:
+    branches: [add-autopilot]
+    paths: ['autopilot/**', '.github/workflows/autopilot-test.yml']
+permissions:
+  contents: write
+concurrency: { group: autopilot-test, cancel-in-progress: true }
+jobs:
+  marble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: bash autopilot/ci_setup.sh marble-pop
+      - name: render marble-spin-dish five-pegs
+        run: |
+          nproc; free -g | head -2
+          cd ball-sims/marble-spin-dish
+          s=$(date +%s); EPISODE=five-pegs python3 make_video.py > ../../render.log 2>&1; echo "exit $?"; tail -5 ../../render.log
+          echo "::notice::spin-dish render $(( $(date +%s) - s )) s"
+          ls -la build/*.mp4 build/*.png
+      - name: results
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          f=(render.log); for x in ball-sims/marble-spin-dish/build/*.mp4 ball-sims/marble-spin-dish/build/thumbnail.png; do [ -f "$x" ] && f+=("$x"); done
+          gh release create "aptest-${{ github.run_id }}-marble" --draft --title "autopilot test marble ${{ github.run_id }}" --notes "test" "${f[@]}"
+  bricks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: bash autopilot/ci_setup.sh bricksplained 2>&1 | tail -30
+      - name: assets, stills, 3 s of video, voice
+        run: |
+          echo "MC: $MC_VERSION_USED $MC_JAR"; ls "$MC_OBJECTS" | wc -l
+          cd blocksplained/fence-two-sum
+          python3 get_assets.py --jar "$MC_JAR" --index "$MC_INDEX" --objects "$MC_OBJECTS" 2>&1 | tail -3
+          s=$(date +%s); node render.mjs stills 2,12,30,50 2>&1 | tail -5; echo "::notice::stills $(( $(date +%s) - s )) s"
+          s=$(date +%s); node render.mjs video 300 390 out/test.mp4 2>&1 | tail -3; echo "::notice::90 frames $(( $(date +%s) - s )) s"
+          cd ../../shared/gj-voice
+          s=$(date +%s); python3 say.py "Sussy Steve is stuck between two magma blocks. Can he get out?" -o out/say.wav 2>&1 | tail -3
+          echo "::notice::voice $(( $(date +%s) - s )) s"
+      - name: claude code cli
+        run: npm install -g @anthropic-ai/claude-code >/dev/null 2>&1; claude --version
+      - name: results
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          f=(); for x in blocksplained/fence-two-sum/out/stills/*.jpg blocksplained/fence-two-sum/out/test.mp4 shared/gj-voice/out/say.wav; do [ -f "$x" ] && f+=("$x"); done
+          gh release create "aptest-${{ github.run_id }}-bricks" --draft --title "autopilot test bricks ${{ github.run_id }}" --notes "test" "${f[@]}"
