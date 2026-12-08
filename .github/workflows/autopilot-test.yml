@@ -18,19 +18,27 @@ jobs:
       - run: bash autopilot/ci_setup.sh marble-pop 2>&1 | tail -15
       - name: prep (reads the queue)
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: python3 autopilot/make.py prep --channel marble-pop && head -c 600 autopilot/out/marble-pop/prompt.md
+        run: python3 autopilot/make.py prep --channel marble-pop 2>&1 | tee prep.log && head -c 600 autopilot/out/marble-pop/prompt.md
       - name: render marble-spin-dish five-pegs (stands in for Claude)
         run: |
           cd ball-sims/marble-spin-dish
           s=$(date +%s); EPISODE=five-pegs python3 make_video.py > ../../render.log 2>&1; echo "exit $?"; tail -4 ../../render.log
           echo "::notice::spin-dish render $(( $(date +%s) - s )) s on $(nproc) cores"
           o=../../autopilot/out/marble-pop
-          cp build/*.mp4 $o/short/video.mp4; cp build/thumbnail.png $o/short/thumb.png
+          ls -la build/*.mp4 build/*.png
+          cp "$(ls -S build/*.mp4 | grep -v '/part_' | head -1)" $o/short/video.mp4; cp build/thumbnail.png $o/short/thumb.png
           printf '%s' '{"title":"TEST Five Pegs, Eight Marbles: Who Spins Last?","description":"8 marbles spin around a wooden dish. The last one still spinning wins!\nPick your color in the comments 🔴🔵🟢🟡🟣🟠🩷🩵\nMade with a 3D physics simulation\n#marbles #satisfying #pickyourcolor #shorts","tags":["marbles","satisfying"],"template":"marble-spin-dish","summary":"Autopilot pipeline test: the five-pegs episode re-rendered on GitHub Actions","notes":"Test item from the autopilot-test workflow, not made by Claude. Safe to delete."}' > $o/short/meta.json
           printf '%s' '{"model":"none (test)","minutes":0,"cost_usd":0,"turns":0}' > $o/claude.json
       - name: post (adds a review item)
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: python3 autopilot/make.py post --channel marble-pop
+        run: python3 autopilot/make.py post --channel marble-pop 2>&1 | tee post.log
       - name: report (numbers only, no key)
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: python3 autopilot/report.py
+        run: python3 autopilot/report.py 2>&1 | tee report.log
+      - name: logs
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          f=(); for x in render.log post.log report.log; do [ -f "$x" ] && f+=("$x"); done
+          ls -la autopilot/out/marble-pop/ autopilot/out/marble-pop/short/ > files.log 2>&1; f+=(files.log)
+          gh release create "aptest-${{ github.run_id }}-logs" --draft --title "autopilot test logs ${{ github.run_id }}" --notes "test" "${f[@]}"

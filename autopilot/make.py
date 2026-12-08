@@ -209,7 +209,7 @@ def contact_sheet(video, seconds, dst):
     for k in range(6):
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{seconds * (k + 0.5) / 6:.2f}', '-i', video, '-frames:v', '1',
                         '-vf', 'scale=270:480', os.path.join(tmp, f's{k}.jpg')], timeout=120)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(tmp, 's%d.jpg'), '-vf', 'tile=6x1', '-q:v', '4', dst], timeout=120)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(tmp, 's%d.jpg'), '-vf', 'tile=6x1', dst], timeout=120)
     shutil.rmtree(tmp, ignore_errors=True)
     return os.path.exists(dst)
 
@@ -240,12 +240,16 @@ def post(a):
         if not 8 <= info['seconds'] <= 180:
             problems.append(f"video is {info['seconds']} s long")
         files.append(video)
-        sheet = os.path.join(out, 'stills.jpg')
+        sheet = os.path.join(out, 'stills.png')
         if contact_sheet(video, info['seconds'], sheet):
             files.append(sheet)
     thumb = next((os.path.join(short, f) for f in ('thumb.png', 'thumb.jpg') if os.path.exists(os.path.join(short, f))), None)
     if thumb:
         files.append(thumb)
+        small = os.path.join(out, 'thumb-small.png')
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', thumb, '-vf', 'scale=540:-2', small], timeout=120)
+        if os.path.exists(small):
+            files.append(small)
     else:
         problems.append('no thumbnail')
     tr = os.path.join(out, 'transcript.jsonl')
@@ -255,6 +259,7 @@ def post(a):
         files.append(tr + '.gz')
     failed = bool(res.get('error')) or not info or not meta.get('title')
     item = {'autopilot': 1, 'kind': 'short', 'id': run['id'], 'channel': a.channel, 'channel_name': ch['name'],
+            'youtube_channel': ch['youtube_id'],
             'status': 'failed' if failed else 'review', 'created': run['created'],
             'title': meta.get('title') or f"(failed) {ch['name']} {run['id']}", 'description': meta.get('description', ''),
             'tags': meta.get('tags', []), 'pinned_comment': meta.get('pinned_comment', ''), 'template': meta.get('template', ''),
