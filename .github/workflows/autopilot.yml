@@ -1,0 +1,78 @@
+name: autopilot
+# Every morning: the report, then one Short per channel, each into the review queue (draft releases of this repo).
+# Nova's Autopilot app runs it by hand too: "Make one now", "Redo" (with the owners' note) and "Make this idea".
+on:
+  schedule:
+    - cron: '7 11 * * *'   # 6:07 am in New York (winter time)
+  workflow_dispatch:
+    inputs:
+      job:
+        description: What to run
+        type: choice
+        options: [all, report, marble-pop, bricksplained]
+        default: all
+      note:
+        description: A request for this Short (optional)
+        type: string
+        default: ''
+      idea:
+        description: An idea to make (optional)
+        type: string
+        default: ''
+      redo_of:
+        description: The review item to redo, by tag (optional)
+        type: string
+        default: ''
+permissions:
+  contents: write
+jobs:
+  report:
+    if: ${{ github.event_name == 'schedule' || inputs.job == 'all' || inputs.job == 'report' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1, persist-credentials: false }
+      - name: Morning report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 autopilot/report.py
+
+  make:
+    needs: report
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.job != 'report') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: ${{ fromJSON((inputs.job == 'marble-pop' || inputs.job == 'bricksplained') && format('["{0}"]', inputs.job) || '["marble-pop","bricksplained"]') }}
+    concurrency: { group: 'autopilot-make-${{ matrix.channel }}', cancel-in-progress: false }
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1, persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v5
+        with: { node-version: '22' }
+      - name: Install what the channel's templates need
+        run: bash autopilot/ci_setup.sh ${{ matrix.channel }} > setup.log 2>&1 || (tail -40 setup.log; exit 1)
+      - name: Install Claude Code
+        run: npm install -g --silent @anthropic-ai/claude-code && claude --version
+      - name: Prepare the brief
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AP_NOTE: ${{ inputs.note }}
+          AP_IDEA: ${{ inputs.idea }}
+          AP_REDO_OF: ${{ inputs.redo_of }}
+        run: python3 autopilot/make.py prep --channel ${{ matrix.channel }}
+      - name: Claude makes the Short
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 autopilot/make.py claude --channel ${{ matrix.channel }}
+      - name: Put it in the review queue
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 autopilot/make.py post --channel ${{ matrix.channel }}
