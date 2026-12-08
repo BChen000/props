@@ -55,7 +55,11 @@ def stairs_text(s):
         'Build it from the closest staircase template: `marble-stair-designs` (a new design is one module in its `designs/`, '
         'which is the easiest place for a new tile shape, size, count or layout), `marble-twin-stairs`, `marble-triple-stairs` '
         'or `marble-stairs-song`. Copy the template into your work folder and change it there. Every setting above has to be '
-        'visible in the finished Short: a new song on an existing staircase is a copy, and the owners reject copies. If one truly can\'t be done well in the time, get as close as you can, keep the rest '
+        'visible in the finished Short: a new song on an existing staircase is a copy, and the owners reject copies. '
+        'It must still look great on a phone: the stairs fill most of the frame, you can see each step\'s drop and the '
+        'marbles hopping down it, the marbles are big and easy to follow (at least about 40 px across in the 1080-wide '
+        'frame, the size of the earlier staircase Shorts), and the tiles stand out boldly from the background. If a '
+        'setting fights that, keep it but frame or size it so the video still reads, and say so in `notes`. If one truly can\'t be done well in the time, get as close as you can, keep the rest '
         'exact, and say which one and why in `notes`.'])
 
 

@@ -3,7 +3,8 @@
   "timezone": "America/New_York",
   "models": {
     "make": "claude-opus-5-5",
-    "report": "claude-sonnet-5-5"
+    "report": "claude-sonnet-5-5",
+    "check": "claude-opus-5-5"
   },
   "channels": {
     "marble-pop": {
@@ -223,8 +224,7 @@
           "high angle looking down",
           "low angle looking up",
           "a slow orbit round the stairs",
-          "following the first marble down",
-          "top-down"
+          "following the first marble down"
         ],
         "marbles": [
           "rounds of 1, 2, 4 and 8",
@@ -236,6 +236,22 @@
           "one marble, rows of 3, rows of 5",
           "rounds of 1, 8 and 40"
         ]
+      },
+      "check": {
+        "fix_rounds": 2,
+        "min_colorful": 30,
+        "min_filled": 25,
+        "rules": [
+          "At phone size the marbles (or the game's main pieces) are big and easy to follow: in these 360-wide frames a marble is at least about 13 px across.",
+          "The set fills most of the frame; there is little empty background.",
+          "Bold, saturated colours that stand out from the background; nothing washed-out or pale.",
+          "A staircase Short reads as a staircase: you can see each step's drop and the marbles hopping down from step to step.",
+          "It does not look like a copy of the earlier Short shown: a viewer scrolling past would see a new set, layout or camera, not just a new song, seed or colours.",
+          "No words, numbers, symbols or captions anywhere on screen, and none on the thumbnail.",
+          "If it has an assignment, every setting of it is visible.",
+          "The thumbnail is clear at this size and shows the game at its most exciting moment.",
+          "Nothing is broken: no black, blank or frozen frames, no marbles floating or passing through things, no part of the set cut off by the frame edge."
+        ]
       }
     },
     "bricksplained": {
@@ -245,7 +261,17 @@
       "brief": "brief/bricksplained.md",
       "max_turns": 320,
       "minutes": 280,
-      "model": "claude-opus-5-5"
+      "model": "claude-opus-5-5",
+      "check": {
+        "fix_rounds": 1,
+        "rules": [
+          "The characters and the key objects are big and clear at phone size.",
+          "Captions are readable, fully inside the frame, and don't cover faces or the key object.",
+          "It looks clearly different from the earlier Short shown (a new place, new characters' situation, new camera work), not a reskin.",
+          "Nothing is broken: no missing textures (pink-and-black checkerboards), no black or blank frames, no characters stuck in a T-pose or clipping through blocks.",
+          "The thumbnail has no text and shows the main characters and the key object clearly at this size."
+        ]
+      }
     }
   }
 }
