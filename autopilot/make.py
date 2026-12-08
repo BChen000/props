@@ -157,7 +157,7 @@ def claude(a):
     out = os.path.join(HERE, 'out', a.channel)
     run = json.load(open(os.path.join(out, 'run.json')))
     os.makedirs(run['work'], exist_ok=True)
-    model = os.environ.get('AP_MODEL') or CFG['models']['make']
+    model = os.environ.get('AP_MODEL') or ch.get('model') or CFG['models']['make']
     cmd = ['claude', '-p', open(os.path.join(out, 'prompt.md')).read(), '--model', model, '--max-turns', str(ch['max_turns']),
            '--output-format', 'stream-json', '--verbose', '--dangerously-skip-permissions',
            '--disallowedTools', 'WebFetch,WebSearch']
