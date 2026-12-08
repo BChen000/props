@@ -1,9 +1,12 @@
 name: autopilot
-# Every morning: the report, then one Short per channel, each into the review queue (draft releases of this repo).
-# Nova's Autopilot app runs it by hand too: "Make one now", "Redo" (with the owners' note) and "Make this idea".
+# Twice a day: 7 Marble Pop Shorts (4 staircase variations, 2 repeats of popular formats, 1 new explainer; plan.py and
+# config.json), and in the morning also the report and one Bricksplained Short. Each Short goes into the review queue
+# (draft releases of this repo). Nova's Autopilot app runs it by hand too: "Make", "Redo" (with the owners' note) and
+# "Make this idea".
 on:
   schedule:
-    - cron: '7 11 * * *'   # 6:07 am in New York (winter time)
+    - cron: '7 11 * * *'   # 6:07 am in New York (winter time): report, Marble Pop batch, Bricksplained
+    - cron: '7 23 * * *'   # 6:07 pm in New York (winter time): Marble Pop batch
   workflow_dispatch:
     inputs:
       job:
@@ -27,7 +30,7 @@ permissions:
   contents: write
 jobs:
   report:
-    if: ${{ github.event_name == 'schedule' || inputs.job == 'all' || inputs.job == 'report' }}
+    if: ${{ (github.event_name == 'schedule' && github.event.schedule == '7 11 * * *') || inputs.job == 'all' || inputs.job == 'report' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -39,14 +42,39 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python3 autopilot/report.py
 
-  make:
+  plan:
     needs: report
     if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.job != 'report') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+      batch: ${{ steps.plan.outputs.batch }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1, persist-credentials: false }
+      - name: Plan the Shorts
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AP_EVENT: ${{ github.event_name }}
+          AP_WHEN: ${{ github.event_name == 'schedule' && (github.event.schedule == '7 11 * * *' && 'morning' || 'evening') || '' }}
+          AP_JOB: ${{ inputs.job }}
+          AP_NOTE: ${{ inputs.note }}
+          AP_IDEA: ${{ inputs.idea }}
+          AP_REDO_OF: ${{ inputs.redo_of }}
+        run: python3 autopilot/plan.py
+
+  make:
+    needs: plan
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.count != '0' }}
+    name: make ${{ matrix.label }}
     strategy:
       fail-fast: false
-      matrix:
-        channel: ${{ fromJSON((inputs.job == 'marble-pop' || inputs.job == 'bricksplained') && format('["{0}"]', inputs.job) || '["marble-pop","bricksplained"]') }}
-    concurrency: { group: 'autopilot-make-${{ matrix.channel }}', cancel-in-progress: false }
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    # One run per slot at a time: a second click on Make waits for the first, and extra clicks are dropped.
+    concurrency: { group: 'autopilot-make-${{ matrix.key }}', cancel-in-progress: false }
     runs-on: ubuntu-latest
     timeout-minutes: 345
     steps:
@@ -66,6 +94,8 @@ jobs:
           AP_NOTE: ${{ inputs.note }}
           AP_IDEA: ${{ inputs.idea }}
           AP_REDO_OF: ${{ inputs.redo_of }}
+          AP_SPEC: ${{ matrix.spec }}
+          AP_BATCH: ${{ needs.plan.outputs.batch }}
         run: python3 autopilot/make.py prep --channel ${{ matrix.channel }}
       - name: Claude makes the Short
         env:

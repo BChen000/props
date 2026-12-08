@@ -3,6 +3,7 @@
 people with write access can see). Three phases, so Claude never runs with a GitHub token in its environment:
 
   python autopilot/make.py prep   --channel marble-pop [--note TEXT] [--redo-of TAG]   GH_TOKEN: reads the queue
+                                  [--spec JSON] [--batch TEXT]                         one Short of a plan.py batch
   python autopilot/make.py claude --channel marble-pop                                   ANTHROPIC_API_KEY only
   python autopilot/make.py post   --channel marble-pop                                   GH_TOKEN: adds the item
 
@@ -105,15 +106,23 @@ def ytracker_context(ch):
     return '\n'.join(rows)
 
 
+def limits(ch, role):
+    """max_turns and minutes for a channel, with the role's own limits from config.json if it has them."""
+    r = ch.get('roles', {}).get(role or '', {})
+    return r.get('max_turns', ch['max_turns']), r.get('minutes', ch['minutes'])
+
+
 def prep(a):
     ch = CFG['channels'][a.channel]
     out = os.path.join(HERE, 'out', a.channel)
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(os.path.join(out, 'short'))
     t = now()
-    item_id = t.strftime('%Y%m%d-%H%M') + '-' + a.channel
+    spec = json.loads(a.spec) if a.spec else {}
+    item_id = t.strftime('%Y%m%d-%H%M') + '-' + a.channel + (f"-{spec['slot']}" if spec.get('slot') else '')
     ctx = ['### Recent uploads (newest first) and views', ytracker_context(ch)]
-    idea, redo = a.idea or '', None
+    idea, redo = a.idea or spec.get('idea', ''), None
+    report_ideas = []
     if not a.dry_run:
         rels = releases(120)
         items = [(r, meta_of(r)) for r in rels if r.get('draft') and (r.get('tag_name') or '').startswith('ap-')]
@@ -125,13 +134,23 @@ def prep(a):
                 ctx.append(f"- [{m.get('status')}] {m.get('title')} ({m.get('template')}): {m.get('summary', '')}{said}")
         used = {m.get('idea') for _, m in mine}
         reports = [(r, m) for r, m in items if m and m.get('kind') == 'report']
-        if reports and not idea:
-            ideas = [i for i in reports[0][1].get('ideas', {}).get(a.channel, []) if i not in used]
+        report_ideas = reports[0][1].get('ideas', {}).get(a.channel, []) if reports else []
+        if report_ideas and not idea and not spec.get('role'):
+            ideas = [i for i in report_ideas if i not in used]
             if ideas:
                 idea = ideas[0]
         if a.redo_of:
             redo = next(((r, m) for r, m in items if r.get('tag_name') == a.redo_of), None)
-    if idea:
+    if spec.get('text'):
+        who = f"Short {spec['slot']} of {spec['of']} in this batch" if spec.get('slot') else 'a Short the owners asked for'
+        ctx.append(f"\n### Your assignment: {who}\nThis comes first: it is what the owners set as the default for this "
+                   f"channel.\n\n{spec['text']}")
+        if a.batch and a.batch.strip('- '):
+            ctx.append('\n### The whole batch (other runs are making the others at the same time; make only yours, and '
+                       f'make it look clearly different from them)\n{a.batch}')
+        if spec.get('role') in ('popular', 'learn') and report_ideas:
+            ctx.append("\n### This morning's report's ideas\n" + '\n'.join(f'{k}. {i}' for k, i in enumerate(report_ideas, 1)))
+    elif idea:
         ctx.append(f"\n### Today's idea from the morning report\n{idea}\nFollow it unless it can't be done well in the time; then say why in `notes`.")
     if redo:
         r, m = redo
@@ -141,12 +160,14 @@ def prep(a):
         ctx.append(f"\n### The owners' request for this one\n{a.note}")
     brief = open(os.path.join(HERE, 'brief', 'common.md')).read() + '\n' + open(os.path.join(HERE, ch['brief'])).read()
     work = os.path.join(HERE, 'work', item_id)
-    sub = {'CHANNEL_NAME': ch['name'], 'HANDLE': ch['handle'], 'CORES': str(os.cpu_count()), 'MINUTES': str(ch['minutes'] - 15),
+    sub = {'CHANNEL_NAME': ch['name'], 'HANDLE': ch['handle'], 'CORES': str(os.cpu_count()),
+           'MINUTES': str(limits(ch, spec.get('role'))[1] - 15),
            'OUT': os.path.join(out, 'short'), 'WORK': work, 'CONTEXT': '\n'.join(ctx)}
     prompt = re.sub(r'\{([A-Z_]+)\}', lambda m: sub.get(m.group(1), m.group(0)), brief)
     open(os.path.join(out, 'prompt.md'), 'w').write(prompt)
     json.dump({'id': item_id, 'channel': a.channel, 'created': t.isoformat(timespec='minutes'), 'idea': idea,
-               'redo_of': a.redo_of or '', 'note': a.note or '', 'work': work}, open(os.path.join(out, 'run.json'), 'w'))
+               'redo_of': a.redo_of or '', 'note': a.note or '', 'work': work, 'slot': spec.get('slot', ''),
+               'role': spec.get('role', ''), 'plan': spec.get('plan', {})}, open(os.path.join(out, 'run.json'), 'w'))
     print(f'prepared {item_id}: {len(prompt)} chars of prompt' + (f', idea: {idea[:80]}' if idea else ''))
     if a.dry_run:
         print(prompt)
@@ -157,8 +178,9 @@ def claude(a):
     out = os.path.join(HERE, 'out', a.channel)
     run = json.load(open(os.path.join(out, 'run.json')))
     os.makedirs(run['work'], exist_ok=True)
-    model = os.environ.get('AP_MODEL') or ch.get('model') or CFG['models']['make']
-    cmd = ['claude', '-p', open(os.path.join(out, 'prompt.md')).read(), '--model', model, '--max-turns', str(ch['max_turns']),
+    model = os.environ.get('AP_MODEL') or ch.get('roles', {}).get(run.get('role') or '', {}).get('model') or ch.get('model') or CFG['models']['make']
+    turns, minutes = limits(ch, run.get('role'))
+    cmd = ['claude', '-p', open(os.path.join(out, 'prompt.md')).read(), '--model', model, '--max-turns', str(turns),
            '--output-format', 'stream-json', '--verbose', '--dangerously-skip-permissions',
            '--disallowedTools', 'WebFetch,WebSearch']
     env = {k: v for k, v in os.environ.items() if k not in ('GH_TOKEN', 'GITHUB_TOKEN', 'ACTIONS_RUNTIME_TOKEN')}
@@ -169,10 +191,10 @@ def claude(a):
     with open(os.path.join(out, 'transcript.jsonl'), 'w') as log:
         p = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
         try:
-            p.wait(timeout=ch['minutes'] * 60)
+            p.wait(timeout=minutes * 60)
         except subprocess.TimeoutExpired:
             p.kill()
-            res['error'] = f"stopped after {ch['minutes']} minutes"
+            res['error'] = f"stopped after {minutes} minutes"
     res['minutes'] = round((time.time() - t0) / 60, 1)
     for line in open(os.path.join(out, 'transcript.jsonl'), errors='replace'):
         try:
@@ -268,6 +290,8 @@ def post(a):
             'video': info or {}, 'model': res.get('model', ''), 'cost_usd': res.get('cost_usd'), 'turns': res.get('turns'),
             'minutes': res.get('minutes'), 'redo_of': run.get('redo_of', ''), 'request': run.get('note', ''),
             'review_note': '', 'youtube_id': '', 'history': [[run['created'], 'made']]}
+    if run.get('role'):
+        item.update({'role': run['role'], 'slot': run.get('slot', ''), 'plan': run.get('plan', {})})
     if failed and res.get('result'):
         item['notes'] += ' | Claude said: ' + res['result'][-800:]
     tag = 'ap-' + run['id']
@@ -301,6 +325,8 @@ def main():
     ap.add_argument('--note', default=os.environ.get('AP_NOTE', ''))
     ap.add_argument('--idea', default=os.environ.get('AP_IDEA', ''))
     ap.add_argument('--redo-of', default=os.environ.get('AP_REDO_OF', ''))
+    ap.add_argument('--spec', default=os.environ.get('AP_SPEC', ''), help="one entry of plan.py's matrix")
+    ap.add_argument('--batch', default=os.environ.get('AP_BATCH', ''), help="plan.py's overview of the whole batch")
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
     {'prep': prep, 'claude': claude, 'post': post}[a.phase](a)
