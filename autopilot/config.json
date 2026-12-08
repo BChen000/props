@@ -1,0 +1,23 @@
+{
+  "ytracker": "https://bchen000.github.io/ytracker/",
+  "timezone": "America/New_York",
+  "models": { "make": "claude-opus-5-5", "report": "claude-sonnet-5-5" },
+  "channels": {
+    "marble-pop": {
+      "name": "Marble Pop 3D",
+      "youtube_id": "UCXXkH_t9_3qX6XajJC__0QQ",
+      "handle": "@marblepop3d",
+      "brief": "brief/marble-pop.md",
+      "max_turns": 160,
+      "minutes": 150
+    },
+    "bricksplained": {
+      "name": "Bricksplained",
+      "youtube_id": "UCuXXt35WzuGnrvDWre-GWxA",
+      "handle": "@explainedinblocks-c5t",
+      "brief": "brief/bricksplained.md",
+      "max_turns": 320,
+      "minutes": 280
+    }
+  }
+}

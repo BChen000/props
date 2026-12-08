@@ -14,7 +14,7 @@ apt() { sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq --no-i
 
 case "$CH" in
   marble-pop)
-    apt ffmpeg libcairo2-dev pkg-config python3-dev pngquant || exit 1
+    apt ffmpeg libcairo2-dev pkg-config python3-dev pngquant libegl1 libgl1 libfontconfig1 || exit 1
     "$ROOT/setup.sh" ball-sims || echo "::warning::setup.sh ball-sims reported something missing"
     ;;
   bricksplained)
