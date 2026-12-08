@@ -1,0 +1,37 @@
+name: autopilot-test
+on:
+  push:
+    branches: [add-autopilot-batches]
+    paths: ['.github/workflows/autopilot-test.yml']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+      batch: ${{ steps.plan.outputs.batch }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1, persist-credentials: false }
+      - id: plan
+        env: { GH_TOKEN: '${{ github.token }}', AP_EVENT: schedule, AP_WHEN: morning }
+        run: |
+          python3 autopilot/plan.py --dry-run | tee plan.txt
+          echo "::notice title=plan::$(head -9 plan.txt | tr '\n' '|')"
+  make:
+    needs: plan
+    if: ${{ needs.plan.outputs.count != '0' }}
+    name: make ${{ matrix.label }}
+    strategy:
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency: { group: 'aptest-${{ matrix.key }}', cancel-in-progress: false }
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 1, persist-credentials: false }
+      - env: { AP_SPEC: '${{ matrix.spec }}', AP_BATCH: '${{ needs.plan.outputs.batch }}' }
+        run: |
+          python3 autopilot/make.py prep --channel ${{ matrix.channel }} --dry-run > p.txt 2>&1 || true
+          echo "::notice title=${{ matrix.key }}::$(head -1 p.txt) || $(grep -A3 'Your assignment' p.txt | tr '\n' ' ' | cut -c1-300) || batch lines: $(grep -c '^- Short' p.txt)"

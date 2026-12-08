@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""Plans one Autopilot run: which Shorts to make, and for Marble Pop's batches what each Short changes.
+
+Morning (6:07 am New York): a batch of Marble Pop Shorts and one Bricksplained Short. Evening (6:07 pm): a batch of
+Marble Pop Shorts. The batch's mix (staircase variations, repeats of popular formats, a new explainer) and the
+settings each staircase Short varies are in config.json under the channel's "batch", "popular", "learn" and "stairs".
+A click on Make in Nova makes one Short: a staircase variation for Marble Pop, or the channel's usual free choice.
+
+  python autopilot/plan.py             GH_TOKEN: reads the queue, saves the plan's history, tidies old items
+  python autopilot/plan.py --dry-run   prints the plan without writing anything
+
+Writes `matrix` (the make jobs), `count` and `batch` (a short overview every job sees) to $GITHUB_OUTPUT.
+"""
+import argparse, collections, json, os, random, re, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from make import CFG, REPO, gh, meta_of, now, releases
+
+HISTORY_TAG = 'ap-history'
+KNOBS = ['song', 'tiles', 'tile_size', 'tile_shape', 'tile_color', 'orientation', 'camera', 'marbles']
+
+
+def pick(values, used, k, rng, prefer=()):
+    """k different values, the least used first; among equally used ones `prefer` first, then at random."""
+    pool = list(values)
+    rng.shuffle(pool)
+    pool.sort(key=lambda v: (used.get(str(v), 0), v not in prefer))
+    out = pool[:k]
+    while len(out) < k:
+        out.append(rng.choice(values))
+    return out
+
+
+def stairs_specs(n, hist, rng, month, st):
+    used = {k: collections.Counter(str(h.get(k)) for h in hist if h.get('role') == 'stairs') for k in KNOBS}
+    xmas = st.get('christmas_songs', []) if month in (11, 12) else []
+    cols = {}
+    for k in KNOBS:
+        vals = xmas + st['songs'] if k == 'song' else st[k]
+        cols[k] = pick(list(dict.fromkeys(vals)), used[k], n, rng, prefer=set(xmas) if k == 'song' else ())
+    return [{k: cols[k][i] for k in KNOBS} for i in range(n)]
+
+
+def stairs_text(s):
+    return '\n'.join([
+        'Make a **staircase marble music Short** with this mix. Every one of these settings is the owners\' choice for this '
+        'Short, and the other staircase Shorts in this batch each have a different value for every one of them:',
+        f"- Song: **{s['song']}** (public domain; one note per tile hit, melody first, then harmony as the rounds grow)",
+        f"- Number of tiles: **{s['tiles']}**",
+        f"- Tile size: **{s['tile_size']}**",
+        f"- Tile shape: **{s['tile_shape']}**",
+        f"- Tile colour: **{s['tile_color']}**",
+        f"- Orientation: **{s['orientation']}**",
+        f"- Camera angle: **{s['camera']}**",
+        f"- Marbles: **{s['marbles']}**",
+        'Build it from the closest staircase template: `marble-stair-designs` (a new design is one module in its `designs/`, '
+        'which is the easiest place for a new tile shape, size, count or layout), `marble-twin-stairs`, `marble-triple-stairs` '
+        'or `marble-stairs-song`. Copy the template into your work folder and change it there. Every setting above has to be '
+        'visible in the finished Short. If one truly can\'t be done well in the time, get as close as you can, keep the rest '
+        'exact, and say which one and why in `notes`.'])
+
+
+def popular_specs(n, hist, rng, ch):
+    recent = [h.get('template') for h in hist if h.get('role') == 'popular'][-2 * n:]
+    used = collections.Counter(h.get('template') for h in hist if h.get('role') == 'popular')
+    order = sorted(ch['popular'], key=lambda t: (t in recent, used.get(t, 0) // 3, ch['popular'].index(t)))
+    return [{'template': t} for t in order[:n]]
+
+
+def popular_text(s, idea_no):
+    return '\n'.join([
+        f"Make a new Short in the format of **`{s['template']}`**, one of the channel's formats that has done well. Viewers "
+        'liked it, so keep what makes it work, and make this one clearly new: a new seed from the template\'s search, new '
+        'colours or a new episode, a new song or a new set, as the template\'s README allows. Check the earlier items in '
+        'the context and don\'t repeat one of them.',
+        f"If idea {idea_no} in the morning report's list below fits this format, use it." if idea_no else ''])
+
+
+def learn_specs(n, hist, rng, ch):
+    used = collections.Counter(h.get('topic') for h in hist if h.get('role') == 'learn')
+    return [{'topic': t} for t in pick(ch['learn']['topics'], used, n, rng)]
+
+
+def learn_text(s):
+    return '\n'.join([
+        f"Make a **new educational explainer with no words**: **{s['topic']}**, shown with marbles.",
+        'Start from the closest explainer: ' + ', '.join(f'`{t}`' for t in CFG['channels']['marble-pop']['learn']['templates']) +
+        ' (counting and shapes, physics, music). Copy it into your work folder and build the new topic there; the '
+        'repo already has those three topics, so this one must be new. The idea has to be obvious from the picture '
+        'alone: marbles that move into place, glows, colours and sound do the explaining (no words, numbers or symbols on '
+        'screen). Use real physics where it applies. 25–60 s. Give it a title a curious kid would click.'])
+
+
+def label(e):
+    return f"{e['channel']} {e['slot']}/{e['of']} {e['role']}".strip() if e.get('of') else f"{e['channel']} {e['role'] or 'one'}"
+
+
+def load_history(dry):
+    rels = releases(200)
+    items = [(r, meta_of(r)) for r in rels if r.get('draft') and (r.get('tag_name') or '').startswith('ap-')]
+    hist_rel = next((r for r, m in items if r.get('tag_name') == HISTORY_TAG), None)
+    hist = []
+    if hist_rel:
+        m = meta_of(hist_rel) or {}
+        hist = m.get('plans', [])
+    seen = {(h.get('batch'), h.get('slot')) for h in hist}
+    for r, m in items:
+        p = m.get('plan') if m and m.get('kind') == 'short' else None
+        if p and (p.get('batch'), p.get('slot')) not in seen:
+            hist.append(p)
+    hist.sort(key=lambda h: (h.get('batch', ''), h.get('slot', '')))
+    return rels, items, hist_rel, hist
+
+
+def tidy(rels, items, dry):
+    """Old finished items go (uploaded, rejected, redone, failed and removed ones after 4 days, reports after 7), and
+    if two settings entries exist, the newest stays. Items waiting for review are never touched."""
+    cutoff_item, cutoff_report = time.time() - 4 * 86400, time.time() - 7 * 86400
+    gone = []
+    settings = sorted([r for r, m in items if m and m.get('kind') == 'settings'], key=lambda r: r['id'])
+    gone += [(r, 'extra settings') for r in settings[:-1]]
+    for r, m in items:
+        if not m:
+            continue
+        t = time.mktime(time.strptime(r['created_at'], '%Y-%m-%dT%H:%M:%SZ')) - time.timezone
+        if m.get('kind') == 'short' and m.get('status') not in ('review', 'uploading') and t < cutoff_item:
+            gone.append((r, m.get('status')))
+        elif m.get('kind') == 'report' and t < cutoff_report:
+            gone.append((r, 'old report'))
+    for r, why in gone:
+        print(f"tidy: delete {r['tag_name']} ({why})" + (' [dry run]' if dry else ''))
+        if not dry:
+            gh('DELETE', f"/repos/{REPO}/releases/{r['id']}")
+
+
+def save_history(hist_rel, hist, new, dry):
+    plans = (hist + new)[-250:]   # a release body holds at most 125,000 characters
+    body = ("Autopilot's plan history: what each batch Short changed, so the next batches vary.\n\n<!--autopilot\n" +
+            json.dumps({'autopilot': 1, 'kind': 'history', 'plans': plans}, ensure_ascii=False) + '\n-->')
+    if dry:
+        print(f'history: {len(plans)} plans [dry run]')
+    elif hist_rel:
+        gh('PATCH', f"/repos/{REPO}/releases/{hist_rel['id']}", {'body': body})
+    else:
+        gh('POST', f'/repos/{REPO}/releases', {'tag_name': HISTORY_TAG, 'name': 'Autopilot plan history', 'draft': True, 'body': body})
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--event', default=os.environ.get('AP_EVENT', 'workflow_dispatch'))
+    ap.add_argument('--job', default=os.environ.get('AP_JOB', ''), help='the workflow input: all, report or a channel')
+    ap.add_argument('--when', default=os.environ.get('AP_WHEN', ''), help='morning or evening (default: the hour in New York)')
+    a = ap.parse_args()
+    note, idea, redo = (os.environ.get(k, '') for k in ('AP_NOTE', 'AP_IDEA', 'AP_REDO_OF'))
+    t = now()
+    when = a.when or ('morning' if t.hour < 12 else 'evening')
+    batch_id = t.strftime('%Y%m%d-%H%M')
+    rng = random.Random(batch_id)
+    rels, items, hist_rel, hist = load_history(a.dry_run)
+    mp = CFG['channels']['marble-pop']
+    songs = mp['stairs'].get('christmas_songs', []) + mp['stairs']['songs']
+    for r, m in items:   # Shorts made before plans existed still count against their song
+        if m and m.get('kind') == 'short' and m.get('channel') == 'marble-pop' and not m.get('plan'):
+            t_ = re.sub(r'[^a-z ]', '', (m.get('title') or '').lower())
+            hit = next((x for x in songs if re.sub(r'[^a-z ]', '', x.lower()) in t_), None)
+            if hit:
+                hist.append({'role': 'stairs', 'song': hit})
+
+    entries = []
+    if a.event == 'schedule' or a.job in ('all', ''):
+        roles = [r for r, n in mp['batch'] for _ in range(n)]
+        specs = {'stairs': iter(stairs_specs(roles.count('stairs'), hist, rng, t.month, mp['stairs'])),
+                 'popular': iter(popular_specs(roles.count('popular'), hist, rng, mp)),
+                 'learn': iter(learn_specs(roles.count('learn'), hist, rng, mp))}
+        idea_no = 0
+        for i, role in enumerate(roles, 1):
+            s = dict(next(specs[role]), role=role, batch=batch_id, slot=str(i))
+            if role == 'stairs':
+                text, one = stairs_text(s), f"{s['song']} · {s['tiles']} {s['tile_shape']} tiles · {s['orientation']} · {s['camera']}"
+            elif role == 'popular':
+                idea_no += 1
+                text, one = popular_text(s, idea_no), f"repeat of {s['template']}"
+            else:
+                idea_no += 1
+                text, one = learn_text(s), f"explainer: {s['topic']}"
+            entries.append({'channel': 'marble-pop', 'slot': str(i), 'of': str(len(roles)), 'role': role, 'idea': one,
+                            'text': text, 'plan': s})
+        if (a.event == 'schedule' and when == 'morning') or a.job == 'all':
+            entries.append({'channel': 'bricksplained', 'slot': '', 'of': '', 'role': '', 'idea': '', 'text': '', 'plan': {}})
+    elif a.job == 'marble-pop' and not (note or idea or redo):
+        s = dict(stairs_specs(1, hist, rng, t.month, mp['stairs'])[0], role='stairs', batch=batch_id, slot='')
+        entries.append({'channel': 'marble-pop', 'slot': '', 'of': '', 'role': 'stairs', 'text': stairs_text(s), 'plan': s,
+                        'idea': f"{s['song']} · {s['tiles']} {s['tile_shape']} tiles · {s['orientation']} · {s['camera']}"})
+    elif a.job in CFG['channels']:
+        entries.append({'channel': a.job, 'slot': '', 'of': '', 'role': '', 'idea': '', 'text': '', 'plan': {}})
+
+    overview = '\n'.join(f"- Short {e['slot']}: {e['idea']}" for e in entries if e['channel'] == 'marble-pop' and e['slot'])
+    matrix = {'include': [{'key': f"{e['channel']}-{e['slot'] or 'one'}", 'label': label(e), 'channel': e['channel'],
+                           'spec': json.dumps({k: e[k] for k in ('slot', 'of', 'role', 'idea', 'text', 'plan')}, ensure_ascii=False)}
+                          for e in entries]}
+    new = [e['plan'] for e in entries if e['plan']]
+    print(f"{when} plan {batch_id}: {len(entries)} Short{'' if len(entries) == 1 else 's'}")
+    for e in entries:
+        print(f"  {label(e)}: {e['idea'] or '(free choice)'}")
+    if a.dry_run:
+        print('\n' + (entries[0]['text'] if entries and entries[0]['text'] else ''))
+    tidy(rels, items, a.dry_run)
+    if new:
+        save_history(hist_rel, hist, new, a.dry_run)
+    out = os.environ.get('GITHUB_OUTPUT')
+    if out:
+        with open(out, 'a') as f:
+            f.write(f"matrix={json.dumps(matrix, ensure_ascii=False)}\ncount={len(entries)}\n")
+            f.write('batch<<AP_EOF\n' + (overview or '-') + '\nAP_EOF\n')
+
+
+if __name__ == '__main__':
+    main()
