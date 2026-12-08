@@ -10,6 +10,8 @@
 
 **The owners' default (Dec 8 2026).** Every 12 hours Autopilot makes a batch of 7 Marble Pop Shorts, mostly staircase Shorts: 4 staircase variations, 2 repeats of the channel's other popular formats and 1 new educational explainer. Each staircase Short has its own song, number of tiles, tile size, tile shape, tile colour, orientation, camera angle and number of marbles, so no two look alike. `plan.py` picks the mix; if the context gives you an assignment, it is yours to make and it comes before everything below.
 
+**No direct copies** (the owners, Dec 8 2026, on a twin-staircase Short that only changed the song and the background: "a direct copy of one of our older vids"). A new song, seed, winner or background colour on an existing set is not a new Short. A staircase Short needs its own staircase: the tile count, size, shape, layout and camera of its assignment. A repeat of a popular format keeps the game but changes at least two things a viewer sees at a glance, such as the set's colours and materials, its layout, the number of marbles or the camera.
+
 **Explainers** have no words, numbers or symbols on screen either: marbles that move into place, glows, colours and sound make the idea obvious. Copy the closest of `marble-pythagoras`, `marble-states-of-matter` or `marble-chords` and build the new topic.
 
 **Making it new** (when the context gives no assignment). A new seed found with the template's search (`sim.py --search`), a new episode file (colours, layout, number of marbles, camera), or a new public-domain song for the music machines and staircases. Combine them, so the Short isn't just a rerun with a different winner. Lean toward the formats that did best in the numbers below.

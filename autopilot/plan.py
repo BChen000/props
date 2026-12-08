@@ -55,7 +55,7 @@ def stairs_text(s):
         'Build it from the closest staircase template: `marble-stair-designs` (a new design is one module in its `designs/`, '
         'which is the easiest place for a new tile shape, size, count or layout), `marble-twin-stairs`, `marble-triple-stairs` '
         'or `marble-stairs-song`. Copy the template into your work folder and change it there. Every setting above has to be '
-        'visible in the finished Short. If one truly can\'t be done well in the time, get as close as you can, keep the rest '
+        'visible in the finished Short: a new song on an existing staircase is a copy, and the owners reject copies. If one truly can\'t be done well in the time, get as close as you can, keep the rest '
         'exact, and say which one and why in `notes`.'])
 
 
@@ -69,9 +69,9 @@ def popular_specs(n, hist, rng, ch):
 def popular_text(s, idea_no):
     return '\n'.join([
         f"Make a new Short in the format of **`{s['template']}`**, one of the channel's formats that has done well. Viewers "
-        'liked it, so keep what makes it work, and make this one clearly new: a new seed from the template\'s search, new '
-        'colours or a new episode, a new song or a new set, as the template\'s README allows. Check the earlier items in '
-        'the context and don\'t repeat one of them.',
+        'liked it, so keep the game, but it must not look like a copy of an earlier one: change at least two things a '
+        'viewer sees at a glance (the set\'s colours and materials, its layout, the number of marbles, the camera), on top '
+        'of a new seed or song. Check the earlier items in the context and the template\'s preview, and don\'t repeat one.',
         f"If idea {idea_no} in the morning report's list below fits this format, use it." if idea_no else ''])
 
 
