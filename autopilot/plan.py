@@ -13,7 +13,7 @@ Writes `matrix` (the make jobs), `count` and `batch` (a short overview every job
 """
 import argparse, collections, json, os, random, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from make import CFG, REPO, gh, meta_of, now, releases
+from make import CFG, REPO, gh, meta_of, now, queue, releases, save_item, tag_of
 
 HISTORY_TAG = 'ap-history'
 KNOBS = ['song', 'tiles', 'tile_size', 'tile_shape', 'tile_color', 'orientation', 'camera', 'marbles']
@@ -100,40 +100,71 @@ def label(e):
 
 def load_history(dry):
     rels = releases(200)
-    items = [(r, meta_of(r)) for r in rels if r.get('draft') and (r.get('tag_name') or '').startswith('ap-')]
-    hist_rel = next((r for r, m in items if r.get('tag_name') == HISTORY_TAG), None)
-    hist = []
-    if hist_rel:
-        m = meta_of(hist_rel) or {}
-        hist = m.get('plans', [])
-    seen = {(h.get('batch'), h.get('slot')) for h in hist}
+    items = queue(rels)
+    hists = sorted([(r, m) for r, m in items if m.get('kind') == 'history'], key=lambda x: x[0]['id'])
+    hist_rel = hists[-1][0] if hists else None
+    hist, seen = [], set()
+    for r, m in hists:          # older copies (made while tags were being lost) are merged in, then tidied away
+        for h in m.get('plans', []):
+            if (h.get('batch'), h.get('slot')) not in seen:
+                seen.add((h.get('batch'), h.get('slot')))
+                hist.append(h)
     for r, m in items:
-        p = m.get('plan') if m and m.get('kind') == 'short' else None
+        p = m.get('plan') if m.get('kind') == 'short' else None
         if p and (p.get('batch'), p.get('slot')) not in seen:
+            seen.add((p.get('batch'), p.get('slot')))
             hist.append(p)
     hist.sort(key=lambda h: (h.get('batch', ''), h.get('slot', '')))
     return rels, items, hist_rel, hist
 
 
-def tidy(rels, items, dry):
-    """Old finished items go (uploaded, rejected, redone, failed and removed ones after 4 days, reports after 7), and
-    if two settings entries exist, the newest stays. Items waiting for review are never touched."""
+def age_h(stamp):
+    try:
+        t = time.mktime(time.strptime(stamp[:16].replace(' ', 'T'), '%Y-%m-%dT%H:%M'))
+        return (time.time() - t) / 3600
+    except Exception:
+        return 0
+
+
+def tidy(rels, items, hist_rel, dry):
+    """Keeps the queue healthy. Old finished items go (uploaded, rejected, redone, failed and removed ones after 4
+    days, reports after 7); only the newest settings and history entries stay; items whose tag GitHub lost get it
+    back; and an upload that never finished (its Mac went away mid-upload) goes back to review after 3 hours. Items
+    waiting for review are never deleted."""
     cutoff_item, cutoff_report = time.time() - 4 * 86400, time.time() - 7 * 86400
-    gone = []
-    settings = sorted([r for r, m in items if m and m.get('kind') == 'settings'], key=lambda r: r['id'])
-    gone += [(r, 'extra settings') for r in settings[:-1]]
+    gone, kept = [], []
+    for kind in ('settings', 'history'):
+        same = sorted([r for r, m in items if m.get('kind') == kind], key=lambda r: r['id'])
+        gone += [(r, f'extra {kind}') for r in same[:-1]]
     for r, m in items:
-        if not m:
-            continue
         t = time.mktime(time.strptime(r['created_at'], '%Y-%m-%dT%H:%M:%SZ')) - time.timezone
         if m.get('kind') == 'short' and m.get('status') not in ('review', 'uploading') and t < cutoff_item:
             gone.append((r, m.get('status')))
         elif m.get('kind') == 'report' and t < cutoff_report:
             gone.append((r, 'old report'))
+        else:
+            kept.append((r, m))
     for r, why in gone:
         print(f"tidy: delete {r['tag_name']} ({why})" + (' [dry run]' if dry else ''))
         if not dry:
             gh('DELETE', f"/repos/{REPO}/releases/{r['id']}")
+    gone_ids = {r['id'] for r, _ in gone}
+    for r, m in kept:
+        if r['id'] in gone_ids:
+            continue
+        fix = []
+        if r.get('tag_name') != tag_of(m):
+            fix.append(f"tag {r.get('tag_name')} -> {tag_of(m)}")
+        last = (m.get('history') or [['', '']])[-1][0]
+        if m.get('kind') == 'short' and m.get('status') == 'uploading' and age_h(last) > float(os.environ.get('AP_STUCK_H', 3)):
+            m['status'] = 'review'
+            m.pop('claim', None)
+            m.setdefault('history', []).append([now().isoformat(timespec='minutes'), "the upload didn't finish; back to review"])
+            fix.append('stuck upload back to review')
+        if fix:
+            print(f"tidy: {m.get('id')}: " + '; '.join(fix) + (' [dry run]' if dry else ''))
+            if not dry:
+                save_item(r, m)
 
 
 def save_history(hist_rel, hist, new, dry):
@@ -143,7 +174,7 @@ def save_history(hist_rel, hist, new, dry):
     if dry:
         print(f'history: {len(plans)} plans [dry run]')
     elif hist_rel:
-        gh('PATCH', f"/repos/{REPO}/releases/{hist_rel['id']}", {'body': body})
+        gh('PATCH', f"/repos/{REPO}/releases/{hist_rel['id']}", {'tag_name': HISTORY_TAG, 'body': body})
     else:
         gh('POST', f'/repos/{REPO}/releases', {'tag_name': HISTORY_TAG, 'name': 'Autopilot plan history', 'draft': True, 'body': body})
 
@@ -154,6 +185,7 @@ def main():
     ap.add_argument('--event', default=os.environ.get('AP_EVENT', 'workflow_dispatch'))
     ap.add_argument('--job', default=os.environ.get('AP_JOB', ''), help='the workflow input: all, report or a channel')
     ap.add_argument('--when', default=os.environ.get('AP_WHEN', ''), help='morning or evening (default: the hour in New York)')
+    ap.add_argument('--tidy-only', action='store_true', help='only tidy the queue')
     a = ap.parse_args()
     note, idea, redo = (os.environ.get(k, '') for k in ('AP_NOTE', 'AP_IDEA', 'AP_REDO_OF'))
     t = now()
@@ -161,10 +193,13 @@ def main():
     batch_id = t.strftime('%Y%m%d-%H%M')
     rng = random.Random(batch_id)
     rels, items, hist_rel, hist = load_history(a.dry_run)
+    if a.tidy_only:
+        save_history(hist_rel, hist, [], a.dry_run)
+        return tidy(rels, items, hist_rel, a.dry_run)
     mp = CFG['channels']['marble-pop']
     songs = mp['stairs'].get('christmas_songs', []) + mp['stairs']['songs']
     for r, m in items:   # Shorts made before plans existed still count against their song
-        if m and m.get('kind') == 'short' and m.get('channel') == 'marble-pop' and not m.get('plan'):
+        if m.get('kind') == 'short' and m.get('channel') == 'marble-pop' and not m.get('plan'):
             t_ = re.sub(r'[^a-z ]', '', (m.get('title') or '').lower())
             hit = next((x for x in songs if re.sub(r'[^a-z ]', '', x.lower()) in t_), None)
             if hit:
@@ -208,7 +243,7 @@ def main():
         print(f"  {label(e)}: {e['idea'] or '(free choice)'}")
     if a.dry_run:
         print('\n' + (entries[0]['text'] if entries and entries[0]['text'] else ''))
-    tidy(rels, items, a.dry_run)
+    tidy(rels, items, hist_rel, a.dry_run)
     if new:
         save_history(hist_rel, hist, new, a.dry_run)
     out = os.environ.get('GITHUB_OUTPUT')

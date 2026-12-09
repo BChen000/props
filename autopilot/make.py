@@ -68,6 +68,35 @@ def meta_of(rel):
         return None
 
 
+def tag_of(meta):
+    """An item's tag. GitHub forgets a draft release's tag when an edit leaves `tag_name` out (it becomes
+    untagged-...), so every edit sends it again and every lookup goes by the item, not by the release's tag."""
+    k = meta.get('kind')
+    if meta.get('tag'):
+        return meta['tag']
+    if k == 'settings':
+        return 'ap-settings'
+    if k == 'history':
+        return 'ap-history'
+    if k == 'report':
+        return 'ap-' + (meta.get('id') or 'report')
+    return 'ap-' + str(meta.get('id', ''))
+
+
+def queue(rels):
+    """(release, item) for every Autopilot draft, whatever its tag."""
+    out = []
+    for r in rels:
+        m = meta_of(r) if r.get('draft') else None
+        if isinstance(m, dict) and m.get('autopilot'):
+            out.append((r, m))
+    return out
+
+
+def save_item(rel, meta):
+    gh('PATCH', f"/repos/{REPO}/releases/{rel['id']}", {'tag_name': tag_of(meta), 'body': body_of(meta)})
+
+
 def body_of(meta):
     """The release body: a readable summary for GitHub's page, then the machine-readable item in a comment."""
     lines = [f"**{meta.get('status', '').upper()}** · {meta.get('channel_name', '')} · {meta.get('summary', '')}", '',
@@ -125,7 +154,7 @@ def prep(a):
     report_ideas = []
     if not a.dry_run:
         rels = releases(120)
-        items = [(r, meta_of(r)) for r in rels if r.get('draft') and (r.get('tag_name') or '').startswith('ap-')]
+        items = queue(rels)
         mine = [(r, m) for r, m in items if m and m.get('channel') == a.channel and m.get('kind') == 'short']
         if mine:
             ctx.append('\n### Earlier Autopilot items for this channel, and what the owners said')
@@ -140,7 +169,7 @@ def prep(a):
             if ideas:
                 idea = ideas[0]
         if a.redo_of:
-            redo = next(((r, m) for r, m in items if r.get('tag_name') == a.redo_of), None)
+            redo = next(((r, m) for r, m in items if a.redo_of in (tag_of(m), r.get('tag_name'))), None)
     if spec.get('text'):
         who = f"Short {spec['slot']} of {spec['of']} in this batch" if spec.get('slot') else 'a Short the owners asked for'
         ctx.append(f"\n### Your assignment: {who}\nThis comes first: it is what the owners set as the default for this "
@@ -486,6 +515,7 @@ def post(a):
     if failed and res.get('result'):
         item['notes'] += ' | Claude said: ' + res['result'][-800:]
     tag = 'ap-' + run['id']
+    item['tag'] = tag
     if a.dry_run:
         print(json.dumps(item, indent=1)[:3000], '\nfiles:', files)
         return
@@ -498,12 +528,11 @@ def post(a):
         ctype = {'.mp4': 'video/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.gz': 'application/gzip'}.get(os.path.splitext(f)[1], 'application/octet-stream')
         gh('POST', up + '?name=' + urllib.parse.quote(name), raw=open(f, 'rb').read(), ctype=ctype)
     if run.get('redo_of'):
-        old = next((r for r in releases(120) if r.get('tag_name') == run['redo_of']), None)
-        m = meta_of(old) if old else None
+        old, m = next(((r, m) for r, m in queue(releases(120)) if run['redo_of'] in (tag_of(m), r.get('tag_name'))), (None, None))
         if m:
             m['status'] = 'redone'
             m.setdefault('history', []).append([now().isoformat(timespec='minutes'), 'redone as ' + tag])
-            gh('PATCH', f"/repos/{REPO}/releases/{old['id']}", {'body': body_of(m)})
+            save_item(old, m)
     print(f"queued {tag}: [{item['status']}] {item['title']}" + (f" ({item['notes'][:200]})" if failed else ''))
     if failed:
         sys.exit(1)
