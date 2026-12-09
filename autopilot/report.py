@@ -8,7 +8,7 @@ which only people with write access to this repo can see.
 """
 import argparse, json, os, re, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from make import CFG, REPO, fetch_json, gh, meta_of, now, releases
+from make import CFG, REPO, fetch_json, gh, meta_of, now, queue, releases
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -131,9 +131,9 @@ def main():
         print(report, '\n\nideas:', json.dumps(ideas, indent=1))
         return
     body = report + '\n\n<!--autopilot\n' + json.dumps(meta, ensure_ascii=False) + '\n-->'
-    old = next((r for r in rels if r.get('tag_name') == 'ap-report-' + date), None)
+    old = next((r for r, m in queue(rels) if m.get('kind') == 'report' and m.get('id') == 'report-' + date), None)
     if old:
-        gh('PATCH', f"/repos/{REPO}/releases/{old['id']}", {'body': body})
+        gh('PATCH', f"/repos/{REPO}/releases/{old['id']}", {'tag_name': 'ap-report-' + date, 'body': body})
     else:
         gh('POST', f'/repos/{REPO}/releases', {'tag_name': 'ap-report-' + date, 'name': meta['title'], 'body': body, 'draft': True,
                                                'target_commitish': os.environ.get('GITHUB_SHA', 'main')})
