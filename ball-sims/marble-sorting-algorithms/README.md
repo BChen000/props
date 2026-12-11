@@ -27,7 +27,9 @@ One command for a 16:9 long-form where 16 rainbow marbles are sorted by nine alg
 | `scene.py` | **the rack's settings** (cup spacing, rows, colours, camera, studio colour) and its mesh |
 | `cards.py` | the Blender title cards and thumbnail → `build/cards/` |
 | `make_video.py` | trace, timeline, marble lighting, sound, frames in two workers with the cards faded in, mux at −13 LUFS, chapters, thumbnail; also `--stills`, `--remux` |
-| `edit.py` | the final cut: teaser, the order for retention, the bonus, chapters |
+| `edit.py` | the first cut, with no words: teaser, the order for retention, the bonus, chapters |
+| `texts.py` | the on-screen words as Blender-rendered brass sprites (headlines, algorithm labels, stopwatch characters) and the RESULTS board |
+| `final.py` | **the shipped cut**: THE GOAL / 9 WAYS TO SORT IT / WHICH IS FASTEST? hook, each sort with its name and a brass stopwatch that stops and flashes when the row is sorted, the RESULTS board, the Bogo bonus; chapters |
 | `draft_set.py` | the empty rack at low resolution |
 | `style.json` | the shipped values and the YouTube copy |
 
@@ -39,13 +41,15 @@ python3 timeline.py                         # step counts, times, chapter starts
 python3 cards.py                            # ~2-6 min a card at 1920x1080 on 2 cores
 python3 make_video.py                       # -> build/1920x1080/Marble_Sorting_Algorithms.mp4 + chapters.txt + thumbnail.png
 BONUS=bogo BUILD_DIR=build/bogo python3 make_video.py   # the bonus clip (copy build/1920x1080/g_* in to skip the trace)
-python3 edit.py                             # -> build/final/Marble_Sorting_Algorithms_final.mp4 + chapters.txt
+python3 texts.py && python3 final.py        # -> build/final/Marble_Sorting_Algorithms_final.mp4 + chapters.txt (6:32, about 4 min)
 ONLY=bubble,quick python3 make_video.py     # a short cut with just those algorithms
 MARBLE_RES=960x540 BUILD_DIR=build/draft SAMPLES=9,16 python3 make_video.py --stills 300,1500
 ```
 - **A new algorithm:** write it in `algos.py` with the same ops and add it to `ALGOS`; anything that needs extra memory can use the front shelf (`down`, `up`). Render its card with `python3 cards.py --only <key>`.
 - **More marbles:** `N` in `scene.py` (radix sort's bins expect `N` to be a power of 4: 16 or 64); the frame is sized for 16.
 - **Copy:** title `Sorting Marbles 9 Different Ways` (undersold: the bonus is a tenth); description: a premise line, `Which sort did you think would win? Tell us in the comments 🔴🟠🟡🟢🔵🟣`, the chapter list from `chapters.txt`, `Made by Marble Pop with our own 3D animation`, `#marbles #sortingalgorithms #computerscience #satisfying #learn`. The thumbnail is the Blender card with "WHICH SORT / IS FASTEST?".
+
+- **Words** (GJ after the first cut: "add some good (not AI looking) text at the start … keep it not verbose"): every word is real 3D brass from Blender with a soft shadow, never flat type: a three-beat hook, the algorithm's name top left, a stopwatch top right, the results board.
 
 ## Gotchas
 - **Run `cards.py` before `make_video.py`:** a missing card leaves its algorithm without a title (the video still renders, with a warning).
