@@ -217,7 +217,9 @@ def main():
         P.mux(parts, wav, os.path.join(BUILD, FILE + ".mp4"))
         return
     binary = static_render()
-    tl, pos, vis = (timeline.build_bogo(BUILD) if os.environ.get("BONUS") == "bogo" else timeline.build(BUILD))
+    bonus = os.environ.get("BONUS")
+    tl, pos, vis = (timeline.build_bogo(BUILD) if bonus == "bogo" else timeline.build_intro(BUILD) if bonus == "intro"
+                    else timeline.build(BUILD))
     log(f"timeline: {tl['n_frames']} frames ({tl['t_end']:.1f} s), {len(tl['segments'])} algorithms")
     missing = [s["key"] for s in tl["segments"] if not os.path.exists(os.path.join(CARDS, s["key"] + ".png"))]
     if missing:

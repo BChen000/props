@@ -104,8 +104,10 @@ def build(bpy, lines, sub, order, res, samples):
         bpy.context.view_layer.update()
         width = max(width, o.dimensions.x)
     if sub:
-        o = text_obj(bpy, sub, 0.3, cream, extrude=0.04, bevel=0.008)
-        o.location = (0.0, 1.2 - 0.36 - 0.02, 0.1)
+        o = text_obj(bpy, sub, 0.27, cream, extrude=0.04, bevel=0.008)
+        o.location = (0.0, 1.2 - 0.36 - 0.02, 0.13)
+        bpy.context.view_layer.update()
+        width = max(width, o.dimensions.x)
     # brass plinth under the letters
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 1.2, 0.28))
     pl = bpy.context.object
@@ -177,7 +179,7 @@ def main():
     for key, name, big_o, _ in algos.ALGOS + algos.BONUS:
         if only and key not in only:
             continue
-        build(bpy, split(name), big_o, order, res, args.samples)
+        build(bpy, split(name), algos.RULES.get(key, big_o), order, res, args.samples)
         render(bpy, os.path.join(out_dir, key + ".png"))
         print("card", key, flush=True)
     if not args.no_thumb and (not only or "thumbnail" in only):

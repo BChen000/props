@@ -16,7 +16,7 @@ SAMPLES = 24
 OUT = os.path.join(HERE, "build", "text")
 HEADLINES = {"goal": "THE GOAL", "ways": "9 WAYS TO SORT IT", "fastest": "WHICH IS FASTEST?",
              "bonus": "BONUS ROUND"}
-PX_HEAD, PX_LABEL, PX_DIGIT = 260, 120, 150        # pixel height of one unit of text (about the capital height)
+PX_HEAD, PX_LABEL, PX_DIGIT, PX_RULE = 260, 120, 150, 110        # pixel height of one unit of text (about the capital height)
 CHARS = "0123456789.s"
 # ================================================================= END SETTINGS
 
@@ -135,6 +135,10 @@ def main():
         for key, name, _, _ in algos.ALGOS + algos.BONUS:
             sprite(bpy, name, PX_LABEL, os.path.join(OUT, f"label_{key}.png"), args.samples)
             print("text label", key, flush=True)
+    if want("rules"):
+        for key, rule in algos.RULES.items():
+            sprite(bpy, rule, PX_RULE, os.path.join(OUT, f"rule_{key}.png"), args.samples, brass=False)
+            print("text rule", key, flush=True)
     if want("digits"):
         for c in CHARS:
             sprite(bpy, c, PX_DIGIT, os.path.join(OUT, f"char_{slug(c) or 'dot'}.png"), args.samples,

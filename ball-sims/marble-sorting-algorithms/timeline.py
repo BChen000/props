@@ -240,6 +240,22 @@ def build_bogo(outdir, tries=7):
     return _finish(P, [seg], outdir)
 
 
+def build_intro(outdir):
+    """The opening shot, one take: the finished rainbow, a check sweep up it, then every marble flies off into the
+    starting shuffle and the rack waits for Bubble Sort's card."""
+    P = Plan(list(range(S.N)))
+    for k, m in enumerate(P.slot):
+        P.rest[m] = S.main_pos(k)
+        P.mot[m].append((0.0, 0.001, S.main_pos(k), S.main_pos(k), 0.0, 0.0, "appear"))
+    P.t = 0.5
+    P.sweep()
+    P.t = 4.0
+    P.shuffle(start_order())
+    P.t += 2.2
+    seg = dict(key="intro", name="Intro", big_o="", card0=0.0, card1=0.0, sort0=4.0, sort1=P.t, steps=0)
+    return _finish(P, [seg], outdir)
+
+
 def start_order():
     a = list(range(S.N))
     random.Random(SEED).shuffle(a)
@@ -333,7 +349,10 @@ def overlaps(pos, vis, step=2):
     return bad, worst
 
 
-if __name__ == "__main__" and os.environ.get("BONUS") == "bogo":
+if __name__ == "__main__" and os.environ.get("BONUS") == "intro":
+    tl, pos, vis = build_intro(os.path.join(os.path.dirname(os.path.abspath(__file__)), "build", "timeline_intro"))
+    print(f"intro: {tl['n_frames']} frames ({tl['t_end']:.1f} s); touching: {overlaps(pos, vis)}")
+elif __name__ == "__main__" and os.environ.get("BONUS") == "bogo":
     tl, pos, vis = build_bogo(os.path.join(os.path.dirname(os.path.abspath(__file__)), "build", "timeline_bogo"))
     print(f"bogo: {tl['n_frames']} frames ({tl['t_end']:.1f} s); touching: {overlaps(pos, vis)}")
 elif __name__ == "__main__":

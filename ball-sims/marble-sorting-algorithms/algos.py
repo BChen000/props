@@ -233,7 +233,21 @@ ALGOS = [
     ("radix", "Radix Sort", "O(n · k)", radix),
 ]
 
-BONUS = [("bogo", "Bogo Sort", "O(n · n!)", None)]   # the end gag: shuffle until it happens to come out sorted
+BONUS = [("bogo", "Bogo Sort", "O(n · n!)", None)]
+
+# the idea of each sort in plain words, for a young audience (on its card and under the rack as it starts)
+RULES = {
+    "bubble": "Swap neighbors that are in the wrong order",
+    "cocktail": "Bubble Sort, but going back and forth",
+    "selection": "Find the reddest marble, move it to the front",
+    "insertion": "Slide each marble left until it fits",
+    "shell": "Fix far-apart marbles first, then neighbors",
+    "heap": "Keep moving the most purple marble to the end",
+    "merge": "Split into small groups, then zip them together",
+    "quick": "Pick a leader. Redder ones go left",
+    "radix": "Drop marbles into bins, then scoop them back",
+    "bogo": "Shuffle and hope for the best",
+}   # the end gag: shuffle until it happens to come out sorted
 
 
 if __name__ == "__main__":
