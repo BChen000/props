@@ -1,0 +1,159 @@
+{
+  "prop": "marble-sorting-algorithms",
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "aspect": "16:9 long-form"
+  },
+  "video": {
+    "file": "Marble_Sorting_Algorithms.mp4",
+    "marbles": 16,
+    "seed": 3,
+    "start_order": [
+      4,
+      11,
+      10,
+      13,
+      12,
+      3,
+      6,
+      0,
+      1,
+      15,
+      14,
+      5,
+      2,
+      8,
+      9,
+      7
+    ],
+    "algorithms": [
+      "Bubble Sort",
+      "Cocktail Shaker Sort",
+      "Selection Sort",
+      "Insertion Sort",
+      "Shell Sort",
+      "Heap Sort",
+      "Merge Sort",
+      "Quick Sort",
+      "Radix Sort"
+    ],
+    "steps": {
+      "bubble": 173,
+      "cocktail": 168,
+      "selection": 133,
+      "insertion": 139,
+      "shell": 83,
+      "heap": 128,
+      "merge": 111,
+      "quick": 61,
+      "radix": 64
+    },
+    "words_on_screen": "only the Blender title cards: the algorithm's name and running time in 3D letters"
+  },
+  "timing_s": {
+    "compare": 0.2,
+    "swap": "0.30 + 0.012 per cup apart",
+    "down": 0.34,
+    "up": 0.55,
+    "look": 0.16,
+    "lift": 0.14,
+    "card": 3.2,
+    "card_fade": 0.35,
+    "shuffle": 1.9,
+    "sweep_gap": 0.06
+  },
+  "rack": {
+    "cup_spacing": 2.7,
+    "main_row": [
+      6.4,
+      0.0
+    ],
+    "front_shelf": [
+      2.2,
+      5.0
+    ],
+    "bins": 4,
+    "studio": {
+      "hue": 35,
+      "sat": 1.1,
+      "bright": 0.34
+    },
+    "camera": {
+      "az": 0,
+      "el": 13,
+      "dist": 56,
+      "fovy": 26,
+      "target": [
+        0.0,
+        5.2,
+        1.0
+      ]
+    }
+  },
+  "marble_colours": "hsv(0.86 * v / 15, 0.82, 0.98): red to magenta",
+  "cards": {
+    "engine": "bpy 5.3 Cycles, 20 samples (32 for the first), denoised, AgX Punchy",
+    "font": "Montserrat ExtraBold (wght 800 instance)",
+    "letters": "brass, metallic, roughness 0.28, extrude 0.09, bevel 0.018",
+    "plinth": "walnut, sized to the name",
+    "subtitle": "cream, inlaid on the plinth",
+    "camera": "48 mm, f/2.2, focus on the letters",
+    "push_in": 0.035
+  },
+  "sound": {
+    "scale_midi": [
+      60,
+      62,
+      64,
+      67,
+      69,
+      72,
+      74,
+      76,
+      79,
+      81,
+      84,
+      86,
+      88,
+      91,
+      93,
+      96
+    ],
+    "compare": "soft inner bell",
+    "swap": "lead bell",
+    "sweep": "up the scale, then a C major chord",
+    "shuffle": "filtered noise whoosh",
+    "card": "G major chime",
+    "loudness_lufs": -13
+  },
+  "youtube": {
+    "title": "Sorting Marbles 9 Different Ways",
+    "description": [
+      "16 marbles, the same shuffle, 9 sorting algorithms. Every marble plays its own note, so you can hear each one sort. 🎶",
+      "Which sort did you think would win? Tell us in the comments 🔴🟠🟡🟢🔵🟣",
+      "<chapters.txt>",
+      "Made by Marble Pop with our own 3D animation",
+      "#marbles #sortingalgorithms #computerscience #satisfying #learn"
+    ],
+    "thumbnail": "the Blender card scene with WHICH SORT / IS FASTEST? in brass"
+  },
+  "final_cut": {
+    "length_s": 388.5,
+    "order": [
+      "teaser",
+      "bubble",
+      "quick",
+      "insertion",
+      "merge",
+      "selection",
+      "heap",
+      "cocktail",
+      "shell",
+      "radix",
+      "bonus: bogo"
+    ],
+    "rule": "engagement and retention first; undersell and overdeliver"
+  }
+}
