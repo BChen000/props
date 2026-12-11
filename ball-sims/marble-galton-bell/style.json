@@ -1,0 +1,117 @@
+{
+  "prop": "marble-galton-bell",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "aspect": "9:16 Short"
+  },
+  "video": {
+    "file": "Marble_Galton_Board_Bell_Curve.mp4",
+    "marbles": 110,
+    "seed": 275,
+    "final_counts": [
+      1,
+      4,
+      14,
+      23,
+      30,
+      22,
+      12,
+      3,
+      1
+    ],
+    "binomial_expected": [
+      0.4,
+      3.4,
+      12.0,
+      24.1,
+      30.1,
+      24.1,
+      12.0,
+      3.4,
+      0.4
+    ],
+    "structure": "one white marble drops alone and its path is drawn in gold, 8 left-or-right bounces; at 5.4 s the pour starts and speeds up to 5 a second; every peg glows brighter the more marbles hit it, each row against its own busiest peg, so Pascal's triangle shows up as light; the piles grow in rainbow colours by bin; 0.45 s after the last landing a gold bell curve, fitted to the piles, sweeps in from left to right and glows",
+    "words_on_screen": "none"
+  },
+  "board": {
+    "bins": 9,
+    "bin_width": 5.0,
+    "row_spacing": 4.33,
+    "rows": 8,
+    "pegs": 36,
+    "layout": "Galton triangle: row r has r + 1 pegs",
+    "peg_half_side": 0.62,
+    "bin_height": 33.0,
+    "marble_radius": 1.0
+  },
+  "colours": {
+    "board": "#222E5C",
+    "rails": "#E2E6F0",
+    "pegs": "#CDD4E1",
+    "peg_glow": "#8CE1FF",
+    "trail": "#FFEC96",
+    "curve": "#FFD65A",
+    "bins": [
+      "#EB3C46",
+      "#FA8228",
+      "#FAC828",
+      "#78D246",
+      "#28C896",
+      "#28AAEB",
+      "#466EF0",
+      "#965AE6",
+      "#EB5ABE"
+    ]
+  },
+  "motion": {
+    "coin_flips": "numpy default_rng(seed), one fair flip per row",
+    "hop_s": 0.3,
+    "first_marble_hop_s": 0.46,
+    "hop_apex": 0.55,
+    "rate_per_s": 5.0,
+    "first_s": 0.45,
+    "pour_starts_s": 5.4,
+    "ramp_s": 3.0,
+    "two_per_layer": {
+      "slot_dx": 1.12,
+      "layer_dy": 1.92
+    }
+  },
+  "camera": {
+    "azimuth_deg": 10.0,
+    "elevation_deg": 4.0,
+    "fovy_deg": 30.0,
+    "frame_pad": 1.04
+  },
+  "sound": {
+    "peg_scale_midi": [
+      69,
+      72,
+      74,
+      76,
+      79,
+      81,
+      84,
+      86,
+      88,
+      91,
+      93
+    ],
+    "peg_gain": 0.15,
+    "landing_gain": 0.55,
+    "curve": "fanfare chord and sparkle run when the curve starts",
+    "loudness_lufs": -13
+  },
+  "youtube": {
+    "title": "Why Do Marbles Always Make This Shape? 🔔",
+    "description": [
+      "110 marbles, 8 coin-flip bounces each, and the same bell curve every time. 🔔",
+      "Which bin would YOUR marble land in? Pick in the comments 🔴🟠🟡🟢🔵🟣",
+      "Made by Marble Pop with our own 3D animation",
+      "#marbles #bellcurve #galtonboard #satisfying #math"
+    ],
+    "thumbnail": "the last frame: rainbow piles under the gold curve, no text"
+  }
+}

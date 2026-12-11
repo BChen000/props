@@ -1,0 +1,31 @@
+static set: path tracing (cached after the first run)...
+timeline: 1074 frames (35.80 s), 98 marbles
+marble lighting: 2205 positions...
+rendering 1074 frames in 2 workers...
+compositor init 1.2s
+compositor init 1.2s
+[0-460] frame 0 elapsed 1s
+[460-1074] frame 460 elapsed 1s
+[0-460] frame 60 elapsed 44s
+[460-1074] frame 520 elapsed 62s
+[0-460] frame 120 elapsed 103s
+[460-1074] frame 580 elapsed 124s
+[0-460] frame 180 elapsed 165s
+[460-1074] frame 640 elapsed 187s
+[0-460] frame 240 elapsed 227s
+[460-1074] frame 700 elapsed 248s
+[0-460] frame 300 elapsed 287s
+[460-1074] frame 760 elapsed 309s
+[0-460] frame 360 elapsed 347s
+[460-1074] frame 820 elapsed 366s
+[0-460] frame 420 elapsed 408s
+[460-1074] frame 880 elapsed 416s
+done /home/claude/props/ball-sims/marble-music-box/build/1080x1920/part1.mp4 rc=0 445s
+[460-1074] frame 940 elapsed 453s
+[460-1074] frame 1000 elapsed 472s
+[460-1074] frame 1060 elapsed 474s
+done /home/claude/props/ball-sims/marble-music-box/build/1080x1920/part2.mp4 rc=0 474s
+music -8.8 LUFS -> -13 LUFS (-4.20 dB)
+video -> /home/claude/props/ball-sims/marble-music-box/build/1080x1920/Marble_Music_Box.mp4
+compositor init 1.0s
+thumbnail frame 497

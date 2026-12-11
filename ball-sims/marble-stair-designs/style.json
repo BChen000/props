@@ -790,6 +790,88 @@
         "sat": 0.8,
         "bright": 0.62
       }
+    },
+    "helix_piano": {
+      "tiles": 32,
+      "shape": "piano key, 4.95 long, 1.24 wide, on a black pole (no pillars)",
+      "path": "a helix, 16 keys a turn, 2 turns, 0.82 down a key",
+      "camera": "az -20, el 8, dist 86",
+      "studio": {
+        "hue": 120,
+        "sat": 0.9,
+        "bright": 0.3
+      },
+      "gradients": [
+        "piano",
+        "ruby"
+      ]
+    },
+    "heart_sweep": {
+      "tiles": 14,
+      "shape": "heart, 2.15 across, on heart columns",
+      "path": "a U of radius 10.5 from -118 to 108 degrees, nearest the camera in the middle, 1.05 down a tile",
+      "camera": "az 0, el 34, dist 104",
+      "studio": {
+        "hue": 128,
+        "sat": 2.2,
+        "bright": 0.4
+      },
+      "gradients": [
+        "peppermint",
+        "mintpink",
+        "gold"
+      ]
+    },
+    "pill_wave": {
+      "tiles": 16,
+      "shape": "pill plank, 5.0 x 1.84, on one thin rod",
+      "path": "heading 24 degrees toward the camera, 0.62 down a tile plus 1.5 waves of 3.0",
+      "camera": "az 34, el 22, dist 92",
+      "studio": {
+        "hue": 150,
+        "sat": 1.0,
+        "bright": 0.8
+      },
+      "gradients": [
+        "ocean",
+        "limeteal",
+        "neon",
+        "ocean"
+      ]
+    },
+    "wood_terraces": {
+      "tiles": 16,
+      "shape": "rounded block 2.36 x 3.5, 1.1 thick, on columns",
+      "path": "right to left, terraces of 4 (0.42 steps, 2.9 drops), each terrace 3.4 nearer the camera",
+      "camera": "az -50, el 24, dist 108",
+      "studio": {
+        "hue": -15,
+        "sat": 1.35,
+        "bright": 1.05
+      },
+      "gradients": [
+        "wood",
+        "toybox",
+        "rainbow",
+        "wood",
+        "toybox"
+      ]
+    },
+    "octagon_s": {
+      "tiles": 22,
+      "shape": "octagon, radius 1.85, on columns",
+      "path": "an S (one full sine of 6.2) from z -44 toward the camera, 0.78 down a tile",
+      "camera": "az 0, el 36, dist 96",
+      "studio": {
+        "hue": 75,
+        "sat": 1.25,
+        "bright": 0.3
+      },
+      "gradients": [
+        "galaxy",
+        "ice",
+        "gold"
+      ]
     }
   },
   "songs": {
@@ -926,6 +1008,68 @@
           "Made by Marble Pop with our own 3D animation"
         ]
       }
+    },
+    "greensleeves": {
+      "design": "helix_piano",
+      "bpm": 180,
+      "beat": "eighth",
+      "beats": 97,
+      "rounds": [
+        1,
+        12
+      ],
+      "source": "the English tune (16th c.), verse in A minor"
+    },
+    "jolly-old-st-nicholas": {
+      "design": "heart_sweep",
+      "bpm": 116,
+      "beat": "quarter",
+      "beats": 64,
+      "rounds": [
+        1,
+        3,
+        9
+      ],
+      "source": "American traditional, incipit 33332 22111 13666 (hymnary.org)"
+    },
+    "eine-kleine": {
+      "design": "pill_wave",
+      "bpm": 216,
+      "beat": "eighth",
+      "beats": 117,
+      "rounds": [
+        1,
+        2,
+        4,
+        10
+      ],
+      "source": "Mozart K. 525 opening theme, moved to C, twice"
+    },
+    "entertainer": {
+      "design": "wood_terraces",
+      "bpm": 208,
+      "beat": "sixteenth played as one beat",
+      "beats": 114,
+      "rounds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "source": "Joplin (1902), the opening strain"
+    },
+    "spring": {
+      "design": "octagon_s",
+      "bpm": 196,
+      "beat": "eighth",
+      "beats": 114,
+      "rounds": [
+        1,
+        4,
+        19
+      ],
+      "source": "Vivaldi, Spring, the opening ritornello and its echo, moved to C"
     }
   },
   "music": {
@@ -1068,5 +1212,52 @@
     ],
     "flash_step_s": 0.012,
     "row_rule": "a tile flashes once per beat however many marbles land on it"
+  },
+  "youtube": {
+    "greensleeves": {
+      "title": "Marbles Spiral Down a Piano Tower 🎹",
+      "description": [
+        "Every piano key a marble lands on plays the next note of Greensleeves 🎹",
+        "Which marble is your favorite? Pick in the comments 🔴🟠🟡🟢🔵🟣",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #piano #greensleeves"
+      ]
+    },
+    "jolly-old-st-nicholas": {
+      "title": "Marbles Hop Across Candy Hearts 🎄",
+      "description": [
+        "Marbles play Jolly Old Saint Nicholas, one heart at a time ❤️",
+        "Which round was the best? Pick in the comments 🔴⚪🟢🟡",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #christmas #satisfying #jollyoldsaintnicholas"
+      ]
+    },
+    "eine-kleine": {
+      "title": "Marbles Ride a Wave Staircase 🌊",
+      "description": [
+        "Every plank plays the next note of Mozart's Eine kleine Nachtmusik 🎻",
+        "Which color is your favorite? Pick in the comments 🔵🟢🟣🟡",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #mozart #classicalmusic"
+      ]
+    },
+    "entertainer": {
+      "title": "Wooden Stairs Play The Entertainer 🪵",
+      "description": [
+        "Marbles bounce down wooden blocks and play The Entertainer 🎹",
+        "Which round was the best? Pick in the comments 🔴🟡🔵🟢",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #theentertainer #ragtime"
+      ]
+    },
+    "spring": {
+      "title": "Marbles Hop Right Toward You 🌌",
+      "description": [
+        "Marbles play Vivaldi's Spring, one octagon at a time 🌸",
+        "Which color is your favorite? Pick in the comments 🟣🔵🟡⚪",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #vivaldi #classicalmusic"
+      ]
+    }
   }
 }

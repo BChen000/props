@@ -1,0 +1,28 @@
+{
+  "prop": "marble-music-box",
+  "canvas": {"width": 1080, "height": 1920, "fps": 30, "aspect": "9:16 Short"},
+  "video": {
+    "file": "Marble_Music_Box.mp4",
+    "notes": 98,
+    "structure": "the drum is already loaded at frame 0 and the first note sounds at 0.8 s; marbles roll out of the hopper under the jar, down eight lanes, onto the drum, ride round the front and flick their comb teeth; a running music-box accompaniment fills every held beat; a last chord lights all eight teeth",
+    "words_on_screen": "none"
+  },
+  "studio": {"hue": -35, "sat": 1.1, "bright": 0.40, "look": "deep teal"},
+  "set": {
+    "pitches": [72, 74, 76, 77, 79, 81, 83, 84],
+    "teeth": ["#E8343C", "#F68022", "#F6C428", "#6EC840", "#1EB68C", "#24A0DE", "#4E68EA", "#A04EDE"],
+    "lane_spacing": 2.55, "drum_radius": 5.0, "marble_path_radius": 6.0,
+    "angles_deg": {"onto_drum": -24, "pluck": 118, "let_go": 152},
+    "tooth_lengths": [7.4, 4.4],
+    "parts": "walnut stage and case, pale drum with brass ridges between lanes and brass end plates on an axle in two posts, a rainbow comb on brass roots and walnut risers, an eight-lane chute from a hopper, the Marble Pop jar on the hopper"
+  },
+  "song": {"title": "The First Noel", "source": "English traditional, first printed 1823 (public domain); the verse in C", "bpm_eighths": 190, "meter": "3/4", "accompaniment": "a chord tone on every held eighth, never the lane before or after"},
+  "drum": {"surface_speed": 4.4, "drop_drawn_s": 0.75},
+  "sound": {"tooth_partials": [[1.0, 1.0, 1.5], [2.0, 0.10, 0.6], [5.4, 0.16, 0.22], [8.9, 0.05, 0.09]], "octave_up": 12, "fill_gain": 0.55, "bass": "soft sine bass per bar", "ratchet_tick": "every eighth", "loudness_lufs": -13},
+  "camera": {"azimuth_deg": 24, "elevation_deg": 17, "distance": 118, "target": [0.5, 17.0, 0.0]},
+  "youtube": {
+    "title": "This Music Box Runs on Marbles 🎶",
+    "description": ["Every note of The First Noel is a marble flicking a rainbow tooth 🎶", "Which tooth is your favorite? Pick in the comments 🔴🟠🟡🟢🔵🟣", "Made by Marble Pop with our own 3D animation", "#marbles #marblemusic #musicbox #satisfying #christmas"],
+    "thumbnail": "the second-half frame with the most marbles on the drum and in the lanes, no text"
+  }
+}
