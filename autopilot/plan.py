@@ -167,6 +167,15 @@ def tidy(rels, items, hist_rel, dry):
                 save_item(r, m)
 
 
+def making(items):
+    """The owners' "Make on schedule" switches (Nova: Autopilot > Settings > Making Shorts), from the newest settings
+    entry. A channel switched off gets no scheduled Shorts; Make, Redo and ideas from Nova still make one."""
+    st = sorted([(r, m) for r, m in items if m.get('kind') == 'settings'], key=lambda x: x[0]['id'])
+    on = st[-1][1].get('making') if st else None
+    on = on if isinstance(on, dict) else {}
+    return {ch: on.get(ch) is not False for ch in CFG['channels']}
+
+
 def save_history(hist_rel, hist, new, dry):
     plans = (hist + new)[-250:]   # a release body holds at most 125,000 characters
     body = ("Autopilot's plan history: what each batch Short changed, so the next batches vary.\n\n<!--autopilot\n" +
@@ -206,25 +215,30 @@ def main():
                 hist.append({'role': 'stairs', 'song': hit})
 
     entries = []
-    if a.event == 'schedule' or a.job in ('all', ''):
-        roles = [r for r, n in mp['batch'] for _ in range(n)]
-        specs = {'stairs': iter(stairs_specs(roles.count('stairs'), hist, rng, t.month, mp['stairs'])),
-                 'popular': iter(popular_specs(roles.count('popular'), hist, rng, mp)),
-                 'learn': iter(learn_specs(roles.count('learn'), hist, rng, mp))}
-        idea_no = 0
-        for i, role in enumerate(roles, 1):
-            s = dict(next(specs[role]), role=role, batch=batch_id, slot=str(i))
-            if role == 'stairs':
-                text, one = stairs_text(s), f"{s['song']} · {s['tiles']} {s['tile_shape']} tiles · {s['orientation']} · {s['camera']}"
-            elif role == 'popular':
-                idea_no += 1
-                text, one = popular_text(s, idea_no), f"repeat of {s['template']}"
-            else:
-                idea_no += 1
-                text, one = learn_text(s), f"explainer: {s['topic']}"
-            entries.append({'channel': 'marble-pop', 'slot': str(i), 'of': str(len(roles)), 'role': role, 'idea': one,
-                            'text': text, 'plan': s})
-        if (a.event == 'schedule' and when == 'morning') or a.job == 'all':
+    sched, mk = a.event == 'schedule', making(items)
+    for ch, on in mk.items():
+        if sched and not on:
+            print(f'{ch}: switched off in Nova (Making Shorts), so nothing is made for it on the schedule')
+    if sched or a.job in ('all', ''):
+        if not sched or mk['marble-pop']:
+            roles = [r for r, n in mp['batch'] for _ in range(n)]
+            specs = {'stairs': iter(stairs_specs(roles.count('stairs'), hist, rng, t.month, mp['stairs'])),
+                     'popular': iter(popular_specs(roles.count('popular'), hist, rng, mp)),
+                     'learn': iter(learn_specs(roles.count('learn'), hist, rng, mp))}
+            idea_no = 0
+            for i, role in enumerate(roles, 1):
+                s = dict(next(specs[role]), role=role, batch=batch_id, slot=str(i))
+                if role == 'stairs':
+                    text, one = stairs_text(s), f"{s['song']} · {s['tiles']} {s['tile_shape']} tiles · {s['orientation']} · {s['camera']}"
+                elif role == 'popular':
+                    idea_no += 1
+                    text, one = popular_text(s, idea_no), f"repeat of {s['template']}"
+                else:
+                    idea_no += 1
+                    text, one = learn_text(s), f"explainer: {s['topic']}"
+                entries.append({'channel': 'marble-pop', 'slot': str(i), 'of': str(len(roles)), 'role': role, 'idea': one,
+                                'text': text, 'plan': s})
+        if (sched and when == 'morning' and mk['bricksplained']) or a.job == 'all':
             entries.append({'channel': 'bricksplained', 'slot': '', 'of': '', 'role': '', 'idea': '', 'text': '', 'plan': {}})
     elif a.job == 'marble-pop' and not (note or idea or redo):
         s = dict(stairs_specs(1, hist, rng, t.month, mp['stairs'])[0], role='stairs', batch=batch_id, slot='')
@@ -237,6 +251,8 @@ def main():
     matrix = {'include': [{'key': f"{e['channel']}-{e['slot'] or 'one'}", 'label': label(e), 'channel': e['channel'],
                            'spec': json.dumps({k: e[k] for k in ('slot', 'of', 'role', 'idea', 'text', 'plan')}, ensure_ascii=False)}
                           for e in entries]}
+    if not entries:   # a matrix can't be empty; the make job is skipped anyway (count is 0)
+        matrix = {'include': [{'key': 'none', 'label': 'nothing to make', 'channel': 'none', 'spec': '{}'}]}
     new = [e['plan'] for e in entries if e['plan']]
     print(f"{when} plan {batch_id}: {len(entries)} Short{'' if len(entries) == 1 else 's'}")
     for e in entries:
