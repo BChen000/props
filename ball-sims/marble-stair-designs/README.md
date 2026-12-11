@@ -17,6 +17,14 @@ Two more designs were added on Dec 6 2026, when GJ asked for staircase videos th
   - `morning-mood`: its two traces ran alongside another render (about 8 min), then 6 min 50 s of frames with `SPLIT=even`. 35.47 s, 1,064 frames, 11 marbles, −13.0 LUFS; the automatic thumbnail is frame 819.
   - Eight frames from each mp4 were looked at: the rows march down in their colours and fill the tray, and the thin stairs brighten round by round from night to sunrise, with the jar filling. No frame has any words.
 
+Five more designs were added on Dec 10 2026, when GJ asked for five staircase Shorts with entirely new staircases ("change some variables like some of the recent vids") so the channel doesn't read as repeated content. Each changes the tile shape, the path, the camera, the studio colour, the gradients, the marble rounds and the song, and none of the songs had been used on the channel before. The four new path designs use `designs/pathbase.py`; the new outlines (rounded rectangles, pills, hearts, piano keys) are in `designs/shapes.py`.
+- `greensleeves`: *Greensleeves* on the **piano helix** (`helix_piano`). 32 piano keys, alternately ivory and ebony, stick out of a black lacquer pole and wind down it twice, with no pillars; the tower stands tall in the frame from a low camera, into a jar at its foot. One marble, then 12 (13 marbles); gradients: piano keys, then ruby to violet. Wine studio. One beat is an eighth note at 180 bpm, 97 beats.
+- `jolly-old-st-nicholas`: *Jolly Old Saint Nicholas* on the **heart sweep** (`heart_sweep`). 14 heart tiles on heart-shaped columns sweep in a wide U that comes right up to the camera and away again. Rounds of 1, 3 and 9 (13 marbles); peppermint (red and white), mint and pink, then gold. Deep Christmas red studio, camera 34° up, straight on. One beat is a quarter note at 116 bpm, 64 beats.
+- `eine-kleine`: *Eine kleine Nachtmusik* on the **plank wave** (`pill_wave`). 16 pill-shaped planks, each on one thin rod, roll over one and a half waves as they step down toward the camera, so the marbles hop up over a crest and down again. Rounds of 1, 2, 4 and 10 (17 marbles); ocean, lime to teal, neon, ocean. Soft coral studio. One beat is an eighth note at 216 bpm, 117 beats.
+- `entertainer`: *The Entertainer* on the **wooden terraces** (`wood_terraces`). 16 chunky rounded wooden blocks step down from right to left in four terraces of four (small steps, then a big drop), each terrace one step nearer the camera. Rounds of 1, 2, 3, 4 and 5 (15 marbles); wood, toy-box colours, rainbow, wood, toy box. Bright sky-blue studio. Its sixteenths are played one per beat at 208 bpm, 114 beats.
+- `spring`: *Spring* (Vivaldi) on the **octagon S** (`octagon_s`). 22 octagons on octagon columns come down an S curve from far back right up to the camera, so the marbles grow as they hop toward you, into a jar in front. Rounds of 1, 4 and 19 (24 marbles); galaxy, ice, gold. Deep violet studio, camera 36° up, straight on. One beat is an eighth note at 196 bpm, 114 beats.
+- Verified on a 2-core cloud session: cameras and studio colours were tried with `preview_set.py`, half-size drafts (`BUILD_DIR=build/draft MARBLE_RES=540x960 STATIC_SAMPLES=9,16 ... --stills`) of all five were looked at, and full builds ran one after another in this folder: `greensleeves` 12.7 min (35.00 s), `jolly-old-st-nicholas` 9.2 min (37.27 s), `eine-kleine` 10.2 min (34.73 s), `entertainer` 8.2 min (35.20 s), `spring` 14.7 min (37.37 s, run while other work shared the cores). Four frames from each mp4 were looked at; no frame has any words.
+
 Verified on a 2-core cloud session (Dec 5 2026), from this folder:
 - `python3 check_song.py christmas-tree pop-goes-the-weasel`: every one of the 96 beats of each song plays the written melody note, bass and chord tones.
 - Half-size drafts (`BUILD_DIR=build/draft MARBLE_RES=540x960 STATIC_SAMPLES=9,16`, 37 s and 32 s each): stills across every round were looked at, showing each round's first marble repainting the stairs tile by tile, the POP flashes, the dish and the trough filling.
@@ -31,7 +39,9 @@ Verified on a 2-core cloud session (Dec 5 2026), from this folder:
 |---|---|
 | `make_video.py` | the whole pipeline: two static path traces (tiles white, tiles black) → choreography and catcher physics → marble lighting table → music → frames (2 workers) → mp4 at −13 LUFS → thumbnail |
 | `songs.py` | the songs (one note per beat, chords, rounds, the beats that flash), each tied to a design |
-| `designs/spiral_ring.py`, `designs/zigzag.py`, `designs/wide.py`, `designs/thin.py` | the four designs: geometry, gradients (`PALETTES`, `ROUND_PALETTES`), feeder, catcher, camera, studio colour (`LOOK`), constant glow (`BASE_GLOW`); `wide.py` adds `LAT` and `LAT_STEP` for rows |
+| `designs/spiral_ring.py`, `designs/zigzag.py`, `designs/wide.py`, `designs/thin.py` | the first four designs: geometry, gradients (`PALETTES`, `ROUND_PALETTES`), feeder, catcher, camera, studio colour (`LOOK`), constant glow (`BASE_GLOW`); `wide.py` adds `LAT` and `LAT_STEP` for rows |
+| `designs/pathbase.py`, `designs/shapes.py` | the shared body of the path designs (a design sets `T`, `tile_pos(k)`, `tile_shape(k, inset)` and its look, and calls `install(globals())`); tile outlines: rounded rectangles, pills, hearts, piano keys |
+| `designs/star_stairs.py` … `designs/octagon_s.py` | the path designs of Dec 6 and Dec 10 (`helix_piano`, `heart_sweep`, `pill_wave`, `wood_terraces`, `octagon_s`) |
 | `designs/__init__.py` | reads a design's `LOOK` before import, and the gradient helper |
 | `choreo.py` | any tile path: exact hops (a parabola per beat between landing points), the feeder, rows of marbles side by side (`lateral()`, for designs with `LAT`), and the catcher sim (a ring or a box, with an optional tilt) at 1/1200 s |
 | `palette.py` | tiles that change colour: rebuilds the tile pixels each frame from the white and black passes, so each round's gradient can be painted on by its first marble |
@@ -74,6 +84,8 @@ python3 make_video.py christmas-tree --thumb-only --thumb-frame 870
 - Don't commit `build/`: the G-buffers are about 450 MB per trace.
 
 - **Wide rows and the tray**: 43 marbles fill the wide tray about two layers deep; more rows need a bigger `TRAY_X`.
+- **Path designs have no pillars for overhangs:** `helix_piano` sets `PILLAR = "none"` and adds its pole in `extra_mesh`; a design whose path passes over itself needs that too.
+- **A palette with as many keys as tiles** colours each tile exactly (`helix_piano`'s ivory and ebony keys, `heart_sweep`'s peppermint).
 - **The thin staircase's jar** is narrow (radius 3.1): its 11 marbles end in two layers. Many more would stack high and bounce out over the rim.
 
 ## What it can't do

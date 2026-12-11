@@ -173,6 +173,81 @@ def _hark():
     return mel, ch
 
 
+# Dec 10 2026 batch: five more designs, songs not used on the channel before
+E4, Gs4, Fs4, Bb4 = 64, 68, 66, 70
+Eb5, Fs5, D6, Eb6, E6 = 75, 78, 86, 87, 88
+
+
+def _greensleeves():
+    """Greensleeves (English, 16th c.; also sung as What Child Is This), the verse in A minor, 3/4, one beat per eighth
+    note: A | C-D | E.F E | D-B | G.A B | C-A | A.G# A | B-G# | E A | C-D | E.F E | D-B | G.A B | C.B A | G#.F# G# | A."""
+    q = lambda n: [n, -n]
+    h = lambda n: [n, -n, -n, -n]
+    dq = lambda n: [n, -n, -n]
+    mel = (q(A4)
+           + h(C5) + q(D5) + dq(E5) + [F5] + q(E5) + h(D5) + q(B4) + dq(G4) + [A4] + q(B4)
+           + h(C5) + q(A4) + dq(A4) + [Gs4] + q(A4) + h(B4) + q(Gs4) + h(E4) + q(A4)
+           + h(C5) + q(D5) + dq(E5) + [F5] + q(E5) + h(D5) + q(B4) + dq(G4) + [A4] + q(B4)
+           + dq(C5) + [B4] + q(A4) + dq(Gs4) + [Fs4] + q(Gs4) + [A4, -A4, -A4, -A4, -A4])
+    bars = ["Am", "Am", "G", "G", "Am", "E", "E", "Am", "Am", "Am", "G", "G", "Am", "E", "Am"]
+    ch = ["Am", "Am"] + [c for c in bars for _ in range(6)]
+    return mel, ch
+
+
+def _jolly():
+    """Jolly Old Saint Nicholas (American, 19th c.), in C, one beat per quarter note, A B A B'
+    (incipit 33332 22111 13666, as in hymnary.org)."""
+    A = [E5, E5, E5, E5, D5, D5, D5, -D5, C5, C5, C5, C5, E5, -E5, -E5, -E5]
+    B = [A5, A5, A5, A5, G5, G5, G5, -G5, D5, D5, E5, D5, G5, -G5, -G5, -G5]
+    B2 = [A5, A5, A5, A5, G5, G5, G5, -G5, G5, F5, E5, D5, C5, -C5, -C5, -C5]
+    ca = ["C"] * 4 + ["G"] * 4 + ["C"] * 8
+    cb = ["F"] * 4 + ["C"] * 4 + ["G"] * 8
+    cb2 = ["F"] * 4 + ["C"] * 4 + ["G7"] * 4 + ["C"] * 4
+    return A + B + A + B2, ca + cb + ca + cb2
+
+
+def _nachtmusik():
+    """Eine kleine Nachtmusik (Mozart, K. 525, 1787), the opening theme moved from G to C, one beat per eighth note:
+    C . G C . G | C G C E G | F . D F . D | F D B D G, then the answering run (its sixteenths as eighths), twice."""
+    a = [C5, -C5, 0, G4, C5, -C5, 0, G4, C5, G4, C5, E5, G5, -G5, 0, 0,
+         F5, -F5, 0, D5, F5, -F5, 0, D5, F5, D5, B4, D5, G4, -G4, 0, 0]
+    run = [C5, C5, E5, D5, C5, C5, B4, B4, D5, F5, B4, D5,
+           C5, C5, E5, D5, C5, C5, B4, B4, D5, F5, B4, C5]
+    ca = ["C"] * 16 + ["G7"] * 16
+    cr = ["C"] * 6 + ["G7"] * 6 + ["C"] * 6 + ["G7"] * 5 + ["C"]
+    mel = a + run + a + run + [-C5] * 4
+    return mel, ca + cr + ca + cr + ["C"] * 4
+
+
+def _entertainer():
+    """The Entertainer (Joplin, 1902), in C, its sixteenths played one per beat: the opening strain twice around the
+    answer, then the C-D-E run to the cadence."""
+    p1 = [D5, Eb5, E5, C6, -C6, E5, C6, -C6, E5, C6, -C6, -C6, -C6, C6, D6, Eb6,
+          E6, C6, D6, E6, -E6, B5, D6, -D6, C6, -C6, -C6, -C6]
+    p2 = [D5, Eb5, E5, C6, -C6, E5, C6, -C6, E5, C6, -C6, -C6, -C6, A5, G5, Fs5,
+          A5, C6, E6, -E6, D6, C6, A5, D6, -D6, -D6, -D6, -D6]
+    p4 = [C6, D6, E6, C6, D6, E6, -E6, C6, D6, C6, E6, C6, D6, E6, -E6, C6, D6, C6, E6, C6, D6, E6, -E6,
+          B5, D6, C6, -C6, -C6, -C6]
+    c1 = ["C"] * 16 + ["C", "C", "C", "C", "C", "G7", "G7", "G7", "C", "C", "C", "C"]
+    c2 = ["C"] * 13 + ["Am", "Am", "D7", "D7", "Am", "Am", "Am", "D7", "D7", "D7", "D7", "G", "G", "G", "G"]
+    c4 = ["C"] * 23 + ["G7", "G7", "C", "C", "C", "C"]
+    return p1 + p2 + p1 + p4, c1 + c2 + c1 + c4
+
+
+def _spring():
+    """Spring (Vivaldi, The Four Seasons, 1725), the opening ritornello moved from E to C, one beat per eighth note:
+    C | E E E D C G . . G F | E E E D C G . . G F | E F G F E D, then its echo, ending on C."""
+    A = [E5, E5, E5, D5, C5, G5, -G5, -G5, G5, F5]
+    B = [E5, F5, G5, F5, E5, D5, -D5, -D5]
+    B2 = [E5, F5, G5, F5, E5, D5, C5, -C5]
+    ca = ["C"] * 8 + ["G7"] * 2
+    cb = ["C"] * 4 + ["G"] * 4
+    cb2 = ["C", "C", "C", "G7", "C", "G7", "C", "C"]
+    half = [C5] + A + A + B + A + A + B2
+    hc = ["C"] + ca + ca + cb + ca + ca + cb2
+    return half + half[1:] + [-C5], hc + hc[1:] + ["C"]
+
+
 VOICING = {
     "C": dict(bass=48, inner=[64, 67, 60], sp=[84, 88, 91]),
     "F": dict(bass=41, inner=[69, 60, 65], sp=[89, 93, 84]),
@@ -181,6 +256,9 @@ VOICING = {
     "Dm": dict(bass=50, inner=[62, 65, 69], sp=[86, 89, 93]),
     "Am": dict(bass=45, inner=[60, 64, 69], sp=[84, 88, 93]),
     "C7": dict(bass=48, inner=[64, 70, 60], sp=[84, 88, 94]),
+    "E": dict(bass=40, inner=[56, 59, 64], sp=[88, 92, 95]),
+    "Em": dict(bass=40, inner=[55, 59, 64], sp=[88, 91, 95]),
+    "D7": dict(bass=50, inner=[60, 66, 69], sp=[86, 90, 93]),
 }
 GAINS = [1.0, 0.55, 0.30, 0.26, 0.22, 0.17, 0.15, 0.13]
 
@@ -193,6 +271,11 @@ _sus_mel, _sus_ch = _pad(*_susanna(), 100)
 _grace_mel, _grace_ch = _pad(*_amazing_grace(), 54)
 _itsy_mel, _itsy_ch = _pad(*_itsy(), 96)
 _hark_mel, _hark_ch = _pad(*_hark(), 78)
+_green_mel, _green_ch = _pad(*_greensleeves(), 97)
+_jolly_mel, _jolly_ch = _jolly()
+_nacht_mel, _nacht_ch = _pad(*_nachtmusik(), 117)
+_ent_mel, _ent_ch = _pad(*_entertainer(), 114)
+_spring_mel, _spring_ch = _pad(*_spring(), 114)
 
 SONGS = {
     "christmas-tree": dict(
@@ -243,4 +326,30 @@ SONGS = {
         offsets=[[0], list(range(0, 17, 4)), list(range(0, 27, 2))],
         bar=4, pickup=1, marble_shift=0, flash_beats=[],
         file="Marble_Giant_Steps_Hark_the_Herald"),
+    # Dec 10 2026 batch: five new designs
+    "greensleeves": dict(
+        design="helix_piano", bpm=180.0, melody=_green_mel, chords=_green_ch,
+        offsets=[[0], list(range(0, 34, 3))],
+        bar=6, pickup=2, marble_shift=0, flash_beats=[],
+        file="Marble_Piano_Tower_Greensleeves"),
+    "jolly-old-st-nicholas": dict(
+        design="heart_sweep", bpm=116.0, melody=_jolly_mel, chords=_jolly_ch,
+        offsets=[[0], [0, 3, 6], list(range(0, 17, 2))],
+        bar=4, pickup=0, marble_shift=0, flash_beats=[],
+        file="Marble_Heart_Stairs_Jolly_Old_St_Nicholas"),
+    "eine-kleine": dict(
+        design="pill_wave", bpm=216.0, melody=_nacht_mel, chords=_nacht_ch,
+        offsets=[[0], [0, 8], [0, 6, 12, 18], list(range(0, 30, 3))],
+        bar=8, pickup=0, marble_shift=0, flash_beats=[],
+        file="Marble_Wave_Stairs_Eine_Kleine_Nachtmusik"),
+    "entertainer": dict(
+        design="wood_terraces", bpm=208.0, melody=_ent_mel, chords=_ent_ch,
+        offsets=[[0], [0, 6], [0, 4, 8], [0, 4, 8, 12], [0, 2, 4, 6, 8]],
+        bar=8, pickup=2, marble_shift=0, flash_beats=[],
+        file="Marble_Wooden_Terraces_The_Entertainer"),
+    "spring": dict(
+        design="octagon_s", bpm=196.0, melody=_spring_mel, chords=_spring_ch,
+        offsets=[[0], [0, 4, 8, 12], list(range(0, 37, 2))],
+        bar=8, pickup=1, marble_shift=0, flash_beats=[],
+        file="Marble_Octagon_Stairs_Vivaldi_Spring"),
 }
