@@ -4,9 +4,11 @@ name: autopilot
 # (draft releases of this repo). Nova's Autopilot app runs it by hand too: "Make", "Redo" (with the owners' note) and
 # "Make this idea".
 on:
-  schedule:
-    - cron: '7 11 * * *'   # 6:07 am in New York (winter time): report, Marble Pop batch, Bricksplained
-    - cron: '7 23 * * *'   # 6:07 pm in New York (winter time): Marble Pop batch
+  # Paused Dec 10 2026 at GJ's request: no scheduled Shorts until he asks to turn it back on.
+  # To resume, put these two lines back under "on:" (Make in Nova still works meanwhile):
+  # schedule:
+  #   - cron: '7 11 * * *'   # 6:07 am in New York (winter time): report, Marble Pop batch, Bricksplained
+  #   - cron: '7 23 * * *'   # 6:07 pm in New York (winter time): Marble Pop batch
   workflow_dispatch:
     inputs:
       job:
