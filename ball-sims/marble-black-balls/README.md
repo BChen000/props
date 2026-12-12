@@ -6,7 +6,11 @@ It's the 3D Marble Pop version of the 2D "MORE BLACK BALLS EVERY ROUND / Pick yo
 
 ![preview](preview.png)
 
-**Used in:** "More Black Balls Every Round ⚫ Who Survives?" for Marble Pop (made Dec 12 2026; 31.13 s, 934 frames, 1080×1920, 30 fps; seed 11, Pink wins; falls Yellow 3.17 s, Red 7.03 s, Teal 10.89 s, Green 14.75 s, Blue 20.09 s, Orange 22.89 s, Purple 27.17 s). See "Verified" below.
+**Used in:** "More Black Balls Every Round ⚫ Who Survives?" for Marble Pop (made Dec 12 2026; 31.13 s, 934 frames, 1080×1920, 30 fps, −13 LUFS; seed 11, Pink wins; falls Yellow 3.17 s, Red 7.03 s, Teal 10.89 s, Green 14.75 s, Blue 20.09 s, Orange 22.89 s, Purple 27.17 s). Verified on a 2-core cloud session:
+- `python3 make_video.py` rendered the 934 frames in two workers in 6.9 min (0.62–0.95 s a frame per worker; the last rounds are the slowest), muxed and wrote the thumbnail (frame 726). The static set takes about 30 s the first time.
+- From a fresh checkout of this branch, `python3 sim.py` and `python3 make_video.py --stills 520,870` took 40 s: `timeline.json` is identical to the shipped one, both stills are pixel-identical to the ones made with the shipped build, and `sound.build` writes the same `music.wav` byte for byte.
+- The last frame crossfades into the first (mean difference 1.6 / 255), so it loops.
+- The set is also a 3D model: `3d/black-balls-treadmill.glb` (`python3 export_models.py black-balls-treadmill` in `../../shared/glb-export`, from `scene.boxes()`).
 
 ## How it works
 1. **The game** (`sim.py`, about 6 s). The treadmill runs at `V_SCROLL`; holes live in floor coordinates (row, column), so they ride toward the marble line. Each round's `VOLLEYS` drop at fixed times; a volley's balls land at once on one to four rows two apart, at most `8 - alive - 1` holes a row. The marbles plan with a dynamic program over positions (order and spacing kept): holes arriving within `HARD` s are walls, later ones a nudge, a marble can't cross a hole that's about to arrive, and idle marbles settle onto tile centres. Each round's victim (`VICTIMS`) sees the hole aimed at it only `BLIND` s before it arrives. Every volley is played out ahead and re-drawn (`TRIES`) until exactly the scripted marble falls, so the story is the same every run. Two neighbouring holes count as one big hole.
@@ -24,6 +28,8 @@ It's the 3D Marble Pop version of the 2D "MORE BLACK BALLS EVERY ROUND / Pick yo
 | `make_video.py` | per-frame state (`build/frames.bin`), static pass, two render workers piped through the overlays into ffmpeg, mux, thumbnail; `--stills`, `--remux`, `--thumb-frame`, `--no-thumb` |
 | `sound.py` | the soundtrack |
 | `style.json` | the shipped values and the YouTube copy |
+| `scene.py` | the set as boxes, for `../../shared/glb-export` |
+| `3d/black-balls-treadmill.glb` | the set as a 3D model |
 | `preview.png` | four moments of the shipped video |
 
 ## Reuse
