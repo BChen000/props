@@ -1,0 +1,520 @@
+{
+ "prop": "marble-void-stairs",
+ "canvas": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "aspect": "9:16 Short"
+ },
+ "video": {
+  "length_s": 25.5,
+  "frames": 765,
+  "loudness_lufs": -13.0,
+  "made": "Dec 12 2026, Marble Pop: GJ's copy of a viral dreamcore 'marbles falling into the void' Blender format",
+  "structure": "door bursts, cascade down four flights around the shaft walls (0-8 s); look straight down into the void (8-9.3 s); dive through the dark (9.3-10.6 s); top-down T where warm and cool marbles merge (10.8-16.6 s); dive past the stairs (16.8-18.6 s); turn to face a last door that sprays marbles at the lens (19.5 s); flip to look up and fall backward into the dark (21-25.5 s)",
+  "rules": "No words on screen: the doors, glows, camera and sound tell it (Marble Pop rule, Dec 2026)."
+ },
+ "shaft": {
+  "half_width_m": 2.5,
+  "top_z": 6.5,
+  "wall_srgb": [
+   150,
+   214,
+   210
+  ],
+  "light_profile": [
+   [
+    8.0,
+    1.0
+   ],
+   [
+    -11.0,
+    1.0
+   ],
+   [
+    -22.0,
+    0.0
+   ],
+   [
+    -44.0,
+    0.0
+   ],
+   [
+    -51.0,
+    1.0
+   ],
+   [
+    -62.0,
+    1.0
+   ],
+   [
+    -66.0,
+    0.85
+   ],
+   [
+    -84.0,
+    0.0
+   ]
+  ],
+  "light_b_on_s": [
+   9.25,
+   10.3
+  ]
+ },
+ "stairs": {
+  "marble_radius_m": 0.085,
+  "rise_m": 0.17,
+  "run_m": 0.28,
+  "width_m": 1.0,
+  "tread_tilt_deg": 4.0,
+  "landing_tilt_deg": 4.0,
+  "rail_h_m": 0.92,
+  "cable_h_m": [
+   0.2,
+   0.34,
+   0.48,
+   0.62,
+   0.76
+  ],
+  "wood_srgb": [
+   190,
+   110,
+   56
+  ],
+  "underside_srgb": [
+   226,
+   223,
+   216
+  ],
+  "rail_srgb": [
+   34,
+   34,
+   37
+  ],
+  "cable_srgb": [
+   120,
+   122,
+   126
+  ]
+ },
+ "doors": [
+  {
+   "name": "A1",
+   "wall": "N",
+   "u": -1.62,
+   "pal": "rainbow",
+   "t": 0.3,
+   "dur": 4.6,
+   "burst": 170,
+   "rate": 95,
+   "speed": 2.2,
+   "kill": -23.5
+  },
+  {
+   "name": "A2",
+   "wall": "E",
+   "u": -1.78,
+   "pal": "rainbow",
+   "t": 2.5,
+   "dur": 3.6,
+   "burst": 150,
+   "rate": 70,
+   "speed": 1.8,
+   "kill": -23.5
+  },
+  {
+   "name": "BN",
+   "wall": "N",
+   "u": 0.0,
+   "pal": "warm",
+   "t": 10.8,
+   "dur": 5.2,
+   "burst": 160,
+   "rate": 80,
+   "speed": 1.7,
+   "kill": -140.0
+  },
+  {
+   "name": "BS",
+   "wall": "S",
+   "u": 0.0,
+   "pal": "cool",
+   "t": 10.92,
+   "dur": 5.2,
+   "burst": 160,
+   "rate": 80,
+   "speed": 1.7,
+   "kill": -140.0
+  },
+  {
+   "name": "F",
+   "wall": "E",
+   "u": 0.0,
+   "pal": "rainbow",
+   "t": 19.55,
+   "dur": 1.6,
+   "burst": 320,
+   "rate": 200,
+   "speed": 3.2,
+   "kill": -140.0
+  }
+ ],
+ "door_size_m": [
+  0.92,
+  1.95,
+  0.8
+ ],
+ "palettes_srgb": {
+  "rainbow": [
+   [
+    235,
+    38,
+    52
+   ],
+   [
+    255,
+    140,
+    20
+   ],
+   [
+    255,
+    214,
+    30
+   ],
+   [
+    60,
+    205,
+    70
+   ],
+   [
+    20,
+    200,
+    225
+   ],
+   [
+    40,
+    105,
+    240
+   ],
+   [
+    150,
+    60,
+    235
+   ],
+   [
+    255,
+    80,
+    170
+   ]
+  ],
+  "warm": [
+   [
+    235,
+    38,
+    52
+   ],
+   [
+    255,
+    110,
+    40
+   ],
+   [
+    255,
+    160,
+    60
+   ],
+   [
+    255,
+    80,
+    150
+   ],
+   [
+    230,
+    50,
+    110
+   ],
+   [
+    255,
+    120,
+    120
+   ]
+  ],
+  "cool": [
+   [
+    30,
+    140,
+    245
+   ],
+   [
+    40,
+    200,
+    235
+   ],
+   [
+    130,
+    140,
+    255
+   ],
+   [
+    110,
+    220,
+    230
+   ],
+   [
+    70,
+    100,
+    230
+   ],
+   [
+    165,
+    150,
+    250
+   ]
+  ]
+ },
+ "physics": {
+  "dt": 0.0003333333333333333,
+  "k": 150000.0,
+  "e_wood": 0.42,
+  "e_ball": 0.55,
+  "e_wall": 0.45,
+  "mu_wood": 0.35,
+  "mu_ball": 0.18,
+  "mu_metal": 0.15,
+  "gamma_t": 300.0,
+  "roll_damp": 0.3,
+  "seed": 11
+ },
+ "look": {
+  "light_dir": [
+   0.16,
+   0.26,
+   1.0
+  ],
+  "light_angle_deg": 7.0,
+  "key": 1.05,
+  "ambient": 0.62,
+  "ambient_tint": [
+   0.88,
+   1.0,
+   1.0
+  ],
+  "sky": 9.0,
+  "exposure": 1.08,
+  "vfov_deg": 74.0,
+  "tonemap": "ACES (Narkowicz)",
+  "bloom": "quarter size, threshold 1.1, 0.35",
+  "aa_extra_samples": 4,
+  "motion_blur": [
+   [
+    9.0,
+    11.0,
+    4
+   ],
+   [
+    16.8,
+    19.5,
+    5
+   ],
+   [
+    19.5,
+    21.8,
+    8
+   ],
+   [
+    21.8,
+    25.5,
+    4
+   ]
+  ],
+  "shutter": 0.4
+ },
+ "camera": [
+  {
+   "t": 0.0,
+   "pos": [
+    0.2,
+    -2.05,
+    1.2
+   ],
+   "yaw": 108.0,
+   "pitch": -14.0
+  },
+  {
+   "t": 2.2,
+   "pos": [
+    0.3,
+    -1.6,
+    0.6
+   ],
+   "yaw": 93.0,
+   "pitch": -23.0
+  },
+  {
+   "t": 4.6,
+   "pos": [
+    0.05,
+    -1.05,
+    -0.45
+   ],
+   "yaw": 58.0,
+   "pitch": -36.0
+  },
+  {
+   "t": 6.8,
+   "pos": [
+    -0.35,
+    -0.25,
+    -1.75
+   ],
+   "yaw": 20.0,
+   "pitch": -58.0
+  },
+  {
+   "t": 8.6,
+   "pos": [
+    0.05,
+    0.0,
+    -3.2
+   ],
+   "yaw": 6.0,
+   "pitch": -86.0
+  },
+  {
+   "t": 9.3,
+   "pos": [
+    0.0,
+    0.0,
+    -7.5
+   ],
+   "yaw": 4.0,
+   "pitch": -89.0
+  },
+  {
+   "t": 10.6,
+   "pos": [
+    -0.4,
+    0.0,
+    -50.4
+   ],
+   "yaw": 2.0,
+   "pitch": -89.5
+  },
+  {
+   "t": 11.3,
+   "pos": [
+    -0.6,
+    0.0,
+    -54.0
+   ],
+   "yaw": 1.0,
+   "pitch": -89.5
+  },
+  {
+   "t": 13.8,
+   "pos": [
+    -0.8,
+    0.0,
+    -54.75
+   ],
+   "yaw": -6.0,
+   "pitch": -89.5
+  },
+  {
+   "t": 16.6,
+   "pos": [
+    -0.85,
+    0.0,
+    -55.45
+   ],
+   "yaw": -14.0,
+   "pitch": -89.5
+  },
+  {
+   "t": 17.6,
+   "pos": [
+    -1.1,
+    -1.3,
+    -57.4
+   ],
+   "yaw": -10.0,
+   "pitch": -89.0
+  },
+  {
+   "t": 18.5,
+   "pos": [
+    -1.15,
+    -1.15,
+    -61.4
+   ],
+   "yaw": -2.0,
+   "pitch": -80.0
+  },
+  {
+   "t": 19.6,
+   "pos": [
+    -1.05,
+    -0.35,
+    -65.6
+   ],
+   "yaw": 0.0,
+   "pitch": -12.0
+  },
+  {
+   "t": 20.6,
+   "pos": [
+    -0.6,
+    0.1,
+    -67.4
+   ],
+   "yaw": 0.0,
+   "pitch": 32.0
+  },
+  {
+   "t": 21.6,
+   "pos": [
+    0.3,
+    0.6,
+    -69.8
+   ],
+   "yaw": 0.0,
+   "pitch": 84.0
+  },
+  {
+   "t": 22.6,
+   "pos": [
+    0.8,
+    0.9,
+    -73.0
+   ],
+   "yaw": 0.0,
+   "pitch": 89.5
+  },
+  {
+   "t": 25.5,
+   "pos": [
+    1.05,
+    1.05,
+    -103.0
+   ],
+   "yaw": 0.0,
+   "pitch": 89.5
+  }
+ ],
+ "sound": {
+  "music": "Satie, Gymnopedie No. 1 (1888, public domain), 72 bpm, music box + pad + sine bass",
+  "clatter": "one synthesized hit per sim impact: wood tok 620-1050 Hz, marble click 2.7-4.3 kHz, rail ting 1.7-3.1 kHz, wall thud 330-480 Hz",
+  "sfx": "door pop + sparkle, dive whooshes, a low boom when section B lights up, slowed and muffled music in the final fall",
+  "loudness_lufs": -13.0
+ },
+ "youtube": {
+  "title": "1,000 Marbles Fall Into the Void 🕳️",
+  "description": [
+   "Marbles pour out of magic doors, roll down endless stairs… and fall into the void 🕳️",
+   "Pick your color in the comments 🔴🟠🟡🟢🔵🟣",
+   "Made with a homemade 3D marble sim",
+   "#marbles #satisfying #dreamcore #marblerun #asmr"
+  ],
+  "thumbnail": "frame at THUMB_T (the T junction), no text"
+ }
+}
