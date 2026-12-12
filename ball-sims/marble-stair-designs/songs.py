@@ -20,6 +20,8 @@ The melodies are public domain and written from published sources or the tunes t
 - When the Saints Go Marching In: the traditional spiritual's chorus in C, one beat per quarter note.
 - Morning Mood: the flute theme of Grieg's Peer Gynt Suite No. 1 (1875), pentatonic, moved from E to C, one beat
   per eighth note in 6/8.
+- Ding Dong! Merrily on High: Arbeau's Branle de l'Official (1589) as sung to Woodward's carol, from the Carols for
+  Choirs melody (folktunefinder.com tunes 20371/20372), moved to C, one beat per eighth note.
 """
 
 G4, A4, B4 = 67, 69, 71
@@ -248,6 +250,26 @@ def _spring():
     return half + half[1:] + [-C5], hc + hc[1:] + ["C"]
 
 
+# Dec 12 2026: the pillar spiral (GJ's reference recording)
+def _ding_dong():
+    """Ding Dong! Merrily on High (tune: Branle de l'Official, Arbeau's Orchesographie, 1589; words G. R. Woodward,
+    1924), moved to C, one beat per eighth note, from the Carols for Choirs melody (ABC on folktunefinder.com,
+    tunes 20371/20372). Verse, sung twice: C C D.C B.A | G (dotted half) G | A C C B | C (half) C (half).
+    Gloria: G. F E F G E | F. E D E F D | E. D C D E C | D. C B C D B | C. B A B C A | B. A G G | A C C B | C C."""
+    q = lambda n: [n, -n]
+    h = lambda n: [n, -n, -n, -n]
+    run = lambda a, b, c, d, e: [a, -a, -a, b, c, d, e, c]
+    verse = q(C5) + q(C5) + [D5, C5, B4, A4] + [G4] + [-G4] * 5 + q(G4) + q(A4) + q(C5) + q(C5) + q(B4) + h(C5) + h(C5)
+    vc = ["C"] * 4 + ["Am"] * 4 + ["G"] * 8 + ["F"] * 4 + ["G7"] * 4 + ["C"] * 8
+    gloria = (run(G5, F5, E5, F5, G5)[:7] + [E5] + run(F5, E5, D5, E5, F5)[:7] + [D5]
+              + run(E5, D5, C5, D5, E5)[:7] + [C5] + run(D5, C5, B4, C5, D5)[:7] + [B4]
+              + run(C5, B4, A4, B4, C5)[:7] + [A4]
+              + [B4, -B4, -B4, A4] + q(G4) + q(G4) + q(A4) + q(C5) + q(C5) + q(B4) + h(C5) + h(C5))
+    gc = (["C"] * 8 + ["Dm"] * 8 + ["Am"] * 8 + ["G"] * 8 + ["Am"] * 4 + ["F"] * 4 + ["G"] * 8
+          + ["F"] * 4 + ["G7"] * 4 + ["C"] * 8)
+    return verse + verse + gloria, vc + vc + gc
+
+
 VOICING = {
     "C": dict(bass=48, inner=[64, 67, 60], sp=[84, 88, 91]),
     "F": dict(bass=41, inner=[69, 60, 65], sp=[89, 93, 84]),
@@ -276,6 +298,7 @@ _jolly_mel, _jolly_ch = _jolly()
 _nacht_mel, _nacht_ch = _pad(*_nachtmusik(), 117)
 _ent_mel, _ent_ch = _pad(*_entertainer(), 114)
 _spring_mel, _spring_ch = _pad(*_spring(), 114)
+_ding_mel, _ding_ch = _ding_dong()
 
 SONGS = {
     "christmas-tree": dict(
@@ -352,4 +375,10 @@ SONGS = {
         offsets=[[0], [0, 4, 8, 12], list(range(0, 37, 2))],
         bar=8, pickup=1, marble_shift=0, flash_beats=[],
         file="Marble_Octagon_Stairs_Vivaldi_Spring"),
+    # Dec 12 2026: GJ's reference recording, rounds of 1, 2, 3, 5 and 8 marbles like it
+    "ding-dong-merrily": dict(
+        design="pillar_spiral", bpm=190.0, melody=_ding_mel, chords=_ding_ch,
+        offsets=[[0], [0, 6], [0, 5, 10], [0, 4, 8, 12, 16], list(range(0, 22, 3))],
+        bar=8, pickup=0, marble_shift=0, flash_beats=[],
+        file="Marble_Pillar_Spiral_Ding_Dong_Merrily"),
 }

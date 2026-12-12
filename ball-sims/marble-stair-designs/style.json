@@ -872,6 +872,24 @@
         "ice",
         "gold"
       ]
+    },
+    "pillar_spiral": {
+      "tiles": 15,
+      "shape": "square caps 3.14 across, 0.45 thick, on square pillars to the floor",
+      "path": "a spiral of 1.2 turns (30.86 deg a pillar) around a square tray, radius 26.1 -> 11.0, cap tops 42.1 -> 7.5 (2.47 down a pillar), fitted to GJ's reference recording",
+      "catcher": "dark square tray, 13.24 across, walls 2.58 high and 0.55 thick",
+      "entry": "marbles fall onto the top cap from 34 above it, out of the top of the frame",
+      "camera": "target (-2.64, 0, -8.42), az 50.1, el 66.61, dist 118.2, fovy 62.16",
+      "studio": {
+        "hue": 32,
+        "sat": 0.8,
+        "bright": 1.25
+      },
+      "light": "key from camera right and up (0.86, 0.08, 1.25), 34 deg wide, key x0.75, sky x1.6; floor ramp 0.72 -> 1.10 to the bottom right",
+      "gradients": [
+        "rainbow (the reference's 15 cap colours, red to magenta, saturation x1.15)"
+      ],
+      "base_glow": 0.18
     }
   },
   "songs": {
@@ -1070,6 +1088,20 @@
         19
       ],
       "source": "Vivaldi, Spring, the opening ritornello and its echo, moved to C"
+    },
+    "ding-dong-merrily": {
+      "design": "pillar_spiral",
+      "bpm": 190,
+      "beat": "eighth",
+      "beats": 128,
+      "rounds": [
+        1,
+        2,
+        3,
+        5,
+        8
+      ],
+      "source": "Ding Dong! Merrily on High (Branle de l'Official, 1589), verse twice then the Gloria, moved to C"
     }
   },
   "music": {
@@ -1257,6 +1289,15 @@
         "Which color is your favorite? Pick in the comments 🟣🔵🟡⚪",
         "Made by Marble Pop with our own 3D animation",
         "#marbles #marblemusic #satisfying #vivaldi #classicalmusic"
+      ]
+    },
+    "ding-dong-merrily": {
+      "title": "1 Marble vs 8 Marbles Playing Ding Dong Merrily 🔔",
+      "description": [
+        "Every rainbow pillar plays the next note of Ding Dong Merrily on High 🔔",
+        "Pick your color in the comments ⚪🔴🔵🟡🟢🟣",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #christmasmusic #rainbow"
       ]
     }
   }
