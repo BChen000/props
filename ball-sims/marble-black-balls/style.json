@@ -1,0 +1,236 @@
+{
+  "prop": "marble-black-balls",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "aspect": "9:16 Short"
+  },
+  "video": {
+    "file": "Marble_More_Black_Balls.mp4",
+    "length_s": 31.13,
+    "frames": 934,
+    "seed": 11,
+    "winner": "PINK",
+    "falls": "Yellow 3.17 s, Red 7.03 s, Teal 10.89 s, Green 14.75 s, Blue 20.09 s, Orange 22.89 s, Purple 27.17 s",
+    "hook": "frame 0 already has a black ball in the air over the treadmill; it lands at 0.55 s",
+    "model": "GJ's 2D reference 'MORE BLACK BALLS EVERY ROUND / Pick your color. Who survives?' (Dec 12 2026), redone in Marble Pop's 3D look with no words"
+  },
+  "team": [
+    {
+      "name": "RED",
+      "srgb": "#F2342E"
+    },
+    {
+      "name": "ORANGE",
+      "srgb": "#FA8A1C"
+    },
+    {
+      "name": "YELLOW",
+      "srgb": "#FCD628"
+    },
+    {
+      "name": "GREEN",
+      "srgb": "#3ACE4E"
+    },
+    {
+      "name": "TEAL",
+      "srgb": "#1AC2BA"
+    },
+    {
+      "name": "BLUE",
+      "srgb": "#3670F6"
+    },
+    {
+      "name": "PURPLE",
+      "srgb": "#9840EC"
+    },
+    {
+      "name": "PINK",
+      "srgb": "#F65CB2"
+    }
+  ],
+  "set": {
+    "tile_pitch": 3.0,
+    "grout": 0.13,
+    "tile_thickness": 0.42,
+    "columns": 8,
+    "tile_srgb": "#ECE0C4",
+    "wood_srgb": "#684028",
+    "rails": "walnut, rounded edges",
+    "apron": "walnut, 8 chutes with brass rings",
+    "pads": "8 dark glass pads on a walnut shelf, glow in their marble's colour",
+    "studio": "marble-raytrace-kit look, hue turned per round"
+  },
+  "camera": {
+    "target": [
+      0.0,
+      -2.0,
+      -12.0
+    ],
+    "elevation_deg": 28.5,
+    "distance": 46.5,
+    "fovy_deg": 64.0,
+    "lens_shift": [
+      0.0,
+      -0.1
+    ]
+  },
+  "game": {
+    "treadmill_speed": 7.0,
+    "marble_line_z": -5.0,
+    "round_s": 4.0,
+    "volleys": [
+      [
+        [
+          0.55,
+          1
+        ],
+        [
+          1.45,
+          2
+        ]
+      ],
+      [
+        [
+          0.35,
+          2
+        ],
+        [
+          1.25,
+          2
+        ]
+      ],
+      [
+        [
+          0.35,
+          3
+        ],
+        [
+          1.25,
+          3
+        ]
+      ],
+      [
+        [
+          0.35,
+          4
+        ],
+        [
+          1.25,
+          4
+        ]
+      ],
+      [
+        [
+          0.35,
+          5
+        ],
+        [
+          1.25,
+          5
+        ]
+      ],
+      [
+        [
+          0.35,
+          6
+        ],
+        [
+          1.25,
+          6
+        ]
+      ],
+      [
+        [
+          0.35,
+          7
+        ],
+        [
+          1.15,
+          7
+        ],
+        [
+          1.85,
+          6
+        ]
+      ]
+    ],
+    "victims": [
+      "YELLOW",
+      "RED",
+      "TEAL",
+      "GREEN",
+      "BLUE",
+      "ORANGE",
+      "PURPLE"
+    ],
+    "black_ball_radius": 1.28,
+    "drop_height": 30.0,
+    "planner": {
+      "horizon_s": 1.8,
+      "hard_s": 0.95,
+      "blind_s": 0.16,
+      "vmax": 7.5,
+      "accel": 55.0,
+      "fall_margin": 0.22,
+      "safe_margin": 0.32
+    }
+  },
+  "round_hues": [
+    [
+      0,
+      1.0,
+      1.0
+    ],
+    [
+      60,
+      1.0,
+      0.85
+    ],
+    [
+      300,
+      0.85,
+      0.8
+    ],
+    [
+      110,
+      1.0,
+      0.8
+    ],
+    [
+      255,
+      0.85,
+      0.75
+    ],
+    [
+      30,
+      1.1,
+      0.75
+    ],
+    [
+      140,
+      1.0,
+      0.7
+    ]
+  ],
+  "render": {
+    "static": "2160x3840, 24 key-light + 32 ambient rays per sample, ~30 s on 2 cores",
+    "frames": "2x2 supersampled, ~0.65 s a frame per core",
+    "tone": "ACES (Narkowicz), exposure 0.8, vignette 0.16"
+  },
+  "audio": {
+    "music": "Can-can (Offenbach, Galop infernal, 1858, public domain) on mallet bells, 138 bpm, x1.045 per round",
+    "loudness": "-13 LUFS integrated, AAC 192 kb/s"
+  },
+  "youtube": {
+    "title": "More Black Balls Every Round ⚫ Who Survives?",
+    "description": [
+      "Every round, more black balls smash the floor. Fall through a hole and you're out. Who's the last marble rolling?",
+      "Pick your color in the comments 🔴🟠🟡🟢🩵🔵🟣🩷",
+      "Made by Marble Pop with our own 3D animation",
+      "#marbles #satisfying #pickyourcolor #whowillwin"
+    ],
+    "thumbnail": "frame 727: the last round's black balls in the air over the holes, Purple and Pink still rolling; no text"
+  }
+}

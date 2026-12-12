@@ -189,6 +189,12 @@
       "triangles": 7664,
       "kb": 725,
       "needs": "numpy, numba"
+    },
+    "black-balls-treadmill": {
+      "file": "ball-sims/marble-black-balls/3d/black-balls-treadmill.glb",
+      "triangles": 2916,
+      "kb": 111,
+      "needs": "numpy"
     }
   },
   "total_kb": 9549

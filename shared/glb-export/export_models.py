@@ -324,6 +324,7 @@ MODELS = {
     'calliope': ('ball-sims/marble-calliope', marble_scene_mesh, 'numpy'),
     'chords-keyboard': ('ball-sims/marble-chords', marble_scene_mesh, 'numpy'),
     'states-of-matter-tank': ('ball-sims/marble-states-of-matter', marble_scene_mesh, 'numpy, numba'),
+    'black-balls-treadmill': ('ball-sims/marble-black-balls', marble_box_set, 'numpy'),
 }
 
 
