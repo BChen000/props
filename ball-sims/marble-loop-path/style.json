@@ -1,0 +1,24 @@
+{
+  "prop": "marble-loop-path",
+  "canvas": {"width": 1080, "height": 1920, "fps": 30, "aspect": "9:16 Short", "words_on_screen": false},
+  "loop": {"seconds": 15.0, "frames": 450, "landings": 37, "seamless": true},
+  "song": {"name": "Korobeiniki (A section, A minor)", "bpm": 128, "chords_per_bar": ["Am", "Am", "E", "Am", "Dm", "Am", "E", "Am"]},
+  "marble": {"radius": 1.0, "colour": "#ffb21f", "finish": "glossy clear coat with a little gold mirror"},
+  "tiles": {
+    "size": [4.6, 2.3, 0.55],
+    "unlit": "#120f24",
+    "edge": "#a99bff",
+    "base_glow": 0.34,
+    "flash": 2.2,
+    "fill_speed": 15.0,
+    "pitch_colours": {"A4": "#ff4f9a", "B4": "#e650ff", "C5": "#4f86ff", "D5": "#2fd0ff", "E5": "#2ff0b0",
+                      "F5": "#8ef05a", "G5": "#c9f24a", "A5": "#ff6ad5"},
+    "height_per_semitone": 0.42
+  },
+  "camera": {"back": 16.5, "up": 4.6, "look_ahead": 8.0, "fovy_deg": 52, "smooth_xy_s": 0.45, "smooth_z_s": 0.9},
+  "sky": {"look": "deep indigo space, magenta horizon band, pink/violet/teal nebula, procedural stars, motion streaks"},
+  "post": {"bloom": "quarter size, sigma 2.5 and 11 px", "tonemap": "ACES", "exposure": 1.05, "vignette": true},
+  "sound": {"lead": "bells.py lead bell per landing", "accompaniment": "bass on 1 and 3, soft chord bells on 2 and 4",
+            "tick": "glassy knock per landing", "loudness": "-13 LUFS static gain, peak under -1 dBFS"},
+  "encode": {"codec": "libx264", "crf": 16, "preset": "slow", "audio": "AAC 192k"}
+}
