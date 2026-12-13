@@ -53,6 +53,12 @@ SONG = SONGS[args.song]
 os.environ.setdefault("MARBLE_BPM", str(SONG["bpm"]))
 for _k, _v in SONG.get("cam", {}).items():     # a song can move the camera (read by scene.py)
     os.environ.setdefault(_k, str(_v))
+for _k, _e in (("tiles", "MARBLE_TILES"), ("dx", "MARBLE_DX"), ("dy", "MARBLE_DY")):   # a longer staircase
+    if _k in SONG:
+        os.environ.setdefault(_e, str(SONG[_k]))
+if "tray" in SONG:                              # a bigger tray: (inner length, inner half width)
+    os.environ.setdefault("MARBLE_TRAY_L", str(SONG["tray"][0]))
+    os.environ.setdefault("MARBLE_TRAY_HZ", str(SONG["tray"][1]))
 NO_WORDS = os.environ.get("NO_WORDS", "") not in ("", "0") or not SONG.get("words", True)
 if NO_WORDS:                                    # Marble Pop's rule since Dec 2026: no words on screen
     WATERMARK = ""
@@ -98,7 +104,7 @@ def compositor(watermark):
         glows.append(dict(oid=S.OID_TILE0 + k, col=np.clip(S.TILE_LIN[k] * 1.0, 0, None), events=ev))
 
     def hidden(mi, c):  # still inside the feeder tube
-        if c[0] < 0.5:
+        if len(tl["entries"][mi]) == 2 and c[0] < 0.5:
             return (c - S.CH_PIVOT) @ S.CH_U < S.TUBE_MOUTH - 1.02 * S.R
         return False
 
@@ -113,7 +119,7 @@ def compositor(watermark):
 def pick_thumb_frame(tl, m):
     """Of the last round's beats with the most marbles on the stairs, the middle one, 1 frame after the hit."""
     pos, vis = m["pos"], m["vis"]
-    last_round = max(r for r, _ in tl["entries"])
+    last_round = max(e[0] for e in tl["entries"])
     beats = sorted({h["beat"] for h in tl["hits"] if h["round"] == last_round})
     counts = []
     for b in beats:
@@ -145,7 +151,7 @@ def main():
         thumbnail()
         return
     need = beats_needed(SONG, S.T)
-    if len(SONG["melody"]) < need:
+    if len(SONG["melody"]) < need and not SONG.get("rain"):
         log(f"warning: the rounds play {need} beats but the melody has {len(SONG['melody'])}; extra beats ring C6")
     tl, _, _ = timeline.build(SONG, SONG_DIR)
     log(f"timeline: {tl['n_frames']} frames ({tl['n_frames'] / S.FPS:.2f} s), {len(tl['entries'])} marbles, "

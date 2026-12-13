@@ -12,6 +12,8 @@ One command for a spiral marble music Short: marbles roll down a rainbow helix a
 - The default thumbnail (frame 1080, set in `songs.py`) is the upload's thumbnail picture. With `--thumb-title` it matches it to within JPEG noise (41.5 dB PSNR); the default leaves the title off, because the channel's thumbnails have no text unless GJ asks.
 - **16:9 version** for the full-screen long-form (`../longform-compilation`, Nov 2026): `row-row-row` with `MARBLE_RES=1920x1080 MARBLE_CAM=wide BUILD_DIR=build_wide WATERMARK=""`, 1448 frames at 1920×1080 with video and audio the same length; its rounds were checked by eye in the long-form's segment, and its title-free thumbnail frame is a cell of the long-form's collage thumbnail.
 
+**Dec 13 2026: Frère Jacques** (`frere-jacques`), a second spiral Short after Row Row Row Your Boat's 65K views: the traditional round in 4/4 (`bar_eighths=8`), 32 notes, rounds of 1, 2 and 4 marbles, so the last round is the full four-part canon. To make it look different, it has a shorter segment per eighth note (`le=2.45`, so the 64-eighth song keeps Row Row's height), a teal studio (`hue` −62, `sat` 1.15, `bright` 0.92) and two new segment colours (G4 pink, A5 cyan in `PITCH_SRGB`), and no words on screen (`words=False`). 0.17 s an eighth, 51.73 s, 1,552 frames, −13.0 LUFS. Verified on a 2-core cloud session: half-size stills of every round were looked at before the full render, which took about 8 min. `row-row-row` is unchanged (`le`, `hue` and `words` default to the old values).
+
 ## Files
 | file | what |
 |---|---|
@@ -55,7 +57,7 @@ The first run took 7.2 minutes on a 2-core cloud session: about 3.5 min to path-
 ## What it can't do
 - Notes can't overlap within one marble: one marble is one melodic line. Harmony comes only from the round.
 - No tempo changes: the roll speed is constant.
-- The pitch colors cover C5, D5, E5, F5, G5 and C6 only. Add more to `PITCH_SRGB` for other notes.
+- The pitch colors cover G4, C5, D5, E5, F5, G5, A5 and C6 only. Add more to `PITCH_SRGB` for other notes.
 - No camera move. The glass is a clear sheet, without refraction.
 
 ## Dependencies (tested)

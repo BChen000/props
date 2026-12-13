@@ -33,6 +33,12 @@ So that they don't look like the shipped videos or like each other, each new son
 
 `this-old-man` (*This Old Man*, Nov 28 2026) is the first song with one beat per eighth note in 4/4, because its "knick-knack paddywhack" bars move in eighths: quarter notes are a strike plus a hold, half notes a strike plus three holds, at 168 bpm (a quarter note of 84), 72 beats, 28.07 s, 842 frames. The verse is followed by an 8-beat coda that climbs from G5 to a high C. The rounds spread their marbles over offsets 0/5, 0/4/8 and 0/3/6/9/12 so the early rounds don't look like the other songs. The look is an apricot studio (`hue` 150, `sat` 1.2) with a cyan first marble (`marble_shift` 8). Verified on a 2-core cloud session: `check_song.py this-old-man` passes all 72 beats, stills 60, 300, 560 and 760 were looked at before the full render, the full build took 6.5 minutes after the stills run (which had traced the main camera's set for the new look; the thumbnail camera's set is included), the mp4 measures −13.0 LUFS, and the automatic thumbnail is frame 708.
 
+**Dec 13 2026: more tiles and marble rain.** GJ asked for the old staircase "with the variables changed", seen from the same angle (the shipped 55° round, 24° up; only the distance and target move so a longer staircase fits):
+- `oh-susanna`: *Oh! Susanna* (Foster, 1848) on a **16-tile** staircase (`tiles=16, dx=2.6, dy=1.9`: the rainbow is spread over all 16 tiles) into a bigger tray (`tray=(11, 6)`), lavender studio (`hue` 40). One marble plays the first line alone down all 16 tiles, then 4, then 16 marbles, one on every tile at once. 126 bpm, 69 beats, 35.97 s.
+- `itsy-bitsy-spider`: *The Itsy Bitsy Spider* on the shipped 8 tiles, but after the first marble from the chute it **rains marbles** (`rain`): each one falls from above the frame onto any tile, lands on a beat and hops down from there, light at first and then a downpour (54 marbles, `phases` of 0.4, 0.85 and 1.5 drops a beat). No drop outlives the melody, two drops on the same diagonal keep 2.3 apart across the tile, and every beat gets at least one hit, so the tune is complete. A bigger tray (`tray=(13, 6.5)`), sage studio. 132 bpm, 56 beats, 28.43 s.
+- Verified on a 2-core cloud session: half-size draft stills of both were looked at across every round; full builds took about 8 min each while other renders shared the cores, and both measure −13.0/−13.1 LUFS. With these changes `twinkle`'s timeline and marble paths are byte-identical to before (same MD5), and songs without the new keys render as before.
+- New song keys: `tiles`, `dx`, `dy` (a longer staircase; `scene.py` reads `MARBLE_TILES`, `MARBLE_DX`, `MARBLE_DY`), `tray` (inner length, half width) and `rain` (see `timeline.rain_entries`).
+
 ## Files
 | file | what |
 |---|---|
@@ -91,10 +97,10 @@ On a 2-core cloud session, *Jingle Bells* takes 5.4 minutes once the static sets
 - **A song's camera** (`cam`) is set through the environment before `scene.py` is imported, and environment values win. The static set is cached per look in one `g…` folder, so a song with its own camera on a look another song uses re-traces it; give it its own look or `BUILD_DIR`.
 
 ## What it can't do
-- The staircase always has 8 tiles. The tile pans, the voicing order and the camera framing assume 8.
+- A song's `tiles` sets the staircase length (8 by default); the camera has to be moved for it with `cam`.
 - There's no pause between rounds, no tempo change within a video, and no camera move (one fixed camera per song).
 - Only C-major voicings are defined (C, F, G, G7). Other keys need new `VOICING` entries.
-- All marbles drop from the same chute. For two staircases, use `../marble-twin-stairs`; for a round (canon), use `../marble-spiral-round`.
+- Marbles come from the chute, or with `rain` from above the frame, straight down onto a tile. For two staircases, use `../marble-twin-stairs`; for a round (canon), use `../marble-spiral-round`.
 - It can't play back the Twinkle upload's original bell sound (see **Used in**).
 
 ## Dependencies (tested)

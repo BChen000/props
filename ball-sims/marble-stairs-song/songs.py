@@ -222,6 +222,33 @@ _omlf_mel, _omlf_ch = _oldmac_longform()
 _deck_mel, _deck_ch = _deck()
 _merry_mel, _merry_ch = _merry()
 
+
+def _susanna():
+    l1 = [C5, D5, E5, G5, G5, A5, G5, E5, C5, D5, E5, E5, D5, C5, D5, -D5]
+    l2 = [C5, D5, E5, G5, G5, A5, G5, E5, C5, D5, E5, E5, D5, D5, C5, -C5]
+    l3 = [F5, -F5, F5, A5, -A5, A5, A5, G5, G5, E5, C5, D5, -D5, -D5, -D5, 0]
+    coda = [G5, C6, E6, G6, C7]
+    c1 = ["C"] * 12 + ["G"] * 4
+    c2 = ["C"] * 12 + ["G7", "G7", "C", "C"]
+    c3 = ["F"] * 7 + ["C"] * 4 + ["G"] * 5
+    return l1 + l2 + l3 + l2 + coda, c1 + c2 + c3 + c2 + ["C"] * len(coda)
+
+
+def _spider():
+    l1 = [G4, C5, C5, C5, D5, E5, E5, E5, D5, C5, D5, E5, C5, -C5, -C5, 0]
+    l2 = [E5, E5, F5, G5, -G5, G5, F5, E5, F5, G5, E5, -E5]
+    l3 = [C5, C5, D5, E5, -E5, E5, D5, C5, D5, E5, C5, -C5]
+    l4 = [G4, G4, C5, C5, C5, D5, E5, E5, E5, D5, C5, D5, E5, C5, -C5, -C5]
+    c1 = ["C"] * 8 + ["G7", "C", "G7", "C"] + ["C"] * 4
+    c2 = ["C"] * 5 + ["G7"] * 5 + ["C"] * 2
+    c3 = ["C"] * 5 + ["G7"] * 5 + ["C"] * 2
+    c4 = ["C"] * 9 + ["G7"] * 4 + ["C"] * 3
+    return l1 + l2 + l3 + l4, c1 + c2 + c3 + c4
+
+
+_sus_mel, _sus_ch = _susanna()
+_spi_mel, _spi_ch = _spider()
+
 SONGS = {
     "yankee-doodle": dict(
         name="Yankee Doodle",
@@ -374,6 +401,37 @@ SONGS = {
         offsets=[[0], [0, 3], [0, 2, 4], [0, 2, 3, 5, 7], [0, 1, 2, 4, 5, 7, 8, 10]],
         melody=_merry_mel,
         chords=_merry_ch,
+    ),
+    # Dec 13 2026: the classic staircase made twice as long (16 tiles), one marble, then 4, then 16 on every tile
+    "oh-susanna": dict(
+        name="Oh! Susanna",
+        file="Marble_Staircase_Oh_Susanna_16_Tiles",
+        bpm=126,
+        tiles=16, dx=2.6, dy=1.9, tray=(11.0, 6.0),
+        rounds=[1, 4, 16],
+        offsets=[[0], [0, 2, 4, 6], list(range(16))],
+        melody=_sus_mel,
+        chords=_sus_ch,
+        hue=40, sat=0.9,
+        marble_shift=5,
+        cam=dict(CAM_TARGET="23.5,16.5,0.5", CAM_DIST=158),
+        words=False,
+    ),
+    # Dec 13 2026: the classic 8-tile staircase, but after the first marble it rains marbles: each falls from above the
+    # frame onto any tile, lands on a beat and hops down from there; light at first, then a downpour
+    "itsy-bitsy-spider": dict(
+        name="The Itsy Bitsy Spider",
+        file="Marble_Staircase_Itsy_Bitsy_Spider_Rain",
+        bpm=132,
+        rounds=[1],
+        offsets=[[0]],
+        rain=dict(seed=3, phases=[(4, 16, 0.4), (16, 40, 0.85), (40, 56, 1.5)], z=2.7, weight=1.2),
+        tray=(13.0, 6.5),
+        melody=_spi_mel,
+        chords=_spi_ch,
+        hue=-120, sat=0.8, bright=0.75,
+        marble_shift=6,
+        words=False,
     ),
 }
 

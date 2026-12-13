@@ -37,6 +37,9 @@ MORE_OUT_AT = []                               # with more than 4 PLACES: sim ti
 TEAM_COLOURS = False                           # True: every marble wears one of the PLACES colours (equal teams), and
                                                # each place's marble is the last of its colour, so its drop knocks that
                                                # colour out; False: the 4 place marbles are coloured, the rest chrome
+RAINBOW_COLOURS = False                        # True: every marble gets its own colour (hundreds of colours, see
+                                               # timeline.rainbow); the last marble left is the winner
+RAINBOW_SEED = 1                               # with RAINBOW_COLOURS: which marble gets which colour
 TEAM_SEED = 1                                  # with TEAM_COLOURS: which marbles get which colour (the race is the same)
 PALETTE = {                                    # linear-light albedo; chrome marbles have none
     "RED": (0.90, 0.03, 0.02),

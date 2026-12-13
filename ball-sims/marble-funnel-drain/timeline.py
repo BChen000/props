@@ -74,6 +74,21 @@ def camera_moves(max_len=2.5):
     return out
 
 
+def rainbow(n, seed):
+    """n different glossy colours in linear light: hues spread by the golden angle so no two marbles share a colour
+    and neighbours on the board differ, in four tiers of saturation (vivid, pastel, deep, soft) and brightness, shuffled by seed."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros((n, 3))
+    tiers = ((1.0, 1.0), (0.55, 1.0), (1.0, 0.62), (0.8, 0.88))
+    for i in range(n):
+        h = (i * 0.6180339887) % 1.0
+        sat, val = tiers[i % 4]
+        k = np.array([5.0, 3.0, 1.0])
+        c = val - val * sat * np.clip(np.minimum((k + h * 6) % 6, 4 - (k + h * 6) % 6), 0, 1)
+        out[i] = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4) * 0.95
+    return out[rng.permutation(n)]
+
+
 class Episode:
     """The recorded (or simulated) race plus who wears which colour."""
 
@@ -99,6 +114,10 @@ class Episode:
             self.bcol[b] = S.PALETTE[S.PLACES[k]]
         if getattr(S, "TEAM_COLOURS", False):
             self.colour_teams(dr)
+        if getattr(S, "RAINBOW_COLOURS", False):
+            self.btype[self.btype == 0] = len(self.picks) + 1
+            self.bcol[:] = rainbow(self.N, getattr(S, "RAINBOW_SEED", 1))
+
 
     def colour_teams(self, dr):
         """Gives every other marble a team colour, equal teams. A colour only goes to marbles that drain before

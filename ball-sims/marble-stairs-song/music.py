@@ -18,7 +18,8 @@ from songs import VOICING, GAINS
 
 # ===================================================================== SETTINGS (shipped values)
 VOICE_LEVEL = 0.30
-TILE_PAN = [-0.42 + 0.11 * k for k in range(8)]
+_T = int(os.environ.get("MARBLE_TILES", "8"))
+TILE_PAN = [-0.42 + 0.11 * k for k in range(8)] if _T == 8 else [-0.42 + 0.77 * k / (_T - 1) for k in range(_T)]
 FINALE = [(36, 0.55), (48, 0.60), (55, 0.40), (60, 0.42), (64, 0.36), (67, 0.34), (72, 0.40), (76, 0.30),
           (79, 0.26), (84, 0.20)]
 FINALE_ARP = [72, 76, 79, 84, 88, 91, 96, 100]
@@ -74,7 +75,7 @@ def build(tl, song, out_wav):
         kind = "bass" if m < 55 else "lead"
         B.add(buf, note(m, kind), ft, g * VOICE_LEVEL, rng.uniform(-0.3, 0.3))
     for i, m in enumerate(FINALE_ARP):
-        B.add(buf, note(m, "spark"), ft + 0.035 + i * 0.045, 0.16 * VOICE_LEVEL, TILE_PAN[7 - i])
+        B.add(buf, note(m, "spark"), ft + 0.035 + i * 0.045, 0.16 * VOICE_LEVEL, TILE_PAN[max(0, _T - 1 - i)])
 
     for im in tl["impacts"]:
         y, g = B.impact_sound(im["kind"], im["speed"], rng)

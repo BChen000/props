@@ -20,6 +20,11 @@ The melodies are public domain and written from published sources or the tunes t
 - When the Saints Go Marching In: the traditional spiritual's chorus in C, one beat per quarter note.
 - Morning Mood: the flute theme of Grieg's Peer Gynt Suite No. 1 (1875), pentatonic, moved from E to C, one beat
   per eighth note in 6/8.
+- Angels We Have Heard on High: the French carol "Les Anges dans nos campagnes" as sung to the tune Gloria
+  (Barnes, 1937 Hymnal arrangement of the traditional melody), verse and the "Glo-o-o-ria" run, moved from F to C, one
+  beat per quarter note (Dec 13 2026, for the facing staircases).
+- Amazing Grace: the tune New Britain (Walker's Southern Harmony, 1835) in 3/4 moved to C, one beat per quarter
+  note, each pair of eighths played as its first note (Dec 13 2026, for the wooden rainbow staircase).
 - Ding Dong! Merrily on High: Arbeau's Branle de l'Official (1589) as sung to Woodward's carol, from the Carols for
   Choirs melody (folktunefinder.com tunes 20371/20372), moved to C, one beat per eighth note.
 """
@@ -300,6 +305,28 @@ _ent_mel, _ent_ch = _pad(*_entertainer(), 114)
 _spring_mel, _spring_ch = _pad(*_spring(), 114)
 _ding_mel, _ding_ch = _ding_dong()
 
+
+def _angels():
+    l1 = [E5, E5, E5, G5, G5, F5, E5, -E5]          # An-gels we have heard on high
+    l2 = [E5, D5, E5, G5, E5, D5, C5, -C5]          # sweet-ly sing-ing o'er the plains
+    c1 = ["C"] * 5 + ["G7", "C", "C"]
+    c2 = ["C", "G", "C", "C", "C", "G", "C", "C"]
+    glo = [G5, A5, G5, F5, E5, F5, G5, F5, E5, D5, E5, F5, E5, D5, C5, D5]   # Glo-o-o-o-ria
+    cg = ["C", "C", "F", "F", "C", "C", "G", "G", "C", "C", "F", "F", "G", "G", "G7", "G7"]
+    return (l1 + l2) * 2 + glo * 2 + l1 + l2, (c1 + c2) * 2 + cg * 2 + c1 + c2
+
+
+
+def _grace():
+    m = [G4,
+         C5, -C5, E5, E5, -E5, D5, C5, -C5, A4, G4, -G4, G4,         # A-ma-zing grace, how sweet the sound, that
+         C5, -C5, E5, E5, -E5, D5, G5, -G5, -G5, -G5, -G5, E5,       # saved a wretch like me ... I
+         G5, -G5, E5, E5, -E5, C5, G4, -G4, A4, A4, -A4, G4,         # once was lost, but now am found, was
+         C5, -C5, E5, E5, -E5, D5, C5, -C5, -C5, -C5, -C5, 0]        # blind, but now I see
+    bars = ["C", "C", "F", "C", "C", "C", "G", "G", "C", "C", "F", "C", "C", "G7", "C", "C"]
+    return m, ["G"] + [b for b in bars for _ in range(3)]
+
+
 SONGS = {
     "christmas-tree": dict(
         design="spiral_ring", bpm=162.0, melody=_tree_mel, chords=_tree_ch,
@@ -381,4 +408,16 @@ SONGS = {
         offsets=[[0], [0, 6], [0, 5, 10], [0, 4, 8, 12, 16], list(range(0, 22, 3))],
         bar=8, pickup=0, marble_shift=0, flash_beats=[],
         file="Marble_Pillar_Spiral_Ding_Dong_Merrily"),
+    # Dec 13 2026: GJ's "Two Marble Staircases Face Each Other" reference, 5 + 5 pillars, rounds of 1, 2, 3, 5, 10
+    "angels-we-have-heard": dict(
+        design="facing_stairs", bpm=150.0, melody=_angels()[0], chords=_angels()[1],
+        offsets=[[0], [0, 4], [0, 3, 6], [0, 2, 4, 6, 8], [0, 1, 2, 3, 5, 6, 7, 9, 10, 12]],
+        bar=4, pickup=0, marble_shift=0, flash_beats=[],
+        file="Marble_Facing_Staircases_Angels_We_Have_Heard_on_High"),
+    # Dec 13 2026: the rainbow staircase made of wood, one marble, then 2, then 8
+    "amazing-grace": dict(
+        design="wood_rainbow", bpm=116.0, melody=_grace()[0], chords=_grace()[1],
+        offsets=[[0], [0, 5], list(range(0, 16, 2))],
+        bar=3, pickup=1, marble_shift=0, flash_beats=[],
+        file="Marble_Wooden_Rainbow_Staircase_Amazing_Grace"),
 }
