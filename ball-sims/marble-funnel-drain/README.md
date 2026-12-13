@@ -44,6 +44,8 @@ The physics really decides the order the marbles drain in. Every marble is ident
 - Verified on a 2-core cloud session: stills 0, 280, 470, 700, 860 and 915 were looked at before the full render, which took 17.7 minutes. The soundtrack is quieter than episode 1's, so the episode sets `VOLUME_DB` to −1.8 dB; the delivered file was re-muxed at that level with `make_video.py`'s own mux command and measures −14.0 LUFS.
 - `EPISODE=ep5 python3 sim.py --compare` re-simulates seed 44 identical to the shipped `assets/drain_seed44.npz`.
 
+**Episode 6, 480 colours** (`EPISODE=ep6`, Dec 13 2026, delivered as `last_color_left_wins_ep6_rainbow.mp4`; 30.17 s, 905 frames, −14.1 LUFS): GJ asked for the 136K-view format "but dont just have a few colors but make like 100s of different colors". `RAINBOW_COLOURS` gives every marble its own colour (`timeline.rainbow`: hues spread by the golden angle in four tiers, vivid, pastel, deep and soft, shuffled by `RAINBOW_SEED`), so the last marble left wins. The race is seed 46, the best of `pick_race.py races 45-58`: the last three marbles drain at 21.45, 22.73 and 24.13 s, with 15 marbles left at 17 s. The four place marbles still chime as they drop. Rendered in 36 min while other renders shared the cores; stills 20, 250, 320, 700 and 860 were looked at first, and the soundtrack was raised 0.7 dB to −14.1 LUFS. The race ships in `assets/drain_seed46.npz`; without `RAINBOW_COLOURS` nothing changes.
+
 ## Files
 | file | what |
 |---|---|

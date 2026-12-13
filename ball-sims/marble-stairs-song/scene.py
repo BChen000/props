@@ -17,9 +17,9 @@ from look import (W, H, FPS, R, LIGHT_ANG, LIGHT_COL, SKY_Z, SKY_H, EXPOSURE, FL
                   vignette, tonemap)
 
 # ===================================================================== SETTINGS (shipped values)
-T = 8
-DX = 3.0
-DY = 2.4
+T = int(os.environ.get("MARBLE_TILES", "8"))          # a song's `tiles` (set by make_video.py)
+DX = float(os.environ.get("MARBLE_DX", "3.0"))
+DY = float(os.environ.get("MARBLE_DY", "2.4"))
 Y7 = 3.0
 Y0 = Y7 + (T - 1) * DY
 TILE_HX = 1.35
@@ -28,8 +28,10 @@ TILE_TH = 0.7
 PIL_H = 1.05
 
 TRAY_WALL = 0.5
-TRAY_IN_X = (22.6, 32.2)
-TRAY_IN_Z = (-5.2, 5.2)
+_TRAY_L = float(os.environ.get("MARBLE_TRAY_L", "9.6"))     # a song's `tray` = (length, half width)
+_TRAY_HZ = float(os.environ.get("MARBLE_TRAY_HZ", "5.2"))
+TRAY_IN_X = ((T - 1) * DX + 1.6, (T - 1) * DX + 1.6 + _TRAY_L)
+TRAY_IN_Z = (-_TRAY_HZ, _TRAY_HZ)
 TRAY_FLOOR = 0.6
 TRAY_TOP = 2.25
 
@@ -71,14 +73,23 @@ TILE_SRGB = [
     (44, 118, 238),
     (152, 82, 228),
 ]
+if T != len(TILE_SRGB):                 # more tiles: the same rainbow, spread evenly over all of them
+    _a = [TILE_SRGB[0]] + TILE_SRGB + [TILE_SRGB[-1]]
+    _out = []
+    for _k in range(T):
+        _f = _k * (len(TILE_SRGB) - 1) / (T - 1)
+        _i = min(int(_f), len(TILE_SRGB) - 2)
+        _u = _f - _i
+        _out.append(tuple(int(round((1 - _u) * TILE_SRGB[_i][c] + _u * TILE_SRGB[_i + 1][c])) for c in range(3)))
+    TILE_SRGB = _out
 TILE_LIN = [srgb2lin(c) for c in TILE_SRGB]
 
 OID_FLOOR = 0
 OID_TILE0 = 1
-OID_PILLAR0 = 9
-OID_TRAY = 17
-OID_CHUTE = 18
-OID_POST = 19
+OID_PILLAR0 = OID_TILE0 + T
+OID_TRAY = OID_PILLAR0 + T
+OID_CHUTE = OID_TRAY + 1
+OID_POST = OID_TRAY + 2
 OID_SKY = 255
 
 FOG_START = 160.0

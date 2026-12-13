@@ -1,5 +1,8 @@
 """Choreography of the staircase: when each marble leaves the chute, its hops (one tile per beat), and the tray.
 
+A song with `rain` also has marbles that fall from above the frame onto any tile, land on a beat and hop down from
+there (entries (round, beat, first tile, z)); see rain_entries().
+
 On the stairs the motion is exact and kinematic (a parabola per beat, so every landing is on the beat). After the
 last tile each marble is handed to a small rigid-body sim of the tray (dt 1/1200 s): floor, walls, marble-marble
 collisions with restitution and rolling friction. The sim also logs impacts, which become clack sounds.
@@ -21,6 +24,8 @@ HANDOFF = 0.80          # marble leaves the kinematic path 0.8 beat after its la
 E_FLOOR, E_WALL, E_BALL = 0.30, 0.45, 0.62
 A_ROLL = 2.4            # rolling deceleration on the tray floor
 SIM_DT = 1.0 / 1200.0
+RAIN_FALL = 1.15        # s a raindrop marble falls before it lands (it starts at rest above the frame)
+RAIN_GAP = 2.3          # raindrops on the same diagonal of the stairs keep at least this far apart across the tile
 
 MARBLE_SRGB = [
     (246, 246, 246),
@@ -45,6 +50,53 @@ def entries(offsets):
         for o in offs:
             out.append((r, b + o))
         b = b + offs[-1] + S.T
+    return out
+
+
+def rain_entries(song, chute):
+    """Raindrop marbles: rain = dict(seed, phases=[(first beat, end beat, drops per beat)], z (half spread across the
+    tiles), weight (how strongly drops favour the upper tiles), round). Each drop lands on tile k at beat b and then
+    hops down one tile per beat, so it plays tiles k..T-1. No drop outlives the melody, two marbles on the same
+    diagonal (b - k) keep RAIN_GAP apart across the tile, and every beat of the melody gets at least one hit."""
+    rain = song["rain"]
+    L = len(song["melody"])
+    rng = np.random.default_rng(rain.get("seed", 1))
+    zs = rain.get("z", 2.6)
+    wpow = rain.get("weight", 1.0)
+    rnd = rain.get("round", len(song["rounds"]))
+    occ = {}
+    for (r, b) in chute:
+        occ.setdefault(b, []).append(0.0)
+    out = []
+
+    def place(b, k, tries=24):
+        d = b - k
+        for _ in range(tries):
+            z = float(rng.uniform(-zs, zs))
+            if all(abs(z - z2) >= RAIN_GAP for z2 in occ.get(d, [])):
+                occ.setdefault(d, []).append(z)
+                out.append((rnd, b, k, round(z, 3)))
+                return True
+        return False
+
+    for (b0, b1, rate) in rain["phases"]:
+        for b in range(b0, b1):
+            n = int(rate) + (1 if rng.random() < rate - int(rate) else 0)
+            kmin = max(0, b - (L - S.T))
+            if kmin > S.T - 1:
+                continue
+            ks = np.arange(kmin, S.T)
+            w = (S.T - ks).astype(float) ** wpow
+            for _ in range(n):
+                place(b, int(rng.choice(ks, p=w / w.sum())))
+    for b in range(L):
+        while True:
+            hit = any(c[1] <= b < c[1] + S.T for c in chute) or any(e[1] <= b < e[1] + S.T - e[2] for e in out)
+            if hit:
+                break
+            if not place(b, max(0, b - (L - S.T)), 60):
+                break
+    out.sort(key=lambda e: (e[1], e[2]))
     return out
 
 
@@ -74,12 +126,36 @@ def kinematic(m_beat, vz, t):
     return np.array([x, y, z]), np.array([S.VX, S.V_UP - S.G * dt, vz]), f"hop{k}"
 
 
+def first_tile(e):
+    return e[2] if len(e) > 2 else 0
+
+
+def kin(e, vz, t):
+    """Position, velocity and phase of entry e at time t: a chute marble, or a raindrop marble."""
+    if len(e) == 2:
+        return kinematic(e[1], vz, t)
+    _, b, k0, z0 = e
+    t0 = beat_time(b)
+    if t < t0:
+        dt = t0 - t
+        fall = min(dt, RAIN_FALL)
+        y = (S.Y0 - k0 * S.DY) + S.R + S.G * RAIN_FALL * fall - 0.5 * S.G * fall * fall
+        x = k0 * S.DX - S.VX * dt
+        return np.array([x, y, z0]), np.array([S.VX, -S.G * (RAIN_FALL - fall), 0.0]), "rain"
+    k = min(k0 + int(math.floor((t - t0) / S.TAU)), S.T - 1)
+    tk = t0 + (k - k0) * S.TAU
+    dt = t - tk
+    x = k * S.DX + S.VX * dt
+    y = (S.Y0 - k * S.DY) + S.R + S.V_UP * dt - 0.5 * S.G * dt * dt
+    return np.array([x, y, z0]), np.array([S.VX, S.V_UP - S.G * dt, 0.0]), f"hop{k}"
+
+
 def simulate(ent, vz, n_frames):
     nm = len(ent)
     x_in0, x_in1 = S.TRAY_IN_X
     z_in0, z_in1 = S.TRAY_IN_Z
     fy = S.TRAY_FLOOR + S.R
-    handoff = [beat_time(b + S.T - 1) + HANDOFF * S.TAU for (_, b) in ent]
+    handoff = [beat_time(e[1] + S.T - 1 - first_tile(e)) + HANDOFF * S.TAU for e in ent]
     pos = np.zeros((nm, 3))
     vel = np.zeros((nm, 3))
     active = np.zeros(nm, bool)
@@ -107,7 +183,7 @@ def simulate(ent, vz, n_frames):
             t += dt
             for m in range(nm):
                 if not active[m] and t >= handoff[m]:
-                    p, v, _ = kinematic(ent[m][1], vz[m], t)
+                    p, v, _ = kin(ent[m], vz[m], t)
                     pos[m] = p
                     vel[m] = v
                     active[m] = True
@@ -190,32 +266,35 @@ def simulate(ent, vz, n_frames):
                 frames[f, m] = pos[m]
                 vis[f, m] = True
             else:
-                p, v, ph = kinematic(ent[m][1], vz[m], tf)
+                p, v, ph = kin(ent[m], vz[m], tf)
                 frames[f, m] = p
-                vis[f, m] = p[0] > -60
+                vis[f, m] = p[0] > -60 if len(ent[m]) == 2 else tf > beat_time(ent[m][1]) - RAIN_FALL - 0.1
     return frames, vis, impacts
 
 
 def build(song, outdir):
     rounds, offsets = song["rounds"], song["offsets"]
     ent = entries(offsets)
+    if song.get("rain"):
+        ent = sorted(ent + rain_entries(song, ent), key=lambda e: (e[1], first_tile(e)))
     nm = len(ent)
     k = song.get("marble_shift", 0) % len(MARBLE_SRGB)
     pal = MARBLE_SRGB[k:] + MARBLE_SRGB[:k]
     colors = [pal[i % len(pal)] for i in range(nm)]
     vz = [VZ[i % len(VZ)] for i in range(nm)]
-    last_beat = ent[-1][1] + S.T
+    last_beat = max(e[1] + S.T - first_tile(e) for e in ent)
     t_end = beat_time(last_beat) + TAIL_BEATS * S.TAU
     n_frames = int(math.ceil(t_end * S.FPS))
     frames, vis, impacts = simulate(ent, vz, n_frames)
     hits = []
-    for m, (r, b) in enumerate(ent):
-        for k in range(S.T):
-            hits.append(dict(t=beat_time(b + k), beat=b + k, tile=k, marble=m, round=r))
+    for m, e in enumerate(ent):
+        r, b, k0 = e[0], e[1], first_tile(e)
+        for k in range(k0, S.T):
+            hits.append(dict(t=beat_time(b + k - k0), beat=b + k - k0, tile=k, marble=m, round=r))
     hits.sort(key=lambda h: (h["t"], -h["tile"]))
     titles = []
     for r, n in enumerate(rounds):
-        first = min(b for (rr, b) in ent if rr == r)
+        first = min(e[1] for e in ent if e[0] == r)
         txt = f"{n} MARBLE" + ("" if n == 1 else "S")
         titles.append(dict(t=0.0 if r == 0 else beat_time(first) - 0.5 * S.TAU, text=txt, beat=first))
     finale_t = beat_time(last_beat)

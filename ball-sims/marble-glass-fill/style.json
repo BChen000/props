@@ -1,0 +1,131 @@
+{
+ "prop": "marble-glass-fill",
+ "video": {
+  "size": [
+   1080,
+   1920
+  ],
+  "fps": 30,
+  "length_s": 33.8,
+  "frames": 1014,
+  "words_on_screen": false
+ },
+ "settings": {
+  "W": 1080,
+  "H": 1920,
+  "FPS": 30,
+  "COUNTS": [
+   8,
+   60,
+   500,
+   2500,
+   6000,
+   12000
+  ],
+  "POUR_S": [
+   1.6,
+   2.0,
+   2.6,
+   3.4,
+   4.0,
+   4.6
+  ],
+  "FILL_TOP": 2.55,
+  "PACKING": {
+   "8": 0.41,
+   "60": 0.42,
+   "500": 0.47,
+   "2500": 0.55,
+   "6000": 0.565
+  },
+  "RI": 1.0,
+  "WALL": 0.06,
+  "HG": 2.7,
+  "BASE": 0.16,
+  "SPACING": 2.75,
+  "SPAWN_Y": 6.0,
+  "GRAV": 50.0,
+  "SETTLE": 0.6,
+  "LEAD": 0.25,
+  "HOLD": 0.4,
+  "PAN": 0.9,
+  "END_HOLD": 0.8,
+  "CAM_DIST": 11.0,
+  "CAM_UP": 3.4,
+  "TARGET_Y": 1.85,
+  "FOVY": 34.0,
+  "STUDIO": [
+   176,
+   150,
+   214
+  ],
+  "COLOURS": [
+   [
+    232,
+    52,
+    60
+   ],
+   [
+    250,
+    140,
+    40
+   ],
+   [
+    250,
+    206,
+    50
+   ],
+   [
+    90,
+    200,
+    80
+   ],
+   [
+    40,
+    170,
+    120
+   ],
+   [
+    50,
+    190,
+    230
+   ],
+   [
+    60,
+    100,
+    235
+   ],
+   [
+    140,
+    80,
+    225
+   ],
+   [
+    235,
+    90,
+    190
+   ],
+   [
+    246,
+    246,
+    246
+   ]
+  ],
+  "LIGHT": [
+   -4.5,
+   14.0,
+   -7.0,
+   1.6,
+   2.6,
+   2.5,
+   2.4,
+   0.55
+  ],
+  "EXPOSURE": 1.05
+ },
+ "youtube": {
+  "title": "8 Marbles vs 12,000 Marbles 🫙 How Many Fit?",
+  "description": "Six glasses, smaller marbles every time. Which glass is the most satisfying?\nPick your glass in the comments 1️⃣2️⃣3️⃣4️⃣5️⃣6️⃣\nMade with a 3D physics simulation\n#marbles #satisfying #asmr #3d #physics"
+ },
+ "thumbnail": "a frame of the 12,000 pour, no text"
+}

@@ -51,9 +51,16 @@ args = ap.parse_args()
 os.environ["MARBLE_SONG"] = args.song
 SONG = SONGS[args.song]
 
+NO_WORDS = os.environ.get("NO_WORDS", "") not in ("", "0") or not SONG.get("words", True)
+if NO_WORDS:                                    # Marble Pop's rule since Dec 2026: no words on screen
+    WATERMARK = ""
+
 import numpy as np
 from PIL import Image
 
+import look
+HUE, SAT, BRIGHT = float(SONG.get("hue", 0.0)), float(SONG.get("sat", 1.0)), float(SONG.get("bright", 1.0))
+look.set_hue(HUE, SAT, BRIGHT)  # before importing scene, which copies the studio colours
 import scene as S
 import timeline
 import music
@@ -141,7 +148,7 @@ def compositor(watermark):
         thq = min(max(best, ta), tb)
         return np.array([S.RC * math.cos(thq), S.y_top(thq), S.RC * math.sin(thq)])
 
-    return C.Compositor(GPREFIX, m["pos"], m["vis"], tl["colors"], glows, titles=tl["titles"],
+    return C.Compositor(GPREFIX, m["pos"], m["vis"], tl["colors"], glows, titles=[] if NO_WORDS else tl["titles"],
                         watermark=watermark or None, env_fn=env_fn, spill_fn=spill, hold_level=HOLD_LEVEL), tl, m
 
 
