@@ -56,6 +56,8 @@ for _k, _v in SONG.get("cam", {}).items():     # a song can move the camera (rea
 for _k, _e in (("tiles", "MARBLE_TILES"), ("dx", "MARBLE_DX"), ("dy", "MARBLE_DY")):   # a longer staircase
     if _k in SONG:
         os.environ.setdefault(_e, str(SONG[_k]))
+if SONG.get("reverse"):                         # the rainbow the other way round: purple at the top, red at the bottom
+    os.environ.setdefault("MARBLE_TILES_REVERSE", "1")
 if "tray" in SONG:                              # a bigger tray: (inner length, inner half width)
     os.environ.setdefault("MARBLE_TRAY_L", str(SONG["tray"][0]))
     os.environ.setdefault("MARBLE_TRAY_HZ", str(SONG["tray"][1]))
@@ -79,7 +81,10 @@ import pipeline as P
 SONG_DIR = os.path.join(BUILD, args.song)
 THUMB = os.environ.get("MARBLE_CAM") in ("thumb", "widethumb") and not SONG.get("cam")
 LOOK_TAG = ((f"_hue{HUE:g}" if HUE else "") + (f"_sat{SAT:g}" if SAT != 1.0 else "")
-            + (f"_bright{BRIGHT:g}" if BRIGHT != 1.0 else ""))
+            + (f"_bright{BRIGHT:g}" if BRIGHT != 1.0 else "") + ("_rev" if SONG.get("reverse") else ""))
+MAT = SONG.get("mat", "plastic")                # marbles: plastic, glass, neon or glow (glow-in-the-dark)
+DIM = float(SONG.get("dim", 1.0))               # the whole set darker (lights out for glow-in-the-dark)
+GLOW_DECAY = float(SONG.get("glow_decay", GLOW_DECAY))
 GPREFIX = os.path.join(BUILD, ("thumb_g" if THUMB else "g") + LOOK_TAG)
 log = P.log
 
@@ -113,7 +118,7 @@ def compositor(watermark):
         return np.array([min(max(c[0], tx - S.TILE_HX), tx + S.TILE_HX), ty, min(max(c[2], -S.TILE_HZ), S.TILE_HZ)])
 
     return C.Compositor(GPREFIX, m["pos"], m["vis"], tl["colors"], glows, titles=[] if NO_WORDS else tl["titles"],
-                        watermark=watermark or None, hidden_fn=hidden, spill_fn=spill), tl, m
+                        watermark=watermark or None, hidden_fn=hidden, spill_fn=spill, mat=MAT, dim=DIM), tl, m
 
 
 def pick_thumb_frame(tl, m):

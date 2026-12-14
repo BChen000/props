@@ -34,6 +34,12 @@ TITLE_Y = 0.118           # round title center, fraction of frame height
 WATERMARK_Y = 0.868
 TITLE_SIZE = 96           # px, Montserrat weight 800, white, soft shadow
 WATERMARK_SIZE = 44       # px, weight 650, 150/255 alpha
+GLASS_SHADOW = 0.45       # glass marbles: how dark their shadows are (1 = like the plastic ones)
+GLASS_IOR_K = 0.55        # glass marbles: the set seen through one, upside down and shrunk by this much
+NEON_EMIT = (1.15, 0.7)   # neon marbles: emission at the centre, extra at the rim
+NEON_HALO = (1.35, 0.55)  # neon marbles: halo sigma (marble radii), strength
+GLOW_EMIT = 0.60          # glow-in-the-dark marbles: emission
+GLOW_HALO = (1.7, 0.14)   # glow-in-the-dark marbles: halo sigma (marble radii), strength
 FONT_NAME = "Montserrat[wght].ttf"
 FONT_DIRS = [os.path.join(HERE, "fonts"), os.path.join(HERE, "..", "..", "shared", "fonts"),
              os.path.expanduser("~/.fonts"), os.path.expanduser("~/Library/Fonts"),
@@ -342,18 +348,23 @@ class Compositor:
        spill_fn(k, center) -> point on element k that lights a nearby marble, or None."""
 
     def __init__(self, gprefix, pos, vis, colors_srgb, glows, titles=(), watermark=None, env_fn=None,
-                 hidden_fn=None, spill_fn=None, hold_level=0.30):
+                 hidden_fn=None, spill_fn=None, hold_level=0.30, mat="plastic", dim=1.0, id_prefix=None):
+        """mat: the marbles' material, "plastic" (shipped), "glass" (clear, with a coloured cat's-eye core),
+        "neon" (glowing, with a halo) or "glow" (glow-in-the-dark: emissive, with a wide soft halo).
+        dim scales the whole static set (lights out for "glow"). id_prefix: read the object ids from another trace
+        (glass tiles: the ids of an opaque pass, so their glows have masks)."""
         t = time.time()
-        self.D = np.fromfile(gprefix + "_D.f32", np.float32).reshape(H2, W2, 3)
-        self.A = np.fromfile(gprefix + "_A.f32", np.float32).reshape(H2, W2, 3)
-        self.O = np.fromfile(gprefix + "_O.f32", np.float32).reshape(H2, W2, 3)
+        self.mat, self.dim = mat, float(dim)
+        self.D = np.fromfile(gprefix + "_D.f32", np.float32).reshape(H2, W2, 3) * np.float32(dim)
+        self.A = np.fromfile(gprefix + "_A.f32", np.float32).reshape(H2, W2, 3) * np.float32(dim)
+        self.O = np.fromfile(gprefix + "_O.f32", np.float32).reshape(H2, W2, 3) * np.float32(dim)
         self.Z = np.fromfile(gprefix + "_Z.f32", np.float32).reshape(H2, W2)
         self.N = np.fromfile(gprefix + "_N.f32", np.float32).reshape(H2, W2, 3)
-        self.I = np.fromfile(gprefix + "_I.u8", np.uint8).reshape(H2, W2)
+        self.I = np.fromfile((id_prefix or gprefix) + "_I.u8", np.uint8).reshape(H2, W2)
         self.GA = None
         if os.path.exists(gprefix + "_GA.f32"):
             self.GA = np.fromfile(gprefix + "_GA.f32", np.float32).reshape(H2, W2)
-            self.GC = np.fromfile(gprefix + "_GC.f32", np.float32).reshape(H2, W2, 3)
+            self.GC = np.fromfile(gprefix + "_GC.f32", np.float32).reshape(H2, W2, 3) * np.float32(dim)
             self.GZ = np.fromfile(gprefix + "_GZ.f32", np.float32).reshape(H2, W2)
             self.L1 = down2((self.D + self.A + self.O) * (1 - self.GA[..., None]) + self.GC).astype(np.float32)
         else:
@@ -558,6 +569,8 @@ class Compositor:
                     Pp = P[sl][v]
                     if kind == "sh":
                         fr, d, dist = sphere_shadow(Pp, c32, env[3] + 3.0)
+                        if self.mat == "glass":
+                            fr = fr * GLASS_SHADOW
                         s_sub = Sf[sl]
                         s_sub[v] *= (1 - fr).astype(np.float32)
                     else:
@@ -585,6 +598,8 @@ class Compositor:
                 alpha1 = {}
             alpha1[tuple(rc)] = down2(acov)
             dirty.append((y0 // 2, y1 // 2, x0 // 2, x1 // 2))
+        if self.mat in ("neon", "glow"):
+            dirty += self._halos(act, frame)
         for k in range(len(glows)):
             g = glows[k]
             if g < 0.004 or self.tbox[k] is None:
@@ -682,6 +697,14 @@ class Compositor:
         env = np.where(r[:, 1:2] >= 0, sky_rad(r), cube[3][None] / np.pi * 1.0)
         refl = Fr[:, None] * env * (0.35 + 0.65 * Av[:, None])
         col = diff + spec[:, None] * LCOL[None] + refl
+        if self.mat == "glass":
+            col = self._glass(m, c, sel, sl, rc, by0, bx0, ds, P, n, ndv, diff, spec, Fr, env, Av, Lc)
+        elif self.mat == "neon":
+            e = NEON_EMIT[0] + NEON_EMIT[1] * (1 - ndv) ** 2
+            col = 0.35 * diff + alb[None] * e[:, None] + spec[:, None] * LCOL[None] + refl
+        elif self.mat == "glow":
+            e = GLOW_EMIT * (0.8 + 0.2 * ndv)
+            col = self.dim * (diff + spec[:, None] * LCOL[None] + refl) + alb[None] * e[:, None]
         for k in range(len(glows)):
             g = glows[k]
             if g < 0.01 or self.spill_fn is None:
@@ -704,6 +727,86 @@ class Compositor:
         zsub[upd] = thit[upd]
         asub = acov[sl]
         asub[sel] = np.maximum(asub[sel], a[sel])
+
+
+def _glass_basis(m):
+    rng = np.random.default_rng(1000 + m)
+    a = rng.normal(size=3)
+    a[1] = abs(a[1]) + 0.6
+    a /= np.linalg.norm(a)
+    e1 = np.cross(a, [0.3, 0.1, 0.9])
+    e1 /= np.linalg.norm(e1)
+    return a, e1, np.cross(a, e1), rng.uniform(0, 2 * math.pi)
+
+
+def _glass(self, m, c, sel, sl, rc, by0, bx0, ds, P, n, ndv, diff, spec, Fr, env, Av, Lc):
+    """A clear glass marble: the set behind it seen upside down through it (sampled from the frame so far), a
+    slightly tinted body, three coloured cat's-eye vanes inside that turn as it rolls, the sky reflection and the
+    key highlight."""
+    x0, y0, x1, y1 = rc
+    cx, cy, _ = proj(c)
+    ys, xs = np.nonzero(sel)
+    ax = xs + (bx0 - x0) + x0 + 0.5
+    ay = ys + (by0 - y0) + y0 + 0.5
+    sx = np.clip((cx - (ax - cx) * GLASS_IOR_K).astype(np.int64) - x0, 0, x1 - x0 - 1)
+    sy = np.clip((cy - (ay - cy) * GLASS_IOR_K).astype(np.int64) - y0, 0, y1 - y0 - 1)
+    bg = Lc[sy, sx]
+    alb = self.cols[m]
+    body = 0.86 + 0.14 * alb[None]
+    inside = bg * body * (0.55 + 0.45 * ndv[:, None])
+    a, e1, e2, ph0 = _glass_basis(m)
+    phi = ph0 + (c[0] - c[2] * 0.3) / R * 0.9
+    chord = 2 * np.clip(-(ds * n).sum(1), 0, None) * R
+    best_s = np.full(len(P), np.inf)
+    av = np.zeros(len(P))
+    for i in range(3):
+        th = phi + 2 * math.pi * i / 3
+        u = math.cos(th) * e1 + math.sin(th) * e2
+        nv = np.cross(a, u)
+        dn = ds @ nv
+        with np.errstate(divide="ignore", invalid="ignore"):
+            sv = ((c[None] - P) @ nv) / dn
+        q = P + ds * np.nan_to_num(sv, nan=-1.0)[:, None] - c[None]
+        rr, hh = q @ u, q @ a
+        w = 0.30 * R * np.sin(np.pi * np.clip(rr / (0.86 * R), 0, 1)) ** 0.7
+        ok = (sv > 0) & (sv < chord) & (rr > 0) & (rr < 0.86 * R) & np.isfinite(sv)
+        cov = np.where(ok, np.clip((w - np.abs(hh)) / (0.06 * R), 0, 1), 0.0)
+        take = (cov > 0) & (sv < best_s)
+        av = np.where(take, np.maximum(cov, av * 0.0 + cov), av)
+        best_s = np.where(take, sv, best_s)
+    vane = diff * 1.25 + alb[None] * 0.05
+    inside = inside * (1 - av[:, None]) + vane * av[:, None]
+    Fg = 0.04 + 0.96 * (1 - ndv) ** 5
+    refl = Fg[:, None] * env * (0.45 + 0.55 * Av[:, None]) * 1.6
+    return inside * (1 - Fg[:, None]) + refl + spec[:, None] * LCOL[None] * 1.6
+
+
+def _halos(self, act, frame):
+    """Neon and glow-in-the-dark marbles light the air and the set around them: a soft additive halo each."""
+    sig_r, amp = NEON_HALO if self.mat == "neon" else GLOW_HALO
+    out = []
+    for (m, c, _env) in act:
+        x2, y2, z = proj(c)
+        if z <= 0:
+            continue
+        rpx = R * FOC2 / z / 2
+        sig = sig_r * rpx
+        ext = int(3 * sig) + 2
+        cx, cy = x2 / 2, y2 / 2
+        x0, x1 = max(0, int(cx) - ext), min(W, int(cx) + ext)
+        y0, y1 = max(0, int(cy) - ext), min(H, int(cy) + ext)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        gx = np.exp(-0.5 * ((np.arange(x0, x1) + 0.5 - cx) / sig) ** 2)
+        gy = np.exp(-0.5 * ((np.arange(y0, y1) + 0.5 - cy) / sig) ** 2)
+        frame[y0:y1, x0:x1] += (gy[:, None] * gx[None, :])[..., None].astype(np.float32) * (self.cols[m] * amp).astype(
+            np.float32)[None, None]
+        out.append((y0, y1, x0, x1))
+    return out
+
+
+Compositor._glass = _glass
+Compositor._halos = _halos
 
 
 def render_video(comp, f0, f1, outp, crf=17):

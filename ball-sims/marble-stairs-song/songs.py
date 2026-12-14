@@ -29,6 +29,10 @@ VOICING = {
     "F": dict(bass=41, inner=[69, 60, 65], sp=[89, 93, 84]),
     "G": dict(bass=43, inner=[59, 62, 67], sp=[86, 91, 83]),
     "G7": dict(bass=43, inner=[59, 65, 67], sp=[86, 89, 91]),
+    "Am": dict(bass=45, inner=[60, 64, 69], sp=[84, 88, 93]),
+    "Dm": dict(bass=50, inner=[62, 65, 69], sp=[86, 89, 93]),
+    "E7": dict(bass=40, inner=[56, 62, 64], sp=[88, 92, 86]),
+    "D7": dict(bass=50, inner=[60, 66, 69], sp=[86, 90, 93]),
 }
 GAINS = [1.0, 0.55, 0.30, 0.26, 0.22, 0.17, 0.15, 0.13]
 
@@ -246,10 +250,141 @@ def _spider():
     return l1 + l2 + l3 + l4, c1 + c2 + c3 + c4
 
 
+def _clementine():
+    """Oh My Darling, Clementine (Montrose, 1884) in C, one beat per syllable, the tune twice (verse, chorus)."""
+    B4 = 71
+    l1 = [C5, C5, C5, G4, E5, E5, E5, C5, C5, E5, G5, -G5, F5, E5, D5, -D5]      # In a cav-ern, in a can-yon, ...
+    l2 = [D5, E5, F5, F5, E5, D5, E5, C5, C5, E5, D5, G4, B4, D5, C5, -C5]       # dwelt a min-er, for-ty nin-er, ...
+    c1 = ["C"] * 12 + ["G7"] * 4
+    c2 = ["G7"] * 4 + ["C"] * 4 + ["C", "C", "G7", "G7"] + ["G7", "G7", "C", "C"]
+    return (l1 + l2) * 2 + [C6], (c1 + c2) * 2 + ["C"]
+
+
+def _bonnie():
+    """My Bonnie Lies Over the Ocean (Scottish traditional) in C, 3/4, one beat per quarter note, the verse twice."""
+    E4, B4 = 64, 71
+    a = [E5, D5, C5, D5, C5, A4, G4, E4, -E4, -E4, -E4, G4]          # Bon-nie lies o-ver the o-cean, my
+    b = [E5, D5, C5, C5, B4, C5, D5, -D5, -D5, -D5, -D5, G4]         # Bon-nie lies o-ver the sea, my
+    d = [A4, D5, C5, B4, A4, B4, C5, -C5, -C5, -C5, 0, G4]           # (oh) bring back my Bon-nie to me
+    ca = ["C"] * 3 + ["F"] * 3 + ["C"] * 6
+    cb = ["C"] * 3 + ["D7"] * 3 + ["G"] * 3 + ["G7"] * 3
+    cd = ["D7"] * 3 + ["G7"] * 3 + ["C"] * 6
+    verse = a + b + a[:-1] + [G4] + d
+    cv = ca + cb + ca + cd
+    return [G4] + verse + verse[:-1] + [0, G5, C6], ["C"] + cv + cv + ["C", "C"]
+
+
+def _michael():
+    """Michael, Row the Boat Ashore (spiritual, 19th century) in C, one beat per quarter note, two verses."""
+    l1 = [C5, E5, G5, -G5, E5, G5, A5, -A5, G5, -G5, -G5, 0]          # Mi-chael, row the boat a-shore,
+    h1 = [E5, G5, A5, -A5, G5, -G5, -G5, 0]                           # hal-le-lu-jah!
+    l2 = [E5, G5, G5, -G5, E5, F5, E5, -E5, D5, -D5, -D5, 0]          # Mi-chael, row the boat a-shore,
+    h2 = [C5, D5, E5, D5, C5, -C5, -C5, 0]                            # hal-le-lu-u-jah!
+    c1 = ["C"] * 6 + ["F"] * 2 + ["C"] * 4
+    ch1 = ["C", "C", "F", "F", "C", "C", "C", "C"]
+    c2 = ["C"] * 4 + ["G7"] * 2 + ["C"] * 2 + ["G7"] * 4
+    ch2 = ["C", "G7", "C", "G7", "C", "C", "C", "C"]
+    v = l1 + h1 + l2 + h2
+    cv = c1 + ch1 + c2 + ch2
+    return v + v + [G5, C6], cv + cv + ["C", "C"]
+
+
+def _swan():
+    """Swan Lake, the oboe theme of Act 2 (Tchaikovsky, 1876), moved from B minor to A minor, one beat per eighth."""
+    F4 = 65
+    m1 = [E5, -E5, -E5, -E5, A4, B4, C5, D5]
+    m2 = [E5, -E5, -E5, C5, E5, -E5, -E5, C5]
+    m3 = [E5, -E5, -E5, A4, C5, A4, F4, C5]
+    m4 = [A4, -A4, -A4, -A4, -A4, -A4, 0, 0]
+    end = [A4, C5, E5, A5, -A5, -A5, -A5, 0]
+    cm = ["Am"] * 8
+    c3 = ["Am"] * 4 + ["F"] * 4
+    ph = m1 + m2 + m3 + m4
+    cp = cm + cm + c3 + cm
+    return ph + ph + end, cp + cp + ["Am"] * 8
+
+
+def _skip():
+    """Skip to My Lou (American play-party song) in C, one beat per quarter note, chorus and verse."""
+    B4 = 71
+    a = [E5, -E5, C5, -C5, E5, E5, G5, -G5]          # Lou, Lou, skip to my Lou
+    b = [D5, -D5, B4, -B4, D5, D5, F5, -F5]          # Lou, Lou, skip to my Lou
+    e = [D5, E5, F5, E5, D5, -D5, C5, -C5]           # skip to my Lou, my dar-ling
+    ca, cb = ["C"] * 8, ["G7"] * 8
+    ce = ["G7"] * 6 + ["C"] * 2
+    v = a + b + a + e
+    cv = ca + cb + ca + ce
+    return v + v + [C6], cv + cv + ["C"]
+
+
+def _westminster():
+    """The Westminster Quarters (Crotch, 1793), moved from E to C: the five changes as the clock plays them through
+    the hour (1; 2 3; 4 5 1; 2 3 4 5), then the bell strikes twelve. One beat per quarter note."""
+    C4 = 60
+    ch = {1: [E5, D5, C5, G4], 2: [C5, E5, D5, G4], 3: [C5, D5, E5, C5], 4: [E5, C5, D5, G4], 5: [G4, D5, E5, C5]}
+    harm = {1: "C", 2: "G7", 3: "C", 4: "G7", 5: "C"}
+    mel, chords = [], []
+    for c in (1, 2, 3, 4, 5, 1, 2, 3, 4, 5):
+        n = ch[c]
+        mel += n + [-n[-1], 0]
+        chords += [harm[c]] * 6
+    for _ in range(12):
+        mel += [C4, 0]
+        chords += ["C", "C"]
+    return mel, chords
+
+
+_cle_mel, _cle_ch = _clementine()
+_bon_mel, _bon_ch = _bonnie()
+_mic_mel, _mic_ch = _michael()
+_swan_mel, _swan_ch = _swan()
+_skip_mel, _skip_ch = _skip()
+_west_mel, _west_ch = _westminster()
+
+GLOW_MARBLES = [(150, 255, 150), (110, 245, 235), (215, 255, 110), (130, 200, 255), (255, 150, 220), (255, 200, 120),
+                (190, 160, 255), (120, 255, 200), (255, 245, 150), (160, 230, 255)]
+NEON_MARBLES = [(255, 40, 200), (60, 255, 80), (0, 230, 255), (255, 240, 40), (255, 120, 20), (170, 60, 255),
+                (255, 50, 90), (40, 140, 255), (200, 255, 40), (255, 90, 255)]
+
 _sus_mel, _sus_ch = _susanna()
 _spi_mel, _spi_ch = _spider()
 
 SONGS = {
+    # Dec 14 2026: seven variations of the classic staircase, each changing one thing a viewer sees at a glance
+    "clementine": dict(
+        name="Oh My Darling, Clementine", file="Marble_Staircase_Clementine_Low_Angle", bpm=138.0,
+        hue=150, sat=1.1, bright=0.95, marble_shift=5, words=False,
+        # ground level: the camera sits almost on the floor, so the stairs tower over it
+        cam={"CAM_AZ": 32, "CAM_EL": 7, "CAM_DIST": 108, "CAM_TARGET": "15.5,11.5,0", "CAM_FOVY": 34},
+        rounds=[1, 2, 3, 5, 8], offsets=[[0], [0, 4], [0, 3, 6], [0, 2, 4, 6, 8], [0, 1, 2, 3, 4, 5, 6, 7]],
+        melody=_cle_mel, chords=_cle_ch),
+    "my-bonnie": dict(
+        name="My Bonnie Lies Over the Ocean", file="Marble_Staircase_My_Bonnie_From_Above", bpm=150.0,
+        hue=-150, sat=1.0, bright=1.0, marble_shift=9, words=False,
+        # bird's-eye: looking down on the stairs from high above
+        cam={"CAM_AZ": 34, "CAM_EL": 62, "CAM_DIST": 126, "CAM_TARGET": "15.5,8.5,0", "CAM_FOVY": 30},
+        rounds=[1, 2, 3, 5, 8], offsets=[[0], [0, 6], [0, 6, 12], [0, 5, 10, 15, 20], [0, 3, 6, 9, 12, 15, 18, 21]],
+        melody=_bon_mel, chords=_bon_ch),
+    "michael-row": dict(
+        name="Michael, Row the Boat Ashore", file="Marble_Staircase_Michael_Row_Reverse_Rainbow", bpm=126.0,
+        hue=-40, sat=0.9, bright=1.05, marble_shift=2, words=False, reverse=True,
+        rounds=[1, 2, 3, 5, 8], offsets=[[0], [0, 6], [0, 5, 10], [0, 3, 6, 9, 12], [0, 2, 4, 6, 8, 10, 12, 14]],
+        melody=_mic_mel, chords=_mic_ch),
+    "swan-lake": dict(
+        name="Swan Lake", file="Marble_Staircase_Swan_Lake_Glass_Marbles", bpm=150.0,
+        hue=30, sat=0.8, bright=0.75, marble_shift=1, words=False, mat="glass",
+        rounds=[1, 2, 3, 5, 8], offsets=[[0], [0, 5], [0, 4, 8], [0, 3, 6, 8, 10], [0, 1, 2, 4, 5, 6, 8, 9]],
+        melody=_swan_mel, chords=_swan_ch),
+    "skip-to-my-lou": dict(
+        name="Skip to My Lou", file="Marble_Staircase_Skip_to_My_Lou_Neon", bpm=168.0,
+        hue=60, sat=1.3, bright=0.38, words=False, mat="neon", marble_srgb=NEON_MARBLES,
+        rounds=[1, 2, 3, 5, 8], offsets=[[0], [0, 4], [0, 3, 6], [0, 2, 4, 6, 8], [0, 1, 2, 3, 4, 5, 6, 7]],
+        melody=_skip_mel, chords=_skip_ch),
+    "westminster-chimes": dict(
+        name="Westminster Chimes", file="Marble_Staircase_Midnight_Chimes_Glow_in_the_Dark", bpm=132.0,
+        hue=40, sat=1.0, bright=0.5, words=False, mat="glow", dim=0.10, glow_decay=0.55, marble_srgb=GLOW_MARBLES,
+        rounds=[1, 2, 3, 5, 8], offsets=[[0], [0, 6], [0, 5, 10], [0, 4, 8, 12, 16], [0, 2, 4, 6, 8, 9, 11, 12]],
+        melody=_west_mel, chords=_west_ch),
     "yankee-doodle": dict(
         name="Yankee Doodle",
         file="Marble_Staircase_Yankee_Doodle_Head_On",

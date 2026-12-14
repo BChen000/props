@@ -278,8 +278,9 @@ def build(song, outdir):
     if song.get("rain"):
         ent = sorted(ent + rain_entries(song, ent), key=lambda e: (e[1], first_tile(e)))
     nm = len(ent)
-    k = song.get("marble_shift", 0) % len(MARBLE_SRGB)
-    pal = MARBLE_SRGB[k:] + MARBLE_SRGB[:k]
+    base = [tuple(c) for c in song.get("marble_srgb", MARBLE_SRGB)]   # a song can bring its own marble colours
+    k = song.get("marble_shift", 0) % len(base)
+    pal = base[k:] + base[:k]
     colors = [pal[i % len(pal)] for i in range(nm)]
     vz = [VZ[i % len(VZ)] for i in range(nm)]
     last_beat = max(e[1] + S.T - first_tile(e) for e in ent)

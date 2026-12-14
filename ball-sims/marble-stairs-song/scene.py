@@ -82,6 +82,8 @@ if T != len(TILE_SRGB):                 # more tiles: the same rainbow, spread e
         _u = _f - _i
         _out.append(tuple(int(round((1 - _u) * TILE_SRGB[_i][c] + _u * TILE_SRGB[_i + 1][c])) for c in range(3)))
     TILE_SRGB = _out
+if os.environ.get("MARBLE_TILES_REVERSE", "") not in ("", "0"):   # a song's `reverse`: purple at the top, red last
+    TILE_SRGB = TILE_SRGB[::-1]
 TILE_LIN = [srgb2lin(c) for c in TILE_SRGB]
 
 OID_FLOOR = 0
