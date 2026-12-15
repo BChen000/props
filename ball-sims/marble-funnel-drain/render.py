@@ -1,4 +1,4 @@
-"""Marble Funnel Drain renderer: a CPU ray-caster for chrome and metallic marbles on a lacquered hardwood funnel board.
+"""Marble Funnel Drain renderer: a CPU ray-caster for chrome, metallic or glass marbles on a lacquered hardwood funnel board.
 
 Per frame: soft shadows and contact occlusion (world-space maps), the board ray-cast through any camera (cached
 while the camera holds still), a glossy floor that reflects the marbles, marbles drawn as ray-traced sprites with
@@ -61,6 +61,15 @@ MX0 = -40.0; MY0 = -60.0
 NMX = 800; NMY = 1300
 NBR = float(S.NBR)
 GCS = 2.6; GX0 = -40.0; GY0 = -60.0; GNX = 33; GNY = 51
+GLASS = bool(getattr(S, 'GLASS_MARBLES', False))          # every marble is tinted glass (settings.GLASS)
+_g = getattr(S, 'GLASS', {})
+IOR = float(_g.get('ior', 1.5))                            # index of refraction
+TMIN = float(_g.get('tint_min', 0.10))                     # a colour's darkest channel lets this much through per diameter
+GSH = float(_g.get('shadow', 0.55))                        # how much of a plastic marble's shadow a glass one casts
+CAUS = float(_g.get('caustic', 1.6))                       # brightness of the focused, tinted light in a glass shadow
+GCR = float(_g.get('caustic_r', 0.24))                     # its radius, as a fraction of the shadow's
+GREFL = float(_g.get('floor_refl', 0.35))                  # glass marbles in the lacquer: how much light comes through them
+GSCAT = float(_g.get('scatter', 0.05))                     # a little light scattered inside the glass, in its colour
 
 
 @nb.njit(cache=False, inline='always')
@@ -335,10 +344,30 @@ def map_lookup3(M, x, y, c):
             M[j + 1, i, c] * (1 - ax) * ay + M[j + 1, i + 1, c] * ax * ay)
 
 
+@nb.njit(cache=False, inline='always')
+def map_lookup3o(M, x, y, c):
+    fx = (x - MX0) / MR - 0.5
+    fy = (y - MY0) / MR - 0.5
+    if fx < 0.0 or fy < 0.0 or fx > NMX - 1.001 or fy > NMY - 1.001:
+        return 1.0
+    i = int(fx); j = int(fy)
+    ax = fx - i; ay = fy - j
+    return (M[j, i, c] * (1 - ax) * (1 - ay) + M[j, i + 1, c] * ax * (1 - ay) +
+            M[j + 1, i, c] * (1 - ax) * ay + M[j + 1, i + 1, c] * ax * ay)
+
+
+@nb.njit(cache=False, inline='always')
+def glass_t(bcol, j, c):
+    """A glass marble's transmission through one full diameter, per channel: its colour, normalised to its brightest
+    channel, so deep colours tint strongly and pastels lightly."""
+    mx = max(bcol[j, 0], max(bcol[j, 1], bcol[j, 2])) + 1e-6
+    return TMIN + (1.0 - TMIN) * bcol[j, c] / mx
+
+
 @nb.njit(cache=False)
-def dyn_maps(bx, by, bz, act, aod, shd):
+def dyn_maps(bx, by, bz, act, aod, shd, bcol):
     aod[:, :] = 1.0
-    shd[:, :] = 1.0
+    shd[:, :, :] = 1.0
     for b in range(bx.shape[0]):
         if not act[b]:
             continue
@@ -393,7 +422,15 @@ def dyn_maps(bx, by, bz, act, aod, shd):
                     q = beta / ALPHA
                     if q < 1.0:
                         so *= q * q
-                    shd[j, i] *= 1.0 - so * 0.92
+                    if GLASS:
+                        ck = gam / (GCR * beta + 1e-6)
+                        foc = CAUS * so * math.exp(-ck * ck)
+                        for c in range(3):
+                            tc = glass_t(bcol, b, c)
+                            shd[j, i, c] *= (1.0 - so * 0.92 * GSH * (1.0 - 0.5 * tc)) * (1.0 + foc * tc)
+                    else:
+                        v = 1.0 - so * 0.92
+                        shd[j, i, 0] *= v; shd[j, i, 1] *= v; shd[j, i, 2] *= v
 
 
 @nb.njit(cache=False, inline='always')
@@ -473,10 +510,9 @@ def floor_color(qx, qy, MA, MD, aod, shd):
     if rq < RH:
         return 0.003, 0.002, 0.0015
     a = map_lookup(aod, qx, qy)
-    s = map_lookup(shd, qx, qy)
-    return (map_lookup3(MA, qx, qy, 0) * a + map_lookup3(MD, qx, qy, 0) * s,
-            map_lookup3(MA, qx, qy, 1) * a + map_lookup3(MD, qx, qy, 1) * s,
-            map_lookup3(MA, qx, qy, 2) * a + map_lookup3(MD, qx, qy, 2) * s)
+    return (map_lookup3(MA, qx, qy, 0) * a + map_lookup3(MD, qx, qy, 0) * map_lookup3o(shd, qx, qy, 0),
+            map_lookup3(MA, qx, qy, 1) * a + map_lookup3(MD, qx, qy, 1) * map_lookup3o(shd, qx, qy, 1),
+            map_lookup3(MA, qx, qy, 2) * a + map_lookup3(MD, qx, qy, 2) * map_lookup3o(shd, qx, qy, 2))
 
 
 @nb.njit(cache=False)
@@ -555,6 +591,15 @@ def trace_reflection(self_b, px, py, pz, rx, ry, rz, bx, by, bz, btype, bcol, nb
         cs = -(rx * nx + ry * ny + rz * nz)
         r2x = rx + 2 * cs * nx; r2y = ry + 2 * cs * ny; r2z = rz + 2 * cs * nz
         er, eg, eb = env_or_floor(qx, qy, qz, r2x, r2y, r2z, MA, MD, aod, shd)
+        if GLASS:   # a glass neighbour: its reflection, and the scene straight through it, tinted by the chord
+            fr = 0.04 + 0.96 * (1 - abs(cs)) ** 5
+            ch = 2.0 * abs(cs) * R
+            xx = qx + ch * rx; xy = qy + ch * ry; xz = qz + ch * rz
+            tr, tg, tb = env_or_floor(xx, xy, xz, rx, ry, rz, MA, MD, aod, shd)
+            kk = ch / (2.0 * R)
+            return (er * fr + tr * glass_t(bcol, bj, 0) ** kk * (1 - fr),
+                    eg * fr + tg * glass_t(bcol, bj, 1) ** kk * (1 - fr),
+                    eb * fr + tb * glass_t(bcol, bj, 2) ** kk * (1 - fr))
         if btype[bj] == 0:
             f = 0.6
             return er * f, eg * f, eb * f
@@ -570,6 +615,56 @@ def trace_reflection(self_b, px, py, pz, rx, ry, rz, bx, by, bz, btype, bcol, nb
 
 
 @nb.njit(cache=False)
+def shade_glass(b, hx, hy, hz, nx, ny, nz, dx, dy, dz, cs, rx, ry, rz, bx, by, bz, btype, bcol, nbs, nbi,
+                MA, MD, aod, shd, falling, lowq):
+    """A tinted glass marble: Fresnel reflection, plus the ray refracted in, across the marble (tinted by the length of
+    its path: Beer's law) and out the far side, traced into the neighbours, the floor or the studio."""
+    fk = (1 - cs) ** 5
+    fr = 0.04 + 0.96 * fk
+    eta = 1.0 / IOR
+    k = 1.0 - eta * eta * (1.0 - cs * cs)
+    if k < 0.0:
+        k = 0.0
+    sk = math.sqrt(k)
+    tx = eta * dx + (eta * cs - sk) * nx; ty = eta * dy + (eta * cs - sk) * ny; tz = eta * dz + (eta * cs - sk) * nz
+    ln = -2.0 * R * (tx * nx + ty * ny + tz * nz)
+    if ln < 0.0:
+        ln = 0.0
+    qx = hx + ln * tx; qy = hy + ln * ty; qz = hz + ln * tz
+    mx = (qx - bx[b]) / R; my = (qy - by[b]) / R; mz = (qz - bz[b]) / R
+    c2 = tx * mx + ty * my + tz * mz
+    k2 = 1.0 - IOR * IOR * (1.0 - c2 * c2)
+    if k2 < 0.0:   # total internal reflection: bounce once inside and leave along the mirror direction
+        ox = tx - 2 * c2 * mx; oy = ty - 2 * c2 * my; oz = tz - 2 * c2 * mz
+    else:
+        s2 = math.sqrt(k2)
+        ox = IOR * tx + (s2 - IOR * c2) * mx; oy = IOR * ty + (s2 - IOR * c2) * my; oz = IOR * tz + (s2 - IOR * c2) * mz
+    on = math.sqrt(ox * ox + oy * oy + oz * oz) + 1e-12
+    ox /= on; oy /= on; oz /= on
+    kk = ln / (2.0 * R)
+    t0 = glass_t(bcol, b, 0) ** kk; t1 = glass_t(bcol, b, 1) ** kk; t2 = glass_t(bcol, b, 2) ** kk
+    if falling:
+        up = smoothstep(0.55, 0.95, rz)
+        e = 0.03 + 2.0 * up
+        return e * fr + 0.02 * t0, e * fr + 0.018 * t1, e * fr + 0.016 * t2
+    if lowq:
+        er, eg, eb = env_or_floor(hx, hy, hz, rx, ry, rz, MA, MD, aod, shd)
+        if rz > -0.004 and rz < 0.35:
+            er *= 0.55; eg *= 0.55; eb *= 0.55
+        gr, gg, gb = env_or_floor(qx, qy, qz, ox, oy, oz, MA, MD, aod, shd)
+    else:
+        er, eg, eb = trace_reflection(b, hx + nx * 1e-3, hy + ny * 1e-3, hz + nz * 1e-3, rx, ry, rz,
+                                      bx, by, bz, btype, bcol, nbs, nbi, MA, MD, aod, shd)
+        gr, gg, gb = trace_reflection(b, qx + mx * 1e-3, qy + my * 1e-3, qz + mz * 1e-3, ox, oy, oz,
+                                      bx, by, bz, btype, bcol, nbs, nbi, MA, MD, aod, shd)
+    sc = GSCAT * (KA + KI * 0.5)
+    tt = 1.0 - fr
+    return (er * fr + (gr * t0 + sc * bcol[b, 0]) * tt,
+            eg * fr + (gg * t1 + sc * bcol[b, 1]) * tt,
+            eb * fr + (gb * t2 + sc * bcol[b, 2]) * tt)
+
+
+@nb.njit(cache=False)
 def shade_ball(b, hx, hy, hz, dx, dy, dz, bx, by, bz, btype, bcol, nbs, nbi, MA, MD, aod, shd, falling, lowq):
     nx = hx - bx[b]; ny = hy - by[b]; nz = hz - bz[b]
     nn = math.sqrt(nx * nx + ny * ny + nz * nz) + 1e-12
@@ -578,6 +673,9 @@ def shade_ball(b, hx, hy, hz, dx, dy, dz, bx, by, bz, btype, bcol, nbs, nbi, MA,
     if cs < 0.0:
         cs = 0.0
     rx = dx + 2 * cs * nx; ry = dy + 2 * cs * ny; rz = dz + 2 * cs * nz
+    if GLASS:
+        return shade_glass(b, hx, hy, hz, nx, ny, nz, dx, dy, dz, cs, rx, ry, rz, bx, by, bz, btype, bcol, nbs, nbi,
+                           MA, MD, aod, shd, falling, lowq)
     if falling:
         up = smoothstep(0.55, 0.95, rz)
         er = 0.03 + 2.0 * up; eg = 0.025 + 2.0 * up; eb = 0.02 + 2.0 * up
@@ -695,6 +793,14 @@ def floor_refl(x, y, z, rx, ry, rz, head, nxt, bx, by, bz, btype, bcol, MA, MD, 
         er, eg, eb = floor_color(qx + t2 * r2x, qy + t2 * r2y, MA, MD, aod, shd)
     else:
         er, eg, eb = env_sky(r2x, r2y, r2z, 1.0)
+    if GLASS:
+        fr = 0.04 + 0.96 * (1 - abs(cs)) ** 5
+        ch = 2.0 * abs(cs) * R
+        xx = qx + ch * rx; xy = qy + ch * ry; xz = qz + ch * rz
+        tr, tg, tb = env_or_floor(xx, xy, xz, rx, ry, rz, MA, MD, aod, shd)
+        tk = GREFL * (1 - fr)   # the lacquer sees mostly the floor bent through the glass, not the bright studio
+        return (er * fr + tr * glass_t(bcol, bj, 0) * tk, eg * fr + tg * glass_t(bcol, bj, 1) * tk,
+                eb * fr + tb * glass_t(bcol, bj, 2) * tk)
     if btype[bj] == 0:
         return er * 0.66, eg * 0.65, eb * 0.64
     ndl = nx * LX + ny * LY + nz * LZ
@@ -764,7 +870,7 @@ def floor_dynamic(C_pos, C_dir, C_A, C_D, C_F, C_env, C_kind, aod, shd, MA, MD, 
                     img[py, px, c] = C_A[py, px, c]
                 continue
             x = C_pos[py, px, 0]; y = C_pos[py, px, 1]; z = C_pos[py, px, 2]
-            aa = map_lookup(aod, x, y); ss = map_lookup(shd, x, y)
+            aa = map_lookup(aod, x, y)
             F = C_F[py, px, 0]
             so = math.sqrt(C_F[py, px, 1] * aa)
             rx = C_dir[py, px, 0]; ry = C_dir[py, px, 1]; rz = C_dir[py, px, 2]
@@ -793,7 +899,7 @@ def floor_dynamic(C_pos, C_dir, C_A, C_D, C_F, C_env, C_kind, aod, shd, MA, MD, 
             else:
                 er = C_env[py, px, 0]; eg = C_env[py, px, 1]; eb = C_env[py, px, 2]
             for c in range(3):
-                base = C_A[py, px, c] * aa + C_D[py, px, c] * ss
+                base = C_A[py, px, c] * aa + C_D[py, px, c] * map_lookup3o(shd, x, y, c)
                 e = er if c == 0 else (eg if c == 1 else eb)
                 img[py, px, c] = base * (1 - F) + e * F * so
 
@@ -1106,7 +1212,7 @@ class Renderer:
             self.MA, self.MD = precompute_world(self.perm)
             np.savez(key, MA=self.MA, MD=self.MD)
         self.aod = np.ones((NMY, NMX), np.float32)
-        self.shd = np.ones((NMY, NMX), np.float32)
+        self.shd = np.ones((NMY, NMX, 3), np.float32)
         self.img = np.zeros((H, W, 3), np.float32)
         self.img2 = np.zeros((H, W, 3), np.float32)
         self.zcam = np.zeros((H, W), np.float32)
@@ -1121,7 +1227,7 @@ class Renderer:
 
     def frame(self, cam, bx, by, bz, state, btype, bcol, subs, kd=0.0, zf=100.0, grain_seed=0):
         act = (state == 1) | ((state == 2) & (bz > ZRIM - 3.0))
-        dyn_maps(bx, by, bz, act, self.aod, self.shd)
+        dyn_maps(bx, by, bz, act, self.aod, self.shd, np.ascontiguousarray(bcol, dtype=np.float64))
         act1 = state == 1
         head, nxt = build_grid(bx, by, act1)
         if self.last_cam is None or not np.array_equal(self.last_cam, cam):

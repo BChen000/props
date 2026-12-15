@@ -41,6 +41,14 @@ RAINBOW_COLOURS = False                        # True: every marble gets its own
                                                # timeline.rainbow); the last marble left is the winner
 RAINBOW_SEED = 1                               # with RAINBOW_COLOURS: which marble gets which colour
 TEAM_SEED = 1                                  # with TEAM_COLOURS: which marbles get which colour (the race is the same)
+GLASS_MARBLES = False                          # True: every marble is tinted glass in its colour (see GLASS)
+GLASS = dict(ior=1.5,                          # index of refraction
+             tint_min=0.10,                    # a colour's darkest channel lets this much light through per diameter
+             shadow=0.55,                      # how much of a plastic marble's shadow a glass one casts
+             caustic=1.3,                      # brightness of the focused, tinted light in the middle of a glass shadow
+             caustic_r=0.16,                   # its radius, as a fraction of the shadow's
+             floor_refl=0.35,                  # glass marbles reflected in the lacquer: how much light comes through them
+             scatter=0.05)                     # light scattered inside the glass, in its colour
 PALETTE = {                                    # linear-light albedo; chrome marbles have none
     "RED": (0.90, 0.03, 0.02),
     "BLUE": (0.03, 0.17, 0.95),

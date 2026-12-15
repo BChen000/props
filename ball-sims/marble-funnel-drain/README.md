@@ -46,12 +46,19 @@ The physics really decides the order the marbles drain in. Every marble is ident
 
 **Episode 6, 480 colours** (`EPISODE=ep6`, Dec 13 2026, delivered as `last_color_left_wins_ep6_rainbow.mp4`; 30.17 s, 905 frames, −14.1 LUFS): GJ asked for the 136K-view format "but dont just have a few colors but make like 100s of different colors". `RAINBOW_COLOURS` gives every marble its own colour (`timeline.rainbow`: hues spread by the golden angle in four tiers, vivid, pastel, deep and soft, shuffled by `RAINBOW_SEED`), so the last marble left wins. The race is seed 46, the best of `pick_race.py races 45-58`: the last three marbles drain at 21.45, 22.73 and 24.13 s, with 15 marbles left at 17 s. The four place marbles still chime as they drop. Rendered in 36 min while other renders shared the cores; stills 20, 250, 320, 700 and 860 were looked at first, and the soundtrack was raised 0.7 dB to −14.1 LUFS. The race ships in `assets/drain_seed46.npz`; without `RAINBOW_COLOURS` nothing changes.
 
+**Episode 7, 480 glass marbles** (`EPISODE=ep7-glass`, Dec 14 2026, delivered as `last_color_left_wins_ep7_glass.mp4`): GJ asked for "another one like this style but make it glass marbles". Like episode 6, every marble has its own colour (`RAINBOW_COLOURS`, `RAINBOW_SEED` 2) and the last marble left wins, but `GLASS_MARBLES` makes every marble tinted glass:
+- Each ray that hits a marble splits into a Fresnel reflection and a refracted ray (index 1.5). The refracted ray crosses the marble, is tinted by the length of its path (Beer's law, so the rims are paler than the middle), and leaves the far side into the neighbours, the floor or the studio. The board and the other marbles show through each marble, upside down.
+- Neighbours seen in a reflection, and marbles reflected in the lacquer, are glass too. A glass marble casts a lighter shadow tinted by its colour, with a small spot of focused, coloured light in the middle. The shadow map now has three channels (`dyn_maps` takes `bcol`).
+- The settings are in `GLASS` in `settings.py`: `ior`, `tint_min`, `shadow`, `caustic`, `caustic_r`, `floor_refl` and `scatter`.
+- The race is seed 60 from `pick_race.py races 59-74`: 17 marbles left at 17 s and 10 when the camera reaches the hole. 3rd place drains at 22.49 s and 2nd 0.70 s later; the last two then circle the hole alone for 2.67 s before the winner drops at 25.86 s (video 30.48 s). It ships in `assets/drain_seed60.npz`. The finale is timed as in episodes 5 and 6.
+- Verified on a 2-core cloud session: stills 20, 150, 290, 560, 700 and 850 were looked at before the full render. The first stills showed the marbles' reflections in the lacquer as bright coloured discs, so `floor_refl` turned them down to 0.35, and the focused light was made smaller (`caustic_r` 0.16). The full render took 20.3 minutes (31.97 s, 959 frames). Its soundtrack measured −15.4 LUFS at the shipped level, so the episode sets `VOLUME_DB` to −1.1 dB; the delivered file was re-muxed at that level with `make_video.py`'s own mux command and measures −14.0 LUFS. With the glass code in place, `EPISODE=ep6 --stills 320` is pixel-identical to the one from the code before it.
+
 ## Files
 | file | what |
 |---|---|
 | `settings.py` | **every setting**: physics and board, colours and how they're picked, look (lights, wood, exposure), camera shots and keys, slow motion, thumbnail, encoding |
 | `sim.py` | deterministic physics (numba): soft-sphere marbles rolling on the board's height field, invisible rounded walls, the hole; writes positions at 120 Hz plus every impact for the sound |
-| `render.py` | the renderer (numba): board ray-cast with a glossy lacquer that reflects the marbles, ray-traced chrome and metallic marbles, soft shadows, motion blur, depth of field, bloom, ACES tone map |
+| `render.py` | the renderer (numba): board ray-cast with a glossy lacquer that reflects the marbles, ray-traced chrome, metallic or glass marbles, soft shadows, motion blur, depth of field, bloom, ACES tone map |
 | `timeline.py` | sim time ↔ video time (eased slow motion), the camera path between shots, marble positions per frame, which marbles get colours |
 | `audio.py` | the soundtrack, synthesized from the simulation's impacts and drops: steel clicks, rolling noise, drops into the hole, whooshes on camera moves, chimes |
 | `make_video.py` | the whole pipeline: frames in 2 workers → soundtrack → mux → thumbnail; also `--stills`, `--thumb-only`, `--info`, `--where`, `--max-frames`, `--style` |
@@ -67,6 +74,8 @@ The physics really decides the order the marbles drain in. Every marble is ident
 | `assets/drain500_seed12.npz` | the recorded 500-marble race for seed 12, used by the Olympics final (7.0 MB) |
 | `episodes/ep5.py` | episode 5 (`EPISODE=ep5`): seed 44 as Red vs Green, two teams of 240, green wins; camera timing computed from the race |
 | `assets/drain_seed44.npz` | the recorded race for seed 44, used by episode 5 |
+| `episodes/ep7-glass.py` | episode 7 (`EPISODE=ep7-glass`): seed 60, 480 colours, every marble tinted glass |
+| `assets/drain_seed60.npz` | the recorded race for seed 60, used by episode 7 |
 | `pick_race.py` | ranks seeds for a new race (`races 1-40`) and team colourings for an episode (`teams 1-40`) |
 | `style.json` | every value plus the episode facts (frames, places, out times), camera moves and the YouTube copy |
 | `preview.png` | six moments: opening close-up, overview, low close-up, push-in, finale, last two |
@@ -110,7 +119,7 @@ A full build takes about 19 minutes on a 2-core cloud session. A fresh clone add
 ## What it can't do
 - There's no on-screen text, winner card or end screen; this format has none. Use `../thumbnail-title` or `../winner-card` if you want them.
 - One board shape with one hole. Marbles can't leave the surface (no jumps or ramps) except by falling into the hole.
-- Chrome and glossy metallic colours only: no glass or transparent marbles.
+- Glass marbles (`GLASS_MARBLES`) are all-or-nothing, and a glass marble's refracted ray sees its neighbours as glass only one bounce deep: the scene behind a second marble is traced straight through it, without bending.
 - The camera can't roll or shake, and a held shot can't drift (the board ray-cast is cached only while the camera is still; a moving camera costs about 1 s more per frame).
 - The board is only lit by the fixed studio set-up in `LOOK`: one key softbox, one fill strip and two accent strips.
 
