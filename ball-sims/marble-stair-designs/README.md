@@ -47,6 +47,13 @@ Verified on a 2-core cloud session (Dec 5 2026), from this folder:
   - Eight frames from each mp4 were looked at: each round's white first marble repaints the stairs as it goes, the POP flashes run down the zigzag, the dish and the trough fill up, and no frame has any words.
 - With the traces cached, `--thumb-only` took 10 s, and `preview_set.py zigzag --palettes ice,neon --look=0,0.25,0.3` at `MARBLE_RES=360x640` took 13 s. `../../shared/glb-export/export_models.py spiral-staircase zigzag-staircase` wrote both models.
 
+Four more designs were added on Dec 14 2026, the classic staircase rebuilt from a new material or turned upside down, each from the classic angle family and with a song new to the channel:
+- `blue-danube`: *The Blue Danube* on the **glass staircase** (`glass_stairs`): 9 slabs of rainbow-tinted glass on clear glass columns, a clear glass chute, deep violet studio; each step glows softly all the time and flashes on a hit. 3/4 at 160 bpm, 84 beats. Glass tiles have no object id in the trace, so the design sets `ID_PASS` and `make_video.py` runs a third, opaque pass (`gi_*`, 1 sample) for the ids, which `Compositor(id_prefix=...)` reads.
+- `mozart-40`: Mozart's **Symphony No. 40** (in A minor) on the **metal staircase** (`metal_stairs`): 10 polished metal steps on dark steel columns, a charcoal studio, and every round's first marble turns the steps into another metal: steel, copper, gold, anodised titanium, chrome. Metal is meshtrace's `gloss > 1.5` (a mirror reflection tinted by the albedo, in the direct pass, so the repaint recolours the reflections). 220 bpm (eighth notes), 100 beats.
+- `farmer-in-the-dell`: *The Farmer in the Dell* on the **brick staircase** (`brick_stairs`): 8 solid brick steps side by side, running bond on every side with mortar joints (six brick colours), treads of bricks laid flat that carry the step's object id; the treads are brick red for two rounds, then the round's first marble paints them in the rainbow. Sky-blue studio, 6/8 at 228 bpm, 99 beats.
+- `twelve-days`: *The Twelve Days of Christmas* on the **rising staircase** (`rising_stairs`): the marbles roll off a low chute and hop **up** 9 steps, then leap onto a tall round platform with a glass rim; seen from -125° (the other side of the classic angle) so the stairs climb up and away. Each hop is a classic hop played backwards (its apex is `HOP_APEX` above the higher step). Mint studio, 150 bpm, 65 beats.
+- Verified on a 2-core cloud session: `preview_set.py` for all four sets (the first rising camera hid the stairs behind the platform, hence -125°), `check_song.py blue-danube mozart-40 farmer-in-the-dell twelve-days` passes, half-size draft stills of each round were looked at, and the full builds ran one after another in this folder with nothing cached: `blue-danube` 8.5 min (34.5 s), `mozart-40` 6.3 min (29.5 s), `farmer-in-the-dell` 8.0 min (28.2 s), `twelve-days` 6.3 min (29.2 s). The automatic thumbnails of `mozart-40` (the chrome round) and `twelve-days` (the candy round) glowed almost white, so the posted ones are `--thumb-only --thumb-frame 318` (the gold round) and `--thumb-frame 540` (the rainbow round).
+
 ## Files
 | file | what |
 |---|---|
@@ -105,7 +112,7 @@ python3 make_video.py christmas-tree --thumb-only --thumb-frame 870
 ## What it can't do
 - No camera move: each design has one fixed camera (the static set is traced once).
 - Tiles change colour only between gradients; they can't move or press down.
-- Marbles are glossy plastic, all the same size. Glass is a single clear sheet (no refraction).
+- Marbles are glossy plastic, all the same size. Glass is a single clear sheet (no refraction); tinted glass (`glass=2`) colours what shows through it.
 - Chords are C, F, G, G7, Dm, Am and C7 (add more to `VOICING` in `songs.py`).
 - No words on screen at all (Marble Pop's rule); there's no round-title option.
 

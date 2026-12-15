@@ -23,6 +23,8 @@ The rendering and sound engine of the 3D marble music Shorts: C path tracers ren
 3. **Sound.** `bells.py` synthesizes mallet bells (lead, inner, spark, bass), marble clacks and the reverb/master. It's seeded, so a timeline always gives the same samples.
 4. **Encode.** `pipeline.py` renders in worker processes, joins the parts and muxes the music at −13 LUFS.
 
+**Dec 14 2026: marble materials, metal and tinted glass.** `Compositor(..., mat=...)` draws the marbles as `"plastic"` (shipped, unchanged), `"glass"` (clear, the set behind seen upside down through it, three coloured cat's-eye vanes that turn as it rolls, lighter shadows), `"neon"` (glowing from inside, with a coloured halo) or `"glow"` (glow in the dark: emissive pastel marbles with a soft halo, for a set darkened with `dim`). `dim` scales the whole static set; `id_prefix` reads the object ids from another trace (glass tiles). In `meshtrace.c`, a material with `gloss > 1.5` is metal (a mirror reflection of the scene, tinted by the albedo and scaled by `gloss - 1`, kept in the direct pass) and `glass = 2` is tinted glass. Defaults render exactly as before. Settings: `GLASS_SHADOW`, `GLASS_IOR_K`, `NEON_EMIT`, `NEON_HALO`, `GLOW_EMIT`, `GLOW_HALO` at the top of `compositor.py`.
+
 ## Files
 | file | what |
 |---|---|
