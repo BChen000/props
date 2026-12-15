@@ -39,6 +39,16 @@ So that they don't look like the shipped videos or like each other, each new son
 - Verified on a 2-core cloud session: half-size draft stills of both were looked at across every round; full builds took about 8 min each while other renders shared the cores, and both measure −13.0/−13.1 LUFS. With these changes `twinkle`'s timeline and marble paths are byte-identical to before (same MD5), and songs without the new keys render as before.
 - New song keys: `tiles`, `dx`, `dy` (a longer staircase; `scene.py` reads `MARBLE_TILES`, `MARBLE_DX`, `MARBLE_DY`), `tray` (inner length, half width) and `rain` (see `timeline.rain_entries`).
 
+**Dec 14 2026: seven variations of the classic staircase.** GJ asked for more classic staircases with one thing changed each: two new camera angles, the rainbow the other way round, and three new marble materials. All seven have no words on screen and a song new to the channel:
+- `clementine`: *Oh My Darling, Clementine* from **ground level** (`cam`: 32° round, 7° up, a 34° lens), so the stairs tower over the camera. Peach studio, 138 bpm, 65 beats.
+- `my-bonnie`: *My Bonnie Lies Over the Ocean* from **straight above** (`cam`: 34° round, 62° up), in 3/4 at 150 bpm, 99 beats.
+- `michael-row`: *Michael, Row the Boat Ashore* on the **reversed rainbow** (`reverse=True`: purple at the top, red at the bottom; `scene.py` reads `MARBLE_TILES_REVERSE`). Aqua studio, 126 bpm, 82 beats.
+- `swan-lake`: *Swan Lake* (Act 2 theme, in A minor) with **glass marbles** (`mat="glass"`): clear marbles that show the set behind them upside down, with three coloured cat's-eye vanes inside that turn as they roll, lighter shadows. 150 bpm (eighth notes), 72 beats.
+- `skip-to-my-lou`: *Skip to My Lou* with **neon marbles** (`mat="neon"`, `marble_srgb`: ten fluorescent colours): the marbles glow from inside and throw a coloured halo on the stairs. Dark magenta studio, 168 bpm, 65 beats.
+- `westminster-chimes`: the **Westminster chimes** striking midnight, **glow in the dark** (`mat="glow"`, `dim=0.10`: the lights go out; `glow_decay=0.55`: a step keeps glowing a moment after a hit; `marble_srgb`: phosphor colours). 132 bpm, 84 beats: the five changes through the hour, then twelve strikes.
+- New song keys: `reverse`, `mat` (plastic, glass, neon, glow; drawn by `../marble-raytrace-kit/compositor.py`), `dim`, `glow_decay`, `marble_srgb`; new chords `Am`, `Dm`, `E7`, `D7`. Songs without them render as before.
+- Verified on a 2-core cloud session: six cameras were tried with `preview_look.py`, `check_song.py` passes for all six, stills of three moments of each were looked at (the first glow-in-the-dark stills were washed out, so its halos and emission were turned down), and the full builds ran one after another in this folder after the stills had traced their sets, 3.5–6 min each: `michael-row` 42.2 s, `clementine` 31.1 s, `my-bonnie` 42.2 s, `swan-lake` 31.4 s, `skip-to-my-lou` 25.6 s, `westminster-chimes` 41.2 s. The automatic thumbnails were looked at and kept. With these changes `twinkle`'s still 600 is pixel-identical to the one from the code before them.
+
 ## Files
 | file | what |
 |---|---|

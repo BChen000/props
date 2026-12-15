@@ -76,6 +76,10 @@ SCENE_TXT = os.path.join(SONG_DIR, "scene.txt")
 SCENE_B = os.path.join(SONG_DIR, "scene_black.txt")
 MESH = os.path.join(SONG_DIR, "mesh.bin")
 MESH_B = os.path.join(SONG_DIR, "mesh_black.bin")
+GPREFIX_I = os.path.join(SONG_DIR, "gi")        # glass tiles: an opaque pass, only for the object ids
+SCENE_I = os.path.join(SONG_DIR, "scene_ids.txt")
+MESH_I = os.path.join(SONG_DIR, "mesh_ids.bin")
+ID_PASS = getattr(D, "ID_PASS", False)
 log = P.log
 
 
@@ -89,6 +93,11 @@ def static_render():
         log(f"static set ({'white' if alb else 'black'} tiles): path tracing (cached after the first run)...")
         if tracers.render_static(binary, scene, prefix, prefix + ".log", deps=[mesh]):
             log("static set rendered")
+    if ID_PASS:
+        D.build_mesh(opaque=True).write(MESH_I)
+        D.write_scene(SCENE_I, os.path.basename(MESH_I), 2 * D.W, 2 * D.H, 1, 1)
+        log("object ids of the glass tiles: an opaque pass...")
+        tracers.render_static(binary, SCENE_I, GPREFIX_I, GPREFIX_I + ".log", deps=[MESH_I])
     return binary
 
 
@@ -146,7 +155,8 @@ def compositor():
     comp = palette.PaletteCompositor(GPREFIX, GPREFIX_B, [g["oid"] for g in glows[:n_tiles]], colors, m["pos"],
                                      m["vis"], tl["colors"], glows, titles=[], watermark=None, env_fn=env_fn,
                                      hidden_fn=lambda mi, c: D.hidden(c), spill_fn=spill,
-                                     hold_level=getattr(D, "BASE_GLOW", 0.0))
+                                     hold_level=getattr(D, "BASE_GLOW", 0.0),
+                                     id_prefix=GPREFIX_I if ID_PASS else None)
     return comp, tl, m
 
 

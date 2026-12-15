@@ -286,6 +286,7 @@ VOICING = {
     "E": dict(bass=40, inner=[56, 59, 64], sp=[88, 92, 95]),
     "Em": dict(bass=40, inner=[55, 59, 64], sp=[88, 91, 95]),
     "D7": dict(bass=50, inner=[60, 66, 69], sp=[86, 90, 93]),
+    "E7": dict(bass=40, inner=[56, 62, 64], sp=[88, 92, 86]),
 }
 GAINS = [1.0, 0.55, 0.30, 0.26, 0.22, 0.17, 0.15, 0.13]
 
@@ -327,7 +328,85 @@ def _grace():
     return m, ["G"] + [b for b in bars for _ in range(3)]
 
 
+def _danube():
+    """The Blue Danube (Johann Strauss II, 1866): the first waltz theme, moved from D to C, one beat per quarter
+    note in 3/4: "da da da daa, pom pom, pom pom" seven times, ending on a rising cadence."""
+    B3, C4, D4, E4, F4, G4_ = 59, 60, 62, 64, 65, 67
+    A4_, G5_, A5_, F5_, E5_ = 69, 79, 81, 77, 76
+
+    def ph(a, b, c, top, p1, p2):
+        return [a, a, b, c, -c if top is None else top, -c if top is None else -top, 0, p1, p1, 0, p2, p2]
+    mel = (ph(C4, E4, G4_, None, G5_, E5_) + ph(C4, E4, G4_, None, G5_, F5_) + ph(B3, D4, A4_, None, A5_, F5_)
+           + ph(B3, D4, A4_, None, A5_, E5_) + ph(C4, E4, G4_, C5, C6, G5_) + ph(C4, E4, G4_, C5, C6, A5_)
+           + [G4_, A4_, B4, C5, -C5, -C5, E5, G5, C6, -C6, -C6, 0])
+    ch = (["C"] * 12 + ["C"] * 6 + ["G7"] * 6 + ["G7"] * 12 + ["G7"] * 9 + ["C"] * 3 + ["C"] * 12 + ["C"] * 6
+          + ["F"] * 6 + ["G"] * 3 + ["C"] * 9)
+    return mel, ch
+
+
+def _mozart40():
+    """Mozart's Symphony No. 40 (1788), the first movement's theme, moved from G minor to A minor, one beat per
+    eighth note: the theme, its answer a step lower, the theme again and a last A."""
+    Gs5, C5_ = 80, 72
+    p1 = [F5, E5, E5, -E5, F5, E5, E5, -E5, F5, E5, E5, -E5, C6, -C6, -C6, -C6,
+          C6, -C6, B5, A5, A5, -A5, G5, F5, F5, -F5, E5, D5, D5, -D5, -D5, -D5]
+    p2 = [E5, D5, D5, -D5, E5, D5, D5, -D5, E5, D5, D5, -D5, B5, -B5, -B5, -B5,
+          B5, -B5, A5, Gs5, Gs5, -Gs5, F5, E5, E5, -E5, D5, C5_, C5_, -C5_, -C5_, -C5_]
+    c1 = ["Am"] * 16 + ["Am"] * 4 + ["Dm"] * 8 + ["E7"] * 4
+    c2 = ["E7"] * 24 + ["Am"] * 8
+    return p1 + p2 + p1 + [E5, A5, -A5, -A5], c1 + c2 + c1 + ["Am"] * 4
+
+
+def _farmer():
+    """The Farmer in the Dell (traditional, 1820s), in C, 6/8, one beat per eighth note, two verses."""
+    v = [G4,
+         C5, -C5, C5, C5, -C5, C5,          # far-mer in the
+         C5, -C5, -C5, -C5, -C5, D5,        # dell, the
+         E5, -E5, E5, E5, -E5, E5,          # far-mer in the
+         E5, -E5, -E5, -E5, -E5, 0,         # dell,
+         G5, -G5, -G5, G5, -G5, A5,         # hi - ho, the
+         G5, -G5, E5, C5, -C5, D5,          # der-ry-o, the
+         E5, -E5, E5, D5, -D5, D5,          # far-mer in the
+         C5, -C5, -C5, -C5, -C5, 0]         # dell
+    cv = ["C"] + ["C"] * 36 + ["G7"] * 6 + ["C"] * 6
+    return v + v[1:] + [G4, C6], cv + cv[1:] + ["C", "C"]
+
+
+def _twelve_days():
+    """The Twelve Days of Christmas (English carol, tune as set by Austin, 1909), in C, one beat per syllable: the
+    first day, then the fifth day with its "five gold rings", ending on the partridge."""
+    B4_ = 71
+    day = [G4, G4, G4, C5, C5, C5, B4_, C5, D5, E5, F5, D5, E5, -E5, -E5, -E5]   # On the first day of Christ-mas ...
+    partridge = [F5, G5, A5, F5, E5, C5, D5, C5, -C5, -C5, -C5, 0]              # a par-tridge in a pear tree
+    rings = [G5, -G5, A5, -A5, B5, C6, -C6, -C6]                                # five gold rings
+    cday = ["C"] * 8 + ["G7"] * 4 + ["C"] * 4
+    cpar = ["F"] * 4 + ["C"] * 2 + ["G7"] + ["C"] * 5
+    crings = ["G", "G", "F", "F", "G", "C", "C", "C"]
+    return day + partridge + day + rings + partridge + [C6], cday + cpar + cday + crings + cpar + ["C"]
+
+
 SONGS = {
+    # Dec 14 2026: the classic staircase rebuilt in new materials, and climbing upward
+    "blue-danube": dict(
+        design="glass_stairs", bpm=160.0, melody=_danube()[0], chords=_danube()[1],
+        offsets=[[0], [0, 6], [0, 4, 8], [0, 3, 6, 9, 12], [0, 2, 4, 6, 7, 9, 11, 13]],
+        bar=3, pickup=0, marble_shift=0, flash_beats=[],
+        file="Marble_Glass_Staircase_Blue_Danube"),
+    "mozart-40": dict(
+        design="metal_stairs", bpm=220.0, melody=_mozart40()[0], chords=_mozart40()[1],
+        offsets=[[0], [0, 6], [0, 5, 10], [0, 4, 8, 12, 16], [0, 2, 5, 7, 10, 12, 15, 18]],
+        bar=8, pickup=2, marble_shift=0, flash_beats=[],
+        file="Marble_Metal_Staircase_Mozart_40"),
+    "farmer-in-the-dell": dict(
+        design="brick_stairs", bpm=228.0, melody=_farmer()[0], chords=_farmer()[1],
+        offsets=[[0], [0, 6], [0, 6, 12], [0, 5, 10, 15, 20], [0, 3, 6, 9, 12, 15, 18, 21]],
+        bar=6, pickup=1, marble_shift=0, flash_beats=[],
+        file="Marble_Brick_Staircase_Farmer_in_the_Dell"),
+    "twelve-days": dict(
+        design="rising_stairs", bpm=150.0, melody=_twelve_days()[0], chords=_twelve_days()[1],
+        offsets=[[0], [0, 3], [0, 2, 4], [0, 1, 3, 4, 6], [0, 1, 2, 3, 4, 5, 6, 7]],
+        bar=4, pickup=2, marble_shift=0, flash_beats=[],
+        file="Marble_Rising_Staircase_Twelve_Days_of_Christmas"),
     "christmas-tree": dict(
         design="spiral_ring", bpm=162.0, melody=_tree_mel, chords=_tree_ch,
         offsets=[[0], [0, 4, 8, 12], list(range(13))],

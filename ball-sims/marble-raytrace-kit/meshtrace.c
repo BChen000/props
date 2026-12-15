@@ -9,7 +9,8 @@
  *                                        shadow reach (21 float32 out); tracers.env_query() wraps this
  *
  * scene.txt: the boxtrace header lines, then `mesh path/to/mesh.bin`:
- *   int32 ntris, int32 nmats; nmats x 7 float32 (albedo rgb, gloss, rough, oid, glass 0/1);
+ *   int32 ntris, int32 nmats; nmats x 7 float32 (albedo rgb, gloss, rough, oid, glass 0/1/2: 2 = tinted by albedo);
+ *   gloss > 1.5 is metal: a mirror reflection coloured by the albedo, scaled by gloss - 1, in the direct pass;
  *   ntris x 19 float32 (v0 v1 v2, n0 n1 n2, material index)
  * Sampling is seeded per pixel / per point, so the output is the same bytes on the same machine.
  */
@@ -289,7 +290,25 @@ static void shade(const double *p, const double *d, const SHit *s, uint32_t *see
     for (int k = 0; k < 3; k++) r[k] = d[k] - 2 * dn * n[k];
     if (r[1] >= 0) skyL(r, c);
     else for (int k = 0; k < 3; k++) c[k] = flo[k] / M_PI * (Lc[k] * L[1] + EskyUp[k]);
-    for (int k = 0; k < 3; k++) Oc[k] = gloss * F * c[k];
+    for (int k = 0; k < 3; k++) Oc[k] = (gloss > 1.5 ? 0.06 : gloss) * F * c[k];
+  }
+  if (gloss > 1.5) {  /* metal: the reflection takes the albedo's colour and goes in the direct pass */
+    double r[3], dn = dot3(d, n), c[3];
+    for (int k = 0; k < 3; k++) r[k] = d[k] - 2 * dn * n[k];
+    SHit s3;
+    if (!trace(o, r, 1, &s3)) {
+      if (r[1] >= 0) skyL(r, c);
+      else for (int k = 0; k < 3; k++) c[k] = flo[k] / M_PI * (Lc[k] * L[1] + EskyUp[k]);
+    } else {
+      double q[3] = {o[0] + r[0] * s3.t, o[1] + r[1] * s3.t, o[2] + r[2] * s3.t};
+      bounce_rad(q, &s3, NULL, c);
+    }
+    double Fm = 0.62 + 0.38 * pow(1 - ndv, 5);
+    double sp = (pe + 8) / (8 * M_PI) * pow(ndh, pe) * ndl * V * Fm;
+    for (int k = 0; k < 3; k++) {
+      Dc[k] = 0.12 * Dc[k] + alb[k] * (Fm * c[k] * (gloss - 1.0) + sp * Lc[k]);
+      Ac[k] *= 0.12;
+    }
   }
 }
 
@@ -304,6 +323,13 @@ static void glass_layer(const double *d, const SHit *s, double *col, double *alp
   if (a > 0.85) a = 0.85;
   double tint[3] = {0.55, 0.62, 0.72};
   for (int k = 0; k < 3; k++) col[k] = F * c[k] * 1.1 + 0.035 * tint[k];
+  if (mats[s->mat].glass == 2) {  /* tinted glass: its albedo colours what is seen through it */
+    double t = 0.16 + 0.10 * (1 - ndv);
+    a = t + 0.8 * F;
+    if (a > 0.9) a = 0.9;
+    for (int k = 0; k < 3; k++)
+      col[k] = F * c[k] * 1.1 + t * mats[s->mat].alb[k] * (Lc[k] * (L[1] > 0 ? L[1] : 0) + EskyUp[k]) / M_PI * 1.6;
+  }
   *alpha = a;
 }
 
@@ -317,7 +343,7 @@ static void load_mesh(const char *path) {
   for (int i = 0; i < nmat; i++) {
     for (int k = 0; k < 3; k++) mats[i].alb[k] = mb[i * 7 + k];
     mats[i].gloss = mb[i * 7 + 3]; mats[i].rough = mb[i * 7 + 4];
-    mats[i].oid = (int)mb[i * 7 + 5]; mats[i].glass = mb[i * 7 + 6] > 0.5;
+    mats[i].oid = (int)mb[i * 7 + 5]; mats[i].glass = mb[i * 7 + 6] > 1.5 ? 2 : (mb[i * 7 + 6] > 0.5);
   }
   float *tb = malloc((size_t)ntri * 19 * 4);
   if (fread(tb, 4, (size_t)ntri * 19, f) != (size_t)ntri * 19) exit(3);
