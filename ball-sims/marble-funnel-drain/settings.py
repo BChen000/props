@@ -49,6 +49,13 @@ GLASS = dict(ior=1.5,                          # index of refraction
              caustic_r=0.16,                   # its radius, as a fraction of the shadow's
              floor_refl=0.35,                  # glass marbles reflected in the lacquer: how much light comes through them
              scatter=0.05)                     # light scattered inside the glass, in its colour
+CATS_EYE = False                               # True (with GLASS_MARBLES and RAINBOW_COLOURS): clear glass marbles with
+                                               # coloured cat's-eye blades inside, which turn as the marbles roll
+CATSEYE = dict(body=0.80,                      # the clear glass lets at least this much of every channel through
+               radius=0.46, half=0.78,         # the blades' reach from the marble's axis, and along it
+               twist=1.8, curl=1.6,            # their turn along the axis (radians per radius) and curl outward
+               gain=1.3,                       # their brightness
+               seed=1)                         # which marble gets which second colour, blade count and start pose
 PALETTE = {                                    # linear-light albedo; chrome marbles have none
     "RED": (0.90, 0.03, 0.02),
     "BLUE": (0.03, 0.17, 0.95),

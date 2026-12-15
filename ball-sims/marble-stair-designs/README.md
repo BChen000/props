@@ -54,6 +54,16 @@ Four more designs were added on Dec 14 2026, the classic staircase rebuilt from 
 - `twelve-days`: *The Twelve Days of Christmas* on the **rising staircase** (`rising_stairs`): the marbles roll off a low chute and hop **up** 9 steps, then leap onto a tall round platform with a glass rim; seen from -125° (the other side of the classic angle) so the stairs climb up and away. Each hop is a classic hop played backwards (its apex is `HOP_APEX` above the higher step). Mint studio, 150 bpm, 65 beats.
 - Verified on a 2-core cloud session: `preview_set.py` for all four sets (the first rising camera hid the stairs behind the platform, hence -125°), `check_song.py blue-danube mozart-40 farmer-in-the-dell twelve-days` passes, half-size draft stills of each round were looked at, and the full builds ran one after another in this folder with nothing cached: `blue-danube` 8.5 min (34.5 s), `mozart-40` 6.3 min (29.5 s), `farmer-in-the-dell` 8.0 min (28.2 s), `twelve-days` 6.3 min (29.2 s). The automatic thumbnails of `mozart-40` (the chrome round) and `twelve-days` (the candy round) glowed almost white, so the posted ones are `--thumb-only --thumb-frame 318` (the gold round) and `--thumb-frame 540` (the rainbow round).
 
+Two more on Dec 15 2026, when GJ asked for "another inverted one with some change" and "another bricks one":
+- `up-on-the-housetop`: *Up on the Housetop* (Hanby, 1864) on the **candy-cane staircase** (`candy_rise`): the rising staircase with 14 steps instead of 9, each on its own red-and-white candy-cane pole, up to a glass-rimmed platform on a giant candy cane. Midnight-blue studio, the rising staircase's angle. Rounds of 1, 3, 5, 8 and 14 (31 marbles); rainbow, gold, elf green, ice, rainbow. One beat is an eighth note at 228 bpm, 128 beats, 35.8 s. The note letters are noobnotes.net's, moved from G to C.
+- `alouette`: *Alouette* on the **rainbow brick staircase** (`rainbow_bricks`): 12 solid brick steps that start as a plain red brick wall, and the first marble turns every step it lands on, tread and sides, into its rainbow colour; later rounds repaint the whole wall (candy, ocean, lava, rainbow). Teal studio, the classic angle. Rounds of 1, 3, 5, 12 and 15 (36 marbles). 228 bpm (eighth notes), 128 beats. The melody is folktunefinder.com tune 109889, moved to C, sung A A B A.
+- **New design settings:**
+  - `START_PALETTE`: the colours before any marble, so round 1's marble paints too.
+  - `PAINT`: more object ids that take a tile's colour without its glow, as `(oid, tile)` pairs. The brick sides use it, so their texture stays crisp when a step flashes. Give each brick its own share of the white pass's albedo (`SHADES`) and it keeps its shade in every colour.
+  - `JAR_LIN`: the jar base's colour.
+- `candy_rise.candy_pole()` draws a striped pole anywhere: each flat face of the prism is cut along the stripe edges. The first version laid quads along the helix, and their creases showed as scratches on the white stripes.
+- Verified on a 2-core cloud session: both sets were tried with `preview_set.py` (the first bricks showed mortar along the step edges, the first poles merged into a wall), `check_song.py up-on-the-housetop alouette` passes all 256 beats, half-size stills of every round were looked at, and frames from both full builds (−13.0 LUFS). `twelve-days`'s still 540 is identical to the one from the code before them.
+
 ## Files
 | file | what |
 |---|---|
@@ -64,6 +74,7 @@ Four more designs were added on Dec 14 2026, the classic staircase rebuilt from 
 | `designs/star_stairs.py` … `designs/octagon_s.py` | the path designs of Dec 6 and Dec 10 (`helix_piano`, `heart_sweep`, `pill_wave`, `wood_terraces`, `octagon_s`) |
 | `designs/pillar_spiral.py` | the pillar spiral (Dec 12): square pillars on a fitted spiral, a box tray catcher (`CATCHER` kind `box`), an entry drop from above the frame, and its own key light and floor ramp |
 | `designs/__init__.py` | reads a design's `LOOK` before import, and the gradient helper |
+| `designs/rainbow_bricks.py`, `designs/candy_rise.py` | the rainbow brick and candy-cane staircases (Dec 15): `START_PALETTE`, `PAINT`, `candy_pole()` |
 | `choreo.py` | any tile path: exact hops (a parabola per beat between landing points), the feeder, rows of marbles side by side (`lateral()`, for designs with `LAT`), and the catcher sim (a ring or a box, with an optional tilt) at 1/1200 s |
 | `palette.py` | tiles that change colour: rebuilds the tile pixels each frame from the white and black passes, so each round's gradient can be painted on by its first marble |
 | `music.py` | hits → melody, bass, chord tones and sparkles (at most 8 voices), catcher clacks, the "pop", finale chord |

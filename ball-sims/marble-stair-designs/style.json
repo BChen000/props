@@ -890,6 +890,47 @@
         "rainbow (the reference's 15 cap colours, red to magenta, saturation x1.15)"
       ],
       "base_glow": 0.18
+    },
+    "candy_rise": {
+      "tiles": 14,
+      "shape": "rounded planks 2.6 x 6.4, 0.75 thick, on candy-cane poles (radius 0.62, 2 red stripes)",
+      "path": "a straight climb, 2.8 along and 2.4 up a step",
+      "catcher": "round platform with a glass rim on a giant candy cane, radius 5.2, 1.2 above the top step",
+      "camera": "target (21, 18.2, 0.5), az -125, el 22, dist 152, fovy 30",
+      "studio": {
+        "hue": 5,
+        "sat": 2.2,
+        "bright": 0.5
+      },
+      "gradients": [
+        "climb",
+        "gold",
+        "elf",
+        "ice",
+        "climb"
+      ],
+      "base_glow": 0.16
+    },
+    "rainbow_bricks": {
+      "tiles": 12,
+      "shape": "solid brick steps 3 x 7, running bond, 1.4 x 0.6 bricks, pale mortar, six shades",
+      "path": "the classic straight staircase, 3 along and 3 down a step",
+      "catcher": "glass jar, radius 5.4",
+      "camera": "target (22.2, 18.2, 0), az 55, el 24, dist 143, fovy 30",
+      "studio": {
+        "hue": -55,
+        "sat": 0.9,
+        "bright": 0.8
+      },
+      "gradients": [
+        "brick (before the first marble)",
+        "rainbow",
+        "candy",
+        "ocean",
+        "lava",
+        "rainbow"
+      ],
+      "base_glow": 0.05
     }
   },
   "songs": {
@@ -1102,6 +1143,34 @@
         8
       ],
       "source": "Ding Dong! Merrily on High (Branle de l'Official, 1589), verse twice then the Gloria, moved to C"
+    },
+    "up-on-the-housetop": {
+      "design": "candy_rise",
+      "bpm": 228,
+      "beat": "eighth",
+      "beats": 128,
+      "rounds": [
+        1,
+        3,
+        5,
+        8,
+        14
+      ],
+      "source": "Hanby (1864), verse and chorus, note letters from noobnotes.net moved from G to C"
+    },
+    "alouette": {
+      "design": "rainbow_bricks",
+      "bpm": 228,
+      "beat": "eighth",
+      "beats": 128,
+      "rounds": [
+        1,
+        3,
+        5,
+        12,
+        15
+      ],
+      "source": "folktunefinder.com tune 109889 (G major), moved to C, A A B A"
     }
   },
   "music": {
@@ -1298,6 +1367,24 @@
         "Pick your color in the comments ⚪🔴🔵🟡🟢🟣",
         "Made by Marble Pop with our own 3D animation",
         "#marbles #marblemusic #satisfying #christmasmusic #rainbow"
+      ]
+    },
+    "up-on-the-housetop": {
+      "title": "Marbles Hop UP the Candy Cane Stairs 🍭",
+      "description": [
+        "14 steps up to the top, and every hop plays Up on the Housetop 🎅",
+        "Pick your color in the comments ⚪🔴🟢🟡🔵",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #christmas #candycane"
+      ]
+    },
+    "alouette": {
+      "title": "Marbles Turn Brick Stairs RAINBOW 🧱🌈",
+      "description": [
+        "Every hop paints a whole step and plays the next note of Alouette 🎵",
+        "Which color was the best? 🌈 rainbow, 🍬 candy, 🌊 ocean or 🌋 lava",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #rainbow #bricks"
       ]
     }
   }

@@ -53,6 +53,16 @@ The physics really decides the order the marbles drain in. Every marble is ident
 - The race is seed 60 from `pick_race.py races 59-74`: 17 marbles left at 17 s and 10 when the camera reaches the hole. 3rd place drains at 22.49 s and 2nd 0.70 s later; the last two then circle the hole alone for 2.67 s before the winner drops at 25.86 s (video 30.48 s). It ships in `assets/drain_seed60.npz`. The finale is timed as in episodes 5 and 6.
 - Verified on a 2-core cloud session: stills 20, 150, 290, 560, 700 and 850 were looked at before the full render. The first stills showed the marbles' reflections in the lacquer as bright coloured discs, so `floor_refl` turned them down to 0.35, and the focused light was made smaller (`caustic_r` 0.16). The full render took 20.3 minutes (31.97 s, 959 frames). Its soundtrack measured −15.4 LUFS at the shipped level, so the episode sets `VOLUME_DB` to −1.1 dB; the delivered file was re-muxed at that level with `make_video.py`'s own mux command and measures −14.0 LUFS. With the glass code in place, `EPISODE=ep6 --stills 320` is pixel-identical to the one from the code before it.
 
+**Episode 8, 480 cat's-eye marbles** (`EPISODE=ep8-catseye`, Dec 15 2026, delivered as `last_marble_wins_ep8_catseye.mp4`): GJ asked for "another with cats eye marble in the center". Every marble is clear glass with a cat's eye in its middle (`CATS_EYE`, on top of `GLASS_MARBLES` and `RAINBOW_COLOURS`), and the cores tumble as the marbles roll:
+- **The core:** four blades (six in a fifth of the marbles) run along the marble's own axis, twisted, curled and tapering to a point. `render.cats_eye()` steps along the refracted ray inside the blades' ellipsoid and finds each crossing from a sign change, in eight finer steps near the axis, where a whole step could jump over two blades. The refraction magnifies the core as real glass does. Neighbours seen through or in a marble show their cores too; in the lacquer a core is a soft patch of colour.
+- **Colours:** a vivid hue per marble, and for the second set of blades the same colour, a hue across the wheel, a neighbouring hue or white (`timeline.cats_eyes()`).
+- **Rolling:** `timeline.roll_poses()` turns every marble without slipping along its recorded path and stores its pose 120 times a second.
+- The settings are in `CATSEYE` in `settings.py`: `body`, `radius`, `half`, `twist`, `curl`, `gain` and `seed`. A `radius` of 0.74 filled the whole marble and read as a swirl marble; 0.46 leaves clear glass around the core. Keep blade counts even (an odd count would show a false blade where the angle wraps).
+- The board is a lighter honey oak (`EARLY`, `LATE`, and the new `PORE` for the wood's dark pores), and `CLOSE` has less blur so the cores read.
+- The race is seed 77 from `pick_race.py races 61-84`: the last three marbles drain at 22.74, 23.83 and 24.90 s, with 18 left at 17 s and 7 when the camera reaches the hole. It ships in `assets/drain_seed77.npz`.
+- `Renderer.frame()` takes the poses as `cats=` (`Episode.cats_at(t)`); without it nothing changes. With this code `EPISODE=ep7-glass --stills 320` is identical to the one from the code before it.
+- Verified on a 2-core cloud session: stills 20, 160, 290, 620 and 800 were looked at before the full render, and contact sheets of the finished mp4 after it. 30.43 s, 913 frames, −14.3 LUFS. The render took 37 min while other renders shared the cores; the slow-motion close-up is the slow part, at about 10 s a frame, so set `SPLIT_AT` earlier (about 300) to keep both workers busy.
+
 ## Files
 | file | what |
 |---|---|
@@ -76,6 +86,8 @@ The physics really decides the order the marbles drain in. Every marble is ident
 | `assets/drain_seed44.npz` | the recorded race for seed 44, used by episode 5 |
 | `episodes/ep7-glass.py` | episode 7 (`EPISODE=ep7-glass`): seed 60, 480 colours, every marble tinted glass |
 | `assets/drain_seed60.npz` | the recorded race for seed 60, used by episode 7 |
+| `episodes/ep8-catseye.py` | episode 8 (`EPISODE=ep8-catseye`): seed 77, clear glass marbles with cat's eyes inside |
+| `assets/drain_seed77.npz` | the recorded race for seed 77, used by episode 8 |
 | `pick_race.py` | ranks seeds for a new race (`races 1-40`) and team colourings for an episode (`teams 1-40`) |
 | `style.json` | every value plus the episode facts (frames, places, out times), camera moves and the YouTube copy |
 | `preview.png` | six moments: opening close-up, overview, low close-up, push-in, finale, last two |
@@ -96,7 +108,7 @@ EPISODE=ep3 python3 pick_race.py teams 1-40   # rank team colourings of an episo
 A full build takes about 19 minutes on a 2-core cloud session. A fresh clone adds about 20 s to build the board's world maps, which are then cached in `build/cache/`. The slowest frames are the low close-up (about 3–5 s each); overview frames with a still camera take about 1 s.
 
 **A new episode:** copy `episodes/ep2.py` to `episodes/<name>.py`, change it as below, and run everything with `EPISODE=<name>`. The episode file runs at the end of `settings.py`, so it only reassigns what differs.
-1. Pick a new race: `python3 pick_race.py races 1-40` simulates any seed not yet in `build/` (about 10 s each) and ranks them. A good finale has the last three marbles dropping about a second apart, not together, and several marbles still circling the rim when the camera arrives; rows marked `*` pass. Then set `SEED` in the episode file. (Seeds 3, 7 and 30 are taken.)
+1. Pick a new race: `python3 pick_race.py races 1-40` simulates any seed not yet in `build/` (about 10 s each) and ranks them. A good finale has the last three marbles dropping about a second apart, not together, and several marbles still circling the rim when the camera arrives; rows marked `*` pass. Then set `SEED` in the episode file. (The seeds in `assets/` are taken.)
 2. Change `PLACES` for other colours or another order (up to all eight, with a sim time per extra place in `MORE_OUT_AT`): `PALETTE` has red, blue, green and yellow (episodes 1 and 2) and purple, orange, pink and cyan (episode 3). 4th place is the marble draining closest to `FOURTH_OUT_AT`; pick a time in the overview so that elimination is visible. For every marble in a team colour, set `TEAM_COLOURS = True` and pick a `TEAM_SEED` with `EPISODE=<name> python3 pick_race.py teams 1-40`: it prints how many marbles each finalist colour has left at 17 s, when the camera reaches the hole and 3 s before the end.
 3. Aim the shots: `--where 7.8` prints where the coloured marbles are at a sim time. Move `SHOTS["CLOSE"]` (and the `KEYS` around it) to where they roll past, and point `THUMB` at a moment with several colours close together.
 4. Move the finale with the race: `--info` prints when each colour drops out. Shift the last four `KEYS`, the `SPEED` points from 19.2 s on, and `T_END` so the camera reaches the hole about 2.9 s before 3rd place drops and holds until about 0.2 s after the winner drops, as in episode 1.

@@ -275,6 +275,36 @@ def _ding_dong():
     return verse + verse + gloria, vc + vc + gc
 
 
+def _housetop():
+    """Up on the Housetop (Benjamin Hanby, 1864): the note letters of noobnotes.net's transcription, moved from G to C,
+    one beat per eighth note in 4/4; verse and chorus, 128 beats (Dec 15 2026, for the candy-cane staircase)."""
+    h = lambda n, k=2: [n] + [-n] * (k - 1)
+    up = h(G5) + [G5, A5] + h(G5) + h(E5) + h(C5) + h(E5) + h(G5, 4)                        # up on the housetop ... pause
+    out = h(A5) + h(A5) + h(G5) + h(E5) + h(D5) + h(G5) + h(G5, 4)                          # out jumps good old Santa Claus
+    down = h(G5) + [G5, A5] + h(G5) + h(E5) + [D5, -D5, C5, E5] + h(G5, 4)                  # down through the chimney ...
+    joys = h(A5) + [A5, A5] + h(G5) + [G5, E5] + h(D5) + h(G5) + h(C5, 4)                   # all for the little ones' ...
+    ho1 = h(F5) + h(F5) + h(A5, 4) + h(G5) + [G5, G5] + h(E5, 4)                            # ho ho ho! who wouldn't go!
+    ho2 = h(D5) + h(F5) + h(F5, 4) + h(E5) + [G5, G5] + h(C5, 4)
+    click = h(G5) + [G5, A5] + h(G5) + h(E5) + h(F5) + h(G5) + h(A5, 4)                     # ... click, click, click
+    nick = h(G5) + [G5, A5] + h(G5) + [E5, E5] + h(D5) + h(G5) + h(C5, 4)                   # ... with good Saint Nick
+    ch = (["C"] * 16 + ["F"] * 4 + ["C"] * 4 + ["G7"] * 8 + ["C"] * 16 + ["F"] * 4 + ["C"] * 4 + ["G7"] * 4 + ["C"] * 4
+          + ["F"] * 8 + ["C"] * 8 + ["G7"] * 8 + ["C"] * 8 + ["C"] * 8 + ["F"] * 8 + ["C"] * 8 + ["G7"] * 4 + ["C"] * 4)
+    return up + out + down + joys + ho1 + ho2 + click + nick, ch
+
+
+def _alouette():
+    """Alouette (French Canadian, McGill College Song Book, 1885), from the ABC in folktunefinder.com tune 109889 (G
+    major, 4/4) moved to C, one beat per eighth note, sung A A B A, 128 beats (Dec 15 2026, for the rainbow bricks)."""
+    h = lambda n, k=2: [n] + [-n] * (k - 1)
+    a1 = h(C5, 3) + [D5] + h(E5) + h(E5) + [D5, C5, D5, E5] + h(C5) + h(G4)
+    a2 = h(C5, 3) + [D5] + h(E5) + h(E5) + [D5, C5, D5, E5] + h(C5, 4)
+    b = ([C5, D5, E5, F5, G5, G5] + h(G5) + [G5, A5, G5, F5, E5, D5] + h(C5)
+         + ([G5, G5] + h(G5) + [G4, G4] + h(G4)) * 2)
+    ca = ["C"] * 8 + ["G7"] * 4 + ["C"] * 4
+    cb = ["C"] * 8 + ["G7"] * 4 + ["C"] * 4 + ["G7"] * 16
+    return (a1 + a2) * 2 + b + a1 + a2, ca * 4 + cb + ca * 2
+
+
 VOICING = {
     "C": dict(bass=48, inner=[64, 67, 60], sp=[84, 88, 91]),
     "F": dict(bass=41, inner=[69, 60, 65], sp=[89, 93, 84]),
@@ -402,6 +432,17 @@ SONGS = {
         offsets=[[0], [0, 6], [0, 6, 12], [0, 5, 10, 15, 20], [0, 3, 6, 9, 12, 15, 18, 21]],
         bar=6, pickup=1, marble_shift=0, flash_beats=[],
         file="Marble_Brick_Staircase_Farmer_in_the_Dell"),
+    # Dec 15 2026: the rising and brick staircases again, longer and changed
+    "up-on-the-housetop": dict(
+        design="candy_rise", bpm=228.0, melody=_housetop()[0], chords=_housetop()[1],
+        offsets=[[0], [0, 6, 12], [0, 3, 6, 9, 12], [0, 3, 6, 9, 12, 15, 18, 21], list(range(14))],
+        bar=8, pickup=0, marble_shift=0, flash_beats=[],
+        file="Marble_Candy_Cane_Staircase_Up_on_the_Housetop"),
+    "alouette": dict(
+        design="rainbow_bricks", bpm=228.0, melody=_alouette()[0], chords=_alouette()[1],
+        offsets=[[0], [0, 6, 12], [0, 4, 8, 12, 16], list(range(0, 23, 2)), list(range(12)) + [14, 16, 18]],
+        bar=8, pickup=0, marble_shift=0, flash_beats=[],
+        file="Marble_Rainbow_Brick_Staircase_Alouette"),
     "twelve-days": dict(
         design="rising_stairs", bpm=150.0, melody=_twelve_days()[0], chords=_twelve_days()[1],
         offsets=[[0], [0, 3], [0, 2, 4], [0, 1, 3, 4, 6], [0, 1, 2, 3, 4, 5, 6, 7]],

@@ -61,7 +61,8 @@ for pal in names:
     glows = [dict(oid=D.OID_TILE0 + k, col=colors(0)[k], events=[], hold=[(-1.0, 9.0)]) for k in range(D.T)]
     comp = palette.PaletteCompositor(prefixes[0], prefixes[1], [g["oid"] for g in glows], colors,
                                      np.zeros((1, 0, 3)), np.zeros((1, 0), bool), [], glows,
-                                     env_fn=lambda *a: None, hold_level=D.BASE_GLOW)
+                                     env_fn=lambda *a: None, hold_level=D.BASE_GLOW,
+                                     paint=getattr(D, "PAINT", ()))
     pics.append(comp.render(0))
 sheet = np.concatenate(pics, axis=1)
 Image.fromarray(sheet).save(os.path.join(out, name + ".png"))

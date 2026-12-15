@@ -40,22 +40,26 @@ class Repaint:
         return out
 
 
-def switch_times(D, tl, n_rounds):
-    """Per round, when its first marble lands on each tile (round 0: from the start)."""
+def switch_times(D, tl, n_rounds, start=False):
+    """Per round, when its first marble lands on each tile (round 0: from the start). start=True (a design with a
+    START_PALETTE): one more entry in front, for the colours before any marble, and round 0 paints too."""
     import choreo
     out = [np.full(D.T, -1.0)]
-    for r in range(1, n_rounds):
+    for r in range(0 if start else 1, n_rounds):
         first = min(b for (rr, b) in tl["entries"] if rr == r)
         out.append(np.array([choreo.beat_time(D, first + k) for k in range(D.T)]))
     return out
 
 
 class PaletteCompositor(C.Compositor):
-    def __init__(self, gwhite, gblack, tile_oids, colors_fn, *args, **kw):
+    def __init__(self, gwhite, gblack, tile_oids, colors_fn, *args, paint=(), **kw):
+        """paint: more object ids that take a tile's colour without glowing, as (oid, tile) pairs."""
         super().__init__(gwhite, *args, **kw)
         H2, W2 = self.I.shape
         lut = np.full(256, -1, np.int32)
         for k, oid in enumerate(tile_oids):
+            lut[oid] = k
+        for oid, k in paint:
             lut[oid] = k
         kk2 = lut[self.I].ravel()
         sel = np.flatnonzero(kk2 >= 0)

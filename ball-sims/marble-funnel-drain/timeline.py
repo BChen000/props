@@ -8,6 +8,8 @@ import math
 
 import numpy as np
 
+import numba as nb
+
 import settings as S
 
 FPS = S.FPS
@@ -74,6 +76,51 @@ def camera_moves(max_len=2.5):
     return out
 
 
+@nb.njit(cache=False)
+def roll_poses(RX, RY, RS, q0, s0, s1, dep, sig, rh):
+    """Every marble's orientation at every recorded moment, as unit quaternions: it rolls without slipping on the
+    board, so a step dp turns it by |dp| / R about normal x dp."""
+    nr, n = RX.shape
+    Q = np.zeros((nr, n, 4), np.float32)
+    for b in range(n):
+        w, x, y, z = q0[b, 0], q0[b, 1], q0[b, 2], q0[b, 3]
+        Q[0, b, 0] = w; Q[0, b, 1] = x; Q[0, b, 2] = y; Q[0, b, 3] = z
+        lx = 0.0; ly = 0.0
+        for i in range(1, nr):
+            if RS[i, b] != 0 and RS[i - 1, b] == RS[i, b]:
+                dx = RX[i, b] - RX[i - 1, b]; dy = RY[i, b] - RY[i - 1, b]
+                if RS[i, b] == 1:
+                    lx = dx; ly = dy
+                else:
+                    dx = lx; dy = ly                  # falling: keeps its spin
+                px = RX[i, b]; py = RY[i, b]
+                r = math.sqrt(px * px + py * py) + 1e-9
+                rr = max(r, rh)
+                s = s0 + s1 * rr + 2.0 * dep * rr / (sig * sig) * math.exp(-(rr / sig) ** 2)
+                dz = s * (px * dx + py * dy) / r
+                nx = -s * px / r; ny = -s * py / r
+                nn = math.sqrt(nx * nx + ny * ny + 1.0)
+                nx /= nn; ny /= nn; nz = 1.0 / nn
+                vx = ny * dz - nz * dy; vy = nz * dx - nx * dz; vz = nx * dy - ny * dx
+                a = math.sqrt(vx * vx + vy * vy + vz * vz)
+                if a > 1e-9:
+                    h = math.sin(0.5 * a) / a
+                    cw = math.cos(0.5 * a); cx = vx * h; cy = vy * h; cz = vz * h
+                    w, x, y, z = (cw * w - cx * x - cy * y - cz * z, cw * x + cx * w + cy * z - cz * y,
+                                  cw * y - cx * z + cy * w + cz * x, cw * z + cx * y - cy * x + cz * w)
+                    m = 1.0 / math.sqrt(w * w + x * x + y * y + z * z)
+                    w *= m; x *= m; y *= m; z *= m
+            Q[i, b, 0] = w; Q[i, b, 1] = x; Q[i, b, 2] = y; Q[i, b, 3] = z
+    return Q
+
+
+def hue_turn(c, turn, sat=1.0):
+    """A linear colour with its hue turned by `turn` (0-1 round the wheel), at full value."""
+    import colorsys
+    h, l, s = colorsys.rgb_to_hls(*np.clip(c, 0, 1) ** (1 / 2.2))
+    return np.array(colorsys.hls_to_rgb((h + turn) % 1.0, 0.5, sat)) ** 2.2
+
+
 def rainbow(n, seed):
     """n different glossy colours in linear light: hues spread by the golden angle so no two marbles share a colour
     and neighbours on the board differ, in four tiers of saturation (vivid, pastel, deep, soft) and brightness, shuffled by seed."""
@@ -117,7 +164,49 @@ class Episode:
         if getattr(S, "RAINBOW_COLOURS", False):
             self.btype[self.btype == 0] = len(self.picks) + 1
             self.bcol[:] = rainbow(self.N, getattr(S, "RAINBOW_SEED", 1))
+        self.cats = None
+        if getattr(S, "CATS_EYE", False):
+            self.cats_eyes()
 
+    def cats_eyes(self):
+        """Each marble's blade colours (one colour, or two in turn: a hue across the wheel, a neighbouring hue or
+        white), blade count (even: 4, some 6), start pose, and its pose at every recorded moment."""
+        rng = np.random.default_rng(S.CATSEYE["seed"])
+        c1 = np.array([hue_turn(c, 0.0) for c in self.bcol]) * 0.95
+        c2 = c1.copy()
+        for b, u in enumerate(rng.random(self.N)):
+            if u < 0.30:
+                c2[b] = hue_turn(c1[b], rng.uniform(0.4, 0.6)) * 0.95
+            elif u < 0.60:
+                c2[b] = hue_turn(c1[b], rng.choice([-1, 1]) * rng.uniform(0.10, 0.17)) * 0.95
+            elif u < 0.78:
+                c2[b] = 0.88
+        for c in (c1, c2):                      # glass-rod colours: a little off the pure screen primaries
+            c *= np.array([0.95, 0.80, 0.95])
+            c += 0.035
+        self.bcol[:] = c1
+        q = rng.normal(size=(self.N, 4))
+        q /= np.linalg.norm(q, axis=1, keepdims=True)
+        P = S.SIM
+        self.Q = roll_poses(self.RX.astype(np.float64), self.RY.astype(np.float64), self.RS, q, P["S0"], P["S1"],
+                            P["DEP"], P["SIG"], P["RH"])
+        self.cats = (c2, np.where(rng.random(self.N) < 0.2, 6, 4).astype(np.int64))
+
+    def cats_at(self, t):
+        """(orientation matrices, second colours, blade counts) at sim time t, for Renderer.frame(cats=...)."""
+        if self.cats is None:
+            return None
+        fi = t * self.HZ
+        i0 = min(int(math.floor(fi)), self.NREC - 1); i1 = min(i0 + 1, self.NREC - 1)
+        a = fi - i0
+        q0 = self.Q[i0].astype(np.float64); q1 = self.Q[i1].astype(np.float64)
+        q1 = np.where((q0 * q1).sum(1, keepdims=True) < 0, -q1, q1)
+        q = q0 * (1 - a) + q1 * a
+        w, x, y, z = (q / np.linalg.norm(q, axis=1, keepdims=True)).T
+        M = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+                      [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+                      [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]])
+        return np.ascontiguousarray(np.moveaxis(M, 2, 0)), self.cats[0], self.cats[1]
 
     def colour_teams(self, dr):
         """Gives every other marble a team colour, equal teams. A colour only goes to marbles that drain before
