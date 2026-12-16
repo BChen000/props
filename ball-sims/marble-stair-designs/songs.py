@@ -305,6 +305,34 @@ def _alouette():
     return (a1 + a2) * 2 + b + a1 + a2, ca * 4 + cb + ca * 2
 
 
+def _washerwoman():
+    """The Irish Washerwoman (traditional jig, 1792 or earlier), from the ABC of folktunefinder.com tune 166613 (G
+    major, 6/8) moved to C, one beat per eighth note: two pickup notes, then A A B, 146 beats (Dec 15 2026, for the
+    rainbow the marbles paint)."""
+    N = dict(D=67, E=69, F=71, G=72, A=74, B=76, c=77, d=79, e=81, f=83, g=84, a=86, b=88)
+    q = lambda t: [N[x] for x in t.replace(" ", "")]
+    a = q("BGG DGG BGB dcB cAA EAA cAc edc BGG DGG BGB dcB cBc Adc BGG G")
+    b = q("gdg gdg gdg bag fdf fdf fdf agf egg dgg cgg Bgg cBc Adc BGG G")
+    end = [84, 96]
+    ca = ["C"] * 12 + ["G7"] * 12 + ["C"] * 12 + ["G7"] * 6 + ["C"] * 6
+    cb = ["C"] * 12 + ["G7"] * 12 + ["F"] * 3 + ["C"] * 3 + ["F"] * 3 + ["C"] * 3 + ["G7"] * 6 + ["C"] * 6
+    return (q("dc") + a + q("dc") + a + [-72] + q("g") + b + end, ["C"] * 2 + ca * 2 + cb)
+
+
+def _jolly_good():
+    """For He's a Jolly Good Fellow (the French tune Malbrouk, 18th century): the modern version's notes from a
+    harmonica tab (mpurintun.powweb.com), with the rhythm of tunearch.org's 6/8 ABC of Marlbrouk, in C, one beat per
+    eighth note: verse, "that nobody can deny" twice, verse, 121 beats (Dec 15 2026, for the cake staircase)."""
+    h = lambda n, k=2: [n] + [-n] * (k - 1)
+    v1 = h(E5) + [E5, E5, D5, E5] + h(F5, 3) + h(E5) + [E5] + h(D5) + [D5, D5, C5, D5] + h(E5, 3) + h(C5) + [C5]
+    v2 = h(E5) + [E5, E5, D5, E5] + h(F5, 3) + h(A5) + [A5] + [G5, G5, G5] + h(F5) + [D5] + h(C5, 3) + h(C5)
+    mid = [G5, G5, G5] + h(A5) + [A5] + h(G5, 3) + h(G5) + [G5] + [E5, E5, E5] + h(F5) + [F5] + h(E5, 3) + h(E5)
+    cv1 = ["C"] * 12 + ["G7"] * 6 + ["C"] * 6
+    cv2 = ["C"] * 6 + ["F"] * 6 + ["G7"] * 6 + ["C"] * 6
+    cm = ["C"] * 3 + ["F"] * 3 + ["C"] * 6 + ["C"] * 3 + ["F"] * 3 + ["C"] * 6
+    return ([C5] + v1 + v2 + [E5] + mid + [C5] + v1 + v2 + [C6], ["C"] + cv1 + cv2 + cm + cv1 + cv2)
+
+
 VOICING = {
     "C": dict(bass=48, inner=[64, 67, 60], sp=[84, 88, 91]),
     "F": dict(bass=41, inner=[69, 60, 65], sp=[89, 93, 84]),
@@ -443,6 +471,16 @@ SONGS = {
         offsets=[[0], [0, 6, 12], [0, 4, 8, 12, 16], list(range(0, 23, 2)), list(range(12)) + [14, 16, 18]],
         bar=8, pickup=0, marble_shift=0, flash_beats=[],
         file="Marble_Rainbow_Brick_Staircase_Alouette"),
+    "irish-washerwoman": dict(
+        design="rainbow_bands", bpm=240.0, melody=_washerwoman()[0], chords=_washerwoman()[1],
+        offsets=[[0], [0, 3], [0, 2, 4], [0, 3, 6], [0, 2, 4, 6], [0, 2, 4, 6, 8], list(range(15))],
+        bar=6, pickup=2, marble_shift=0, flash_beats=[],
+        file="Marbles_Paint_a_Rainbow_Irish_Washerwoman"),
+    "jolly-good-fellow": dict(
+        design="cake_stairs", bpm=240.0, melody=_jolly_good()[0], chords=_jolly_good()[1],
+        offsets=[[0], [0, 6, 12], [0, 4, 8, 12, 16], list(range(0, 23, 2)), list(range(12))],
+        bar=6, pickup=1, marble_shift=0, flash_beats=[],
+        file="Marbles_Frost_the_Cake_Stairs_Jolly_Good_Fellow"),
     "twelve-days": dict(
         design="rising_stairs", bpm=150.0, melody=_twelve_days()[0], chords=_twelve_days()[1],
         offsets=[[0], [0, 3], [0, 2, 4], [0, 1, 3, 4, 6], [0, 1, 2, 3, 4, 5, 6, 7]],

@@ -135,6 +135,8 @@ def compositor():
     start = getattr(D, "START_PALETTE", None)       # the colours before the first marble, which then paints round 0's
     colors = palette.Repaint(D, ([start] if start else []) + names,
                              palette.switch_times(D, tl, n_rounds, start=bool(start)))
+    if hasattr(D, "part_colors"):                   # a design with parts painted their own colours (rainbow_bands)
+        colors = D.part_colors(tl)
     end = tl["n_frames"] / D.FPS + 1.0
     glows = []
     for k in range(D.T):

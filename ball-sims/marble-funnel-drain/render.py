@@ -705,6 +705,8 @@ def trace_reflection(self_b, px, py, pz, rx, ry, rz, bx, by, bz, btype, bcol, CE
         if btype[bj] == 0:
             f = 0.6
             return er * f, eg * f, eb * f
+        if btype[bj] == -1:
+            return er * 0.85 + 0.5 * bcol[bj, 0], eg * 0.58 + 0.5 * bcol[bj, 1], eb * 0.2 + 0.5 * bcol[bj, 2]
         ndl = nx * LX + ny * LY + nz * LZ
         if ndl < 0.0:
             ndl = 0.0
@@ -788,6 +790,8 @@ def shade_ball(b, hx, hy, hz, dx, dy, dz, bx, by, bz, btype, bcol, CE, nbs, nbi,
         er = 0.03 + 2.0 * up; eg = 0.025 + 2.0 * up; eb = 0.02 + 2.0 * up
         if btype[b] == 0:
             return er * 0.66, eg * 0.645, eb * 0.63
+        if btype[b] == -1:
+            return er * 0.95 + 0.12 * bcol[b, 0], eg * 0.65 + 0.12 * bcol[b, 1], eb * 0.22 + 0.12 * bcol[b, 2]
         lt = 0.05 + 1.5 * up
         fr = 0.045 + 0.955 * (1 - cs) ** 5
         return (bcol[b, 0] * lt * (1 - fr) + er * fr, bcol[b, 1] * lt * (1 - fr) + eg * fr, bcol[b, 2] * lt * (1 - fr) + eb * fr)
@@ -803,6 +807,10 @@ def shade_ball(b, hx, hy, hz, dx, dy, dz, bx, by, bz, btype, bcol, CE, nbs, nbi,
         f0r = 0.68; f0g = 0.665; f0b = 0.66
         return er * (f0r + (1 - f0r) * fk), eg * (f0g + (1 - f0g) * fk), eb * (f0b + (1 - f0b) * fk)
     lt, bounce = ball_diffuse_light(hx, hy, hz, nx, ny, nz, b, bx, by, bz, nbs, nbi)
+    if btype[b] == -1:                   # gold: a tinted mirror over a little of its own colour, so it stays bright in a crowd
+        return (er * (1.0 * (1 - fk) + fk) + bcol[b, 0] * lt * 0.5,
+                eg * (0.60 * (1 - fk) + fk) + bcol[b, 1] * lt * 0.5,
+                eb * (0.16 * (1 - fk) + fk) + bcol[b, 2] * lt * 0.5)
     fr = 0.05 + 0.95 * fk
     cr = bcol[b, 0]; cg = bcol[b, 1]; cb = bcol[b, 2]
     return ((cr * (lt * 0.62 + bounce * 0.6) + cr * er * 0.55) * (1 - fr) + er * fr,
@@ -918,6 +926,8 @@ def floor_refl(x, y, z, rx, ry, rz, head, nxt, bx, by, bz, btype, bcol, CE, MA, 
                 eb * fr + tb * glass_t(bcol, bj, 2) * tk)
     if btype[bj] == 0:
         return er * 0.66, eg * 0.65, eb * 0.64
+    if btype[bj] == -1:
+        return er * 0.9 + 0.5 * bcol[bj, 0], eg * 0.62 + 0.5 * bcol[bj, 1], eb * 0.2 + 0.5 * bcol[bj, 2]
     ndl = nx * LX + ny * LY + nz * LZ
     if ndl < 0.0:
         ndl = 0.0
@@ -1340,8 +1350,10 @@ class Renderer:
         self.C_kind = np.zeros((H, W), np.int8); self.zcam0 = np.zeros((H, W), np.float32)
         self.last_cam = None
 
-    def frame(self, cam, bx, by, bz, state, btype, bcol, subs, kd=0.0, zf=100.0, grain_seed=0, cats=None):
-        """cats: for CATS_EYE, (orientation matrices (N, 3, 3), second blade colours (N, 3), blades per marble (N))."""
+    def frame(self, cam, bx, by, bz, state, btype, bcol, subs, kd=0.0, zf=100.0, grain_seed=0, cats=None,
+              halo=None):
+        """cats: for CATS_EYE, (orientation matrices (N, 3, 3), second blade colours (N, 3), blades per marble (N)).
+        halo: (marble, linear colour, strength, size in marble radii), a soft glow round one marble."""
         CE = cats if cats is not None else (np.zeros((1, 3, 3)), np.zeros((1, 3)), np.ones(1, np.int64))
         act = (state == 1) | ((state == 2) & (bz > ZRIM - 3.0))
         dyn_maps(bx, by, bz, act, self.aod, self.shd, np.ascontiguousarray(bcol, dtype=np.float64))
@@ -1391,5 +1403,17 @@ class Renderer:
             bl = cv2.resize(b1 * 0.55 + b2 * 0.45, (W, H), interpolation=cv2.INTER_LINEAR)
             src = src + bl * (BLOOM / EXPO)
             src = np.ascontiguousarray(src, dtype=np.float32)
+        if halo is not None and state[halo[0]] == 1:
+            b, col, amp, size = halo
+            px, py, dep = project(cam, bx[b], by[b], bz[b])
+            rp = cam[12] / max(dep, 1e-3)
+            if dep > 1.0 and -4 * rp < px < W + 4 * rp and -4 * rp < py < H + 4 * rp:
+                amp *= min(1.0, max(0.12, (24.0 / rp) ** 1.6))     # a marker from afar, barely there close up
+                sg = size * rp / 4.0                                # drawn at quarter size
+                gy = np.exp(-0.5 * ((np.arange(H // 4) + 0.5 - py / 4.0) / sg) ** 2)
+                gx = np.exp(-0.5 * ((np.arange(W // 4) + 0.5 - px / 4.0) / sg) ** 2)
+                g = cv2.resize((gy[:, None] * gx[None, :]).astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+                src = np.ascontiguousarray(src + g[..., None] * np.asarray(col, np.float32) * np.float32(amp / EXPO),
+                                           dtype=np.float32)
         tonemap(src, self.out, EXPO, float(_cfg['VIG']), grain_seed)
         return self.out

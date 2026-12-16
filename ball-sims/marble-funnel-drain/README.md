@@ -63,6 +63,14 @@ The physics really decides the order the marbles drain in. Every marble is ident
 - `Renderer.frame()` takes the poses as `cats=` (`Episode.cats_at(t)`); without it nothing changes. With this code `EPISODE=ep7-glass --stills 320` is identical to the one from the code before it.
 - Verified on a 2-core cloud session: stills 20, 160, 290, 620 and 800 were looked at before the full render, and contact sheets of the finished mp4 after it. 30.43 s, 913 frames, −14.3 LUFS. The render took 37 min while other renders shared the cores; the slow-motion close-up is the slow part, at about 10 s a frame, so set `SPLIT_AT` earlier (about 300) to keep both workers busy.
 
+**Episode 9, one gold marble** (`EPISODE=ep9-gold`, Dec 15 2026, delivered as `last_marble_wins_ep9_gold.mp4`): GJ said "make 3 more", and this one gives viewers a single marble to follow. 479 marbles are purple, one is solid gold, and the question is whether gold is the last one left (it is):
+- **The race** is seed 169, the best of seeds 85 to 190 for this idea: the last marble out is number 0, the very first one through the opening shot, so gold leads the flood on frame 1. The last three drain at 22.25, 23.00 and 24.10 s. It ships in `assets/drain_seed169.npz`.
+- **`GOLD_ONE`** in `settings.py` (off by default): `place` picks which finisher is gold (2 would make it lose by one), `crowd` the others' colour, `vary` their spread in brightness, `halo` the glow. Gold is `btype` -1 in `render.py`: a tinted mirror over some of its own colour. The glow marks it in the wide shots and fades out close up, where it fogged the neighbours.
+- **`follow=(dx, dy, dz)`** in a shot makes the camera track the gold marble; the close-up uses it along the near edge of the swirl. The opening plays at 0.32 speed so gold is on screen long enough to be noticed.
+- `SPLIT_AT` is 350, which splits the slow close-up between the two workers.
+- YouTube copy: "Will the GOLD Marble Be Last? 👑" / "One gold marble. 479 purple ones. Don't lose it! 👀" / "Do you think gold makes it to the end? Comment YES or NO 👇" / "Made with a 3D physics simulation" / "#marbles #lastmarble #satisfying #simulation #3danimation". Don't give the ending away in the copy.
+- Verified on a 2-core cloud session: stills 0, 20, 200, 350, 600 and 800 were looked at before the full render (25 minutes, part of it shared with another render), then contact sheets of the finished file: 30.2 s, 906 frames, −14.9 LUFS. Gold's glow first fogged the close-ups, so `halo` fades as the marble gets bigger on screen. Stills 320 and 760 of `ep7-glass` and `ep8-catseye` are identical to the ones from the code before `GOLD_ONE`.
+
 ## Files
 | file | what |
 |---|---|
@@ -88,6 +96,8 @@ The physics really decides the order the marbles drain in. Every marble is ident
 | `assets/drain_seed60.npz` | the recorded race for seed 60, used by episode 7 |
 | `episodes/ep8-catseye.py` | episode 8 (`EPISODE=ep8-catseye`): seed 77, clear glass marbles with cat's eyes inside |
 | `assets/drain_seed77.npz` | the recorded race for seed 77, used by episode 8 |
+| `episodes/ep9-gold.py` | episode 9 (`EPISODE=ep9-gold`): seed 169, one gold marble in a purple crowd |
+| `assets/drain_seed169.npz` | the recorded race for seed 169, used by episode 9 |
 | `pick_race.py` | ranks seeds for a new race (`races 1-40`) and team colourings for an episode (`teams 1-40`) |
 | `style.json` | every value plus the episode facts (frames, places, out times), camera moves and the YouTube copy |
 | `preview.png` | six moments: opening close-up, overview, low close-up, push-in, finale, last two |

@@ -40,6 +40,9 @@ TEAM_COLOURS = False                           # True: every marble wears one of
 RAINBOW_COLOURS = False                        # True: every marble gets its own colour (hundreds of colours, see
                                                # timeline.rainbow); the last marble left is the winner
 RAINBOW_SEED = 1                               # with RAINBOW_COLOURS: which marble gets which colour
+GOLD_ONE = None                                # dict(place=1, crowd=(linear colour), vary=0.1, halo=(strength, size)): one
+                                               # gold marble (the one that drains in that place, 1 = last) in a crowd that
+                                               # all wear one colour; a shot with follow=(dx, dy, dz) tracks it
 TEAM_SEED = 1                                  # with TEAM_COLOURS: which marbles get which colour (the race is the same)
 GLASS_MARBLES = False                          # True: every marble is tinted glass in its colour (see GLASS)
 GLASS = dict(ior=1.5,                          # index of refraction

@@ -64,6 +64,17 @@ Two more on Dec 15 2026, when GJ asked for "another inverted one with some chang
 - `candy_rise.candy_pole()` draws a striped pole anywhere: each flat face of the prism is cut along the stripe edges. The first version laid quads along the helix, and their creases showed as scratches on the white stripes.
 - Verified on a 2-core cloud session: both sets were tried with `preview_set.py` (the first bricks showed mortar along the step edges, the first poles merged into a wall), `check_song.py up-on-the-housetop alouette` passes all 256 beats, half-size stills of every round were looked at, and frames from both full builds (−13.0 LUFS). `twelve-days`'s still 540 is identical to the one from the code before them.
 
+Two more the same night, when GJ said "make 3 more" (the third is `../marble-funnel-drain`'s `ep9-gold`):
+- `irish-washerwoman`: *The Irish Washerwoman* on **the rainbow the marbles paint** (`rainbow_bands`): a tall stepped arch of 15 slices, white at first, on two clouds. The marbles hop UP one side, DOWN the other and drop into a pot of gold, and each round's first marble paints the next colour band, red outside to violet inside, so the rainbow is whole only in the seventh and last round. Rounds of 1, 2, 3, 3, 4, 5 and 15 (33 marbles). 240 bpm (eighth notes), 146 beats, 38.5 s. The melody is folktunefinder.com tune 166613, moved to C.
+- `jolly-good-fellow`: *For He's a Jolly Good Fellow* on **the cake staircase** (`cake_stairs`): 12 steps cut from one big layer cake (sponge, cream, jam) under a chocolate glaze that drips over the edges, with sprinkles and cherries. Every hop frosts a step in its own pastel, drips and all; later rounds frost the whole cake again (strawberry, mint, blueberry, pastel). Pink studio, the classic angle. Rounds of 1, 3, 5, 12 and 12 (33 marbles). 240 bpm (eighth notes), 121 beats. Notes from a harmonica tab, rhythm from tunearch.org's ABC of *Marlbrouk*.
+- **New for any design:**
+  - `part_colors(tl)`: a design's own colour function over its tiles and any number of extra parts (listed in `PAINT` as tile `T + i`), when a tile needs more than one colour. `part_state(n)` gives `preview_set.py` the states to show.
+  - `EXIT_BEATS`: the last hop into the catcher may take longer than a beat. From a high last step a one-beat hop would have to start downward, through the step.
+  - `JAR_DRAWN = False`: the design draws its own catcher (the pot).
+  - `extra_glows(tl)` entries can have their own steady `level` (the gold glows at 0.28 and flares as marbles drop in).
+  - `meshkit`: `sphere()` (clouds, cherries) and `lathe()` (the pot). `cake_stairs.drips()` is glaze over any straight edge; `cake_stairs.wall()` is layered cake.
+- Verified on a 2-core cloud session: both sets were tried with `preview_set.py` and half-size stills, `check_song.py irish-washerwoman` and `check_song.py jolly-good-fellow` pass all 267 beats, and contact sheets of both finished mp4s were looked at (−13.0 LUFS). The first full render of the cake showed a gap in the glaze at every corner, so `drips()` now puts a drip on the corner and returns its profile, which `lathe()` turns round it. `alouette`'s stills 300 and 700 (at 270×480) are identical to the ones from the code before these two.
+
 ## Files
 | file | what |
 |---|---|
@@ -75,6 +86,7 @@ Two more on Dec 15 2026, when GJ asked for "another inverted one with some chang
 | `designs/pillar_spiral.py` | the pillar spiral (Dec 12): square pillars on a fitted spiral, a box tray catcher (`CATCHER` kind `box`), an entry drop from above the frame, and its own key light and floor ramp |
 | `designs/__init__.py` | reads a design's `LOOK` before import, and the gradient helper |
 | `designs/rainbow_bricks.py`, `designs/candy_rise.py` | the rainbow brick and candy-cane staircases (Dec 15): `START_PALETTE`, `PAINT`, `candy_pole()` |
+| `designs/rainbow_bands.py`, `designs/cake_stairs.py` | the rainbow the marbles paint and the cake staircase (Dec 15): `part_colors()`, `drips()`, `wall()`, `coin()` |
 | `choreo.py` | any tile path: exact hops (a parabola per beat between landing points), the feeder, rows of marbles side by side (`lateral()`, for designs with `LAT`), and the catcher sim (a ring or a box, with an optional tilt) at 1/1200 s |
 | `palette.py` | tiles that change colour: rebuilds the tile pixels each frame from the white and black passes, so each round's gradient can be painted on by its first marble |
 | `music.py` | hits → melody, bass, chord tones and sparkles (at most 8 voices), catcher clacks, the "pop", finale chord |

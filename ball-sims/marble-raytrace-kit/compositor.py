@@ -343,6 +343,7 @@ class Compositor:
          col    linear RGB glow color
          events [(t, amplitude, decay_s)]: 30 ms attack then exponential decay
          hold   [(t0, t1)] optional: stays lit at hold_level while a marble rolls over it (0.2 s release)
+         level  optional: this element's own hold level instead of hold_level
        env_fn(frame, marble, center) -> (vis, cube, gap, reach) or None to skip; default traces the box scene.
        hidden_fn(marble, center) -> True to skip a marble (e.g. inside a feeder tube).
        spill_fn(k, center) -> point on element k that lights a nearby marble, or None."""
@@ -392,6 +393,7 @@ class Compositor:
         self.glow_col = [np.asarray(g["col"], np.float64) for g in glows]
         self.gev = [list(g.get("events", [])) for g in glows]
         self.occ = [list(g.get("hold", [])) for g in glows]
+        self.lev = [g.get("level", self.hold_level) for g in glows]
         for g in glows:
             m2 = (self.I == g["oid"]).astype(np.float32)
             m1 = down2(m2)
@@ -424,9 +426,9 @@ class Compositor:
                 s += a * math.exp(-(dt - 0.03) / dec)
         for (a, b) in self.occ[k]:
             if a <= t <= b:
-                s += self.hold_level * min(1.0, (t - a) / 0.03)
+                s += self.lev[k] * min(1.0, (t - a) / 0.03)
             elif b < t < b + 0.2:
-                s += self.hold_level * (1 - (t - b) / 0.2)
+                s += self.lev[k] * (1 - (t - b) / 0.2)
         return min(s, 1.6)
 
     def _font(self, size, wght):

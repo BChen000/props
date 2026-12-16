@@ -49,12 +49,23 @@ KEYS = [(t, S.SHOTS[name]) for t, name in S.KEYS]
 KV = [float(vid_t(k[0])) for k in KEYS]
 
 
+FOLLOW = None          # set by Episode for shots with "follow": sim time -> the followed marble's smoothed (x, y, z)
+
+
+def aimed(shot, tv):
+    """A shot with follow=(dx, dy, dz) aims at the followed marble plus that offset; other shots are fixed."""
+    if "follow" not in shot or FOLLOW is None:
+        return shot
+    return dict(shot, T=tuple(p + d for p, d in zip(FOLLOW(sim_t(tv)), shot["follow"])))
+
+
 def cam_spec(tv):
     for k in range(len(KEYS) - 1):
         if KV[k] <= tv <= KV[k + 1]:
             A = KEYS[k][1]; B = KEYS[k + 1][1]
             if A is B:
-                return A
+                return aimed(A, tv)
+            A, B = aimed(A, tv), aimed(B, tv)
             u = ss5((tv - KV[k]) / (KV[k + 1] - KV[k]))
             out = {}
             out['T'] = tuple(a + (b - a) * u for a, b in zip(A['T'], B['T']))
@@ -164,9 +175,33 @@ class Episode:
         if getattr(S, "RAINBOW_COLOURS", False):
             self.btype[self.btype == 0] = len(self.picks) + 1
             self.bcol[:] = rainbow(self.N, getattr(S, "RAINBOW_SEED", 1))
+        self.halo = None
+        if getattr(S, "GOLD_ONE", None):
+            self.gold_one(**S.GOLD_ONE)
         self.cats = None
         if getattr(S, "CATS_EYE", False):
             self.cats_eyes()
+
+    def gold_one(self, place=1, crowd=(0.2, 0.02, 0.6), vary=0.1, halo=(0.25, 1.8)):
+        """One gold marble (btype -1), the one that drains in `place` (1 = last), in a crowd of one colour whose
+        marbles differ a little in brightness; the camera can follow it."""
+        global FOLLOW
+        g = int(np.argsort(self.d["drain_t"])[-place])
+        rng = np.random.default_rng(S.SIM["seed"])
+        self.btype[:] = 1
+        self.bcol[:] = np.asarray(crowd) * (1 + vary * rng.uniform(-1, 1, (self.N, 1)))
+        self.btype[g], self.bcol[g] = -1, (0.95, 0.46, 0.03)
+        self.halo = (g, (1.0, 0.55, 0.08), *halo)
+        w = np.hanning(int(0.36 * self.HZ) | 1)
+        on = self.RS[:, g] == 1
+        a, b = int(np.argmax(on)), len(on) - int(np.argmax(on[::-1])) - 1
+        path = np.stack([self.RX[:, g], self.RY[:, g], self.RZ[:, g]], 1).astype(float)
+        path[:a], path[b + 1:] = path[a], path[b]
+        h = len(w) // 2
+        path = np.pad(path, ((h, h), (0, 0)), mode="edge")
+        path = np.stack([np.convolve(path[:, i], w / w.sum(), "valid") for i in range(3)], 1)
+        ts = np.arange(len(path)) / self.HZ
+        FOLLOW = lambda t: [float(np.interp(t, ts, path[:, i])) for i in range(3)]
 
     def cats_eyes(self):
         """Each marble's blade colours (one colour, or two in turn: a hue across the wheel, a neighbouring hue or

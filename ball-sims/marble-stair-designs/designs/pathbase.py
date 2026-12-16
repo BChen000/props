@@ -6,7 +6,8 @@ Design settings read here:
   T, tile_pos(k) -> (x, y_top, z) for k = 0..T-1 (k = -1 and T are only used for directions)
   tile_shape(k, inset) -> outline polygon (x, z) of tile k, for MK.prism
   TILE_TH, BEVEL, PILLAR ("rod", "column" or "none"), ROD_R, TILE_RAD (spill radius)
-  JAR_GAP, JAR_R, JAR_BASE, JAR_TOP, JAR_LIN (optional, linear colour of the jar's base), HOP_APEX, DY_REF, BPM, PALETTES, ROUND_PALETTES, PALETTE, BASE_GLOW,
+  JAR_GAP, JAR_R, JAR_BASE, JAR_TOP, JAR_LIN (optional, linear colour of the jar's base),
+  JAR_DRAWN (optional, False: extra_mesh draws the catcher itself), HOP_APEX, DY_REF, BPM, PALETTES, ROUND_PALETTES, PALETTE, BASE_GLOW,
   CAM_TARGET, CAM_AZ, CAM_EL, CAM_DIST, CAM_FOVY, FOG_START, FOG_DIST, extra_mesh(M, mats) (optional)
 """
 import math
@@ -119,8 +120,9 @@ def install(g):
                 M.prism(sh, sh, y - th + 0.01, y - th + 0.01, 0.0, m_rod, centre=(x, z))
         cx, cz = JAR_C
         JR, JB, JT, GT = g["JAR_R"], g["JAR_BASE"], g["JAR_TOP"], 0.12
-        M.cylinder(JAR_C, JR + GT + 0.25, 0.0, JB, m_jar)
-        n = 96
+        if g.get("JAR_DRAWN", True):
+            M.cylinder(JAR_C, JR + GT + 0.25, 0.0, JB, m_jar)
+        n = 96 if g.get("JAR_DRAWN", True) else 0          # JAR_DRAWN = False: extra_mesh draws its own catcher
         for i in range(n):
             a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
             for r, sgn in ((JR, -1.0), (JR + GT, 1.0)):
