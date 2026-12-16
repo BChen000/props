@@ -34,23 +34,25 @@ CANDY = [(255, 90, 120), (255, 150, 60), (255, 220, 70), (90, 215, 150), (80, 19
 
 
 # ---------------------------------------------------------------- 1. the teal stairs (the Short's room, wider)
-def stairs(loop=False):
-    L = Level("loop" if loop else "stairs", 3.4, 2.6, seed=11)
+def stairs(loop=False, drop=False):
+    """drop: the livestream's first room, where the gold marble falls in from above instead of coming out of its own door."""
+    L = Level("loop" if loop else "stairs_drop" if drop else "stairs", 3.4, 2.6, seed=DROP_SEED if drop else 11)
     L.ztop = 6.5; L.look.update(sky=(9, 8.9, 8.7), topb=1.2)
     L.zb0, L.zb1 = -20.0, 6.5
     L.lp = [(8, 1.0), (-13.5, 1.0), (-21.0, 0.0)]
     L.palette("rainbow", RAINBOW)
     zt = L.landing(-3.4, -2.1, 1.6, 2.6, 0.0, "+x", rails=("S",))
-    L.door("N", -2.72, zt(-2.72, 2.6), "rainbow", t=0.35, dur=5.6, burst=190, rate=105, speed=2.2, kill=-40)
+    L.door("N", -2.72, zt(-2.72, 2.6), "rainbow", t=2.9 if drop else 0.35, dur=5.6, burst=190, rate=105, speed=2.2, kill=-40)
     L.flight((-2.1, 2.1, 0), X_, -Y_, 14)
     L.landing(1.75, 3.4, 1.2, 2.6, -3.1, "-y")
     L.flight((2.75, 1.2, -3.1), -Y_, -X_, 9, w=1.2)
     zt = L.landing(1.9, 3.4, -2.6, -1.2, -5.35, "-x")
-    L.door("E", -1.9, zt(3.4, -1.9), "rainbow", t=3.3, dur=5.0, burst=170, rate=85, speed=1.8, kill=-40)
+    L.door("E", -1.9, zt(3.4, -1.9), "rainbow", t=6.4 if drop else 3.3, dur=5.0, burst=170, rate=85, speed=1.8, kill=-40)
     L.flight((1.9, -2.0, -5.35), -X_, Y_, 14, w=1.1)
     L.landing(-3.4, -1.75, -2.6, -1.2, -8.45, "+y")
     L.flight((-2.75, -1.2, -8.45), Y_, X_, 8, w=1.2)
     if loop: return stairs_loop(L)
+    if drop: return stairs_drop_in(L)
     # the gold marble's own door and diving board
     zb = -11.9
     L.door("W", -0.2, zb, None, t=13.6, w=0.8, h=1.5, depth=0.8, casing=GOLD); L.doors[-1]["dur"] = 6
@@ -110,6 +112,33 @@ def stairs_loop(L):
 
 def loop():
     return stairs(loop=True)
+
+
+# ---------------------------------------------------------------- the first room of the livestream loop: the bottom falls into it
+DROP_SEED, HDRAG = 8, 3.0
+
+
+def stairs_drop_in(L):
+    L.ztop = 400.0; L.look.update(sky=(0, 0, 0), topb=0)
+    L.lp = [(11, 0.0), (5.5, 1.0), (-11.5, 1.0), (-17.0, 0.0)]; L.zb0, L.zb1 = -20.0, 10.0
+    stair_clouds(L)
+    L.drop_hero(-2.72, 2.08, 9.0, vz=-4, friends="rainbow", spread=0.35); L.herodrag = HDRAG      # thick air for the gold marble, so it rolls with the crowd instead of bouncing down past it
+    L.airhi, L.airlo = (2.6, 1.7), (-13.0, 1.5)
+    L.guide((-1.0, 2.1, -0.6), (1.2, 2.1, -1.9), (2.75, 1.6, -3.0), (2.75, 0.0, -3.8), (2.6, -1.7, -5.2), (0.9, -2.0, -5.9), (-1.2, -2.0, -7.2), (-2.75, -1.6, -8.4), (-2.75, 0.3, -9.4), rad=0.5, acc=1.9)
+    L.dur = 34; L.exit_z = -11.0
+    cam(L, (0.0, (-0.7, -0.6, 2.0), (-2.6, 2.0, 0.5)), (3.4, (-0.3, -0.9, 1.4), (-2.1, 2.1, 0.1)), (40, (-0.3, -0.9, 1.4), (-2.1, 2.1, 0.1)))
+
+    def fly(C, t, pos, yaw, pitch, roll):       # across the shaft from the gold marble, and round with it
+        from make_video import ease
+        h = C.soft(t); p = np.array([-0.40 * h[0], -0.45 * h[1], h[2] + 1.05]); q = np.array([h[0], h[1], h[2] - 0.15])
+        y2, p2 = aim(p, q); w = ease((t - 3.4) / 2.4)
+        return pos * (1 - w) + p * w, yaw + ((y2 - yaw + 180) % 360 - 180) * w, pitch * (1 - w) + p2 * w, 0
+    L.cam_fn = fly
+    return L
+
+
+def stairs_drop():
+    return stairs(drop=True)
 
 
 # ---------------------------------------------------------------- 2. the rainbow spiral

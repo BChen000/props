@@ -192,6 +192,7 @@ def room_music(n, L, dur, tx):
     """(notes, harmony for the drum pads, seconds where the tune stops)."""
     vt = lambda s: float(np.interp(s, M.sim_time(L, np.arange(0, 60, 1 / 60)), np.arange(0, 60, 1 / 60)))       # simulated -> video time
     if n == "stairs": return G.gymnopedie(bars=6), None, tx + 0.2
+    if n == "stairs_drop": return G.gymnopedie(bpm=78, bars=8, t0=2.2), None, tx + 0.2
     if n == "spiral": return G.bach(2.1, tx + 0.3), None, tx + 0.5
     if n == "crossing": return G.canon(3.2), None, tx + 0.2
     if n == "bounce":
@@ -214,11 +215,10 @@ def room_music(n, L, dur, tx):
     return [], None, dur
 
 
-def main():
-    off, total = offsets(); N = int((total + 0.5) * SR)
-    mu, cl, fx = (np.zeros((2, N)) for _ in range(3)); ir = reverb_ir()
-    only = sys.argv[1:]
-    for n in levels.ORDER:
+def score(order, off, N, only=()):
+    """Every room's tune, hits and moments, each room starting at off[room] seconds: (music, hits, effects)."""
+    mu, cl, fx = (np.zeros((2, N)) for _ in range(3))
+    for n in order:
         if only and n not in only: continue
         L = levels.get(n); C = M.Camera(L); dur = C.length(); tx = C.t_exit if C.t_exit is not None else dur - 2.6; o = off[n]
         notes, harm, stop = room_music(n, L, dur, tx)
@@ -226,7 +226,7 @@ def main():
         # the tune sinks into the dark as the gold marble falls
         if n not in ("loop",):
             i = int(stop * SR); lowp = filt(b, hi=500); u = np.clip((np.arange(b.shape[1]) / SR - stop) / 0.9, 0, 1); b = (b * (1 - u) + lowp * u) * np.clip(1 - (np.arange(b.shape[1]) / SR - stop) / 2.2, 0, 1) ** 1.5
-        r = rms(b[:, :int(dur * SR)]); ref = np.sqrt((np.sort(r)[-max(3, len(r) // 2):] ** 2).mean()); b *= 0.105 / (ref + 1e-9) * dict(stairs=0.9, bottom=0.85, loop=0.85, glow=0.95, floating=1.05, flood=1.15, tunnel=1.15, giant=1.1).get(n, 1.0)
+        r = rms(b[:, :int(dur * SR)]); ref = np.sqrt((np.sort(r)[-max(3, len(r) // 2):] ** 2).mean()); b *= 0.105 / (ref + 1e-9) * dict(stairs=0.9, stairs_drop=0.9, bottom=0.85, loop=0.85, glow=0.95, floating=1.05, flood=1.15, tunnel=1.15, giant=1.1).get(n, 1.0)
         put2(mu, b, o, 1.0)
         c = clatter(L, dur, harm); r = rms(c); top = np.percentile(r, 92); tgt = dict(bounce=0.075, floating=0.06, tunnel=0.045, flood=0.085, giant=0.085, bottom=0.07).get(n, 0.06); c *= tgt / (top + 1e-9)
         e = np.clip((dur + 0.4 - np.arange(c.shape[1]) / SR) / 0.5, 0, 1); put2(cl, c * e, o, 1.0)
@@ -243,7 +243,7 @@ def main():
         if C.t_exit is not None: put2(fx, whoosh(3.4, 0.30, 180, 1900), o + tx - 0.2, 0.13); put(fx, boom(34, 2.4, 0.9), o + tx + 0.05, 0.16)
         # every fall has wind and the same little bell run, one step higher each time
         if C.t_exit is not None or n == "tunnel":
-            k = levels.ORDER.index(n); sc = [62, 64, 66, 69, 71, 74, 76, 78, 81, 83, 86, 88, 90, 93, 95, 98, 100, 102]
+            k = order.index(n); sc = [62, 64, 66, 69, 71, 74, 76, 78, 81, 83, 86, 88, 90, 93, 95, 98, 100, 102]
             for j, q in enumerate((5, 3, 4, 2, 1, 0)): put(fx, tone("box", sc[min(q + k // 2, 17)] + 12, 0), o + tx + 0.75 + 0.27 * j, 0.085 * (0.92 ** j), 0.35 * (-1) ** j)
             w = filt(rng.standard_normal((2, int(5.6 * SR))), 160, 900); u = np.linspace(0, 5.6, w.shape[1]); w *= np.interp(u, (0, 1.2, 3.4, 4.6, 5.6), (0, 1, 1, 0.5, 0)) * (1 + 0.35 * np.sin(2 * np.pi * 0.55 * u) + 0.2 * np.sin(2 * np.pi * 1.3 * u + 1)); put2(fx, w / np.abs(w).max(), o + tx - 0.1, 0.20)
         # the big moments
@@ -267,14 +267,24 @@ def main():
             tt = T(2.8); rum = filt(rng.standard_normal(len(tt)), 30, 130) * np.clip(tt / 1.2, 0, 1) * np.clip((2.8 - tt) / 0.8, 0, 1); put(fx, unit(rum), o + 13.2, 0.30); put(fx, boom(30, 3.0, 1.0), o + 14.7, 0.50)
             cr = unit(sum(np.sin(2 * np.pi * np.cumsum(f * (1 + 0.5 * tt / 2.8) + 8 * np.sin(2 * np.pi * 9 * tt)) / SR) for f in (170, 231, 344)) * np.sin(np.pi * np.clip(tt / 1.9, 0, 1)) ** 2); put(fx, cr, o + 14.6, 0.05)
         print("%-9s %.1fs music ref %.3f clatter %.3f" % (n, dur, ref, top), flush=True)
+    return mu, cl, fx
+
+
+def mixed(mu, cl, fx, ir):
+    N = mu.shape[1]; wet = np.stack([sig.fftconvolve(mu[c] * 0.55 + cl[c] * 0.30 + fx[c] * 0.35, ir[c])[:N] for c in range(2)])
+    return filt(mu + cl + fx * 0.9 + wet * 0.42, lo=28)
+
+
+def main():
+    off, total = offsets(); N = int((total + 0.5) * SR); ir = reverb_ir(); only = sys.argv[1:]
+    mu, cl, fx = score(levels.ORDER, off, N, only)
     if not only:
         run = [(t, p, 0.9, 1.0, "strings", 0) for t, p in ((0, 50), (0, 57), (0.9, 50), (0.9, 58), (1.8, 50), (1.8, 60), (2.7, 50), (2.7, 62), (3.6, 50), (3.6, 65))]
         b = np.zeros((2, int(7 * SR))); play(b, run, 0)
         for k in range(len(TEASER)):
             play(b, [(0.9 * k, 38, 0.9, 1.0, "bass", 0), (0.9 * k, 0, 1, 1, "timp", 0), (0.9 * k, 0, 1, 1.0, "kick", 0), (0.9 * k, 0, 1, 0.8, "crash", 0)] + [(0.9 * k + 0.15 * j, (74, 81, 86, 81, 77, 81)[j], 1, 0.7, "box", 0.3 * (-1) ** j) for j in range(6)], 0)
         put2(mu, b, 0, 1.1); put2(fx, whoosh(1.4, 0.75, 200, 3000), 3.7, 0.16)
-    wet = np.stack([sig.fftconvolve(mu[c] * 0.55 + cl[c] * 0.30 + fx[c] * 0.35, ir[c])[:N] for c in range(2)])
-    mix = filt(mu + cl + fx * 0.9 + wet * 0.42, lo=28)
+    mix = mixed(mu, cl, fx, ir)
     t = np.arange(N) / SR; mix *= np.clip((total - t) / 3.0, 0, 1) ** 1.3 * np.clip(t / 0.01, 0, 1)
     mix = np.tanh(mix / 0.42) * 0.42
     out = os.path.join(M.BUILD, "audio.wav"); raw = out.replace(".wav", "_raw.wav"); wavfile.write(raw, SR, (mix.T).astype(np.float32))

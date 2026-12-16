@@ -9,6 +9,7 @@
  },
  "rooms": {
   "stairs": {"walls": "teal, clouds", "trick": "two doors flood wooden stairs, then the gold marble rolls off its own diving board", "tune": "Satie, Gymnopedie No. 1 (1888)"},
+  "stairs_drop": {"walls": "teal, clouds", "trick": "livestream only: the gold marble falls in, rides down with the crowd and is shoved off a landing by the second door", "tune": "Satie, Gymnopedie No. 1 (1888)"},
   "spiral": {"walls": "lavender to pink, hearts and stars", "trick": "46 rainbow steps round a pole, the camera circles along", "tune": "Bach, Prelude in C (1722)"},
   "crossing": {"walls": "peach, hearts", "trick": "four doors, four colours: a sorted mosaic in a funnel, a trapdoor, then all mixed in a second funnel", "tune": "Pachelbel, Canon"},
   "bounce": {"walls": "sky blue, clouds", "trick": "20 drum pads placed by the physics so every row bounces on the beat", "tune": "Haydn, Surprise Symphony (1791)"},
@@ -24,6 +25,7 @@
  },
  "marbles": {"radius_m": 0.085, "gold_radius_m": 0.115, "giant_radius_m": 0.72, "gold_srgb": [255, 190, 40]},
  "audio": {"loudness_lufs": -14.0, "sample_rate": 48000},
+ "livestream": {"file": "marble_void_loop.mp4", "length_s": 276.3, "loudness_lufs": -16.0, "video_mbps": [8, 9], "keyframe_s": 2, "sound": "ALAC", "title": "Endless Marble Void 🕳️ How Deep Does It Go? LIVE"},
  "youtube": {
   "title": "What's at the Bottom of the Marble Void? 🕳️",
   "thumbnail": "straight down a shaft whose walls change colour room by room, the gold marble over the dark, and the hook HOW DEEP? (a version without text too)"
