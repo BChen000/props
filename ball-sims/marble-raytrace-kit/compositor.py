@@ -40,6 +40,7 @@ NEON_EMIT = (1.15, 0.7)   # neon marbles: emission at the centre, extra at the r
 NEON_HALO = (1.35, 0.55)  # neon marbles: halo sigma (marble radii), strength
 GLOW_EMIT = 0.60          # glow-in-the-dark marbles: emission
 GLOW_HALO = (1.7, 0.14)   # glow-in-the-dark marbles: halo sigma (marble radii), strength
+TRAIL_LEVEL = 0.34        # comet tails: how much light each sample along the tail adds
 FONT_NAME = "Montserrat[wght].ttf"
 FONT_DIRS = [os.path.join(HERE, "fonts"), os.path.join(HERE, "..", "..", "shared", "fonts"),
              os.path.expanduser("~/.fonts"), os.path.expanduser("~/Library/Fonts"),
@@ -66,13 +67,7 @@ def configure(scene):
     LCOL = S.LIGHT_COL
     A_COL = ((np.arange(W2) + 0.5) / W2 * 2 - 1 + S.CAM_SHIFT[0]) * TH * ASP
     B_ROW = (1 - (np.arange(H2) + 0.5) / H2 * 2 + S.CAM_SHIFT[1]) * TH
-    BOXES = S.boxes() if hasattr(S, "boxes") else []
-    if BOXES:
-        BMN = np.array([b["mn"] for b in BOXES])
-        BMX = np.array([b["mx"] for b in BOXES])
-        BROT = np.array([b["rot"] for b in BOXES])
-        BPIV = np.array([b["piv"] for b in BOXES])
-        BALB = np.array([b["alb"] for b in BOXES])
+    set_boxes(S.boxes() if hasattr(S, "boxes") else [])
     ESKY = _esky_up()
     AMB_DIRS = fib_dirs(96)
     CONE = cone_dirs(36)
@@ -81,6 +76,18 @@ def configure(scene):
     _PB2 = np.cross(L, _PB1)
     FWD32, RIGHT32, UP32, CAM32 = (v.astype(np.float32) for v in (FWD, RIGHT, UP, CAM))
     A32, B32 = A_COL.astype(np.float32), B_ROW.astype(np.float32)
+
+
+def set_boxes(boxes):
+    """The boxes that light and shade the marbles (configure() takes the scene's; a set with moving parts swaps them)."""
+    global BOXES, BMN, BMX, BROT, BPIV, BALB
+    BOXES = boxes
+    if BOXES:
+        BMN = np.array([b["mn"] for b in BOXES])
+        BMX = np.array([b["mx"] for b in BOXES])
+        BROT = np.array([b["rot"] for b in BOXES])
+        BPIV = np.array([b["piv"] for b in BOXES])
+        BALB = np.array([b["alb"] for b in BOXES])
 
 
 def sky_rad(d):
@@ -166,24 +173,28 @@ def cone_dirs(n):
 AXES = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], float)
 
 
-def ray_sphere_block(o, d, c):
+def ray_sphere_block(o, d, c, r=None):
+    r = R if r is None else r
     oc = o - c
     b = (oc * d).sum(-1)
-    cc = (oc * oc).sum(-1) - R * R
+    cc = (oc * oc).sum(-1) - r * r
     disc = b * b - cc
     return (disc > 0) & (-b - np.sqrt(np.maximum(disc, 0)) > 1e-4)
 
 
-def shadow_reach(c):
-    offs = np.array([[0, 0, 0], _PB1, -_PB1, _PB2, -_PB2]) * 0.98 * R
+def shadow_reach(c, r=None):
+    r = R if r is None else r
+    maxd = SH_MAXD * r / R
+    offs = np.array([[0, 0, 0], _PB1, -_PB1, _PB2, -_PB2]) * 0.98 * r
     o = c[None] + offs
     t, _, _ = trace_np(o, np.broadcast_to(-L, o.shape).copy())
-    t = np.where(np.isfinite(t), t, SH_MAXD)
-    return float(min(SH_MAXD, t.max() + 0.6))
+    t = np.where(np.isfinite(t), t, maxd)
+    return float(min(maxd, t.max() + 0.6))
 
 
-def marble_env(c):
+def marble_env(c, r=None):
     """Lighting at a marble center in a box scene: (key visibility, 6x3 ambient cube, gap below, shadow reach)."""
+    r = R if r is None else r
     t, idx, nrm = trace_np(c[None], CONE)
     vis = float(np.isinf(t).mean())
     d = AMB_DIRS
@@ -200,13 +211,13 @@ def marble_env(c):
         qo = q + nq * 1e-3
         ts, _, _ = trace_np(qo, np.broadcast_to(L, qo.shape).copy())
         vq = np.isinf(ts).astype(float)
-        vq *= ~ray_sphere_block(qo, L[None], c[None])
+        vq *= ~ray_sphere_block(qo, L[None], c[None], r)
         ndl = np.clip(nq @ L, 0, None)
         rad[hitm] = alb / np.pi * (LCOL[None] * (ndl * vq)[:, None] + ESKY[None] * (0.5 + 0.5 * nq[:, 1:2]) * 0.8)
     cube = np.stack([(rad * np.clip(d @ a, 0, None)[:, None]).sum(0) * (4 * np.pi / len(d)) for a in AXES])
     td, _, _ = trace_np(c[None], np.array([[0.0, -1.0, 0.0]]))
-    gap = float(td[0] - R) if np.isfinite(td[0]) else 99.0
-    return vis, cube, gap, shadow_reach(c)
+    gap = float(td[0] - r) if np.isfinite(td[0]) else 99.0
+    return vis, cube, gap, shadow_reach(c, r)
 
 
 def overlap_frac(r1, r2, dd):
@@ -225,21 +236,24 @@ def overlap_frac(r1, r2, dd):
     return out
 
 
-def sphere_shadow(P, c, maxd=SH_MAXD):
+def sphere_shadow(P, c, maxd=SH_MAXD, r=None):
+    r = R if r is None else r
     d = c[None] - P
     dist = np.sqrt((d * d).sum(-1))
     dist = np.maximum(dist, 1e-4)
     cg = (d @ L) / dist
     gam = np.arccos(np.clip(cg, -1, 1))
-    asn = np.arcsin(np.clip(R / dist, 0, 1))
+    asn = np.arcsin(np.clip(r / dist, 0, 1))
     fr = overlap_frac(LANG, asn, gam)
     fr *= np.clip((maxd - dist) / 3.0, 0, 1)
     return fr, d, dist
 
 
-def sphere_ao(N, d, dist):
-    occ = np.clip((N * d).sum(-1) / dist, 0, 1) * (R / np.maximum(dist, R)) ** 2
-    return occ * np.clip((AO_MAXD - dist) / 0.9, 0, 1)
+def sphere_ao(N, d, dist, r=None):
+    r = R if r is None else r
+    k = r / R
+    occ = np.clip((N * d).sum(-1) / dist, 0, 1) * (r / np.maximum(dist, r)) ** 2
+    return occ * np.clip((AO_MAXD * k - dist) / (0.9 * k), 0, 1)
 
 
 def proj(p):
@@ -349,11 +363,14 @@ class Compositor:
        spill_fn(k, center) -> point on element k that lights a nearby marble, or None."""
 
     def __init__(self, gprefix, pos, vis, colors_srgb, glows, titles=(), watermark=None, env_fn=None,
-                 hidden_fn=None, spill_fn=None, hold_level=0.30, mat="plastic", dim=1.0, id_prefix=None):
+                 hidden_fn=None, spill_fn=None, hold_level=0.30, mat="plastic", dim=1.0, id_prefix=None, radii=None,
+                 trail_fn=None, emit_fn=None):
         """mat: the marbles' material, "plastic" (shipped), "glass" (clear, with a coloured cat's-eye core),
         "neon" (glowing, with a halo) or "glow" (glow-in-the-dark: emissive, with a wide soft halo).
         dim scales the whole static set (lights out for "glow"). id_prefix: read the object ids from another trace
-        (glass tiles: the ids of an opaque pass, so their glows have masks)."""
+        (glass tiles: the ids of an opaque pass, so their glows have masks). radii: each marble's own radius (default:
+        the scene's R for all). trail_fn(frame, marble) -> [(point, strength 0..1), ...] or None: a comet tail of light
+        behind a marble, in its colour (see _trails). emit_fn(frame) -> how much the marbles shine by themselves."""
         t = time.time()
         self.mat, self.dim = mat, float(dim)
         self.D = np.fromfile(gprefix + "_D.f32", np.float32).reshape(H2, W2, 3) * np.float32(dim)
@@ -379,6 +396,9 @@ class Compositor:
         self.vis = np.asarray(vis)
         self.cols = np.array([S.srgb2lin(c) for c in colors_srgb])
         self.nm = len(self.cols)
+        self.rad = [R] * self.nm if radii is None else [float(r) for r in radii]
+        self.trail_fn = trail_fn
+        self.emit_fn, self.emit = emit_fn, 0.0
         self.env_fn = env_fn
         self.hidden_fn = hidden_fn
         self.spill_fn = spill_fn
@@ -523,13 +543,15 @@ class Compositor:
             else:
                 key = (m, tuple(np.round(c, 4)))
                 if key not in self.env_cache:
-                    self.env_cache[key] = marble_env(c)
+                    self.env_cache[key] = marble_env(c, self.rad[m])
                 env = self.env_cache[key]
             act.append((m, c, env))
         return t, act
 
     def render(self, f, title=True, watermark=True):
         t, act = self.marble_state(f)
+        if self.emit_fn is not None:
+            self.emit = float(self.emit_fn(f))
         frame = self.L1.copy()
         alpha1 = None
         dirty = []
@@ -538,13 +560,14 @@ class Compositor:
         aob, shb = [], []
         for (m, c, env) in act:
             reach = env[3]
-            b_ao = clipbox(bbox_sphere(c, AO_MAXD))
+            r = self.rad[m]
+            b_ao = clipbox(bbox_sphere(c, AO_MAXD * r / R))
             end = c - L * reach
-            b_sh = clipbox(ubox(bbox_sphere(c, 1.3), bbox_sphere(end, reach * math.tan(LANG + 0.06) + R * 1.25)))
+            b_sh = clipbox(ubox(bbox_sphere(c, 1.3 * r / R), bbox_sphere(end, reach * math.tan(LANG + 0.06) + r * 1.25)))
             aob.append(b_ao)
             shb.append(b_sh)
             infl.append(ubox(b_ao, b_sh))
-            disk.append(clipbox(bbox_sphere(c, R)))
+            disk.append(clipbox(bbox_sphere(c, r)))
         rects = merge_boxes([ubox(a, b) for a, b in zip(infl, disk) if (a is not None or b is not None)])
         glows = [self.glow(k, t) for k in range(len(self.gev))]
         for rc in rects:
@@ -570,7 +593,7 @@ class Compositor:
                         continue
                     Pp = P[sl][v]
                     if kind == "sh":
-                        fr, d, dist = sphere_shadow(Pp, c32, env[3] + 3.0)
+                        fr, d, dist = sphere_shadow(Pp, c32, env[3] + 3.0, self.rad[m])
                         if self.mat == "glass":
                             fr = fr * GLASS_SHADOW
                         s_sub = Sf[sl]
@@ -578,7 +601,7 @@ class Compositor:
                     else:
                         d = c32[None] - Pp
                         dist = np.maximum(np.sqrt((d * d).sum(-1)), 1e-4)
-                        occ = sphere_ao(Nr[sl][v], d, dist)
+                        occ = sphere_ao(Nr[sl][v], d, dist, self.rad[m])
                         a_sub = Af[sl]
                         a_sub[v] *= (1 - 0.88 * occ).astype(np.float32)
             Lc = self.D[y0:y1, x0:x1] * Sf[..., None] + self.A[y0:y1, x0:x1] * Af[..., None] + self.O[y0:y1, x0:x1]
@@ -602,6 +625,8 @@ class Compositor:
             dirty.append((y0 // 2, y1 // 2, x0 // 2, x1 // 2))
         if self.mat in ("neon", "glow"):
             dirty += self._halos(act, frame)
+        if self.trail_fn is not None:
+            dirty += self._trails(f, act, frame, alpha1)
         for k in range(len(glows)):
             g = glows[k]
             if g < 0.004 or self.tbox[k] is None:
@@ -634,6 +659,7 @@ class Compositor:
 
     def draw_marble(self, act, i, b, rc, dirs, Lc, zb, acov, glows):
         m, c, (vis_c, cube, gap, _reach) = act[i]
+        r0 = self.rad[m]
         x0, y0, x1, y1 = rc
         bx0, by0, bx1, by1 = max(b[0], x0), max(b[1], y0), min(b[2], x1), min(b[3], y1)
         if bx1 <= bx0 or by1 <= by0:
@@ -647,10 +673,10 @@ class Compositor:
         q = np.sqrt(q2)
         tmid = -bb
         pxw = tmid * (2 * TH / H2)
-        alpha = np.clip(0.5 + (R - q) / pxw, 0, 1)
+        alpha = np.clip(0.5 + (r0 - q) / pxw, 0, 1)
         if alpha.max() <= 0:
             return
-        thit = tmid - np.sqrt(np.maximum(R * R - q2, 0))
+        thit = tmid - np.sqrt(np.maximum(r0 * r0 - q2, 0))
         vis = (thit < zb[sl]).astype(np.float32)
         a = alpha * vis
         sel = a > 0
@@ -669,17 +695,18 @@ class Compositor:
                 continue
             dvec = cj - c
             dc = np.linalg.norm(dvec)
-            near_ao = dc < AO_MAXD + 1.0
-            can_sh = dc < SH_MAXD and (dvec @ L) > -0.2 * dc
+            rj = self.rad[mj]
+            near_ao = dc < AO_MAXD * rj / R + r0
+            can_sh = dc < SH_MAXD * rj / R + (r0 - R) and (dvec @ L) > -0.2 * dc
             if not (near_ao or can_sh):
                 continue
             dv = cj[None] - P
             dist = np.maximum(np.sqrt((dv * dv).sum(-1)), 1e-4)
             if can_sh:
-                fr, _, _ = sphere_shadow(P, cj)
+                fr, _, _ = sphere_shadow(P, cj, SH_MAXD * rj / R, rj)
                 Sv *= 1 - fr
             if near_ao:
-                Av *= 1 - 0.85 * sphere_ao(n, dv, dist)
+                Av *= 1 - 0.85 * sphere_ao(n, dv, dist, rj)
         ndl = np.clip(n @ L, 0, None)
         nn = n * n
         E = (nn[:, 0:1] * np.where(n[:, 0:1] > 0, cube[0], cube[1]) +
@@ -707,6 +734,8 @@ class Compositor:
         elif self.mat == "glow":
             e = GLOW_EMIT * (0.8 + 0.2 * ndv)
             col = self.dim * (diff + spec[:, None] * LCOL[None] + refl) + alb[None] * e[:, None]
+        if self.emit:
+            col = col + alb[None] * (self.emit * (0.8 + 0.4 * (1 - ndv)))[:, None]
         for k in range(len(glows)):
             g = glows[k]
             if g < 0.01 or self.spill_fn is None:
@@ -719,7 +748,7 @@ class Compositor:
             if dist.min() > 5.0:
                 continue
             u = dv / dist[:, None]
-            w = np.clip((n * u).sum(1), 0, 1) / (1 + (dist / 1.2) ** 2)
+            w = np.clip((n * u).sum(1), 0, 1) / (1 + (dist / 1.2) ** 2) * min(1.0, 1.5 * R / r0)
             col += alb[None] * self.glow_col[k][None] * (g * 1.6 * w)[:, None]
         sub = Lc[sl]
         aa = a[sel][:, None]
@@ -791,7 +820,7 @@ def _halos(self, act, frame):
         x2, y2, z = proj(c)
         if z <= 0:
             continue
-        rpx = R * FOC2 / z / 2
+        rpx = self.rad[m] * FOC2 / z / 2
         sig = sig_r * rpx
         ext = int(3 * sig) + 2
         cx, cy = x2 / 2, y2 / 2
@@ -807,6 +836,41 @@ def _halos(self, act, frame):
     return out
 
 
+def _trails(self, f, act, frame, alpha1):
+    """Comet tails: soft discs of the marble's colour along where it just was, added as light behind every marble and
+    hidden by the set in front of them."""
+    out = []
+    for (m, c, _env) in act:
+        pts = self.trail_fn(f, m)
+        if not pts:
+            continue
+        for q, st in pts:
+            x2, y2, z = proj(np.asarray(q, float))
+            if z <= 0 or st <= 0.004:
+                continue
+            rpx = self.rad[m] * FOC2 / z / 2
+            sig = rpx * (0.30 + 0.32 * st)
+            ext = int(2.7 * sig) + 2
+            cx, cy = x2 / 2, y2 / 2
+            x0, x1 = max(0, int(cx) - ext), min(W, int(cx) + ext + 1)
+            y0, y1 = max(0, int(cy) - ext), min(H, int(cy) + ext + 1)
+            if x1 <= x0 or y1 <= y0:
+                continue
+            gx = np.exp(-0.5 * ((np.arange(x0, x1) + 0.5 - cx) / sig) ** 2)
+            gy = np.exp(-0.5 * ((np.arange(y0, y1) + 0.5 - cy) / sig) ** 2)
+            g = (gy[:, None] * gx[None, :]).astype(np.float32) * np.float32(st * TRAIL_LEVEL)
+            g *= (self.Z[2 * y0:2 * y1:2, 2 * x0:2 * x1:2] > z - self.rad[m])
+            for rc, a in (alpha1 or {}).items():
+                ry0, ry1, rx0, rx1 = rc[1] // 2, rc[3] // 2, rc[0] // 2, rc[2] // 2
+                iy0, iy1, ix0, ix1 = max(y0, ry0), min(y1, ry1), max(x0, rx0), min(x1, rx1)
+                if iy1 > iy0 and ix1 > ix0:
+                    g[iy0 - y0:iy1 - y0, ix0 - x0:ix1 - x0] *= 1 - a[iy0 - ry0:iy1 - ry0, ix0 - rx0:ix1 - rx0]
+            frame[y0:y1, x0:x1] += g[..., None] * (self.cols[m] + 0.03).astype(np.float32)[None, None]
+            out.append((y0, y1, x0, x1))
+    return out
+
+
+Compositor._trails = _trails
 Compositor._glass = _glass
 Compositor._halos = _halos
 

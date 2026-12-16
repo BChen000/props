@@ -1,0 +1,166 @@
+{
+  "prop": "marble-stairs-rules",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "aspect": "9:16 Short",
+    "words_on_screen": false
+  },
+  "stairs": "the classic 8 rainbow steps, camera az 55 el 24 (../marble-stairs-song/scene.py)",
+  "episodes": {
+    "vanish": {
+      "song": "London Bridge Is Falling Down, twice",
+      "bpm": 126,
+      "beats": 61,
+      "look": [
+        0,
+        1,
+        1
+      ],
+      "drops_step_after_round": [
+        5,
+        3,
+        7,
+        2,
+        6,
+        4
+      ],
+      "marbles_per_round": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        9
+      ],
+      "tray": [
+        11,
+        6
+      ]
+    },
+    "bigger": {
+      "song": "God Rest Ye Merry, Gentlemen",
+      "source": "folktunefinder.com tune 22740 (E minor); the triplet in bar 13 is played G, E",
+      "bpm": 152,
+      "beats": 77,
+      "look": [
+        -35,
+        1.1,
+        1.05
+      ],
+      "radii": [
+        0.55,
+        0.8,
+        1.1,
+        1.5,
+        2.0,
+        2.7,
+        4.2
+      ],
+      "marbles_per_round": [
+        1,
+        2,
+        3,
+        3,
+        3,
+        3,
+        1
+      ],
+      "octaves": [
+        2,
+        2,
+        1,
+        1,
+        0,
+        0,
+        -1
+      ],
+      "tray": [
+        13,
+        7.5
+      ]
+    },
+    "faster": {
+      "song": "The Sailor's Hornpipe (College Hornpipe)",
+      "source": "folktunefinder.com tune 148972 (B flat), moved to C, A strain then B strain",
+      "beats": 128,
+      "look": [
+        18,
+        1.25,
+        0.34
+      ],
+      "seconds_per_step_by_round": [
+        0.36,
+        0.305,
+        0.257,
+        0.217,
+        0.183,
+        0.155,
+        0.131,
+        0.11
+      ],
+      "marbles": 57,
+      "tray": [
+        13,
+        6.5
+      ]
+    },
+    "nonstop": {
+      "song": "Jesu, Joy of Man's Desiring (Bach, BWV 147)",
+      "source": "folktunefinder.com tune 167703 (G), moved to C, one note per triplet eighth",
+      "bpm": 200,
+      "beats": 93,
+      "look": [
+        70,
+        0.85,
+        1.05
+      ],
+      "lap_beats": 18,
+      "marbles": 18,
+      "lanes_z": [
+        2.06,
+        -2.06
+      ]
+    }
+  },
+  "youtube": {
+    "vanish": {
+      "title": "London Bridge Is FALLING DOWN 😱 Every Round a Step Disappears",
+      "description": [
+        "Every round, one more step is gone. Can the marbles still make the jump? 😱",
+        "Pick your color in the comments 🔴🟠🟡🟢🔵🟣",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #londonbridge #3danimation"
+      ]
+    },
+    "bigger": {
+      "title": "Every Round the Marbles Get BIGGER 😳",
+      "description": [
+        "From tiny to GIANT. Wait for the last one! 😳",
+        "Which size is your favorite? Tell us in the comments 👇",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #giant #3danimation"
+      ]
+    },
+    "faster": {
+      "title": "Rainbow Stairs But It Gets FASTER ⚡",
+      "description": [
+        "It starts slow. It does not stay slow ⚡",
+        "How many rounds could you keep up with? Comment your number 👇",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #faster #3danimation"
+      ]
+    },
+    "nonstop": {
+      "title": "These Marbles NEVER Stop ♾️ Down, Then Back UP",
+      "description": [
+        "Down the stairs, back up the stairs, again and again ♾️",
+        "Pick one marble and follow it the whole way 👀",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #loop #3danimation"
+      ]
+    }
+  }
+}

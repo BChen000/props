@@ -25,6 +25,8 @@ The rendering and sound engine of the 3D marble music Shorts: C path tracers ren
 
 **Dec 14 2026: marble materials, metal and tinted glass.** `Compositor(..., mat=...)` draws the marbles as `"plastic"` (shipped, unchanged), `"glass"` (clear, the set behind seen upside down through it, three coloured cat's-eye vanes that turn as it rolls, lighter shadows), `"neon"` (glowing from inside, with a coloured halo) or `"glow"` (glow in the dark: emissive pastel marbles with a soft halo, for a set darkened with `dim`). `dim` scales the whole static set; `id_prefix` reads the object ids from another trace (glass tiles). In `meshtrace.c`, a material with `gloss > 1.5` is metal (a mirror reflection of the scene, tinted by the albedo and scaled by `gloss - 1`, kept in the direct pass) and `glass = 2` is tinted glass. Defaults render exactly as before. Settings: `GLASS_SHADOW`, `GLASS_IOR_K`, `NEON_EMIT`, `NEON_HALO`, `GLOW_EMIT`, `GLOW_HALO` at the top of `compositor.py`.
 
+**Dec 15 2026: marbles of any size, comet tails, moving sets** (for `../marble-stairs-rules`). `Compositor(..., radii=[...])` gives every marble its own radius: shadows, contact shading and reach scale with it. `trail_fn(frame, marble) -> [(point, strength), ...]` draws a comet tail of light in the marble's colour along where it just was, hidden by the set in front of it (`TRAIL_LEVEL`). `emit_fn(frame)` makes the marbles shine by themselves. `set_boxes(boxes)` swaps the boxes that light the marbles when a set has moving parts (`../marble-stairs-rules/moving_set.py` subclasses `Compositor` for that). Without them, everything renders exactly as before.
+
 ## Files
 | file | what |
 |---|---|
