@@ -30,6 +30,11 @@ SIM = dict(
     BA=22.6, BB=47.3, BYC=9.7, BRC=13.0,        # invisible walls: rounded rectangle half-width, half-height, centre y, corner radius
 )
 
+# The area the board's maps cover (x0, y0, width, height): every shot must stay inside WORLD, and GRID must hold the walls.
+# A bigger board (more marbles) needs bigger ones, see episodes/ep10-1000.py.
+WORLD = (-40.0, -60.0, 80.0, 130.0)
+GRID = (-27.0, -45.0, 54.0, 108.0)
+
 # --------------------------------------------------------------------------- colours (picked from the drain order)
 PLACES = ["GREEN", "BLUE", "RED", "YELLOW"]    # 1st = last marble into the hole, 2nd, 3rd, 4th
 FOURTH_OUT_AT = 15.7                           # 4th place: the marble draining closest to this sim time (+-0.5 s)

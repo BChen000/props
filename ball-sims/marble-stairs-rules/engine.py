@@ -63,6 +63,15 @@ def step_center(k, r=1.0, z=0.0):
     return (x + ox, best, z)
 
 
+def tray_walls(boxes, high=9.0, near=3.3):
+    """The five tray boxes (floor, near, far, back and front wall) with taller walls, for the simulation only: a pile
+    that fills the tray can't spill over the rim."""
+    out = [dict(b, mx=list(b["mx"])) for b in boxes]
+    for b, y in zip(out[1:], (near, high, high, high)):
+        b["mx"][1] = y
+    return out
+
+
 def leap_apex(n):
     """How high a leap over n steps goes above its start."""
     return S.HOP_APEX + (0.0 if n <= 2 else 0.2 * (n - 2) if n <= 3 else 0.35 * (n - 1) + 0.4)

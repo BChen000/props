@@ -71,6 +71,13 @@ The physics really decides the order the marbles drain in. Every marble is ident
 - YouTube copy: "Will the GOLD Marble Be Last? 👑" / "One gold marble. 479 purple ones. Don't lose it! 👀" / "Do you think gold makes it to the end? Comment YES or NO 👇" / "Made with a 3D physics simulation" / "#marbles #lastmarble #satisfying #simulation #3danimation". Don't give the ending away in the copy.
 - Verified on a 2-core cloud session: stills 0, 20, 200, 350, 600 and 800 were looked at before the full render (25 minutes, part of it shared with another render), then contact sheets of the finished file: 30.2 s, 906 frames, −14.9 LUFS. Gold's glow first fogged the close-ups, so `halo` fades as the marble gets bigger on screen. Stills 320 and 760 of `ep7-glass` and `ep8-catseye` are identical to the ones from the code before `GOLD_ONE`.
 
+**Episode 10, 1,000 marbles in 1,000 colours** (`EPISODE=ep10-1000`, Dec 17 2026, delivered as `last_marble_wins_ep10_1000.mp4`): GJ asked for "another variation of this style" and sent episode 6 (480 shiny marbles, every one its own colour, 184K views). This is the same marbles, wood and shots with about twice as many marbles:
+- **A bigger crowd needs a bigger board**, so two things moved from constants into settings: `WORLD` (the area the board's height and wood maps cover) and `GRID` (the simulation's neighbour grid). Their defaults are the old values.
+- **The hole is 2.7** instead of 2.2, so 1,000 marbles drain in the same 24 seconds. The marbles pour in through a wider, longer funnel for 4.2 s, and the camera stands further back (`MAIN` 178).
+- **The race** is seed 3 of 1 to 18: the last three drain at 20.80, 22.30 and 23.83 s, with 22 marbles left when the camera reaches the hole. It ships in `assets/drain1000_seed3.npz` (15.7 MB).
+- YouTube copy: "Last Marble Left with 1,000 Colors 🌈" / "1,000 marbles. 1,000 colors. Only one can be last 👀" / "Pick your color in the comments 🔴🟠🟡🟢🔵🟣" / "Made with a 3D physics simulation" / "#marbles #lastmarble #satisfying #simulation #3danimation".
+- Verified on a 2-core cloud session: eight stills were looked at before the full render (26.4 minutes while drafts of other videos shared the cores), then a contact sheet of the finished file: 30.27 s, 908 frames, −14.0 LUFS. Stills 200 and 600 of `ep6` and `ep8-catseye` are byte-identical with the code before and after this change.
+
 ## Files
 | file | what |
 |---|---|
@@ -98,6 +105,8 @@ The physics really decides the order the marbles drain in. Every marble is ident
 | `assets/drain_seed77.npz` | the recorded race for seed 77, used by episode 8 |
 | `episodes/ep9-gold.py` | episode 9 (`EPISODE=ep9-gold`): seed 169, one gold marble in a purple crowd |
 | `assets/drain_seed169.npz` | the recorded race for seed 169, used by episode 9 |
+| `episodes/ep10-1000.py` | episode 10 (`EPISODE=ep10-1000`): 1,000 marbles in 1,000 colours on a bigger board |
+| `assets/drain1000_seed3.npz` | the recorded 1,000-marble race for seed 3, used by episode 10 |
 | `pick_race.py` | ranks seeds for a new race (`races 1-40`) and team colourings for an episode (`teams 1-40`) |
 | `style.json` | every value plus the episode facts (frames, places, out times), camera moves and the YouTube copy |
 | `preview.png` | six moments: opening close-up, overview, low close-up, push-in, finale, last two |

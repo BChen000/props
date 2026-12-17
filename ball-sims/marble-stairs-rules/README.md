@@ -1,6 +1,6 @@
 # marble-stairs-rules (game template)
 
-One command for a Short on the classic 8-step rainbow staircase where every round follows a rule: steps disappear, marbles get bigger, everything gets faster, or the marbles never stop. Same stairs, same angle and same one-landing-per-note music as `../marble-stairs-song`, with a story on top that builds until the last second. No words on screen.
+One command for a Short on the classic 8-step rainbow staircase where every round follows a rule: steps disappear, marbles get bigger, everything gets faster, the marbles never stop, their number doubles, they take the steps' colours, they look for their own colour, or they knock the snow off. One episode has two staircases and the marbles swap between them. Same stairs, same angle and same one-landing-per-note music as `../marble-stairs-song`, with a story on top that builds until the last second. No words on screen.
 
 ![preview](preview.png)
 
@@ -13,6 +13,16 @@ One command for a Short on the classic 8-step rainbow staircase where every roun
 - Fixed along the way: the first `vanish` showed faint rectangles on the floor where steps had been, because a missing step lets more sky light onto the floor than the window covered (resting states are now traced in full and the windows feathered); the last rounds of `faster` flickered about 9 times a second, so fast rounds now glow steadily (2.3 % of the picture still changes that often, mostly the marbles themselves); the lanes of `nonstop` are 2.06 from the middle, so marbles pass at the turns without touching; and the pile in the tray swallowed the giant's landing in `bigger`, hence `blast`.
 - The compositor's new options leave older videos alone: stills of `twinkle`, `skip-to-my-lou`, `swan-lake` and `jolly-good-fellow` are pixel-identical to the ones from the code before them.
 
+And five more (Dec 17 2026), when GJ asked for "another double staircase variation" and "regular rainbow staircase variations":
+- `swap`: *Chopsticks* (Euphemia Allen, 1877) on **two staircases** of 12 steps, the second one's rainbow running the other way. Every hop is a jump across to the other stairs: front to back ducks low (1.0 above the step), back to front flies high (4.1), so a pair crosses in mid-air without touching (the closest two marbles get on the stairs is checked: they never touch). Rounds of 1, 2, 4 and 16 pairs, so the last one is two streams woven through each other. The pair plays the waltz's two notes, one each (`song["second"]`). Warm marbles start in front, cool ones at the back. Mint studio, nearly head-on. 168 bpm, 72 beats.
+- `doubling`: *The Ants Go Marching* (When Johnny Comes Marching Home, 1863): 1, 2, 4, 8, 16, 32 marbles, two by two from the second round on. A bigger tray holds all 63. Pink studio. 200 bpm, 91 beats.
+- `paint`: *Take Me Out to the Ball Game* (1908): white marbles that take the colour of every step they touch (`paint`), so a full staircase is a rainbow of marbles. They all leave the last step purple, the tray fills up purple, and on the last chord two rainbows run through it. Peach studio. 176 bpm, 90 beats.
+- `home`: *Oh Where, Oh Where Has My Little Dog Gone* (1864): every marble hops down until it finds the step of its own colour, bounces to its place and stays, with a chime. Eight search one after the other, eight come two beats apart, and the last eight drop in one a beat, purple first and red last, so they all get home on the same beat: the final note. Then a wave of jumps runs up the stairs on a C major scale. Lavender studio, no tray. 138 bpm, 62 beats.
+- `snowfall`: *We Three Kings* (1857) with sleigh bells, on a staircase buried in snow, in falling snow, between block pines. The first marble knocks the snow off step by step and the rainbow comes out; later landings kick up a little powder. 192 bpm, 93 beats.
+- The melodies were checked note by note against published transcriptions (folktunefinder.com 51366, 13077 and 49797, and for Little Dog 171603 plus a harmonica tab on harmonica.ru); *Chopsticks* was written from memory of the well-known two-finger piece.
+- Verified on a 2-core cloud session: `--check` passes for all five, half-size stills of every round were looked at before the full renders, and contact sheets and thumbnails of the finished mp4s after them. `swap` 29.0 s, `doubling` 30.5 s, `paint` 34.4 s, `home` 30.6 s and `snowfall` 32.5 s, −13.0 to −13.1 LUFS, 11 to 15 minutes each. `snowfall` was rendered with `STATIC_SAMPLES=36,49`. Nobody has listened to them yet.
+- The older episodes are unchanged: `vanish`, `bigger`, `faster` and `nonstop` give a byte-identical timeline, marble paths and soundtrack, and two draft stills each of `nonstop` and `bigger` are byte-identical.
+
 YouTube copy is in `style.json`.
 
 ## Files
@@ -22,6 +32,7 @@ YouTube copy is in `style.json`.
 | `episodes/*.py` | one file per Short: tempo (`BPM`), studio (`LOOK`), camera and tray (`ENV`), tune, and `plan()`, which lists every marble's landings |
 | `engine.py` | `Marble` (landings, size, colour, how it enters and leaves), exact hops of any length up or down, `Clock` (beats to video time, so a song can change speed), numba tray physics for spheres of any size, and the giant's `blast` |
 | `moving_set.py` | steps that sink into the floor and come back: every frame of a move is path-traced, but only the window it touches |
+| `snow.py` | falling snow in front of and behind everything, powder puffs, and a set that changes state at given times (the snow on a step) |
 | `music.py` | hits → melody, bass, chords and sparkles, octave shifts by size, thumps, scrapes, whoops; `check()` compares the result with the written notes |
 | `style.json` | the values of each episode, and the YouTube copy |
 
@@ -29,7 +40,7 @@ YouTube copy is in `style.json`.
 ```bash
 ./setup.sh ball-sims
 cd ball-sims/marble-stairs-rules
-python3 make_video.py vanish                 # or bigger, faster, nonstop
+python3 make_video.py vanish                 # or bigger, faster, nonstop, swap, doubling, paint, home, snowfall
 python3 make_video.py faster --check         # timeline and music only, in seconds
 MARBLE_RES=540x960 STATIC_SAMPLES=9,16 BUILD_DIR=build/draft python3 make_video.py bigger --stills 290,876,960
 LOOK=40,0.9,1 ... --stills 300               # try a studio colour (hue, saturation, brightness)
@@ -37,8 +48,12 @@ LOOK=40,0.9,1 ... --stills 300               # try a studio colour (hue, saturat
 **A new rule:** copy the closest episode. `plan(S, engine)` returns the marbles and a `Clock`; optional keys:
 - `moves`: `[dict(steps=[4], kind="drop", t0=seconds), dict(steps=[6, 5, 4], kind="rise", t0=..., gap=0.085)]`, in time order, never overlapping.
 - `trail_s(t)` (tail length in seconds), `emit(t)` (how much the marbles shine), `shakes` `[(t, px)]`, `glow(hit)` (strength and decay of a step's light), `glow_boxes` and `glow_events` for extra glowing parts, `blast` (time, marble, speed).
+- `paint`: per marble `[(time, sRGB), ...]`, colour changes that blend over `PAINT_S`.
+- `puffs` `[(t, (x, y, z), half x, half z, how many, speed)]`: turns on the falling snow and adds bursts of powder. `states` `[(t, boxes, steps that change)]`: the set changes at that time; only the window round those steps is traced again.
+- `elements`: the glowing steps, when they aren't the classic eight (`swap` has 24, each with its own z).
+- `boxes`: what the marbles can hit at the end. Wrap the five tray boxes in `engine.tray_walls()` when the tray gets full, so nobody spills over the rim. `Marble(exit=(point, beats))` aims the last hop; fill the tray from the far end.
 - A module-level `boxes(S, base)` changes the set (`base` is the classic one: steps, pillars, tray, chute).
-- `song`: `melody` (one MIDI note per beat, −n holds n, 0 rests), `chords`, and optionally `shift(r)`, `weight(r)`, `level(beat)`, `thumps`, `scrapes`, `whoops`, `notes`.
+- `song`: `melody` (one MIDI note per beat, −n holds n, 0 rests), `chords`, and optionally `shift(r)`, `weight(r)`, `level(beat)`, `thumps`, `scrapes`, `whoops`, `notes`, `second` (a second voice, note by note), `powder`, `sleigh`. The final chord is `"C"`, `"Am"` or `"Em"`.
 
 Run `--check` first: it prints every beat where the melody voice doesn't play the written note, or where nothing lands.
 

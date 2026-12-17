@@ -5,6 +5,11 @@
   python3 make_video.py bigger       # every round the marbles are bigger and the notes are deeper
   python3 make_video.py faster       # every round it gets faster, with comet tails
   python3 make_video.py nonstop      # marbles hop down and back up for ever, until every step is full
+  python3 make_video.py swap         # two staircases: every hop is a jump across to the other one, past the marble coming back
+  python3 make_video.py doubling     # twice as many marbles every round, two by two
+  python3 make_video.py paint        # white marbles take the colour of every step they touch
+  python3 make_video.py home         # every marble hops down until it finds the step of its own colour, and stays
+  python3 make_video.py snowfall     # marbles knock the snow off a snowed-in staircase, in falling snow
 Options: --stills 100,400 (PNG stills only), --check (timeline and music only), --thumb-only, --no-thumb.
 Environment: BUILD_DIR, MARBLE_RES (540x960 for drafts), STATIC_SAMPLES (49,64; 9,16 for drafts), WORKERS, CRF.
 
@@ -28,6 +33,7 @@ WORKERS = int(os.environ.get("WORKERS", "2"))
 CRF = int(os.environ.get("CRF", "17"))
 STATIC_SAMPLES = tuple(int(v) for v in os.environ.get("STATIC_SAMPLES", "49,64").split(","))
 GLOW_DECAY, FINALE_DECAY = 0.20, 0.50
+PAINT_S = 0.10          # s a marble takes to change colour
 # ================================================================= END SETTINGS
 
 ap = argparse.ArgumentParser()
@@ -60,6 +66,7 @@ import tracers
 import compositor as C
 import moving_set
 import pipeline as P
+import snow
 
 OUT = os.path.join(BUILD, args.episode)
 G = os.path.join(OUT, "g")
@@ -89,29 +96,48 @@ def poses(n_frames):
     return moving_set.Poses(PLAN["moves"], n_frames, os.path.join(OUT, "poses"), STATIC_SAMPLES, S.boxes(), G)
 
 
+def painted(comp, paint):
+    """render() that first gives every marble its colour at that moment, blending over PAINT_S after each change."""
+    keys = [[(t, np.array(S.srgb2lin(c))) for t, c in p] for p in paint]
+    start, plain = comp.cols.copy(), comp.render
+
+    def render(f, **k):
+        t = f / S.FPS
+        for m, ks in enumerate(keys):
+            c = start[m]
+            for (tk, col) in ks:
+                u = min(1.0, max(0.0, (t - tk) / PAINT_S))
+                if u <= 0:
+                    break
+                c = c + (col - c) * u
+            comp.cols[m] = c
+        return plain(f, **k)
+    return render
+
+
 def compositor():
     C.configure(S)
     tl = json.load(open(os.path.join(OUT, "timeline.json")))
     m = np.load(os.path.join(OUT, "marbles.npz"))
     amp, dec = PLAN.get("glow", lambda h: (1.0, GLOW_DECAY)), FINALE_DECAY
-    els = [(k, S.OID_TILE0 + k, S.TILE_LIN[k], (*S.tile_top(k), S.TILE_HX, S.TILE_HZ)) for k in range(S.T)]
-    els += PLAN.get("glow_boxes", [])           # (name, object id, linear colour, (x, top y, half x, half z))
+    els = PLAN.get("elements") or [(k, S.OID_TILE0 + k, S.TILE_LIN[k], (*S.tile_top(k), S.TILE_HX, S.TILE_HZ),
+                                    0.035 + (S.T - 1 - k) * 0.045) for k in range(S.T)]
+    els = els + PLAN.get("glow_boxes", [])      # (name, object id, linear colour, (x, top y, half x, half z[, z]), finale delay)
     glows = []
-    for i, (name, oid, col, _) in enumerate(els):
+    for el in els:
+        name, oid, col = el[:3]
         ev = [(h["t"], *amp(h)) for h in tl["hits"] if h["el"] == name]
         ev += [(t, a, d) for (n, t, a, d) in PLAN.get("glow_events", []) if n == name]
-        if i < S.T:
-            ev.append((tl["finale_t"] + 0.035 + (S.T - 1 - i) * 0.045, 1.0, dec))
-        else:
-            ev.append((tl["finale_t"], 1.0, dec))
+        ev.append((tl["finale_t"] + (el[4] if len(el) > 4 else 0.0), 1.0, dec))
         glows.append(dict(oid=oid, col=np.clip(col, 0, None), events=ev))
 
     def hidden(mi, c):                          # still inside the feeder tube
         return tl["entry"][mi] == "chute" and c[0] < 0.5 and (c - S.CH_PIVOT) @ S.CH_U < S.TUBE_MOUTH - 1.02 * S.R
 
     def spill(k, c):
-        x, y, hx, hz = els[k][3]
-        return np.array([min(max(c[0], x - hx), x + hx), y, min(max(c[2], -hz), hz)])
+        x, y, hx, hz, *z = els[k][3]
+        z = z[0] if z else 0.0
+        return np.array([min(max(c[0], x - hx), x + hx), y, min(max(c[2], z - hz), z + hz)])
 
     trail = None
     if "trail_s" in PLAN:
@@ -138,10 +164,19 @@ def compositor():
     kw = dict(hidden_fn=hidden, spill_fn=spill, radii=tl["radii"], trail_fn=trail,
               emit_fn=(lambda f: PLAN["emit"](f / S.FPS)) if "emit" in PLAN else None)
     ps = poses(tl["n_frames"])
-    if ps is None:
+    if "states" in PLAN:                        # a set that changes at given times: [(time, boxes), ...]
+        st = snow.trace_states(PLAN["states"], os.path.join(OUT, "states"), tracers.build("boxtrace", BUILD),
+                               STATIC_SAMPLES, log)
+        comp = snow.States(G, m["pos"], m["vis"], tl["colors"], glows, states=st, **kw)
+    elif ps is None:
         comp = C.Compositor(G, m["pos"], m["vis"], tl["colors"], glows, **kw)
     else:
         comp = moving_set.MovingSet(G, m["pos"], m["vis"], tl["colors"], glows, poses=ps, **kw)
+    if "paint" in PLAN:                         # marbles that change colour: per marble [(time, sRGB), ...]
+        comp.render = painted(comp, PLAN["paint"])
+    if "puffs" in PLAN:                         # falling snow, and powder where a marble lands
+        flakes, dry = snow.Snow(PLAN["puffs"]), comp.render
+        comp.render = lambda f, **k: flakes.overlay(comp, f, dry(f, **k))
     shakes = PLAN.get("shakes", [])
     if shakes:
         import cv2
@@ -191,6 +226,8 @@ def main():
             for f in stills:
                 need |= ps.needs(f)
         ps.trace(tracers.build("boxtrace", BUILD), log, need)
+    if "states" in PLAN:
+        snow.trace_states(PLAN["states"], os.path.join(OUT, "states"), tracers.build("boxtrace", BUILD), STATIC_SAMPLES, log)
     if stills:
         comp, _ = compositor()
         for f in sorted(stills):

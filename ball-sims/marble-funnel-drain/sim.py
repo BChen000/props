@@ -17,9 +17,9 @@ import settings as S
 R = 1.0
 G = 981.0
 CELL = 2.2
-GX0, GY0 = -27.0, -45.0
-NCX = int(54 / CELL) + 2
-NCY = int(108 / CELL) + 2
+GX0, GY0, _gw, _gh = S.GRID
+NCX = int(_gw / CELL) + 2
+NCY = int(_gh / CELL) + 2
 
 
 @nb.njit(cache=True)

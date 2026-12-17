@@ -58,10 +58,10 @@ BLOOM = float(_cfg['BLOOM'])
 PORE = float(_cfg.get('PORE', 0.35))                       # how dark the wood's pores are
 ER_, EG_, EB_ = _cfg['EARLY']; LR_, LG_, LB_ = _cfg['LATE']
 MR = 0.1
-MX0 = -40.0; MY0 = -60.0
-NMX = 800; NMY = 1300
+MX0, MY0 = [float(a) for a in S.WORLD[:2]]
+NMX, NMY = [int(round(a / MR)) for a in S.WORLD[2:]]
 NBR = float(S.NBR)
-GCS = 2.6; GX0 = -40.0; GY0 = -60.0; GNX = 33; GNY = 51
+GCS = 2.6; GX0 = MX0; GY0 = MY0; GNX = int(S.WORLD[2] / GCS) + 3; GNY = int(S.WORLD[3] / GCS) + 1
 GLASS = bool(getattr(S, 'GLASS_MARBLES', False))          # every marble is tinted glass (settings.GLASS)
 _g = getattr(S, 'GLASS', {})
 IOR = float(_g.get('ior', 1.5))                            # index of refraction
@@ -1326,7 +1326,8 @@ class Renderer:
     def __init__(self, cache_dir=None):
         cache_dir = cache_dir or os.path.join(S.BUILD, 'cache')
         os.makedirs(cache_dir, exist_ok=True)
-        tag = hashlib.md5(json.dumps(_cfg, sort_keys=True).encode()).hexdigest()[:10]
+        tag = hashlib.md5(json.dumps(_cfg if tuple(S.WORLD) == (-40.0, -60.0, 80.0, 130.0) else [_cfg, S.WORLD],
+                                     sort_keys=True).encode()).hexdigest()[:10]
         key = os.path.join(cache_dir, 'world_maps_%s.npz' % tag)
         perm = np.random.default_rng(int(_cfg['WOOD_SEED'])).permutation(256).astype(np.int64)
         self.perm = np.concatenate([perm, perm, perm[:2]])

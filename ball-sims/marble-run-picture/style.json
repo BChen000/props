@@ -74,6 +74,20 @@
         "description": ["121 marbles wind down a wooden marble run, and each one pushes the picture a little further until a snowman smiles back.", "What should the marbles build next? Tell us in the comments 🎄", "#marbles #marblerun #snowman #satisfying", "Made by Marble Pop with our own 3D animation"],
         "thumbnail": "build/thumbnail.jpg as made: the finished snowman, no text"
       }
+    },
+    "butterfly": {
+      "made": "Dec 17 2026, Marble Pop; 27.20 s, 816 frames, -13.2 LUFS",
+      "picture": "a butterfly with its head at the notch: blue rim, pink ring, yellow middle, six white spots, dark body",
+      "marbles": 157,
+      "colours_srgb": {"rim": [38, 92, 240], "ring": [255, 82, 160], "wing": [255, 204, 44], "spot": [250, 250, 250], "body": [38, 34, 46]},
+      "camera": {"target": [-2.4, 7.0, -0.5], "dist": 131.0, "cusp_z": 5.2},
+      "rate": 7.6,
+      "no_words": true,
+      "youtube": {
+        "title": "157 Marbles Make a Butterfly 🦋",
+        "description": ["157 marbles roll down a wooden marble run, and every one of them has a place in the wings 🦋", "What should the marbles make next? Tell us in the comments 👇", "Made by Marble Pop with our own 3D animation", "#marbles #marblerun #butterfly #satisfying #3danimation"],
+        "thumbnail": "the finished butterfly, no text"
+      }
     }
   }
 }
