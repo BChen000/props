@@ -49,6 +49,12 @@ So that they don't look like the shipped videos or like each other, each new son
 - New song keys: `reverse`, `mat` (plastic, glass, neon, glow; drawn by `../marble-raytrace-kit/compositor.py`), `dim`, `glow_decay`, `marble_srgb`; new chords `Am`, `Dm`, `E7`, `D7`. Songs without them render as before.
 - Verified on a 2-core cloud session: six cameras were tried with `preview_look.py`, `check_song.py` passes for all six, stills of three moments of each were looked at (the first glow-in-the-dark stills were washed out, so its halos and emission were turned down), and the full builds ran one after another in this folder after the stills had traced their sets, 3.5–6 min each: `michael-row` 42.2 s, `clementine` 31.1 s, `my-bonnie` 42.2 s, `swan-lake` 31.4 s, `skip-to-my-lou` 25.6 s, `westminster-chimes` 41.2 s. The automatic thumbnails were looked at and kept. With these changes `twinkle`'s still 600 is pixel-identical to the one from the code before them.
 
+**Dec 15 2026: 24 tiles.** GJ asked for the "extra long marble staircase vid again but change the amount of tiles maybe make it longer" (`oh-susanna` had 26K views by then):
+- `round-the-mountain`: *She'll Be Coming 'Round the Mountain* on a **24-tile** staircase (`tiles=24, dx=2.35, dy=2.1`), steeper than the 16-tile one so it fills the tall frame from top to bottom at the same camera angle. One marble, then 4, then 24, one on every tile at once (29 marbles). Plum studio (`hue` 75, `bright` 0.65). 170 bpm, 101 beats, 37.97 s. The melody is from the ABC of folktunefinder.com tune 188474, moved to C, with two "toot toot" notes in the long holds.
+- New camera key `CAM_FOG` (in `cam`): where the fog starts. A camera past 160 sees the set through the fog and the tiles wash out; the 24-tile camera stands at 188 with the fog at 240.
+- `check_song.py` now builds a longer staircase's timeline with its own `tiles`, and `STATIC_SAMPLES=9,16` makes quick drafts here too.
+- Verified on a 2-core cloud session: seven looks and framings were tried with `preview_look.py`, `check_song.py round-the-mountain` passes all 101 beats, half-size stills of every round were looked at, and the full build took about 11 min while previews shared the cores (−13.0 LUFS). The automatic thumbnail, frame 837, has a marble on every tile.
+
 ## Files
 | file | what |
 |---|---|
@@ -107,7 +113,7 @@ On a 2-core cloud session, *Jingle Bells* takes 5.4 minutes once the static sets
 - **A song's camera** (`cam`) is set through the environment before `scene.py` is imported, and environment values win. The static set is cached per look in one `g…` folder, so a song with its own camera on a look another song uses re-traces it; give it its own look or `BUILD_DIR`.
 
 ## What it can't do
-- A song's `tiles` sets the staircase length (8 by default); the camera has to be moved for it with `cam`.
+- A song's `tiles` sets the staircase length (8 by default, 24 at most so far); the camera has to be moved for it with `cam`, and past a distance of 160 the fog too (`CAM_FOG`).
 - There's no pause between rounds, no tempo change within a video, and no camera move (one fixed camera per song).
 - Only C-major voicings are defined (C, F, G, G7). Other keys need new `VOICING` entries.
 - Marbles come from the chute, or with `rain` from above the frame, straight down onto a tile. For two staircases, use `../marble-twin-stairs`; for a round (canon), use `../marble-spiral-round`.
