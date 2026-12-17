@@ -9,7 +9,8 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 NAMES = ("spiral_ring", "zigzag", "wide", "thin", "star_stairs", "rainbow_arch", "stepping_stones", "diamond_slalom",
          "giant_steps", "helix_piano", "heart_sweep", "pill_wave", "wood_terraces", "octagon_s", "pillar_spiral",
-         "facing_stairs", "wood_rainbow", "glass_stairs", "metal_stairs", "brick_stairs", "rising_stairs")
+         "facing_stairs", "wood_rainbow", "glass_stairs", "metal_stairs", "brick_stairs", "rising_stairs",
+         "rainbow_bricks", "candy_rise", "rainbow_bands", "cake_stairs")
 
 
 def look_of(name):

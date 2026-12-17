@@ -6,7 +6,8 @@ Design settings read here:
   T, tile_pos(k) -> (x, y_top, z) for k = 0..T-1 (k = -1 and T are only used for directions)
   tile_shape(k, inset) -> outline polygon (x, z) of tile k, for MK.prism
   TILE_TH, BEVEL, PILLAR ("rod", "column" or "none"), ROD_R, TILE_RAD (spill radius)
-  JAR_GAP, JAR_R, JAR_BASE, JAR_TOP, HOP_APEX, DY_REF, BPM, PALETTES, ROUND_PALETTES, PALETTE, BASE_GLOW,
+  JAR_GAP, JAR_R, JAR_BASE, JAR_TOP, JAR_LIN (optional, linear colour of the jar's base),
+  JAR_DRAWN (optional, False: extra_mesh draws the catcher itself), HOP_APEX, DY_REF, BPM, PALETTES, ROUND_PALETTES, PALETTE, BASE_GLOW,
   CAM_TARGET, CAM_AZ, CAM_EL, CAM_DIST, CAM_FOVY, FOG_START, FOG_DIST, extra_mesh(M, mats) (optional)
 """
 import math
@@ -103,7 +104,7 @@ def install(g):
         tile_m = [M.mat(TILE_LIN[k] if tile_alb is None else tile_alb, 1.0, 0.20, g["OID_TILE0"] + k)
                   for k in range(T)]
         m_rod = M.mat(look.DARK_LIN, 0.9, 0.30, OID_ROD)
-        m_jar = M.mat(look.DARK_LIN, 0.5, 0.40, OID_JAR)
+        m_jar = M.mat(g.get("JAR_LIN", look.DARK_LIN), 0.5, 0.40, OID_JAR)
         m_feed = M.mat(look.DARK_LIN, 0.5, 0.45, OID_FEED)
         m_glass = M.mat((0.85, 0.92, 1.0), 0.0, 0.05, OID_GLASS, 1.0)
         m_rim = M.mat(srgb2lin((214, 224, 236)), 0.8, 0.2, OID_JAR)
@@ -119,8 +120,9 @@ def install(g):
                 M.prism(sh, sh, y - th + 0.01, y - th + 0.01, 0.0, m_rod, centre=(x, z))
         cx, cz = JAR_C
         JR, JB, JT, GT = g["JAR_R"], g["JAR_BASE"], g["JAR_TOP"], 0.12
-        M.cylinder(JAR_C, JR + GT + 0.25, 0.0, JB, m_jar)
-        n = 96
+        if g.get("JAR_DRAWN", True):
+            M.cylinder(JAR_C, JR + GT + 0.25, 0.0, JB, m_jar)
+        n = 96 if g.get("JAR_DRAWN", True) else 0          # JAR_DRAWN = False: extra_mesh draws its own catcher
         for i in range(n):
             a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
             for r, sgn in ((JR, -1.0), (JR + GT, 1.0)):

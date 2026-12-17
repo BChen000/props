@@ -210,6 +210,23 @@ def _yankee():
     return verse + verse + end, cv + cv + ["C"] * len(end)
 
 
+
+def _round_the_mountain():
+    """She'll Be Coming 'Round the Mountain (traditional, printed in Sandburg's American Songbag, 1927), from the ABC
+    in folktunefinder.com tune 188474 (D major, L:1/4) moved to C, one beat per quarter note, with the "toot, toot!"
+    of the children's version in the long notes; then the second half again and a run up to C7."""
+    pick = [G4, A4]
+    half1 = [C5] * 4 + [A4, G4, 64, G4] + [C5, -C5, -C5, 0] + [C6, C6, C5, D5] \
+        + [E5] * 4 + [G5, E5, D5, C5] + [D5, -D5, -D5, 0] + [86, 86, G5, F5]
+    half2 = [E5] * 4 + [D5, C5, C5, C5] + [A4] * 4 + [D5, C5, 71, A4] + [G4] * 4 + [E5, D5, A4, 71]
+    end1 = [C5, -C5, -C5, 0] + [C6, C6, G5, F5]
+    end2 = [C5, -C5, -C5, 0] + [C5, E5, G5, C6, E6, G6, C7]
+    c1 = ["C"] * 24 + ["G7"] * 8
+    c2 = ["C"] * 8 + ["F"] * 8 + ["C"] * 4 + ["G7"] * 4
+    return (pick + half1 + half2 + end1 + half2 + end2,
+            ["C"] * 2 + c1 + c2 + ["C"] * 6 + ["G7"] * 2 + c2 + ["C"] * 11)
+
+
 _tw_mel, _tw_ch = _twinkle()
 _yd_mel, _yd_ch = _yankee()
 _om2_mel, _om2_ch = _old_man()
@@ -348,6 +365,8 @@ NEON_MARBLES = [(255, 40, 200), (60, 255, 80), (0, 230, 255), (255, 240, 40), (2
 
 _sus_mel, _sus_ch = _susanna()
 _spi_mel, _spi_ch = _spider()
+
+_rtm_mel, _rtm_ch = _round_the_mountain()
 
 SONGS = {
     # Dec 14 2026: seven variations of the classic staircase, each changing one thing a viewer sees at a glance
@@ -568,8 +587,23 @@ SONGS = {
         marble_shift=6,
         words=False,
     ),
+    # Dec 15 2026: the 16-tile Oh! Susanna staircase (26K views) made longer still: 24 tiles that fill the frame from top to
+    # bottom, from the same angle
+    "round-the-mountain": dict(
+        name="She'll Be Coming 'Round the Mountain",
+        file="Marble_Staircase_24_Tiles_Round_the_Mountain",
+        bpm=170,
+        tiles=24, dx=2.35, dy=2.1, tray=(10.5, 7.0),
+        rounds=[1, 4, 24],
+        offsets=[[0], [0, 2, 4, 6], list(range(24))],
+        melody=_rtm_mel,
+        chords=_rtm_ch,
+        hue=75, sat=1.0, bright=0.65,
+        marble_shift=1,
+        cam=dict(CAM_TARGET="31.2,23.8,-1.2", CAM_DIST=188, CAM_FOG=240),
+        words=False,
+    ),
 }
-
 
 def beats_needed(song, tiles=8):
     return sum(offs[-1] + tiles for offs in song["offsets"])

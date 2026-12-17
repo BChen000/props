@@ -22,6 +22,9 @@ def check(name):
     from songs import SONGS, VOICING
     song = SONGS[name]
     os.environ["MARBLE_BPM"] = str(song["bpm"])
+    for k, e in (("tiles", "MARBLE_TILES"), ("dx", "MARBLE_DX"), ("dy", "MARBLE_DY")):   # a longer staircase
+        if k in song:
+            os.environ[e] = str(song[k])
     import timeline
     import music
     out = os.path.join(BUILD, name)

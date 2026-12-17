@@ -34,6 +34,12 @@ One command for a wooden marble run Short that ends in a picture: 130 glossy mar
 - The round face reaches further toward the camera than the tree, so the episode moves the camera back again (`CAM_TARGET` (−2.4, 7, 0), `CAM_DIST` 134) to keep the smile clear of the bottom of the frame, with the notch at `CUSP_Z` 2.6.
 - Verified from a fresh clone of this branch on 2 cores: `EPISODE=snowman python3 make_video.py` traced the set and rebuilt the posted mp4 byte for byte (same MD5) in 14 min 30 s, and `build/thumbnail.jpg` is the posted thumbnail byte for byte. Without an episode, and with `EPISODE=present` or `EPISODE=tree`, `timeline.json` and `marbles.npz` are byte-identical to the ones the code wrote before the snowman.
 
+**The butterfly** (`EPISODE=butterfly`, Dec 17 2026, "Can 157 Marbles Make a Butterfly?") is the fifth outline: blue-rimmed wings, pink inside, yellow in the middle, with white spots and a dark body, on the green mat. GJ asked for "1 more wooden one" after "120 Marbles Make a Rainbow" passed 74K views.
+- `SHAPE = "butterfly"` gives the outline (`butterfly_boundary()`): four tilted ellipses for the wings and a strip for the body, as seen from the head, which sits at the notch. In every direction the picture reaches to the furthest edge, so it still grows as a scaled copy and has no holes.
+- `butterfly_region_names()` colours by layer: the body down the middle, the outermost marbles (`rim`), the ones that touch them (`ring`), the rest (`wing`), and the free places nearest the points in `BUTTERFLY["spots"]`, mirrored.
+- `N_MARBLES` 157 is a count whose spots and colours are mirror-symmetric (158, one more, isn't).
+- Verified on a 2-core cloud session: the plan view, `PREVIEW=1` stills 200, 470, 640 and 790, then the full render (30 minutes while checks of other videos shared the cores) and a contact sheet of the finished file: 27.20 s, 816 frames, −13.2 LUFS. The heart, the present, the tree and the snowman get the same spots, colours and groups from `pile.picture()` as before.
+
 ## How it works
 1. **Set.** `layout.py` places 40 pieces: plain cubes, the rail, the wave piece, the end blocks that carry the U-turns, and the groove blocks. `mesh.py` turns every carved piece into triangles with marching cubes on a signed distance field (a rounded box minus the groove, hole and tunnel tubes from `layout.carves()`), so a groove that crosses several blocks lines up across the seams, and a groove under a stacked block becomes a tunnel through both. Plain cubes are analytic rounded boxes. With the wall, baseboard and mat that's 1.06 million triangles.
 2. **Static render, once.** `meshtrace` path-traces the set at 2160×3840 (25 key-light and 36 ambient samples per pixel). Then `bake.py` paints the wood grain (a different log for every block), the floor boards, the felt and the wall into the key and ambient layers. Every textured surface is traced with gloss 0, so those layers are exactly albedo × light and multiplying them by a texture is the same as tracing it.
@@ -51,8 +57,8 @@ One command for a wooden marble run Short that ends in a picture: 130 glossy mar
 | `scene.py` | camera, light and look in the form the kit's compositor reads; writes the tracer's scene file |
 | `bake.py` | wood grain, floor boards, felt and wall texture baked into the G-buffer |
 | `timeline.py` | where every marble is in every frame → `build/timeline.json`, `build/marbles.npz` |
-| `pile.py` | the outlines (heart, present, tree, snowman), the lattice points, banding or region colours, and the growing-picture physics; `python3 pile.py` draws a plan view |
-| `episodes/present.py`, `episodes/tree.py`, `episodes/snowman.py` | the gift box, the Christmas tree and the snowman |
+| `pile.py` | the outlines (heart, present, tree, snowman, butterfly), the lattice points, banding or region colours, and the growing-picture physics; `python3 pile.py` draws a plan view |
+| `episodes/present.py`, `episodes/tree.py`, `episodes/snowman.py`, `episodes/butterfly.py` | the gift box, the Christmas tree, the snowman and the butterfly |
 | `audio.py` | rolling, ticks, clonks, felt thuds, clacks and the finishing sparkle |
 | `make_video.py` | the whole pipeline; also `--stills`, `--thumb-only`, `--max-frames`, `PREVIEW=1` |
 | `style.json` | every value, plus the YouTube copy |
