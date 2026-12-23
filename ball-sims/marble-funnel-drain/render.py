@@ -71,6 +71,7 @@ CAUS = float(_g.get('caustic', 1.6))                       # brightness of the f
 GCR = float(_g.get('caustic_r', 0.24))                     # its radius, as a fraction of the shadow's
 GREFL = float(_g.get('floor_refl', 0.35))                  # glass marbles in the lacquer: how much light comes through them
 GSCAT = float(_g.get('scatter', 0.05))                     # a little light scattered inside the glass, in its colour
+METAL = bool(getattr(S, 'METAL_MARBLES', False))          # every marble is a mirror tinted by its colour
 CATS = GLASS and bool(getattr(S, 'CATS_EYE', False))       # clear glass with coloured cat's-eye blades inside (settings.CATSEYE)
 _c = getattr(S, 'CATSEYE', {})
 CBODY = float(_c.get('body', 0.80))                        # the clear glass lets at least this much of every channel through
@@ -707,6 +708,8 @@ def trace_reflection(self_b, px, py, pz, rx, ry, rz, bx, by, bz, btype, bcol, CE
             return er * f, eg * f, eb * f
         if btype[bj] == -1:
             return er * 0.85 + 0.5 * bcol[bj, 0], eg * 0.58 + 0.5 * bcol[bj, 1], eb * 0.2 + 0.5 * bcol[bj, 2]
+        if METAL:
+            return er * 0.75 * bcol[bj, 0], eg * 0.75 * bcol[bj, 1], eb * 0.75 * bcol[bj, 2]
         ndl = nx * LX + ny * LY + nz * LZ
         if ndl < 0.0:
             ndl = 0.0
@@ -792,6 +795,8 @@ def shade_ball(b, hx, hy, hz, dx, dy, dz, bx, by, bz, btype, bcol, CE, nbs, nbi,
             return er * 0.66, eg * 0.645, eb * 0.63
         if btype[b] == -1:
             return er * 0.95 + 0.12 * bcol[b, 0], eg * 0.65 + 0.12 * bcol[b, 1], eb * 0.22 + 0.12 * bcol[b, 2]
+        if METAL:
+            return er * 0.8 * bcol[b, 0], eg * 0.8 * bcol[b, 1], eb * 0.8 * bcol[b, 2]
         lt = 0.05 + 1.5 * up
         fr = 0.045 + 0.955 * (1 - cs) ** 5
         return (bcol[b, 0] * lt * (1 - fr) + er * fr, bcol[b, 1] * lt * (1 - fr) + eg * fr, bcol[b, 2] * lt * (1 - fr) + eb * fr)
@@ -811,6 +816,10 @@ def shade_ball(b, hx, hy, hz, dx, dy, dz, bx, by, bz, btype, bcol, CE, nbs, nbi,
         return (er * (1.0 * (1 - fk) + fk) + bcol[b, 0] * lt * 0.5,
                 eg * (0.60 * (1 - fk) + fk) + bcol[b, 1] * lt * 0.5,
                 eb * (0.16 * (1 - fk) + fk) + bcol[b, 2] * lt * 0.5)
+    if METAL:
+        return (er * 0.80 * (bcol[b, 0] * (1 - fk) + fk) + bcol[b, 0] * lt * 0.12,
+                eg * 0.80 * (bcol[b, 1] * (1 - fk) + fk) + bcol[b, 1] * lt * 0.12,
+                eb * 0.80 * (bcol[b, 2] * (1 - fk) + fk) + bcol[b, 2] * lt * 0.12)
     fr = 0.05 + 0.95 * fk
     cr = bcol[b, 0]; cg = bcol[b, 1]; cb = bcol[b, 2]
     return ((cr * (lt * 0.62 + bounce * 0.6) + cr * er * 0.55) * (1 - fr) + er * fr,
@@ -928,6 +937,8 @@ def floor_refl(x, y, z, rx, ry, rz, head, nxt, bx, by, bz, btype, bcol, CE, MA, 
         return er * 0.66, eg * 0.65, eb * 0.64
     if btype[bj] == -1:
         return er * 0.9 + 0.5 * bcol[bj, 0], eg * 0.62 + 0.5 * bcol[bj, 1], eb * 0.2 + 0.5 * bcol[bj, 2]
+    if METAL:
+        return er * 0.75 * bcol[bj, 0], eg * 0.75 * bcol[bj, 1], eb * 0.75 * bcol[bj, 2]
     ndl = nx * LX + ny * LY + nz * LZ
     if ndl < 0.0:
         ndl = 0.0

@@ -78,6 +78,12 @@ The physics really decides the order the marbles drain in. Every marble is ident
 - YouTube copy: "Last Marble Left with 1,000 Colors 🌈" / "1,000 marbles. 1,000 colors. Only one can be last 👀" / "Pick your color in the comments 🔴🟠🟡🟢🔵🟣" / "Made with a 3D physics simulation" / "#marbles #lastmarble #satisfying #simulation #3danimation".
 - Verified on a 2-core cloud session: eight stills were looked at before the full render (26.4 minutes while drafts of other videos shared the cores), then a contact sheet of the finished file: 30.27 s, 908 frames, −14.0 LUFS. Stills 200 and 600 of `ep6` and `ep8-catseye` are byte-identical with the code before and after this change.
 
+**Episodes 11, 12 and 13** (Dec 23 2026): GJ asked for "the marbles spiraling into a hole, make 3 of those", with a few variables changed in each.
+- `EPISODE=ep11-candy`: six candy colours (`LILAC`, `MINT`, `BUBBLEGUM`, `SKY`, `LEMON`, `PEACH`), 80 marbles each, on a **pink board** (`LOOK` `EARLY` and `LATE`). Seed 212, `TEAM_SEED` 24. YouTube: "Last Color Left WINS 🍬 Candy Edition".
+- `EPISODE=ep12-metal`: gold, silver, rose gold and blue titanium, 120 each, as **polished metal** (`METAL_MARBLES`: a mirror tinted by the marble's colour) on an **emerald board**, spiralling **the other way** (`MIRROR`) and seen from an angle. Seed 209, `TEAM_SEED` 17. YouTube: "Last Metal Left WINS 🥇 Gold, Silver, Rose or Blue?".
+- `EPISODE=ep13-ribbon`: 600 marbles whose colours follow the order they pour in (`RAINBOW_ORDER`), so the flood is a **rainbow ribbon** round the hole, on a cream board seen from higher up. Hole 2.4, seed 3 of 1–16 (`assets/drain600_seed3.npz`). YouTube: "600 Marbles Make a RAINBOW 🌈 Last One Left WINS".
+- Verified on a 2-core cloud session: stills were looked at before the renders (about 16 min each), then eight frames of each finished file: 29.8, 31.0 and 32.1 s, about −14 LUFS. Stills of `ep6` and `ep9-gold` are identical with the code before and after. Nobody has listened to the soundtracks yet.
+
 ## Files
 | file | what |
 |---|---|

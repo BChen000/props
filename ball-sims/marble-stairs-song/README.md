@@ -55,6 +55,15 @@ So that they don't look like the shipped videos or like each other, each new son
 - `check_song.py` now builds a longer staircase's timeline with its own `tiles`, and `STATIC_SAMPLES=9,16` makes quick drafts here too.
 - Verified on a 2-core cloud session: seven looks and framings were tried with `preview_look.py`, `check_song.py round-the-mountain` passes all 101 beats, half-size stills of every round were looked at, and the full build took about 11 min while previews shared the cores (−13.0 LUFS). The automatic thumbnail, frame 837, has a marble on every tile.
 
+**Dec 23 2026: five more classic staircases.** GJ asked for "5 more videos… the classic marble staircase style, and you changed a few variables". Each has its own number, size and colours of tiles, studio, camera, marble count and song (all new to the channel), and no words on screen:
+- `moonlight-sonata`: *Moonlight Sonata* (its triplets are already one note per beat) on **12 thin steps** in moonlight blues and violets, a night studio, seen from the other side (`cam` 124° round), so the stairs run right to left. Rounds of 1, 2, 4 and 12, 190 bpm, 32.4 s.
+- `william-tell`: the *William Tell* gallop at **320 bpm** on **16 small sunset steps**, sky-blue studio. Rounds of 1, 2, 4 and 14, 26.7 s.
+- `surprise-symphony`: Haydn's *Surprise* on 10 steps in a pink studio: single marbles tiptoe down until the famous bang on beat 62, when a marble lands on **every step at once** (`rain` with `bursts`). 37 marbles, 32.4 s.
+- `prelude-in-c`: Bach's *Prelude in C* on **8 extra-wide candy steps**, cream studio, from high up on the other side. Each of the 8 steps is one note of the bar's figure. Rounds of 1, 3, 5 and 15, 28.5 s.
+- `beethoven-fifth`: *Beethoven's Fifth* on **6 giant fire-coloured steps**, dark ember studio, low camera; marbles come in threes on the knocks. Rounds of 1, 2, 3, 5, 6 and 17, 31.5 s.
+- New song keys: `step` (half depth, half width, thickness, pillar half width), `tile_srgb` (the stairs' own gradient, spread over the tiles), `vz` (sideways drift; lower it for narrow steps so marbles don't roll off), `rain.bursts` (beats when a marble lands on every free step), `accents` ({beat: loudness}), `finale="Am"`; new chord `Bb`.
+- Verified on a 2-core cloud session: `check_song.py` passes for all five and `twinkle`; half-size stills were looked at before the renders, and eight frames of each finished file after. Stills, timelines and soundtracks of `twinkle`, `itsy-bitsy-spider` and `swan-lake` are identical with the code before and after. Full builds took 5–7 min each, −13.0 to −13.1 LUFS. The melodies were written from memory of the public-domain scores, not checked against a tune library, and nobody has listened to the soundtracks yet. Titles and descriptions are in `style.json`.
+
 ## Files
 | file | what |
 |---|---|

@@ -48,6 +48,10 @@ RAINBOW_SEED = 1                               # with RAINBOW_COLOURS: which mar
 GOLD_ONE = None                                # dict(place=1, crowd=(linear colour), vary=0.1, halo=(strength, size)): one
                                                # gold marble (the one that drains in that place, 1 = last) in a crowd that
                                                # all wear one colour; a shot with follow=(dx, dy, dz) tracks it
+RAINBOW_ORDER = False                          # with RAINBOW_COLOURS: colours follow the order the marbles pour in, once
+                                               # round the wheel, so the flood is a rainbow ribbon
+METAL_MARBLES = False                          # True: every marble is polished metal, its colour is the mirror's tint
+MIRROR = False                                 # True: the race is mirrored left to right, so the flood spirals the other way
 TEAM_SEED = 1                                  # with TEAM_COLOURS: which marbles get which colour (the race is the same)
 GLASS_MARBLES = False                          # True: every marble is tinted glass in its colour (see GLASS)
 GLASS = dict(ior=1.5,                          # index of refraction
@@ -73,6 +77,11 @@ PALETTE = {                                    # linear-light albedo; chrome mar
     "ORANGE": (0.95, 0.24, 0.01),
     "PINK": (0.95, 0.10, 0.40),
     "CYAN": (0.02, 0.60, 0.80),
+    # metals (METAL_MARBLES): the tint of the mirror
+    "GOLD": (1.0, 0.60, 0.13), "SILVER": (0.90, 0.91, 0.94), "ROSE": (0.98, 0.36, 0.30), "TITANIUM": (0.10, 0.30, 1.0),
+    # candy colours
+    "BUBBLEGUM": (0.95, 0.12, 0.38), "LILAC": (0.45, 0.22, 0.88), "MINT": (0.10, 0.74, 0.46), "LEMON": (0.98, 0.80, 0.10),
+    "SKY": (0.10, 0.48, 0.95), "PEACH": (0.98, 0.36, 0.14),
 }
 
 # --------------------------------------------------------------------------- look (render.py)

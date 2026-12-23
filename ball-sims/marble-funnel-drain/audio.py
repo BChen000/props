@@ -12,6 +12,7 @@ import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
 
+import settings
 import timeline as TL
 
 SR = 48000
@@ -91,6 +92,8 @@ def make_audio(ep, out_wav):
         return y * amp
 
     clicks = bank('click', 80); knocks = bank('knock', 24); drops = bank('drop', 24)
+    if getattr(settings, "MIRROR", False):
+        ev = ev * np.array([1, 1, -1, 1, 1], ev.dtype)      # the sounds pan with the mirrored marbles
     tv_ev = TL.vid_t(ev[:, 0])
     for (t, v, x, typ, y), tv in zip(ev, tv_ev):
         if tv >= dur:

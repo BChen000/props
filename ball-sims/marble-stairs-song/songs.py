@@ -32,6 +32,7 @@ VOICING = {
     "Am": dict(bass=45, inner=[60, 64, 69], sp=[84, 88, 93]),
     "Dm": dict(bass=50, inner=[62, 65, 69], sp=[86, 89, 93]),
     "E7": dict(bass=40, inner=[56, 62, 64], sp=[88, 92, 86]),
+    "Bb": dict(bass=46, inner=[62, 65, 70], sp=[86, 89, 94]),
     "D7": dict(bass=50, inner=[60, 66, 69], sp=[86, 90, 93]),
 }
 GAINS = [1.0, 0.55, 0.30, 0.26, 0.22, 0.17, 0.15, 0.13]
@@ -368,7 +369,135 @@ _spi_mel, _spi_ch = _spider()
 
 _rtm_mel, _rtm_ch = _round_the_mountain()
 
+def _moonlight():
+    """Moonlight Sonata, first movement (Beethoven, 1801), moved from C# minor to A minor: its triplets are already one
+    note per beat. Bars 1 and 3 to 9 (bar 2 repeats bar 1), with the melody's notes on the triplets they start on."""
+    t = lambda *n: list(n)
+    am, e7 = t(64, 69, 72), t(64, 71, 74)
+    bars = [(am * 4, ["Am"] * 12),
+            (t(65, 69, 72) * 2 + t(65, 70, 74) * 2, ["F"] * 6 + ["Bb"] * 6),
+            (t(64, 68, 74) + am + t(64, 69, 71) + t(62, 68, 71), ["E7"] * 3 + ["Am"] * 3 + ["E7"] * 6),
+            (am * 3 + t(76, 69, 76), ["Am"] * 12),
+            (t(76, 71, 74) + e7 * 2 + t(76, 71, 76), ["E7"] * 12),
+            (t(76, 69, 72) + am + t(77, 69, 74) + t(65, 69, 74), ["Am"] * 6 + ["Dm"] * 6),
+            (t(76, 67, 72) + t(64, 67, 72) + t(74, 67, 71) + t(79, 67, 71), ["C"] * 6 + ["G7"] * 6),
+            (t(72, 67, 72) + t(64, 67, 72) * 3, ["C"] * 12)]
+    return sum((b[0] for b in bars), []), sum((b[1] for b in bars), [])
+
+
+def _tell():
+    """William Tell overture, the gallop (Rossini, 1829), moved from E to C, one beat per sixteenth note: the 8-bar
+    tune twice, then a run up to a high C."""
+    G, C, D, E, B = G4, C5, D5, E5, 71
+    g = [G, G, G, -G]
+    a1 = g + g + [G, G, C, -C, D, -D, E, -E]
+    a2 = g + [G, G, C, -C] + [E, E, D, -D, B, -B, G, -G]
+    b2 = [C, E, G5, -G5, -G5, F5, E, D, C, -C, E, -E, C, -C, -C, -C]
+    ca1 = ["C"] * 16
+    ca2 = ["C"] * 8 + ["C"] * 2 + ["G7"] * 6
+    cb2 = ["C"] * 5 + ["G7"] * 3 + ["C"] * 8
+    run = [C, E, G5, C6, E6, G6, C7, -C7]
+    return (a1 + a2 + a1 + b2) * 2 + run, (ca1 + ca2 + ca1 + cb2) * 2 + ["C"] * 8
+
+
+def _surprise():
+    """The Surprise Symphony, second movement (Haydn, 1791) in C, one beat per eighth note: the tiptoe tune, the tune
+    again up to the famous bang (beat 62), then the tune once more with an ending of our own."""
+    B4 = 71
+    p1 = [C5, C5, E5, E5, G5, G5, E5, -E5, F5, F5, D5, D5, B4, B4, G4, -G4]
+    p2 = [C5, C5, E5, E5, G5, G5, E5, -E5, C6, C6, 78, 78, G5, -G5, 0, 0]
+    bang = p2[:12] + [G5, 0, G6, -G6]
+    end = p2[:8] + [G5, F5, E5, D5, C5, -C5, C6, -C6]
+    c1 = ["C"] * 8 + ["G7"] * 8
+    c2 = ["C"] * 8 + ["C"] * 2 + ["D7"] * 2 + ["G"] * 4
+    ce = ["C"] * 8 + ["G7"] * 4 + ["C"] * 4
+    return p1 + p2 + p1 + bang + p1 + end, c1 + c2 + c1 + c2 + c1 + ce
+
+
+def _prelude():
+    """Prelude in C (Bach, Well-Tempered Clavier I, 1722), an octave up, one beat per sixteenth note: bars 1 to 11 with
+    each bar's figure played once, so every marble plays one whole bar on its way down 8 steps, then a run up in C."""
+    bars = [(60, 64, 67, 72, 76, "C"), (60, 62, 69, 74, 77, "Dm"), (59, 62, 67, 74, 77, "G7"), (60, 64, 67, 72, 76, "C"),
+            (60, 64, 69, 76, 81, "Am"), (60, 62, 66, 69, 74, "D7"), (59, 62, 67, 74, 79, "G"), (59, 60, 64, 67, 72, "C"),
+            (57, 60, 64, 67, 72, "Am"), (50, 57, 62, 66, 72, "D7"), (55, 59, 62, 67, 71, "G")]
+    mel, ch = [], []
+    for a, b, c, d, e, name in bars:
+        mel += [n + 12 for n in (a, b, c, d, e, c, d, e)]
+        ch += [name] * 8
+    return mel + [C5, E5, G5, C6, E6, G6, C7, -C7], ch + ["C"] * 8
+
+
+def _fifth():
+    """Beethoven's Fifth, the opening (1808), moved from C minor to A minor, one beat per eighth note (the held notes are
+    shorter than the orchestra's), closed with the four-note knock on E and A."""
+    B4 = 71
+    E, F, C, A, D6, B5 = E5, F5, C6, A5, 86, 83
+    s1 = [E, E, E, C5, -C5, -C5, -C5, 0, D5, D5, D5, B4, -B4, -B4, -B4, 0]
+    a = [E, E, E, C5, F, F, F, E, C, C, C, A, -A, -A, -A, 0]
+    b = [E, E, E, B4, F, F, F, E, D6, D6, D6, B5, -B5, -B5, -B5, 0]
+    c = [E6, E6, D6, C, E6, E6, D6, C, E6, E6, D6, C, -C, 0, 0, A, -A, 0, 0, F, -F, 0, 0] + [E, -E, -E, -E, -E, -E, 0, 0]
+    d = [F, F, F, D5, -D5, -D5, -D5, 0, E, E, E, C5, -C5, -C5, -C5, 0]
+    end = [E, E, E, A, -A, -A]
+    cs = ["Am"] * 8 + ["E7"] * 8 + ["Am"] * 16 + ["E7"] * 16
+    cc = ["Am"] * 19 + ["F"] * 4 + ["E7"] * 8
+    return s1 + a + b + c + d + end, cs + cc + ["Dm"] * 8 + ["Am"] * 8 + ["E7"] * 3 + ["Am"] * 3
+
+
+_moon_mel, _moon_ch = _moonlight()
+_tell_mel, _tell_ch = _tell()
+_sur_mel, _sur_ch = _surprise()
+_pre_mel, _pre_ch = _prelude()
+_fif_mel, _fif_ch = _fifth()
+MOON_MARBLES = [(250, 250, 255), (150, 205, 255), (214, 188, 255), (255, 236, 190), (150, 236, 236), (255, 196, 226),
+                (120, 160, 255)]
+
 SONGS = {
+    # Dec 23 2026: the classic staircase five more times, each with its own number, size and colours of tiles, camera,
+    # studio, number of marbles and song (all new to the channel)
+    "moonlight-sonata": dict(
+        name="Moonlight Sonata", file="Marble_Staircase_Moonlight_Sonata", bpm=190.0,
+        hue=12, sat=1.25, bright=0.30, words=False, marble_srgb=MOON_MARBLES, glow_decay=0.34,
+        tiles=12, dx=2.7, dy=1.9, step=(1.2, 3.6, 0.4, 0.5), tray=(10.5, 5.6),
+        tile_srgb=[(196, 226, 255), (130, 196, 255), (84, 150, 255), (84, 96, 240), (140, 84, 232), (214, 110, 236)],
+        cam={"CAM_AZ": 124, "CAM_EL": 22, "CAM_DIST": 128, "CAM_TARGET": "20.3,12.8,0"},
+        rounds=[1, 2, 4, 12], offsets=[[0], [0, 6], [0, 3, 6, 9], list(range(0, 34, 3))],
+        melody=_moon_mel, chords=_moon_ch),
+    "william-tell": dict(
+        name="William Tell Overture", file="Marble_Staircase_William_Tell_Fast", bpm=320.0,
+        hue=-15, sat=1.5, bright=1.1, words=False, marble_shift=3, glow_decay=0.16, vz=0.6,
+        tiles=16, dx=2.5, dy=2.1, step=(1.2, 1.9, 1.1, 0.8), tray=(12.0, 6.0),
+        tile_srgb=[(255, 226, 60), (255, 160, 30), (250, 84, 40), (236, 40, 80), (222, 40, 150)],
+        cam={"CAM_AZ": 60, "CAM_EL": 19, "CAM_DIST": 146, "CAM_TARGET": "23.5,16.5,0"},
+        rounds=[1, 2, 4, 14], offsets=[[0], [0, 8], [0, 4, 8, 12], list(range(0, 53, 4))],
+        melody=_tell_mel, chords=_tell_ch),
+    "surprise-symphony": dict(
+        name="Surprise Symphony", file="Marble_Staircase_Surprise_Symphony", bpm=190.0,
+        hue=105, sat=1.3, bright=1.05, words=False, marble_shift=2,
+        tiles=10, dx=2.9, dy=2.2, step=(1.4, 4.4, 1.0, 1.1), tray=(13.0, 7.0),
+        cam={"CAM_AZ": 71, "CAM_EL": 30, "CAM_DIST": 114, "CAM_TARGET": "18.5,10.8,0"},
+        rounds=[1, 2, 3, 3, 13], offsets=[[0], [0, 3], [0, 3, 6], [0, 7, 13], list(range(0, 25, 2))],
+        rain=dict(phases=[], bursts=[62, 80]), accents={62: 1.7, 63: 1.3, 80: 1.2},
+        melody=_sur_mel, chords=_sur_ch),
+    "prelude-in-c": dict(
+        name="Prelude in C", file="Marble_Staircase_Bach_Prelude", bpm=216.0,
+        hue=165, sat=0.45, bright=1.5, words=False, marble_shift=4,
+        tiles=8, dx=3.6, dy=2.2, step=(1.7, 6.0, 1.3, 1.5), tray=(10.5, 6.0),
+        tile_srgb=[(255, 120, 170), (255, 160, 120), (255, 216, 90), (130, 224, 130), (80, 205, 235), (120, 140, 250),
+                   (190, 120, 245)],
+        cam={"CAM_AZ": 108, "CAM_EL": 36, "CAM_DIST": 100, "CAM_TARGET": "16.5,8,0"},
+        rounds=[1, 3, 5, 15],
+        offsets=[[0], [0, 4, 8], [0, 4, 8, 12, 16], [0, 4, 8, 12, 16, 20] + list(range(24, 41, 2))],
+        melody=_pre_mel, chords=_pre_ch),
+    "beethoven-fifth": dict(
+        name="Beethoven's Fifth", file="Marble_Staircase_Beethovens_Fifth", bpm=205.0,
+        hue=140, sat=1.5, bright=0.28, words=False, marble_shift=0, finale="Am", glow_decay=0.26,
+        tiles=6, dx=4.4, dy=4.2, step=(2.05, 4.2, 1.6, 1.9), tray=(12.5, 6.6),
+        tile_srgb=[(255, 236, 110), (255, 178, 30), (255, 110, 20), (240, 50, 30), (176, 20, 44)],
+        cam={"CAM_AZ": 50, "CAM_EL": 13, "CAM_DIST": 126, "CAM_TARGET": "19.5,13.6,0", "CAM_FOVY": 30},
+        rounds=[1, 2, 3, 5, 6, 17],
+        offsets=[[0], [0, 4], [0, 1, 2], [0, 1, 2, 3, 4], [0, 3, 6, 9, 12, 15],
+                 [0, 1, 2, 6, 8, 9, 10, 15, 16, 17, 21, 24, 25, 26, 32, 35, 40]],
+        melody=_fif_mel, chords=_fif_ch),
     # Dec 14 2026: seven variations of the classic staircase, each changing one thing a viewer sees at a glance
     "clementine": dict(
         name="Oh My Darling, Clementine", file="Marble_Staircase_Clementine_Low_Angle", bpm=138.0,

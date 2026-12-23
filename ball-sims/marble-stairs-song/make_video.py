@@ -56,6 +56,10 @@ for _k, _v in SONG.get("cam", {}).items():     # a song can move the camera (rea
 for _k, _e in (("tiles", "MARBLE_TILES"), ("dx", "MARBLE_DX"), ("dy", "MARBLE_DY")):   # a longer staircase
     if _k in SONG:
         os.environ.setdefault(_e, str(SONG[_k]))
+if "step" in SONG:                              # tile size: (half depth, half width, thickness, pillar half width)
+    os.environ.setdefault("MARBLE_STEP", ",".join(str(v) for v in SONG["step"]))
+if "tile_srgb" in SONG:                         # the stairs' own gradient
+    os.environ.setdefault("MARBLE_TILE_SRGB", ";".join(",".join(str(v) for v in c) for c in SONG["tile_srgb"]))
 if SONG.get("reverse"):                         # the rainbow the other way round: purple at the top, red at the bottom
     os.environ.setdefault("MARBLE_TILES_REVERSE", "1")
 if "tray" in SONG:                              # a bigger tray: (inner length, inner half width)

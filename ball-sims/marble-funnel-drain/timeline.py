@@ -147,6 +147,17 @@ def rainbow(n, seed):
     return out[rng.permutation(n)]
 
 
+def rainbow_order(n, turns=0.93):
+    """Vivid colours in the order the marbles pour in (marble i is the i-th), red first, once round the wheel to pink."""
+    out = np.zeros((n, 3))
+    for i in range(n):
+        h = turns * i / (n - 1)
+        k = np.array([5.0, 3.0, 1.0])
+        c = 1.0 - 0.94 * np.clip(np.minimum((k + h * 6) % 6, 4 - (k + h * 6) % 6), 0, 1)
+        out[i] = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4) * 0.95
+    return out
+
+
 class Episode:
     """The recorded (or simulated) race plus who wears which colour."""
 
@@ -154,6 +165,8 @@ class Episode:
         d = np.load(path)
         self.d = d
         self.RX, self.RY, self.RZ, self.RS = d['RX'], d['RY'], d['RZ'], d['RS']
+        if getattr(S, "MIRROR", False):
+            self.RX = -self.RX
         self.HZ = float(d['rec_hz']); self.NREC = self.RX.shape[0]; self.N = self.RX.shape[1]
         dr = d['drain_t']
         o = np.argsort(dr)
@@ -174,7 +187,8 @@ class Episode:
             self.colour_teams(dr)
         if getattr(S, "RAINBOW_COLOURS", False):
             self.btype[self.btype == 0] = len(self.picks) + 1
-            self.bcol[:] = rainbow(self.N, getattr(S, "RAINBOW_SEED", 1))
+            self.bcol[:] = (rainbow_order(self.N) if getattr(S, "RAINBOW_ORDER", False)
+                            else rainbow(self.N, getattr(S, "RAINBOW_SEED", 1)))
         self.halo = None
         if getattr(S, "GOLD_ONE", None):
             self.gold_one(**S.GOLD_ONE)
