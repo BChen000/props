@@ -1,0 +1,149 @@
+{
+  "prop": "marble-christmas-special",
+  "canvas": {
+    "shorts": [
+      1080,
+      1920
+    ],
+    "longs": [
+      1920,
+      1080
+    ],
+    "fps": 30
+  },
+  "look": {
+    "palette": {
+      "red": "#e0101f",
+      "green": "#0c9a3b",
+      "gold": "#ffb51f",
+      "white": "#f5f3ee",
+      "silver": "#dfe5ec",
+      "blue": "#1f6fe0",
+      "pink": "#ff5fa2"
+    },
+    "string_lights": [
+      "#ff241c",
+      "#1fe048",
+      "#ffbf2e",
+      "#fff0d0"
+    ],
+    "marbles": [
+      "metal",
+      "plastic",
+      "mint (pinwheel)",
+      "stripe",
+      "dots",
+      "band (ornament)"
+    ],
+    "wrapping": [
+      "red snowflakes",
+      "green dots",
+      "candy stripes",
+      "plaid",
+      "gold snowflakes",
+      "white dots",
+      "mint stripes"
+    ],
+    "words_on_screen": false
+  },
+  "render": {
+    "aa": 3,
+    "bake_rays": [
+      32,
+      160
+    ],
+    "chunk_frames": 90,
+    "crf": 17
+  },
+  "shorts": {
+    "presents": {
+      "song": "Joy to the World",
+      "s": 27.7,
+      "marbles": 26
+    },
+    "spiral": {
+      "song": "God Rest Ye Merry, Gentlemen",
+      "s": 31.0,
+      "bpm": 176
+    },
+    "gingerbread": {
+      "song": "Up on the Housetop",
+      "s": 30.6,
+      "marbles": 60
+    },
+    "peppermint": {
+      "song": "Carol of the Bells",
+      "s": 31.0,
+      "marbles": 120,
+      "seed": 1,
+      "winner": "green"
+    },
+    "globe": {
+      "song": "Dance of the Sugar Plum Fairy",
+      "s": 33.0,
+      "marbles": 1111
+    },
+    "advent": {
+      "song": "The Twelve Days of Christmas",
+      "s": 30.5,
+      "marbles": 4095
+    },
+    "skaters": {
+      "song": "The First Noel",
+      "s": 32.5,
+      "marbles": 12
+    },
+    "tree": {
+      "song": "O Christmas Tree",
+      "s": 32.0,
+      "marbles": 153
+    }
+  },
+  "backrooms": {
+    "s": 255,
+    "rooms": [
+      "yellow halls",
+      "candy-cane corridor",
+      "pool",
+      "gift wrap",
+      "indoor forest",
+      "grand staircase",
+      "lights out",
+      "chimney hall",
+      "yellow halls again, camera buried"
+    ],
+    "marbles": [
+      1136,
+      2480,
+      3220,
+      2300,
+      2040,
+      2500,
+      1720,
+      3000,
+      3718
+    ]
+  },
+  "ski": {
+    "s": 244.2,
+    "seed": 1,
+    "winner": "peppermint",
+    "racers": [
+      "blue",
+      "gold",
+      "silver",
+      "green",
+      "purple",
+      "pink",
+      "peppermint",
+      "red"
+    ],
+    "finish_s": 231.17,
+    "second_s": 231.2,
+    "last_s": 231.5
+  },
+  "thumbnails": {
+    "shorts": "a frame, no text",
+    "longs": "a frame with a two-word hook in Montserrat Black, white on red: NO EXIT, PICK ONE"
+  }
+}

@@ -1,0 +1,7 @@
+build/
+engine/xr
+engine/*.o
+engine/render_ispc.h
+scenes/sim
+scenes/sim2
+__pycache__/
