@@ -1,0 +1,33 @@
+{
+ "prop": "marble-void-descent",
+ "canvas": {"width": 1920, "height": 1080, "fps": 30, "length_s": 303.1, "aspect": "16:9 long-form"},
+ "video": {
+  "made": "Dec 15 2026, Marble Pop: the long version of the Short '1,000 Marbles Fall Into the Void' (marble-void-stairs)",
+  "structure": "a five-shot teaser, then one gold marble falls through twelve rooms of a bottomless shaft, each with its own colours, set, trick and tune; the twelfth is the bottom, whose floor opens, and the marble falls into the first room again (the thirteenth)",
+  "rules": "No words on screen (Marble Pop rule, Dec 2026). The gold marble, the doors, the camera and the sound tell it.",
+  "joins": "the gold marble holds the same place on screen at every join; the new room's light comes up over 0.85 s and 12 frames dissolve from one room to the next"
+ },
+ "rooms": {
+  "stairs": {"walls": "teal, clouds", "trick": "two doors flood wooden stairs, then the gold marble rolls off its own diving board", "tune": "Satie, Gymnopedie No. 1 (1888)"},
+  "stairs_drop": {"walls": "teal, clouds", "trick": "livestream only: the gold marble falls in, rides down with the crowd and is shoved off a landing by the second door", "tune": "Satie, Gymnopedie No. 1 (1888)"},
+  "spiral": {"walls": "lavender to pink, hearts and stars", "trick": "46 rainbow steps round a pole, the camera circles along", "tune": "Bach, Prelude in C (1722)"},
+  "crossing": {"walls": "peach, hearts", "trick": "four doors, four colours: a sorted mosaic in a funnel, a trapdoor, then all mixed in a second funnel", "tune": "Pachelbel, Canon"},
+  "bounce": {"walls": "sky blue, clouds", "trick": "20 drum pads placed by the physics so every row bounces on the beat", "tune": "Haydn, Surprise Symphony (1791)"},
+  "glow": {"walls": "night, glowing stars and a moon", "trick": "neon marbles are the only lamps", "tune": "Tchaikovsky, Dance of the Sugar Plum Fairy (1892)"},
+  "slide": {"walls": "mint, daisies", "trick": "a ride behind the gold marble down a banked strawberry slide", "tune": "Offenbach, Galop infernal (1858)"},
+  "wheels": {"walls": "lemon, polka dots", "trick": "five bucket wheels hand the marbles down", "tune": "Daisy Bell (1892)"},
+  "floating": {"walls": "indigo to magenta, planets", "trick": "gravity switches off, everything drifts, then it comes back", "tune": "Strauss II, The Blue Danube (1866)"},
+  "giant": {"walls": "coral checks", "trick": "a giant swirl marble lands in slow motion and chases everyone down the stairs", "tune": "Grieg, In the Hall of the Mountain King (1875)"},
+  "flood": {"walls": "aqua pool tiles", "trick": "a gate opens and 3,309 marbles flood a grand staircase", "tune": "Beethoven, Ode to Joy (1824)"},
+  "tunnel": {"walls": "pink to pale blue", "trick": "30 doors burst one by one, on the beat, as the marble falls past", "tune": "an original climb over four chords"},
+  "bottom": {"walls": "warm cream, gold stars", "trick": "a sea of 8,971 marbles; the gold one lands; the floor opens", "tune": "a warm swell, then Gymnopedie on a celesta"},
+  "loop": {"walls": "the teal room again, seen from above", "trick": "falls past the stairs and on into the dark (room for an end screen)", "tune": "Gymnopedie No. 1"}
+ },
+ "marbles": {"radius_m": 0.085, "gold_radius_m": 0.115, "giant_radius_m": 0.72, "gold_srgb": [255, 190, 40]},
+ "audio": {"loudness_lufs": -14.0, "sample_rate": 48000},
+ "livestream": {"file": "marble_void_loop.mp4", "length_s": 276.3, "loudness_lufs": -16.0, "video_mbps": [8, 9], "keyframe_s": 2, "sound": "ALAC", "title": "Endless Marble Void 🕳️ How Deep Does It Go? LIVE"},
+ "youtube": {
+  "title": "What's at the Bottom of the Marble Void? 🕳️",
+  "thumbnail": "straight down a shaft whose walls change colour room by room, the gold marble over the dark, and the hook HOW DEEP? (a version without text too)"
+ }
+}
