@@ -84,6 +84,53 @@ class Mesh:
             if cap_bot:
                 self.tri((cx, y0, cz), p(a0, y0), p(a1, y0), dn, dn, dn, m)
 
+    def sphere(self, c, r, m, n=20, squash=1.0, y_min=None):
+        """A sphere (or, squashed, an ellipsoid with a vertical half-axis r * squash) with smooth normals; parts below
+        y_min are left out."""
+        cx, cy, cz = c
+        nl = max(8, n)
+        for i in range(nl // 2):
+            t0, t1 = math.pi * i / (nl // 2), math.pi * (i + 1) / (nl // 2)
+            if y_min is not None and cy + r * squash * math.cos(t0) < y_min:
+                continue
+            for j in range(nl):
+                a0, a1 = 2 * math.pi * j / nl, 2 * math.pi * (j + 1) / nl
+                q = []
+                for t, a in ((t0, a0), (t0, a1), (t1, a1), (t1, a0)):
+                    d = (math.sin(t) * math.cos(a), math.cos(t), math.sin(t) * math.sin(a))
+                    nn = np.array([d[0], d[1] / squash, d[2]])
+                    nn /= np.linalg.norm(nn)
+                    q.append(((cx + r * d[0], cy + r * squash * d[1], cz + r * d[2]), tuple(nn)))
+                if i > 0:
+                    self.tri(q[0][0], q[1][0], q[2][0], q[0][1], q[1][1], q[2][1], m)
+                if i < nl // 2 - 1:
+                    self.tri(q[0][0], q[2][0], q[3][0], q[0][1], q[2][1], q[3][1], m)
+
+    def lathe(self, c, profile, m, step=ARC_STEP):
+        """A turned shape: profile is a list of (radius, y) from bottom outside to top and back down inside; smooth
+        normals from the profile's direction (its left side, seen going along it, faces out)."""
+        cx, cz = c
+        n = max(24, int(math.ceil(2 * math.pi / step)))
+        pr = [np.array(p, float) for p in profile]
+        seg = [(pr[i + 1] - pr[i]) / (np.linalg.norm(pr[i + 1] - pr[i]) + 1e-9) for i in range(len(pr) - 1)]
+        sn = [np.array([d[1], -d[0]]) for d in seg]
+        for i in range(len(pr) - 1):
+            def nrm(k, own):
+                if not 0 <= k < len(sn) or sn[k] @ own < 0.8:      # a hard edge keeps each side's own normal
+                    return own
+                v = sn[k] + own
+                return v / np.linalg.norm(v)
+            na, nb = nrm(i - 1, sn[i]), nrm(i + 1, sn[i])
+            (r0, y0), (r1, y1) = pr[i], pr[i + 1]
+            for j in range(n):
+                a0, a1 = 2 * math.pi * j / n, 2 * math.pi * (j + 1) / n
+                P = lambda r, y, a: (cx + r * math.cos(a), y, cz + r * math.sin(a))
+                N = lambda v, a: (v[0] * math.cos(a), v[1], v[0] * math.sin(a))
+                if r0 > 1e-6:
+                    self.tri(P(r0, y0, a0), P(r0, y0, a1), P(r1, y1, a1), N(na, a0), N(na, a1), N(nb, a1), m)
+                if r1 > 1e-6:
+                    self.tri(P(r0, y0, a0), P(r1, y1, a1), P(r1, y1, a0), N(na, a0), N(nb, a1), N(nb, a0), m)
+
     def ring_tray(self, c, r_in, r_out, wall, y_floor, y_top, m, step=ARC_STEP):
         """A round dish: floor disc from r_in to r_out, an outer wall `wall` thick up to y_top, open at r_in
         (a pole stands there)."""

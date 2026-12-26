@@ -890,6 +890,85 @@
         "rainbow (the reference's 15 cap colours, red to magenta, saturation x1.15)"
       ],
       "base_glow": 0.18
+    },
+    "candy_rise": {
+      "tiles": 14,
+      "shape": "rounded planks 2.6 x 6.4, 0.75 thick, on candy-cane poles (radius 0.62, 2 red stripes)",
+      "path": "a straight climb, 2.8 along and 2.4 up a step",
+      "catcher": "round platform with a glass rim on a giant candy cane, radius 5.2, 1.2 above the top step",
+      "camera": "target (21, 18.2, 0.5), az -125, el 22, dist 152, fovy 30",
+      "studio": {
+        "hue": 5,
+        "sat": 2.2,
+        "bright": 0.5
+      },
+      "gradients": [
+        "climb",
+        "gold",
+        "elf",
+        "ice",
+        "climb"
+      ],
+      "base_glow": 0.16
+    },
+    "rainbow_bricks": {
+      "tiles": 12,
+      "shape": "solid brick steps 3 x 7, running bond, 1.4 x 0.6 bricks, pale mortar, six shades",
+      "path": "the classic straight staircase, 3 along and 3 down a step",
+      "catcher": "glass jar, radius 5.4",
+      "camera": "target (22.2, 18.2, 0), az 55, el 24, dist 143, fovy 30",
+      "studio": {
+        "hue": -55,
+        "sat": 0.9,
+        "bright": 0.8
+      },
+      "gradients": [
+        "brick (before the first marble)",
+        "rainbow",
+        "candy",
+        "ocean",
+        "lava",
+        "rainbow"
+      ],
+      "base_glow": 0.05
+    },
+    "rainbow_bands": {
+      "tiles": 15,
+      "shape": "slices 2.6 x 5.4 of a seven-band arch (outer radius 26.5, bands 1.75, stretched 1.38 upward), white until painted",
+      "path": "up over the arch and down, 3 along a step",
+      "catcher": "black pot of glowing gold coins, inner radius 5.2",
+      "camera": "target (27, 18, -2.2), az 48, el 20, dist 165, fovy 30",
+      "studio": {
+        "hue": -8,
+        "sat": 1.25,
+        "bright": 1.35
+      },
+      "gradients": [
+        "white",
+        "one band a round: red, orange, yellow, green, blue, indigo, violet"
+      ],
+      "base_glow": 0.03
+    },
+    "cake_stairs": {
+      "tiles": 12,
+      "shape": "layer-cake steps 3 x 7.2 under a dripping glaze, sprinkles, a cherry at the back",
+      "path": "the classic straight staircase, 3 along and 3 down a step",
+      "catcher": "glass bowl on a cream base, radius 5.4",
+      "camera": "target (22.2, 18.2, 0), az 55, el 24, dist 143, fovy 30",
+      "studio": {
+        "hue": 116,
+        "sat": 1.15,
+        "bright": 1.35
+      },
+      "gradients": [
+        "chocolate (before the first marble)",
+        "pastel",
+        "strawberry",
+        "mint",
+        "blueberry",
+        "pastel"
+      ],
+      "base_glow": 0.04
     }
   },
   "songs": {
@@ -1102,6 +1181,64 @@
         8
       ],
       "source": "Ding Dong! Merrily on High (Branle de l'Official, 1589), verse twice then the Gloria, moved to C"
+    },
+    "up-on-the-housetop": {
+      "design": "candy_rise",
+      "bpm": 228,
+      "beat": "eighth",
+      "beats": 128,
+      "rounds": [
+        1,
+        3,
+        5,
+        8,
+        14
+      ],
+      "source": "Hanby (1864), verse and chorus, note letters from noobnotes.net moved from G to C"
+    },
+    "alouette": {
+      "design": "rainbow_bricks",
+      "bpm": 228,
+      "beat": "eighth",
+      "beats": 128,
+      "rounds": [
+        1,
+        3,
+        5,
+        12,
+        15
+      ],
+      "source": "folktunefinder.com tune 109889 (G major), moved to C, A A B A"
+    },
+    "irish-washerwoman": {
+      "design": "rainbow_bands",
+      "bpm": 240,
+      "beat": "eighth",
+      "beats": 146,
+      "rounds": [
+        1,
+        2,
+        3,
+        3,
+        4,
+        5,
+        15
+      ],
+      "source": "folktunefinder.com tune 166613 (G major), moved to C, A A B"
+    },
+    "jolly-good-fellow": {
+      "design": "cake_stairs",
+      "bpm": 240,
+      "beat": "eighth",
+      "beats": 121,
+      "rounds": [
+        1,
+        3,
+        5,
+        12,
+        12
+      ],
+      "source": "Malbrouk (18th century): notes from a harmonica tab, rhythm from tunearch.org's Marlbrouk, in C"
     }
   },
   "music": {
@@ -1298,6 +1435,42 @@
         "Pick your color in the comments ⚪🔴🔵🟡🟢🟣",
         "Made by Marble Pop with our own 3D animation",
         "#marbles #marblemusic #satisfying #christmasmusic #rainbow"
+      ]
+    },
+    "up-on-the-housetop": {
+      "title": "Marbles Hop UP the Candy Cane Stairs 🍭",
+      "description": [
+        "14 steps up to the top, and every hop plays Up on the Housetop 🎅",
+        "Pick your color in the comments ⚪🔴🟢🟡🔵",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #christmas #candycane"
+      ]
+    },
+    "alouette": {
+      "title": "Marbles Turn Brick Stairs RAINBOW 🧱🌈",
+      "description": [
+        "Every hop paints a whole step and plays the next note of Alouette 🎵",
+        "Which color was the best? 🌈 rainbow, 🍬 candy, 🌊 ocean or 🌋 lava",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #rainbow #bricks"
+      ]
+    },
+    "irish-washerwoman": {
+      "title": "Marbles Paint a RAINBOW 🌈 Pot of Gold",
+      "description": [
+        "Every round paints one more color. Wait for the last one! 🌈",
+        "Pick your color in the comments 🔴🟠🟡🟢🔵🟣",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #rainbow #3danimation"
+      ]
+    },
+    "jolly-good-fellow": {
+      "title": "Marbles Frost a Giant CAKE 🎂",
+      "description": [
+        "Every hop frosts one more step 🍰",
+        "Pick your flavor in the comments 🍓 strawberry, 🌿 mint or 🫐 blueberry",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #cake #3danimation"
       ]
     }
   }

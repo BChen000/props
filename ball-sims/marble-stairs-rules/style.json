@@ -1,0 +1,374 @@
+{
+  "prop": "marble-stairs-rules",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "aspect": "9:16 Short",
+    "words_on_screen": false
+  },
+  "stairs": "the classic 8 rainbow steps, camera az 55 el 24 (../marble-stairs-song/scene.py)",
+  "episodes": {
+    "vanish": {
+      "song": "London Bridge Is Falling Down, twice",
+      "bpm": 126,
+      "beats": 61,
+      "look": [
+        0,
+        1,
+        1
+      ],
+      "drops_step_after_round": [
+        5,
+        3,
+        7,
+        2,
+        6,
+        4
+      ],
+      "marbles_per_round": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        9
+      ],
+      "tray": [
+        11,
+        6
+      ]
+    },
+    "bigger": {
+      "song": "God Rest Ye Merry, Gentlemen",
+      "source": "folktunefinder.com tune 22740 (E minor); the triplet in bar 13 is played G, E",
+      "bpm": 152,
+      "beats": 77,
+      "look": [
+        -35,
+        1.1,
+        1.05
+      ],
+      "radii": [
+        0.55,
+        0.8,
+        1.1,
+        1.5,
+        2.0,
+        2.7,
+        4.2
+      ],
+      "marbles_per_round": [
+        1,
+        2,
+        3,
+        3,
+        3,
+        3,
+        1
+      ],
+      "octaves": [
+        2,
+        2,
+        1,
+        1,
+        0,
+        0,
+        -1
+      ],
+      "tray": [
+        13,
+        7.5
+      ]
+    },
+    "faster": {
+      "song": "The Sailor's Hornpipe (College Hornpipe)",
+      "source": "folktunefinder.com tune 148972 (B flat), moved to C, A strain then B strain",
+      "beats": 128,
+      "look": [
+        18,
+        1.25,
+        0.34
+      ],
+      "seconds_per_step_by_round": [
+        0.36,
+        0.305,
+        0.257,
+        0.217,
+        0.183,
+        0.155,
+        0.131,
+        0.11
+      ],
+      "marbles": 57,
+      "tray": [
+        13,
+        6.5
+      ]
+    },
+    "nonstop": {
+      "song": "Jesu, Joy of Man's Desiring (Bach, BWV 147)",
+      "source": "folktunefinder.com tune 167703 (G), moved to C, one note per triplet eighth",
+      "bpm": 200,
+      "beats": 93,
+      "look": [
+        70,
+        0.85,
+        1.05
+      ],
+      "lap_beats": 18,
+      "marbles": 18,
+      "lanes_z": [
+        2.06,
+        -2.06
+      ]
+    },
+    "swap": {
+      "song": "Chopsticks (The Celebrated Chop Waltz, Euphemia Allen, 1877), three times",
+      "bpm": 168,
+      "beats": 72,
+      "look": [
+        -62,
+        0.75,
+        1.08
+      ],
+      "steps_per_staircase": 12,
+      "pairs_per_round": [
+        1,
+        2,
+        4,
+        16
+      ],
+      "lane_z": 3.8,
+      "hop_heights": {
+        "front_to_back": 1.0,
+        "back_to_front": 4.1
+      },
+      "tray": [
+        11.5,
+        6.8
+      ],
+      "camera": {
+        "target": [
+          20.8,
+          11.2,
+          -0.6
+        ],
+        "az": 72,
+        "el": 31,
+        "dist": 113
+      }
+    },
+    "doubling": {
+      "song": "When Johnny Comes Marching Home / The Ants Go Marching (1863)",
+      "source": "folktunefinder.com tune 51366",
+      "bpm": 200,
+      "beats": 91,
+      "look": [
+        112,
+        0.8,
+        1.06
+      ],
+      "marbles_per_round": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      "tray": [
+        13.5,
+        7.2
+      ],
+      "camera": {
+        "target": [
+          18.6,
+          8.8,
+          -0.7
+        ],
+        "az": 66,
+        "el": 28,
+        "dist": 105
+      }
+    },
+    "paint": {
+      "song": "Take Me Out to the Ball Game (Albert Von Tilzer, 1908), the chorus",
+      "source": "folktunefinder.com tune 13077",
+      "bpm": 176,
+      "beats": 90,
+      "look": [
+        136,
+        0.75,
+        1.12
+      ],
+      "marbles_per_round": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        11
+      ],
+      "tray": [
+        11.5,
+        5.8
+      ],
+      "camera": {
+        "target": [
+          16.6,
+          11.0,
+          0.0
+        ],
+        "az": 57,
+        "el": 25,
+        "dist": 111
+      }
+    },
+    "home": {
+      "song": "Oh Where, Oh Where Has My Little Dog Gone (Septimus Winner, 1864)",
+      "source": "folktunefinder.com tune 171603 and harmonica.ru",
+      "bpm": 138,
+      "beats": 62,
+      "look": [
+        14,
+        0.9,
+        1.06
+      ],
+      "marbles": 24,
+      "slot_z": 2.45,
+      "camera": {
+        "target": [
+          11.2,
+          11.4,
+          -0.1
+        ],
+        "az": 58,
+        "el": 25,
+        "dist": 91
+      }
+    },
+    "snowfall": {
+      "song": "We Three Kings (John Henry Hopkins Jr., 1857)",
+      "source": "folktunefinder.com tune 49797",
+      "bpm": 192,
+      "beats": 93,
+      "look": [
+        4,
+        0.62,
+        1.5
+      ],
+      "marbles_per_round": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        14
+      ],
+      "tray": [
+        11.5,
+        6.2
+      ],
+      "snow_lin": [
+        0.8,
+        0.83,
+        0.88
+      ],
+      "camera": {
+        "target": [
+          16.4,
+          9.8,
+          -0.4
+        ],
+        "az": 62,
+        "el": 25,
+        "dist": 105
+      }
+    }
+  },
+  "youtube": {
+    "vanish": {
+      "title": "London Bridge Is FALLING DOWN 😱 Every Round a Step Disappears",
+      "description": [
+        "Every round, one more step is gone. Can the marbles still make the jump? 😱",
+        "Pick your color in the comments 🔴🟠🟡🟢🔵🟣",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #londonbridge #3danimation"
+      ]
+    },
+    "bigger": {
+      "title": "Every Round the Marbles Get BIGGER 😳",
+      "description": [
+        "From tiny to GIANT. Wait for the last one! 😳",
+        "Which size is your favorite? Tell us in the comments 👇",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #giant #3danimation"
+      ]
+    },
+    "faster": {
+      "title": "Rainbow Stairs But It Gets FASTER ⚡",
+      "description": [
+        "It starts slow. It does not stay slow ⚡",
+        "How many rounds could you keep up with? Comment your number 👇",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #faster #3danimation"
+      ]
+    },
+    "nonstop": {
+      "title": "These Marbles NEVER Stop ♾️ Down, Then Back UP",
+      "description": [
+        "Down the stairs, back up the stairs, again and again ♾️",
+        "Pick one marble and follow it the whole way 👀",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #loop #3danimation"
+      ]
+    },
+    "swap": {
+      "title": "Two Staircases, and the Marbles SWAP Every Step 😵‍💫",
+      "description": [
+        "Every hop, they trade places. How do they never crash? 😵‍💫",
+        "Pick a side in the comments: red team 🔴 or blue team 🔵",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #chopsticks #3danimation"
+      ]
+    },
+    "doubling": {
+      "title": "The Marbles DOUBLE Every Round 🐜 1, 2, 4, 8, 16, 32",
+      "description": [
+        "One marble. Then two. Then four. Where does it stop? 🐜",
+        "How many marbles are in the tray at the end? Comment your guess 👇",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #antsgomarching #3danimation"
+      ]
+    },
+    "paint": {
+      "title": "White Marbles That Change Color on Every Step 🌈",
+      "description": [
+        "They start white. Watch what every step does to them 🌈",
+        "Which color looks best? Tell us in the comments 🔴🟠🟡🟢🔵🟣",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #rainbow #3danimation"
+      ]
+    },
+    "home": {
+      "title": "Every Marble Finds Its Own Color 🌈",
+      "description": [
+        "Each marble hops down until it finds its color. Wait for the last eight! 🌈",
+        "Pick your color in the comments 🔴🟠🟡🟢🔵🟣",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #colors #3danimation"
+      ]
+    },
+    "snowfall": {
+      "title": "What's Hiding Under the Snow? ❄️🌈",
+      "description": [
+        "One marble, eight snowy steps, and a surprise underneath ❄️",
+        "What's your favorite Christmas song? Tell us in the comments 🎄",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #marblemusic #satisfying #christmas #3danimation"
+      ]
+    }
+  }
+}
