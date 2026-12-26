@@ -205,6 +205,18 @@
       "beats": 64,
       "song": "written from the public-domain tune, one note per beat; rendered only at 16:9 so far",
       "rounds": [1, 2, 3, 5, 8]
+    },
+    "round-the-mountain": {
+      "title_card": null,
+      "length_s": 37.97,
+      "frames": 1139,
+      "marbles": 29,
+      "bpm": 170,
+      "beats": 101,
+      "tiles": 24,
+      "song": "She'll Be Coming 'Round the Mountain, from folktunefinder.com tune 188474, moved to C",
+      "rounds": [1, 4, 24],
+      "youtube_title": "EXTRA Long Marble Staircase 🌈 24 Tiles"
     }
   },
   "hook": "a marble is already rolling down the chute on frame 1; first tile hit at 1.07 s (2 beats)",

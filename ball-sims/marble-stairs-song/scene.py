@@ -112,6 +112,8 @@ for _k in ("CAM_AZ", "CAM_EL", "CAM_FOVY"):
         globals()[_k] = math.radians(float(os.environ[_k]))
 if os.environ.get("CAM_DIST"):
     CAM_DIST = float(os.environ["CAM_DIST"])
+if os.environ.get("CAM_FOG"):           # fog starts this far from the camera (a camera past 160 sees the set through fog)
+    FOG_START = float(os.environ["CAM_FOG"])
 if os.environ.get("CAM_SY"):
     CAM_SHIFT = (0.0, float(os.environ["CAM_SY"]))
 
