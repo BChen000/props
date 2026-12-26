@@ -97,6 +97,13 @@
       "song": "O Christmas Tree",
       "s": 32.0,
       "marbles": 153
+    },
+    "merry": {
+      "song": "We Wish You a Merry Christmas",
+      "s": 30.3,
+      "marbles": 35,
+      "letters": 14,
+      "quarter_s": 0.42
     }
   },
   "backrooms": {
@@ -144,6 +151,7 @@
   },
   "thumbnails": {
     "shorts": "a frame, no text",
-    "longs": "a frame with a two-word hook in Montserrat Black, white on red: NO EXIT, PICK ONE"
+    "longs": "a frame with a two-word hook in Montserrat Black, white on red: NO EXIT, PICK ONE",
+    "post": "square 2160 px, twelve ornaments with number tags under the neon sign"
   }
 }

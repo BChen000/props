@@ -91,6 +91,7 @@ int main(int argc, char** argv) {
   rtcCommitGeometry(g); rtcAttachGeometryByID(st, g, 0); rtcCommitScene(st); S.st = st;
 
   if (mode == "bake") {
+    int ng = 0; for (size_t i = 0; i < TG.n; i++) ng = max(ng, TG.p[i] + 1); vector<float> dark(ng + 1, 0.0f); S.glow = dark.data();   // fixed parts that light up later are dark in the bake
     double t0 = omp_get_wtime(); int chunk = 512; int nc = (S.nv + chunk - 1) / chunk; int ks = mf("bake", 32, 0), gs = mf("bake", 128, 1), np = mf("bake", 2, 2); float bk = mf("bulbk", 1);
     #pragma omp parallel for schedule(dynamic, 4)
     for (int c = 0; c < nc; c++) ispc::bake_direct((ispc::Scn*)&S, c * chunk, min(S.nv, (c + 1) * chunk), ks, bk);
