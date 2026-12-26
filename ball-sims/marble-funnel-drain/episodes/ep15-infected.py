@@ -27,3 +27,4 @@ SHOTS["MAIN"] = dict(T=(0.0, 3.0, 0.0), D=122.0, yaw=0.0, elev=84.0, hf=0.20, kd
 SHOTS["MAIN2"] = dict(T=(0.0, 0.5, 0.0), D=62.0, yaw=0.0, elev=80.0, hf=0.20, kd=0.0)
 SHOTS["FINALE"] = dict(T=(0.0, 0.0, -0.2), D=19.0, yaw=0.0, elev=62.0, hf=0.27, kd=10.0)
 THUMB = dict(t=8.6, T=(0.0, 0.0, 0.0), D=66.0, yaw=0.0, elev=76.0, hf=0.20, kd=0.0)
+VOLUME_DB = -1.3                               # lands at -14 LUFS
