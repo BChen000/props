@@ -43,7 +43,7 @@ def render_segment(n0, n1, outfile):
     t0 = time.time()
     for n in range(n0, n1):
         cam, x, y, z, st, subs, kd, zf, t = ep.frame_inputs(n, rd)
-        img = ren.frame(cam, x, y, z, st, ep.btype, ep.bcol, subs, kd=kd, zf=zf, grain_seed=n)
+        img = ren.frame(cam, x, y, z, st, *ep.coats(t), subs, kd=kd, zf=zf, grain_seed=n, cats=ep.cats_at(t), halo=ep.halo)
         p.stdin.write(img.tobytes())
         if (n - n0) % 20 == 0:
             print("%s %d/%d (sim %.2f s)  %.0f s" % (os.path.basename(outfile), n - n0, n1 - n0, t, time.time() - t0), flush=True)
@@ -63,7 +63,7 @@ def stills(ns):
     for n in ns:
         t1 = time.time()
         cam, x, y, z, st, subs, kd, zf, t = ep.frame_inputs(n, rd)
-        img = ren.frame(cam, x, y, z, st, ep.btype, ep.bcol, subs, kd=kd, zf=zf, grain_seed=n)
+        img = ren.frame(cam, x, y, z, st, *ep.coats(t), subs, kd=kd, zf=zf, grain_seed=n, cats=ep.cats_at(t), halo=ep.halo)
         path = os.path.join(S.BUILD, "stills", "still_%04d.png" % n)
         Image.fromarray(img).save(path)
         print("still %d  video %.2f s  sim %.2f s  %.1f s -> %s" % (n, n / TL.FPS, t, time.time() - t1, path), flush=True)
@@ -77,7 +77,8 @@ def thumbnail():
     f = int(round(s["t"] * ep.HZ))
     cam = rd.make_cam(s["T"], s["D"], s["yaw"], s["elev"], s["hf"])
     img = ren.frame(cam, ep.RX[f].astype(np.float64), ep.RY[f].astype(np.float64), ep.RZ[f].astype(np.float64),
-                    ep.RS[f].astype(np.int64), ep.btype, ep.bcol, None, kd=s["kd"], zf=s["D"], grain_seed=3)
+                    ep.RS[f].astype(np.int64), *ep.coats(f / ep.HZ), None, kd=s["kd"], zf=s["D"], grain_seed=3,
+                    cats=ep.cats_at(f / ep.HZ), halo=ep.halo)
     os.makedirs(S.BUILD, exist_ok=True)
     png = os.path.join(S.BUILD, "thumbnail.png")
     Image.fromarray(img).save(png)

@@ -132,7 +132,11 @@ def compositor():
     envtab = np.load(os.path.join(SONG_DIR, "env.npz"))["env"]
     n_rounds = len(SONG["offsets"])
     names = (list(D.ROUND_PALETTES) * n_rounds)[:n_rounds]
-    colors = palette.Repaint(D, names, palette.switch_times(D, tl, n_rounds))
+    start = getattr(D, "START_PALETTE", None)       # the colours before the first marble, which then paints round 0's
+    colors = palette.Repaint(D, ([start] if start else []) + names,
+                             palette.switch_times(D, tl, n_rounds, start=bool(start)))
+    if hasattr(D, "part_colors"):                   # a design with parts painted their own colours (rainbow_bands)
+        colors = D.part_colors(tl)
     end = tl["n_frames"] / D.FPS + 1.0
     glows = []
     for k in range(D.T):
@@ -156,7 +160,7 @@ def compositor():
                                      m["vis"], tl["colors"], glows, titles=[], watermark=None, env_fn=env_fn,
                                      hidden_fn=lambda mi, c: D.hidden(c), spill_fn=spill,
                                      hold_level=getattr(D, "BASE_GLOW", 0.0),
-                                     id_prefix=GPREFIX_I if ID_PASS else None)
+                                     id_prefix=GPREFIX_I if ID_PASS else None, paint=getattr(D, "PAINT", ()))
     return comp, tl, m
 
 

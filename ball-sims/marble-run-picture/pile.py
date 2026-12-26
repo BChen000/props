@@ -65,7 +65,72 @@ def circle_boundary(n=20000):
     return np.stack([r * np.sin(a), r - r * np.cos(a)], 1)
 
 
+def butterfly_boundary(n=28800):
+    """A butterfly seen from above, its head at the notch: two big upper wings that reach up and out, two smaller
+    lower ones, the tail of the body between them. Ellipses (centre u, v, half axes, tilt in degrees, for the right
+    side) in marble radii (BUTTERFLY); the picture is everything up to the furthest edge in each direction."""
+    B = C.BUTTERFLY
+    th = np.linspace(-np.pi, np.pi, n, endpoint=False)      # the furthest crossing of the ray from the notch at th
+    r = np.zeros(n)
+    c, s = np.cos(th), np.sin(th)
+    for cu, cv, ru, rv, tilt in B["wings"]:
+        t = math.radians(tilt)
+        for sg in (1, -1):
+            dx, dy = (c * sg * math.cos(t) + s * math.sin(t)) / ru, (-c * sg * math.sin(t) + s * math.cos(t)) / rv
+            ox, oy = -(cu * math.cos(t) + cv * math.sin(t)) / ru, -(-cu * math.sin(t) + cv * math.cos(t)) / rv
+            qa, qb, qc = dx * dx + dy * dy, dx * ox + dy * oy, ox * ox + oy * oy - 1
+            disc = qb * qb - qa * qc
+            r = np.maximum(r, np.where(disc > 0, (-qb + np.sqrt(np.maximum(disc, 0))) / qa, 0.0))
+    w, l = B["body"]
+    with np.errstate(divide="ignore"):
+        r = np.maximum(r, np.where(s > 0, np.minimum(l / np.maximum(s, 1e-9), w / np.maximum(np.abs(c), 1e-9)), 0.0))
+    return np.stack([r * c, r * s], 1)
+
+
+def cat_boundary(n=28800):
+    """A cat's face seen from the notch between its ears: a wide round head and two pointed ears that reach up behind
+    the notch. CAT["head"] is (centre v, half width, half height), CAT["ear"] the right ear's outer base, tip and inner
+    base, in marble radii."""
+    B = C.CAT
+    th = np.linspace(-np.pi, np.pi, n, endpoint=False)
+    c, s = np.cos(th), np.sin(th)
+    v0, ru, rv = B["head"]
+    a, b, k = (c / ru) ** 2 + (s / rv) ** 2, -s * v0 / rv ** 2, (v0 / rv) ** 2 - 1
+    disc = b * b - a * k
+    r = np.where(disc > 0, (-b + np.sqrt(np.maximum(disc, 0))) / a, 0.0)
+    r = np.maximum(r, 0.05)
+    P = [np.array(p, float) for p in B["ear"]]
+    for sg in (1, -1):
+        for p, q in ((P[0], P[1]), (P[1], P[2])):
+            p, q = p * (sg, 1), q * (sg, 1)
+            e = q - p                                       # where the ray t*(c, s) crosses the edge p + w*e
+            den = c * e[1] - s * e[0]
+            den = np.where(np.abs(den) < 1e-9, 1e-9, den)
+            t, w = (p[0] * e[1] - p[1] * e[0]) / den, (p[0] * s - p[1] * c) / den
+            r = np.maximum(r, np.where((t > 0) & (w >= 0) & (w <= 1), t, 0.0))
+    return np.stack([r * c, r * s], 1)
+
+
+def cat_region_names(rel):
+    """Colour names of the cat's final spots, read off CAT["rows"]: one letter per marble, row by row from the ears."""
+    names = np.empty(len(rel), dtype=object)
+    row = np.round((rel[:, 1] - rel[:, 1].min()) / ((2 * C.R + C.LATTICE_GAP) * math.sqrt(3) / 2)).astype(int)
+    for k in range(row.max() + 1):
+        idx = np.nonzero(row == k)[0]
+        idx = idx[np.argsort(rel[idx, 0])]
+        art = C.CAT["rows"][k] if k < len(C.CAT["rows"]) else ""
+        if len(art) != len(idx):
+            print(f"cat row {k}: {len(idx)} marbles but {len(art)} letters")
+            art = art.center(len(idx), "F")[:len(idx)]
+        names[idx] = [C.CAT["names"][ch] for ch in art]
+    return list(names)
+
+
 def boundary():
+    if C.SHAPE == "cat":
+        return cat_boundary()
+    if C.SHAPE == "butterfly":
+        return butterfly_boundary()
     if C.SHAPE == "snowman":
         return circle_boundary()
     if C.SHAPE == "present":
@@ -200,6 +265,27 @@ def snowman_region_names(rel):
     return list(names)
 
 
+def butterfly_region_names(rel):
+    """Colour names of the butterfly's final spots: the body down the middle, the rim of the wings, a ring inside it,
+    the middle of the wings, and spots (the free places nearest the points in BUTTERFLY["spots"], mirrored)."""
+    B = C.BUTTERFLY
+    u, v = rel[:, 0], rel[:, 1]
+    d = 2 * C.R + C.LATTICE_GAP
+    near = np.hypot(u[:, None] - u[None], v[:, None] - v[None]) < 1.15 * d
+    full = near.sum(1) - 1 >= 6
+    layer = np.where(full, 2, 1)                            # 1 the rim, 2 touches the rim, 3 inside
+    layer[full & ~(near & ~full[None]).any(1)] = 3
+    names = np.array(["", "rim", "ring", "wing"], dtype=object)[layer]
+    names[(np.abs(u) < B["body"][0] * SCALE) & (v < B["body"][1] * SCALE + 0.6 * d)] = "body"
+    for pu, pv in B["spots"]:
+        for sg in (1, -1):
+            for i in np.argsort(np.hypot(u - sg * pu * SCALE, v - pv * SCALE), kind="stable"):
+                if names[i] in ("ring", "wing"):
+                    names[i] = "spot"
+                    break
+    return list(names)
+
+
 def region_names(rel):
     """Colour names of the final spots (u, v) relative to the notch, for pictures coloured by region: the present's
     bow (behind the notch), its ribbon (a vertical strip and the two lattice rows nearest RIBBON_AT) and its box."""
@@ -207,6 +293,10 @@ def region_names(rel):
         return tree_region_names(rel)
     if C.SHAPE == "snowman":
         return snowman_region_names(rel)
+    if C.SHAPE == "cat":
+        return cat_region_names(rel)
+    if C.SHAPE == "butterfly":
+        return butterfly_region_names(rel)
     P = C.PRESENT
     u, v = rel[:, 0], rel[:, 1]
     rows = np.unique(np.round(v[v >= 0], 3))

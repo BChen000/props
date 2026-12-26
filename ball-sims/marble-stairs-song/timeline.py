@@ -96,6 +96,9 @@ def rain_entries(song, chute):
                 break
             if not place(b, max(0, b - (L - S.T)), 60):
                 break
+    for b in rain.get("bursts", []):            # a marble lands on every free tile at once, on beat b
+        taken = {b - c[1] for c in chute}
+        out += [(rnd, b, k, 0.0) for k in range(S.T) if k not in taken]
     out.sort(key=lambda e: (e[1], e[2]))
     return out
 
@@ -282,7 +285,7 @@ def build(song, outdir):
     k = song.get("marble_shift", 0) % len(base)
     pal = base[k:] + base[:k]
     colors = [pal[i % len(pal)] for i in range(nm)]
-    vz = [VZ[i % len(VZ)] for i in range(nm)]
+    vz = [VZ[i % len(VZ)] * song.get("vz", 1.0) for i in range(nm)]   # `vz`: how far they drift sideways
     last_beat = max(e[1] + S.T - first_tile(e) for e in ent)
     t_end = beat_time(last_beat) + TAIL_BEATS * S.TAU
     n_frames = int(math.ceil(t_end * S.FPS))

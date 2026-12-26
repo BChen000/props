@@ -1,0 +1,45 @@
+{
+ "prop": "marble-stairs-red-light",
+ "canvas": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "aspect": "9:16 Short"
+ },
+ "video": {
+  "file": "Marble_Stairs_Red_Light_Green_Light.mp4",
+  "length_s": 27.47,
+  "frames": 824,
+  "made": "Dec 25 2026, Marble Pop",
+  "song": "La Cucaracha, one note a hop",
+  "winner": "BLUE (caught first, wins last)",
+  "caught_in_order": [
+   "BLUE (round 1)",
+   "ORANGE (round 2)",
+   "GREEN and PURPLE (round 3)",
+   "PINK (round 4)",
+   "YELLOW, one step from the finish (round 5)"
+  ]
+ },
+ "studio": {
+  "hue": 96,
+  "sat": 1.15,
+  "bright": 1.05
+ },
+ "stairs": {
+  "hops": 14,
+  "step_depth": 2.45,
+  "step_drop": 1.4,
+  "rainbow": "red to violet over 13 steps"
+ },
+ "beat_s": 0.32,
+ "youtube": {
+  "title": "Red Light, Green Light… But It's a Staircase 🚦",
+  "description": [
+   "Hop on green, freeze on red. One hop too many and you go all the way back to the top!",
+   "Pick your color in the comments 🩷🟠🟡🟢🔵🟣",
+   "Made by Marble Pop with our own 3D animation",
+   "#marbles #redlightgreenlight #satisfying #pickyourcolor"
+  ]
+ }
+}

@@ -85,10 +85,12 @@ class Kin:
         dt = t - (t0 + k * D.TAU)
         a = D.land(k)
         b = D.land(k + 1) if k + 1 < D.T else D.exit_land() + self.jit[m]
-        vy = (b[1] - a[1] + 0.5 * D.G * D.TAU ** 2) / D.TAU
-        s = dt / D.TAU
+        # a hop takes one beat; the last one may take longer (EXIT_BEATS), for a long drop into the catcher
+        dur = D.TAU * (getattr(D, "EXIT_BEATS", 1.0) if k + 1 == D.T else 1.0)
+        vy = (b[1] - a[1] + 0.5 * D.G * dur ** 2) / dur
+        s = dt / dur
         p = np.array([a[0] + (b[0] - a[0]) * s, a[1] + vy * dt - 0.5 * D.G * dt * dt, a[2] + (b[2] - a[2]) * s])
-        v = np.array([(b[0] - a[0]) / D.TAU, vy - D.G * dt, (b[2] - a[2]) / D.TAU])
+        v = np.array([(b[0] - a[0]) / dur, vy - D.G * dt, (b[2] - a[2]) / dur])
         return p, v
 
 
@@ -98,7 +100,7 @@ def simulate(D, ent, n_frames, kin):
     C = D.CATCHER
     fy = C["floor"] + R
     G = D.G
-    handoff = np.array([beat_time(D, b + D.T - 1) + HANDOFF * D.TAU for (_, b) in ent])
+    handoff = np.array([beat_time(D, b + D.T - 1) + HANDOFF * getattr(D, "EXIT_BEATS", 1.0) * D.TAU for (_, b) in ent])
     pos = np.zeros((nm, 3))
     vel = np.zeros((nm, 3))
     active = np.zeros(nm, bool)

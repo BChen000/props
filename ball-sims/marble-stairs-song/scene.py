@@ -21,16 +21,16 @@ T = int(os.environ.get("MARBLE_TILES", "8"))          # a song's `tiles` (set by
 DX = float(os.environ.get("MARBLE_DX", "3.0"))
 DY = float(os.environ.get("MARBLE_DY", "2.4"))
 Y7 = 3.0
+TILE_HX, TILE_HZ, TILE_TH, PIL_H = (float(v) for v in os.environ.get("MARBLE_STEP", "1.35,3.6,0.7,1.05").split(","))
+# a song's `step` = (half depth, half width, thickness, pillar half width)
+Y7 += max(0.0, TILE_TH - 0.7)           # a thicker last step still clears the tray's wall
 Y0 = Y7 + (T - 1) * DY
-TILE_HX = 1.35
-TILE_HZ = 3.6
-TILE_TH = 0.7
-PIL_H = 1.05
 
 TRAY_WALL = 0.5
 _TRAY_L = float(os.environ.get("MARBLE_TRAY_L", "9.6"))     # a song's `tray` = (length, half width)
 _TRAY_HZ = float(os.environ.get("MARBLE_TRAY_HZ", "5.2"))
-TRAY_IN_X = ((T - 1) * DX + 1.6, (T - 1) * DX + 1.6 + _TRAY_L)
+_TRAY_X0 = (T - 1) * DX + TILE_HX + 0.25
+TRAY_IN_X = (_TRAY_X0, _TRAY_X0 + _TRAY_L)
 TRAY_IN_Z = (-_TRAY_HZ, _TRAY_HZ)
 TRAY_FLOOR = 0.6
 TRAY_TOP = 2.25
@@ -73,6 +73,8 @@ TILE_SRGB = [
     (44, 118, 238),
     (152, 82, 228),
 ]
+if os.environ.get("MARBLE_TILE_SRGB"):  # a song's own gradient (`tile_srgb`), spread over the tiles like the rainbow
+    TILE_SRGB = [tuple(int(v) for v in c.split(",")) for c in os.environ["MARBLE_TILE_SRGB"].split(";")]
 if T != len(TILE_SRGB):                 # more tiles: the same rainbow, spread evenly over all of them
     _a = [TILE_SRGB[0]] + TILE_SRGB + [TILE_SRGB[-1]]
     _out = []
@@ -112,6 +114,8 @@ for _k in ("CAM_AZ", "CAM_EL", "CAM_FOVY"):
         globals()[_k] = math.radians(float(os.environ[_k]))
 if os.environ.get("CAM_DIST"):
     CAM_DIST = float(os.environ["CAM_DIST"])
+if os.environ.get("CAM_FOG"):           # fog starts this far from the camera (a camera past 160 sees the set through fog)
+    FOG_START = float(os.environ["CAM_FOG"])
 if os.environ.get("CAM_SY"):
     CAM_SHIFT = (0.0, float(os.environ["CAM_SY"]))
 

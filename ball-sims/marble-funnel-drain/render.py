@@ -55,12 +55,13 @@ KI = float(_cfg['KI']); KA = float(_cfg['KA']); ALPHA = float(_cfg['ALPHA'])
 SB = float(_cfg['SB']); SB2 = float(_cfg['SB2'])
 BEND = float(_cfg['BEND']); EXPO = float(_cfg['EXPO']); F0F = float(_cfg['F0F'])
 BLOOM = float(_cfg['BLOOM'])
+PORE = float(_cfg.get('PORE', 0.35))                       # how dark the wood's pores are
 ER_, EG_, EB_ = _cfg['EARLY']; LR_, LG_, LB_ = _cfg['LATE']
 MR = 0.1
-MX0 = -40.0; MY0 = -60.0
-NMX = 800; NMY = 1300
+MX0, MY0 = [float(a) for a in S.WORLD[:2]]
+NMX, NMY = [int(round(a / MR)) for a in S.WORLD[2:]]
 NBR = float(S.NBR)
-GCS = 2.6; GX0 = -40.0; GY0 = -60.0; GNX = 33; GNY = 51
+GCS = 2.6; GX0 = MX0; GY0 = MY0; GNX = int(S.WORLD[2] / GCS) + 3; GNY = int(S.WORLD[3] / GCS) + 1
 GLASS = bool(getattr(S, 'GLASS_MARBLES', False))          # every marble is tinted glass (settings.GLASS)
 _g = getattr(S, 'GLASS', {})
 IOR = float(_g.get('ior', 1.5))                            # index of refraction
@@ -70,6 +71,18 @@ CAUS = float(_g.get('caustic', 1.6))                       # brightness of the f
 GCR = float(_g.get('caustic_r', 0.24))                     # its radius, as a fraction of the shadow's
 GREFL = float(_g.get('floor_refl', 0.35))                  # glass marbles in the lacquer: how much light comes through them
 GSCAT = float(_g.get('scatter', 0.05))                     # a little light scattered inside the glass, in its colour
+METAL = bool(getattr(S, 'METAL_MARBLES', False))          # every marble is a mirror tinted by its colour
+CATS = GLASS and bool(getattr(S, 'CATS_EYE', False))       # clear glass with coloured cat's-eye blades inside (settings.CATSEYE)
+_c = getattr(S, 'CATSEYE', {})
+CBODY = float(_c.get('body', 0.80))                        # the clear glass lets at least this much of every channel through
+CRMAX = float(_c.get('radius', 0.46))                      # the blades' reach from the axis, at the middle
+CHMAX = float(_c.get('half', 0.78))                        # and along the axis (they taper to a point there)
+CTWIST = float(_c.get('twist', 1.8))                       # turn of the blades along the axis, radians per radius
+CCURL = float(_c.get('curl', 1.6))                         # how far each blade curls round between the axis and its edge
+_e = getattr(S, 'GLOW', {})
+GEM = float(_e.get('emit', 3.2))                           # glowing marbles (btype -2): brightness of their own light
+GWH = float(_e.get('core', 0.9))                           # and of the white-hot spot in the middle
+CGAIN = float(_c.get('gain', 1.3))                        # brightness of the blades
 
 
 @nb.njit(cache=False, inline='always')
@@ -232,7 +245,7 @@ def wood(u, v, fp, perm):
         pore = smoothstep(0.30, 0.45, pn) * kp
     tone = 0.5 + 0.5 * perlin(u * 0.08 + o, v * 0.015 + 2.0, perm)
     m = 0.72 * lw
-    k = (0.86 + 0.26 * tone) * (1.0 + 0.07 * fib) * (1.0 - 0.35 * pore)
+    k = (0.86 + 0.26 * tone) * (1.0 + 0.07 * fib) * (1.0 - PORE * pore)
     return (ER_ + (LR_ - ER_) * m) * k, (EG_ + (LG_ - EG_) * m) * k, (EB_ + (LB_ - EB_) * m) * k
 
 
@@ -361,6 +374,8 @@ def glass_t(bcol, j, c):
     """A glass marble's transmission through one full diameter, per channel: its colour, normalised to its brightest
     channel, so deep colours tint strongly and pastels lightly."""
     mx = max(bcol[j, 0], max(bcol[j, 1], bcol[j, 2])) + 1e-6
+    if CATS:
+        return CBODY + (0.97 - CBODY) * bcol[j, c] / mx
     return TMIN + (1.0 - TMIN) * bcol[j, c] / mx
 
 
@@ -569,8 +584,93 @@ def ball_diffuse_light(px, py, pz, nx, ny, nz, self_b, bx, by, bz, nbs, nbi):
     return amb + KI * ndl * sh, bounce
 
 
+@nb.njit(cache=False, inline='always')
+def blade_phase(qx, qy, qz, n):
+    """n/2 times the angle round the axis (z) measured from the twisted, curled blades: its sine is 0 on a blade."""
+    r = math.sqrt(qx * qx + qy * qy)
+    return 0.5 * n * (math.atan2(qy, qx) - CTWIST * qz - CCURL * r), r
+
+
 @nb.njit(cache=False)
-def trace_reflection(self_b, px, py, pz, rx, ry, rz, bx, by, bz, btype, bcol, nbs, nbi, MA, MD, aod, shd):
+def cats_eye(b, px, py, pz, dx, dy, dz, ln, steps, brot, bcol, bcol2, nblade):
+    """The coloured blades inside marble b, seen along the segment from p (relative to its centre) of length ln in
+    direction d: front-to-back colour and opacity. The blades run along the marble's own axis, n of them, twisted and
+    curled, tapering to a point at both ends; a ray crosses one where sin(blade_phase) changes sign."""
+    ax = brot[b, 0, 0] * px + brot[b, 1, 0] * py + brot[b, 2, 0] * pz
+    ay = brot[b, 0, 1] * px + brot[b, 1, 1] * py + brot[b, 2, 1] * pz
+    az = brot[b, 0, 2] * px + brot[b, 1, 2] * py + brot[b, 2, 2] * pz
+    ux = brot[b, 0, 0] * dx + brot[b, 1, 0] * dy + brot[b, 2, 0] * dz
+    uy = brot[b, 0, 1] * dx + brot[b, 1, 1] * dy + brot[b, 2, 1] * dz
+    uz = brot[b, 0, 2] * dx + brot[b, 1, 2] * dy + brot[b, 2, 2] * dz
+    n = nblade[b]
+    cr = 0.0; cg = 0.0; cb = 0.0; al = 0.0
+    # only the part of the ray inside the blades' bounding ellipsoid matters
+    i1 = 1.0 / (CRMAX * CRMAX); i2 = 1.0 / (CHMAX * CHMAX)
+    aa = (ux * ux + uy * uy) * i1 + uz * uz * i2
+    bb = ((ax * ux + ay * uy) * i1 + az * uz * i2) / aa
+    cc = ((ax * ax + ay * ay) * i1 + az * az * i2 - 1.0) / aa
+    disc = bb * bb - cc
+    if disc <= 0.0:
+        return cr, cg, cb, al
+    sq = math.sqrt(disc)
+    t0 = max(0.0, -bb - sq); t1 = min(ln, -bb + sq)
+    if t1 <= t0:
+        return cr, cg, cb, al
+    ds = (t1 - t0) / steps
+    f0, r0 = blade_phase(ax + t0 * ux, ay + t0 * uy, az + t0 * uz, n)
+    s0 = math.sin(f0)
+    t = t0; k = 0; sub = 0; dt = ds
+    while k < steps:
+        if sub == 0:
+            # near the axis the blades meet and a whole step can jump over two of them: take it in eight
+            sub = 8 if r0 < 1.3 * ds or (ax + (t + ds) * ux) ** 2 + (ay + (t + ds) * uy) ** 2 < (1.3 * ds) ** 2 else 1
+            dt = ds / sub
+        t += dt
+        sub -= 1
+        if sub == 0:
+            k += 1
+        f1, r1 = blade_phase(ax + t * ux, ay + t * uy, az + t * uz, n)
+        s1 = math.sin(f1)
+        if s0 * s1 < 0.0:
+            a = s0 / (s0 - s1)
+            tt = t - dt + a * dt
+            qx = ax + tt * ux; qy = ay + tt * uy; qz = az + tt * uz
+            f, r = blade_phase(qx, qy, qz, n)
+            h = qz / CHMAX
+            rm = 1.0 - h * h
+            if rm > 0.0:
+                rm = CRMAX * rm ** 0.6
+                cov = smoothstep(0.0, 0.05, rm - r) * 0.97
+                if cov > 0.0:
+                    # the blade's normal: across it, the direction the angle grows (numerically, in the marble's frame)
+                    e = 0.01
+                    gx = math.sin(blade_phase(qx + e, qy, qz, n)[0]) - math.sin(blade_phase(qx - e, qy, qz, n)[0])
+                    gy = math.sin(blade_phase(qx, qy + e, qz, n)[0]) - math.sin(blade_phase(qx, qy - e, qz, n)[0])
+                    gz = math.sin(blade_phase(qx, qy, qz + e, n)[0]) - math.sin(blade_phase(qx, qy, qz - e, n)[0])
+                    gn = math.sqrt(gx * gx + gy * gy + gz * gz) + 1e-9
+                    wx = (brot[b, 0, 0] * gx + brot[b, 0, 1] * gy + brot[b, 0, 2] * gz) / gn
+                    wy = (brot[b, 1, 0] * gx + brot[b, 1, 1] * gy + brot[b, 1, 2] * gz) / gn
+                    wz = (brot[b, 2, 0] * gx + brot[b, 2, 1] * gy + brot[b, 2, 2] * gz) / gn
+                    if wx * dx + wy * dy + wz * dz > 0.0:
+                        wx = -wx; wy = -wy; wz = -wz
+                    nl = wx * LX + wy * LY + wz * LZ          # lit through the glass from both sides
+                    lt = (KA * (0.75 + 0.25 * wz) + KI * (0.62 * max(nl, 0.0) + 0.34 * max(-nl, 0.0) + 0.12)) * CGAIN
+                    lt *= 0.72 + 0.28 * r / CRMAX            # a little darker toward the axis
+                    kb = int(math.floor(f / math.pi + 0.5))
+                    w = (1.0 - al) * cov
+                    if (kb & 1) == 0:
+                        cr += w * lt * bcol[b, 0]; cg += w * lt * bcol[b, 1]; cb += w * lt * bcol[b, 2]
+                    else:
+                        cr += w * lt * bcol2[b, 0]; cg += w * lt * bcol2[b, 1]; cb += w * lt * bcol2[b, 2]
+                    al += w
+                    if al > 0.97:
+                        break
+        s0 = s1; r0 = r1
+    return cr, cg, cb, al
+
+
+@nb.njit(cache=False)
+def trace_reflection(self_b, px, py, pz, rx, ry, rz, bx, by, bz, btype, bcol, CE, nbs, nbi, MA, MD, aod, shd):
     best = 1e9; bj = -1
     for k in range(nbs[self_b], nbs[self_b + 1]):
         j = nbi[k]
@@ -597,12 +697,24 @@ def trace_reflection(self_b, px, py, pz, rx, ry, rz, bx, by, bz, btype, bcol, nb
             xx = qx + ch * rx; xy = qy + ch * ry; xz = qz + ch * rz
             tr, tg, tb = env_or_floor(xx, xy, xz, rx, ry, rz, MA, MD, aod, shd)
             kk = ch / (2.0 * R)
+            if CATS:
+                vr, vg, vb, va = cats_eye(bj, nx, ny, nz, rx, ry, rz, ch, 9, CE[0], bcol, CE[1], CE[2])
+                tt = 1.0 - va
+                return (er * fr + (tr * glass_t(bcol, bj, 0) ** kk * tt + vr) * (1 - fr),
+                        eg * fr + (tg * glass_t(bcol, bj, 1) ** kk * tt + vg) * (1 - fr),
+                        eb * fr + (tb * glass_t(bcol, bj, 2) ** kk * tt + vb) * (1 - fr))
             return (er * fr + tr * glass_t(bcol, bj, 0) ** kk * (1 - fr),
                     eg * fr + tg * glass_t(bcol, bj, 1) ** kk * (1 - fr),
                     eb * fr + tb * glass_t(bcol, bj, 2) ** kk * (1 - fr))
         if btype[bj] == 0:
             f = 0.6
             return er * f, eg * f, eb * f
+        if btype[bj] == -2:
+            return GEM * 0.8 * bcol[bj, 0], GEM * 0.8 * bcol[bj, 1], GEM * 0.8 * bcol[bj, 2]
+        if btype[bj] == -1:
+            return er * 0.85 + 0.5 * bcol[bj, 0], eg * 0.58 + 0.5 * bcol[bj, 1], eb * 0.2 + 0.5 * bcol[bj, 2]
+        if METAL:
+            return er * 0.75 * bcol[bj, 0], eg * 0.75 * bcol[bj, 1], eb * 0.75 * bcol[bj, 2]
         ndl = nx * LX + ny * LY + nz * LZ
         if ndl < 0.0:
             ndl = 0.0
@@ -615,7 +727,7 @@ def trace_reflection(self_b, px, py, pz, rx, ry, rz, bx, by, bz, btype, bcol, nb
 
 
 @nb.njit(cache=False)
-def shade_glass(b, hx, hy, hz, nx, ny, nz, dx, dy, dz, cs, rx, ry, rz, bx, by, bz, btype, bcol, nbs, nbi,
+def shade_glass(b, hx, hy, hz, nx, ny, nz, dx, dy, dz, cs, rx, ry, rz, bx, by, bz, btype, bcol, CE, nbs, nbi,
                 MA, MD, aod, shd, falling, lowq):
     """A tinted glass marble: Fresnel reflection, plus the ray refracted in, across the marble (tinted by the length of
     its path: Beer's law) and out the far side, traced into the neighbours, the floor or the studio."""
@@ -643,10 +755,14 @@ def shade_glass(b, hx, hy, hz, nx, ny, nz, dx, dy, dz, cs, rx, ry, rz, bx, by, b
     ox /= on; oy /= on; oz /= on
     kk = ln / (2.0 * R)
     t0 = glass_t(bcol, b, 0) ** kk; t1 = glass_t(bcol, b, 1) ** kk; t2 = glass_t(bcol, b, 2) ** kk
+    vr = 0.0; vg = 0.0; vb = 0.0; va = 0.0
+    if CATS:
+        vr, vg, vb, va = cats_eye(b, hx - bx[b], hy - by[b], hz - bz[b], tx, ty, tz, ln, 10 if lowq else 24,
+                                  CE[0], bcol, CE[1], CE[2])
     if falling:
         up = smoothstep(0.55, 0.95, rz)
         e = 0.03 + 2.0 * up
-        return e * fr + 0.02 * t0, e * fr + 0.018 * t1, e * fr + 0.016 * t2
+        return e * fr + 0.02 * t0 + 0.3 * vr, e * fr + 0.018 * t1 + 0.3 * vg, e * fr + 0.016 * t2 + 0.3 * vb
     if lowq:
         er, eg, eb = env_or_floor(hx, hy, hz, rx, ry, rz, MA, MD, aod, shd)
         if rz > -0.004 and rz < 0.35:
@@ -654,18 +770,35 @@ def shade_glass(b, hx, hy, hz, nx, ny, nz, dx, dy, dz, cs, rx, ry, rz, bx, by, b
         gr, gg, gb = env_or_floor(qx, qy, qz, ox, oy, oz, MA, MD, aod, shd)
     else:
         er, eg, eb = trace_reflection(b, hx + nx * 1e-3, hy + ny * 1e-3, hz + nz * 1e-3, rx, ry, rz,
-                                      bx, by, bz, btype, bcol, nbs, nbi, MA, MD, aod, shd)
+                                      bx, by, bz, btype, bcol, CE, nbs, nbi, MA, MD, aod, shd)
         gr, gg, gb = trace_reflection(b, qx + mx * 1e-3, qy + my * 1e-3, qz + mz * 1e-3, ox, oy, oz,
-                                      bx, by, bz, btype, bcol, nbs, nbi, MA, MD, aod, shd)
+                                      bx, by, bz, btype, bcol, CE, nbs, nbi, MA, MD, aod, shd)
     sc = GSCAT * (KA + KI * 0.5)
     tt = 1.0 - fr
-    return (er * fr + (gr * t0 + sc * bcol[b, 0]) * tt,
-            eg * fr + (gg * t1 + sc * bcol[b, 1]) * tt,
-            eb * fr + (gb * t2 + sc * bcol[b, 2]) * tt)
+    sv = 1.0 - va                        # what the cat's-eye blades leave open (1 without them)
+    return (er * fr + (gr * t0 * sv + vr + sc * bcol[b, 0]) * tt,
+            eg * fr + (gg * t1 * sv + vg + sc * bcol[b, 1]) * tt,
+            eb * fr + (gb * t2 * sv + vb + sc * bcol[b, 2]) * tt)
 
 
 @nb.njit(cache=False)
-def shade_ball(b, hx, hy, hz, dx, dy, dz, bx, by, bz, btype, bcol, nbs, nbi, MA, MD, aod, shd, falling, lowq):
+def beach(b, nx, ny, nz, brot, bcol, bcol2):
+    """A beach ball (btype -3): six panels round the marble's own axis, its colour and its second colour in turn, with a
+    button at each pole. The edges are softened by about two degrees."""
+    lx = brot[b, 0, 0] * nx + brot[b, 1, 0] * ny + brot[b, 2, 0] * nz
+    ly = brot[b, 0, 1] * nx + brot[b, 1, 1] * ny + brot[b, 2, 1] * nz
+    lz = brot[b, 0, 2] * nx + brot[b, 1, 2] * ny + brot[b, 2, 2] * nz
+    q = math.sqrt(lx * lx + ly * ly) + 1e-6
+    w = math.sin(3.0 * math.atan2(ly, lx)) * q / 0.12
+    k = min(1.0, max(0.0, 0.5 + 0.5 * w))
+    u = min(1.0, max(0.0, (0.27 - q) / 0.05))
+    k = k * (1 - u) + u * (1.0 if lz > 0 else 0.0)
+    return (bcol[b, 0] * k + bcol2[b, 0] * (1 - k), bcol[b, 1] * k + bcol2[b, 1] * (1 - k),
+            bcol[b, 2] * k + bcol2[b, 2] * (1 - k))
+
+
+@nb.njit(cache=False)
+def shade_ball(b, hx, hy, hz, dx, dy, dz, bx, by, bz, btype, bcol, CE, nbs, nbi, MA, MD, aod, shd, falling, lowq):
     nx = hx - bx[b]; ny = hy - by[b]; nz = hz - bz[b]
     nn = math.sqrt(nx * nx + ny * ny + nz * nz) + 1e-12
     nx /= nn; ny /= nn; nz /= nn
@@ -674,13 +807,23 @@ def shade_ball(b, hx, hy, hz, dx, dy, dz, bx, by, bz, btype, bcol, nbs, nbi, MA,
         cs = 0.0
     rx = dx + 2 * cs * nx; ry = dy + 2 * cs * ny; rz = dz + 2 * cs * nz
     if GLASS:
-        return shade_glass(b, hx, hy, hz, nx, ny, nz, dx, dy, dz, cs, rx, ry, rz, bx, by, bz, btype, bcol, nbs, nbi,
+        return shade_glass(b, hx, hy, hz, nx, ny, nz, dx, dy, dz, cs, rx, ry, rz, bx, by, bz, btype, bcol, CE, nbs, nbi,
                            MA, MD, aod, shd, falling, lowq)
+    if btype[b] == -2:                   # a glowing marble: its own light, whiter in the middle, and a thin reflection
+        e = GEM * (0.42 + 0.62 * cs); w = GWH * cs ** 5
+        er, eg, eb = env_sky(rx, ry, rz, 0.0)
+        fr = 0.05 + 0.95 * (1 - cs) ** 5 if rz > 0.0 and not falling else 0.0
+        return (bcol[b, 0] * e + w * (0.35 + 0.65 * bcol[b, 0]) + er * fr, bcol[b, 1] * e + w * (0.35 + 0.65 * bcol[b, 1]) + eg * fr,
+                bcol[b, 2] * e + w * (0.35 + 0.65 * bcol[b, 2]) + eb * fr)
     if falling:
         up = smoothstep(0.55, 0.95, rz)
         er = 0.03 + 2.0 * up; eg = 0.025 + 2.0 * up; eb = 0.02 + 2.0 * up
         if btype[b] == 0:
             return er * 0.66, eg * 0.645, eb * 0.63
+        if btype[b] == -1:
+            return er * 0.95 + 0.12 * bcol[b, 0], eg * 0.65 + 0.12 * bcol[b, 1], eb * 0.22 + 0.12 * bcol[b, 2]
+        if METAL:
+            return er * 0.8 * bcol[b, 0], eg * 0.8 * bcol[b, 1], eb * 0.8 * bcol[b, 2]
         lt = 0.05 + 1.5 * up
         fr = 0.045 + 0.955 * (1 - cs) ** 5
         return (bcol[b, 0] * lt * (1 - fr) + er * fr, bcol[b, 1] * lt * (1 - fr) + eg * fr, bcol[b, 2] * lt * (1 - fr) + eb * fr)
@@ -690,14 +833,24 @@ def shade_ball(b, hx, hy, hz, dx, dy, dz, bx, by, bz, btype, bcol, nbs, nbi, MA,
             er *= 0.55; eg *= 0.55; eb *= 0.55
     else:
         er, eg, eb = trace_reflection(b, hx + nx * 1e-3, hy + ny * 1e-3, hz + nz * 1e-3, rx, ry, rz,
-                                      bx, by, bz, btype, bcol, nbs, nbi, MA, MD, aod, shd)
+                                      bx, by, bz, btype, bcol, CE, nbs, nbi, MA, MD, aod, shd)
     fk = (1 - cs) ** 5
     if btype[b] == 0:
         f0r = 0.68; f0g = 0.665; f0b = 0.66
         return er * (f0r + (1 - f0r) * fk), eg * (f0g + (1 - f0g) * fk), eb * (f0b + (1 - f0b) * fk)
     lt, bounce = ball_diffuse_light(hx, hy, hz, nx, ny, nz, b, bx, by, bz, nbs, nbi)
+    if btype[b] == -1:                   # gold: a tinted mirror over a little of its own colour, so it stays bright in a crowd
+        return (er * (1.0 * (1 - fk) + fk) + bcol[b, 0] * lt * 0.5,
+                eg * (0.60 * (1 - fk) + fk) + bcol[b, 1] * lt * 0.5,
+                eb * (0.16 * (1 - fk) + fk) + bcol[b, 2] * lt * 0.5)
+    if METAL:
+        return (er * 0.80 * (bcol[b, 0] * (1 - fk) + fk) + bcol[b, 0] * lt * 0.12,
+                eg * 0.80 * (bcol[b, 1] * (1 - fk) + fk) + bcol[b, 1] * lt * 0.12,
+                eb * 0.80 * (bcol[b, 2] * (1 - fk) + fk) + bcol[b, 2] * lt * 0.12)
     fr = 0.05 + 0.95 * fk
     cr = bcol[b, 0]; cg = bcol[b, 1]; cb = bcol[b, 2]
+    if btype[b] == -3:
+        cr, cg, cb = beach(b, nx, ny, nz, CE[0], bcol, CE[1])
     return ((cr * (lt * 0.62 + bounce * 0.6) + cr * er * 0.55) * (1 - fr) + er * fr,
             (cg * (lt * 0.62 + bounce * 0.4) + cg * eg * 0.55) * (1 - fr) + eg * fr,
             (cb * (lt * 0.62 + bounce * 0.3) + cb * eb * 0.55) * (1 - fr) + eb * fr)
@@ -749,7 +902,7 @@ def neighbor_lists(bx, by, bz, act, head, nxt, rad):
 
 
 @nb.njit(cache=False)
-def floor_refl(x, y, z, rx, ry, rz, head, nxt, bx, by, bz, btype, bcol, MA, MD, aod, shd):
+def floor_refl(x, y, z, rx, ry, rz, head, nxt, bx, by, bz, btype, bcol, CE, MA, MD, aod, shd):
     rzz = rz if rz > 0.06 else 0.06
     tmax = 2.4 / rzz
     if tmax > 25.0:
@@ -799,10 +952,24 @@ def floor_refl(x, y, z, rx, ry, rz, head, nxt, bx, by, bz, btype, bcol, MA, MD, 
         xx = qx + ch * rx; xy = qy + ch * ry; xz = qz + ch * rz
         tr, tg, tb = env_or_floor(xx, xy, xz, rx, ry, rz, MA, MD, aod, shd)
         tk = GREFL * (1 - fr)   # the lacquer sees mostly the floor bent through the glass, not the bright studio
+        if CATS:
+            core = 0.8 * smoothstep(0.55, 0.95, abs(cs))     # the blades blur into a soft coloured core here
+            lt = (KA + 0.4 * KI) * 0.5 * core * (1 - fr)
+            tk *= 1.0 - 0.7 * core
+            er = er * fr + lt * (bcol[bj, 0] + CE[1][bj, 0]); eg = eg * fr + lt * (bcol[bj, 1] + CE[1][bj, 1])
+            eb = eb * fr + lt * (bcol[bj, 2] + CE[1][bj, 2])
+            return (er + tr * glass_t(bcol, bj, 0) * tk, eg + tg * glass_t(bcol, bj, 1) * tk,
+                    eb + tb * glass_t(bcol, bj, 2) * tk)
         return (er * fr + tr * glass_t(bcol, bj, 0) * tk, eg * fr + tg * glass_t(bcol, bj, 1) * tk,
                 eb * fr + tb * glass_t(bcol, bj, 2) * tk)
     if btype[bj] == 0:
         return er * 0.66, eg * 0.65, eb * 0.64
+    if btype[bj] == -2:
+        return GEM * bcol[bj, 0], GEM * bcol[bj, 1], GEM * bcol[bj, 2]
+    if btype[bj] == -1:
+        return er * 0.9 + 0.5 * bcol[bj, 0], eg * 0.62 + 0.5 * bcol[bj, 1], eb * 0.2 + 0.5 * bcol[bj, 2]
+    if METAL:
+        return er * 0.75 * bcol[bj, 0], eg * 0.75 * bcol[bj, 1], eb * 0.75 * bcol[bj, 2]
     ndl = nx * LX + ny * LY + nz * LZ
     if ndl < 0.0:
         ndl = 0.0
@@ -861,7 +1028,7 @@ def floor_static(cam, perm, C_pos, C_dir, C_A, C_D, C_F, C_env, C_kind, zcam0, t
 
 
 @nb.njit(cache=False, parallel=True)
-def floor_dynamic(C_pos, C_dir, C_A, C_D, C_F, C_env, C_kind, aod, shd, MA, MD, head, nxt, bx, by, bz, btype, bcol, img):
+def floor_dynamic(C_pos, C_dir, C_A, C_D, C_F, C_env, C_kind, aod, shd, MA, MD, head, nxt, bx, by, bz, btype, bcol, CE, img):
     for py in nb.prange(H):
         for px in range(W):
             k = C_kind[py, px]
@@ -895,7 +1062,7 @@ def floor_dynamic(C_pos, C_dir, C_A, C_D, C_F, C_env, C_kind, aod, shd, MA, MD, 
                     if head[cj * GNX + ci] != -1:
                         anyb = True
             if anyb:
-                er, eg, eb = floor_refl(x, y, z, rx, ry, rz, head, nxt, bx, by, bz, btype, bcol, MA, MD, aod, shd)
+                er, eg, eb = floor_refl(x, y, z, rx, ry, rz, head, nxt, bx, by, bz, btype, bcol, CE, MA, MD, aod, shd)
             else:
                 er = C_env[py, px, 0]; eg = C_env[py, px, 1]; eb = C_env[py, px, 2]
             for c in range(3):
@@ -905,7 +1072,7 @@ def floor_dynamic(C_pos, C_dir, C_A, C_D, C_F, C_env, C_kind, aod, shd, MA, MD, 
 
 
 @nb.njit(cache=False)
-def draw_ball(cam, b, cx, cy, cz, offs, bx, by, bz, btype, bcol, nbs, nbi, MA, MD, aod, shd,
+def draw_ball(cam, b, cx, cy, cz, offs, bx, by, bz, btype, bcol, CE, nbs, nbi, MA, MD, aod, shd,
               img, tray, zcam, ztest, dark, spr, lowq):
     pxc, pyc, dep = project(cam, cx, cy, cz)
     if dep < 1.0:
@@ -965,7 +1132,7 @@ def draw_ball(cam, b, cx, cy, cz, offs, bx, by, bz, btype, bcol, nbs, nbi, MA, M
                 qx = hx - cx; qy = hy - cy; qz = hz - cz
                 qn = math.sqrt(qx * qx + qy * qy + qz * qz) + 1e-12
                 hx = cx + qx / qn * R * 0.9995; hy = cy + qy / qn * R * 0.9995; hz = cz + qz / qn * R * 0.9995
-            r_, g_, b_ = shade_ball(b, hx, hy, hz, dx, dy, dz, bx, by, bz, btype, bcol, nbs, nbi, MA, MD, aod, shd, ztest, lowq)
+            r_, g_, b_ = shade_ball(b, hx, hy, hz, dx, dy, dz, bx, by, bz, btype, bcol, CE, nbs, nbi, MA, MD, aod, shd, ztest, lowq)
             spr[yy, xx, 0] = r_ * dark * cov
             spr[yy, xx, 1] = g_ * dark * cov
             spr[yy, xx, 2] = b_ * dark * cov
@@ -1201,7 +1368,8 @@ class Renderer:
     def __init__(self, cache_dir=None):
         cache_dir = cache_dir or os.path.join(S.BUILD, 'cache')
         os.makedirs(cache_dir, exist_ok=True)
-        tag = hashlib.md5(json.dumps(_cfg, sort_keys=True).encode()).hexdigest()[:10]
+        tag = hashlib.md5(json.dumps(_cfg if tuple(S.WORLD) == (-40.0, -60.0, 80.0, 130.0) else [_cfg, S.WORLD],
+                                     sort_keys=True).encode()).hexdigest()[:10]
         key = os.path.join(cache_dir, 'world_maps_%s.npz' % tag)
         perm = np.random.default_rng(int(_cfg['WOOD_SEED'])).permutation(256).astype(np.int64)
         self.perm = np.concatenate([perm, perm, perm[:2]])
@@ -1225,9 +1393,35 @@ class Renderer:
         self.C_kind = np.zeros((H, W), np.int8); self.zcam0 = np.zeros((H, W), np.float32)
         self.last_cam = None
 
-    def frame(self, cam, bx, by, bz, state, btype, bcol, subs, kd=0.0, zf=100.0, grain_seed=0):
+    def glow_light(self, bx, by, bz, on, bcol):
+        """Coloured light the glowing marbles throw on the board, added to the key light's shadow map. GLOW: key (how much
+        of the key light is left), light (their strength), near and far (reach in marble radii)."""
+        G = S.GLOW
+        self.shd *= np.float32(G.get('key', 1.0))
+        h, w = NMY // 2, NMX // 2
+        m = np.zeros((h, w, 3), np.float32)
+        i = ((bx[on] - MX0) / (2 * MR)).astype(int); j = ((by[on] - MY0) / (2 * MR)).astype(int)
+        k = (i >= 0) & (j >= 0) & (i < w) & (j < h)
+        fade = np.exp(-np.maximum(0.0, ZRIM + 1.0 - bz[on]) / 1.2)
+        np.add.at(m, (j[k], i[k]), (bcol[on] * fade[:, None])[k])
+        sm = np.zeros_like(m)
+        for sg, a in ((G.get('near', 1.5), 0.62), (G.get('far', 4.5), 0.38)):
+            px = sg / (2 * MR)
+            sm += cv2.GaussianBlur(m, (0, 0), px) * np.float32(a * 2 * math.pi * px * px)
+        self.shd += cv2.resize(sm, (NMX, NMY), interpolation=cv2.INTER_LINEAR) * np.float32(G.get('light', 1.0))
+
+    def frame(self, cam, bx, by, bz, state, btype, bcol, subs, kd=0.0, zf=100.0, grain_seed=0, cats=None,
+              halo=None):
+        """cats: for CATS_EYE, (orientation matrices (N, 3, 3), second blade colours (N, 3), blades per marble (N)).
+        halo: (marble, linear colour, strength, size in marble radii), a soft glow round one marble."""
+        CE = cats if cats is not None else (np.zeros((1, 3, 3)), np.zeros((1, 3)), np.ones(1, np.int64))
         act = (state == 1) | ((state == 2) & (bz > ZRIM - 3.0))
         dyn_maps(bx, by, bz, act, self.aod, self.shd, np.ascontiguousarray(bcol, dtype=np.float64))
+        glowing = act & (btype == -2)
+        if glowing.any():
+            self.glow_light(bx, by, bz, glowing, bcol)
+        elif getattr(S, 'GLOW_MARBLES', False):              # the lights stay out when the last marble is gone
+            self.shd *= np.float32(S.GLOW.get('key', 1.0))
         act1 = state == 1
         head, nxt = build_grid(bx, by, act1)
         if self.last_cam is None or not np.array_equal(self.last_cam, cam):
@@ -1235,7 +1429,7 @@ class Renderer:
                          self.zcam0, self.tray)
             self.last_cam = cam.copy()
         floor_dynamic(self.C_pos, self.C_dir, self.C_A, self.C_D, self.C_F, self.C_env, self.C_kind, self.aod, self.shd,
-                      self.MA, self.MD, head, nxt, bx, by, bz, btype, bcol, self.img)
+                      self.MA, self.MD, head, nxt, bx, by, bz, btype, bcol, CE, self.img)
         self.zcam[:] = self.zcam0
         nbs, nbi = neighbor_lists(bx, by, bz, act, *build_grid(bx, by, act), NBR)
         z0 = np.zeros((1, 2))
@@ -1244,7 +1438,7 @@ class Renderer:
             dark = float(np.exp(-max(dd, 0.0) / 1.1))
             if dark < 0.01:
                 continue
-            draw_ball(cam, b, bx[b], by[b], bz[b], z0, bx, by, bz, btype, bcol, nbs, nbi,
+            draw_ball(cam, b, bx[b], by[b], bz[b], z0, bx, by, bz, btype, bcol, CE, nbs, nbi,
                       self.MA, self.MD, self.aod, self.shd, self.img, self.tray, self.zcam, True, dark, self.spr, False)
         idx = np.where(act1)[0]
         if len(idx):
@@ -1260,7 +1454,7 @@ class Renderer:
                 if coc > 7.0 and (btype[b] == 0 or S.TEAM_COLOURS or getattr(S, 'RAINBOW_COLOURS', False)):
                     lowq = True
                     offs = z0
-            draw_ball(cam, b, bx[b], by[b], bz[b], offs, bx, by, bz, btype, bcol, nbs, nbi,
+            draw_ball(cam, b, bx[b], by[b], bz[b], offs, bx, by, bz, btype, bcol, CE, nbs, nbi,
                       self.MA, self.MD, self.aod, self.shd, self.img, self.tray, self.zcam, False, 1.0, self.spr, lowq)
         src = self.img
         if kd > 0.4:
@@ -1274,5 +1468,17 @@ class Renderer:
             bl = cv2.resize(b1 * 0.55 + b2 * 0.45, (W, H), interpolation=cv2.INTER_LINEAR)
             src = src + bl * (BLOOM / EXPO)
             src = np.ascontiguousarray(src, dtype=np.float32)
+        if halo is not None and state[halo[0]] == 1:
+            b, col, amp, size = halo
+            px, py, dep = project(cam, bx[b], by[b], bz[b])
+            rp = cam[12] / max(dep, 1e-3)
+            if dep > 1.0 and -4 * rp < px < W + 4 * rp and -4 * rp < py < H + 4 * rp:
+                amp *= min(1.0, max(0.12, (24.0 / rp) ** 1.6))     # a marker from afar, barely there close up
+                sg = size * rp / 4.0                                # drawn at quarter size
+                gy = np.exp(-0.5 * ((np.arange(H // 4) + 0.5 - py / 4.0) / sg) ** 2)
+                gx = np.exp(-0.5 * ((np.arange(W // 4) + 0.5 - px / 4.0) / sg) ** 2)
+                g = cv2.resize((gy[:, None] * gx[None, :]).astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+                src = np.ascontiguousarray(src + g[..., None] * np.asarray(col, np.float32) * np.float32(amp / EXPO),
+                                           dtype=np.float32)
         tonemap(src, self.out, EXPO, float(_cfg['VIG']), grain_seed)
         return self.out
