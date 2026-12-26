@@ -25,3 +25,4 @@ SHOTS["MAIN2"] = dict(T=(0.0, 0.5, 0.0), D=56.0, yaw=60.0, elev=52.0, hf=0.20, k
 SHOTS["CLOSE"] = dict(T=(0.0, -19.5, 1.6), D=17.0, yaw=0.0, elev=32.0, hf=0.25, kd=18.0)
 SHOTS["FINALE"] = dict(T=(0.0, 0.0, -0.2), D=17.0, yaw=80.0, elev=38.0, hf=0.27, kd=12.0)
 THUMB = dict(t=8.3, T=(0.0, -18.5, 1.6), D=17.0, yaw=0.0, elev=40.0, hf=0.30, kd=10.0)
+VOLUME_DB = -1.5                               # quieter soundtrack: lands at -14 LUFS

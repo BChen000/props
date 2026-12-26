@@ -7,7 +7,7 @@ Units: the marble radius is 1 (so a marble is 2 units wide); sim time and video 
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BUILD = os.environ.get("BUILD_DIR", os.path.join(HERE, "build"))
+BUILD = os.path.abspath(os.environ.get("BUILD_DIR", os.path.join(HERE, "build")))
 
 # --------------------------------------------------------------------------- episode
 SEED = int(os.environ.get("SEED", 3))

@@ -88,7 +88,8 @@ The physics really decides the order the marbles drain in. Every marble is ident
 - `EPISODE=ep14-glow`: **lights out**. Six neon colours, 80 marbles each, glow on a black board and throw their colour on it (`GLOW_MARBLES`, `GLOW`), seen low and from the side. Seed 231. YouTube: "Last Color GLOWING Wins 🌟 Pick Your Color".
 - `EPISODE=ep15-infected`: **one infected marble**. 479 pearl marbles and one toxic green one; every touch can pass it on (`INFECT`: who starts, a seed, how long until a marble can infect others, the rate). `timeline.contacts()` finds the touches and `spread()` runs the infection, so the colours change with the race but never the race itself. 24 % are green at 8 s, 60 % at 12 s and 85 % at 17 s, and the last marble left is a healthy one. Seed 245, purple board, seen from straight above. YouTube: "1 Green Marble vs 479 White Marbles 😱 Who Survives?".
 - `EPISODE=ep16-beach`: **beach balls** (`BEACH_BALLS`): every ball its own colour with white panels, so you can see them turn as they roll, on a turquoise board, with a camera that walks round the swirl. Seed 246. YouTube: "Last Beach Ball Left WINS 🏖️ Pick Your Color".
-- @@DRAIN@@
+- Verified on a 2-core cloud session: about 17 min for `ep16-beach` alone, and 24 to 27 min for the other two running side by side. Contact sheets of the finished files were looked at: 30.4, 30.7 and 28.5 s, −14.0 to −14.1 LUFS. One still each of `ep6`, `ep9-gold` and `ep12-metal` is pixel-identical to the one from the code before. Nobody has listened to the soundtracks yet.
+- Fixed along the way: `ep14-glow`'s board lit up again when the last marble fell (its ending was rendered again and spliced in), and a relative `BUILD_DIR` broke the final join (it's made absolute now).
 
 ## Files
 | file | what |

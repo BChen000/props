@@ -1420,6 +1420,8 @@ class Renderer:
         glowing = act & (btype == -2)
         if glowing.any():
             self.glow_light(bx, by, bz, glowing, bcol)
+        elif getattr(S, 'GLOW_MARBLES', False):              # the lights stay out when the last marble is gone
+            self.shd *= np.float32(S.GLOW.get('key', 1.0))
         act1 = state == 1
         head, nxt = build_grid(bx, by, act1)
         if self.last_cam is None or not np.array_equal(self.last_cam, cam):
