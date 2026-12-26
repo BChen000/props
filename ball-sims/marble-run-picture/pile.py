@@ -87,7 +87,48 @@ def butterfly_boundary(n=28800):
     return np.stack([r * c, r * s], 1)
 
 
+def cat_boundary(n=28800):
+    """A cat's face seen from the notch between its ears: a wide round head and two pointed ears that reach up behind
+    the notch. CAT["head"] is (centre v, half width, half height), CAT["ear"] the right ear's outer base, tip and inner
+    base, in marble radii."""
+    B = C.CAT
+    th = np.linspace(-np.pi, np.pi, n, endpoint=False)
+    c, s = np.cos(th), np.sin(th)
+    v0, ru, rv = B["head"]
+    a, b, k = (c / ru) ** 2 + (s / rv) ** 2, -s * v0 / rv ** 2, (v0 / rv) ** 2 - 1
+    disc = b * b - a * k
+    r = np.where(disc > 0, (-b + np.sqrt(np.maximum(disc, 0))) / a, 0.0)
+    r = np.maximum(r, 0.05)
+    P = [np.array(p, float) for p in B["ear"]]
+    for sg in (1, -1):
+        for p, q in ((P[0], P[1]), (P[1], P[2])):
+            p, q = p * (sg, 1), q * (sg, 1)
+            e = q - p                                       # where the ray t*(c, s) crosses the edge p + w*e
+            den = c * e[1] - s * e[0]
+            den = np.where(np.abs(den) < 1e-9, 1e-9, den)
+            t, w = (p[0] * e[1] - p[1] * e[0]) / den, (p[0] * s - p[1] * c) / den
+            r = np.maximum(r, np.where((t > 0) & (w >= 0) & (w <= 1), t, 0.0))
+    return np.stack([r * c, r * s], 1)
+
+
+def cat_region_names(rel):
+    """Colour names of the cat's final spots, read off CAT["rows"]: one letter per marble, row by row from the ears."""
+    names = np.empty(len(rel), dtype=object)
+    row = np.round((rel[:, 1] - rel[:, 1].min()) / ((2 * C.R + C.LATTICE_GAP) * math.sqrt(3) / 2)).astype(int)
+    for k in range(row.max() + 1):
+        idx = np.nonzero(row == k)[0]
+        idx = idx[np.argsort(rel[idx, 0])]
+        art = C.CAT["rows"][k] if k < len(C.CAT["rows"]) else ""
+        if len(art) != len(idx):
+            print(f"cat row {k}: {len(idx)} marbles but {len(art)} letters")
+            art = art.center(len(idx), "F")[:len(idx)]
+        names[idx] = [C.CAT["names"][ch] for ch in art]
+    return list(names)
+
+
 def boundary():
+    if C.SHAPE == "cat":
+        return cat_boundary()
     if C.SHAPE == "butterfly":
         return butterfly_boundary()
     if C.SHAPE == "snowman":
@@ -252,6 +293,8 @@ def region_names(rel):
         return tree_region_names(rel)
     if C.SHAPE == "snowman":
         return snowman_region_names(rel)
+    if C.SHAPE == "cat":
+        return cat_region_names(rel)
     if C.SHAPE == "butterfly":
         return butterfly_region_names(rel)
     P = C.PRESENT

@@ -23,6 +23,13 @@ And five more (Dec 17 2026), when GJ asked for "another double staircase variati
 - Verified on a 2-core cloud session: `--check` passes for all five, half-size stills of every round were looked at before the full renders, and contact sheets and thumbnails of the finished mp4s after them. `swap` 29.0 s, `doubling` 30.5 s, `paint` 34.4 s, `home` 30.6 s and `snowfall` 32.5 s, −13.0 to −13.1 LUFS, 11 to 15 minutes each. `snowfall` was rendered with `STATIC_SAMPLES=36,49`. Nobody has listened to them yet.
 - The older episodes are unchanged: `vanish`, `bigger`, `faster` and `nonstop` give a byte-identical timeline, marble paths and soundtrack, and two draft stills each of `nonstop` and `bigger` are byte-identical.
 
+Three more (Dec 25 2026), when GJ asked for the classic staircase "at different angles and gimmick variations":
+- `invisible`: Bizet's *Habanera* on steps nobody can see. A step shows itself only while it's hit (`shown(t)` in the plan, drawn by `ghost.py`, which blends the full set with one traced without steps); more marbles hold more of it, and the last round keeps it all lit. Floating steps, no pillars, seen low from the front corner. 176 bpm, 72 beats.
+- `trampoline`: Bizet's *Toreador Song*. Step 4 is a trampoline that throws every marble over three steps, higher every round until they leave the picture. A landing can have its own `high` (a fourth value). Beats with everybody in the air play softly (`silent_ok`). Cyan studio, low camera. 176 bpm, 68 beats.
+- `rewind`: Beethoven's *Für Elise*, down the stairs until the tray is full, then the whole video, sound included, runs backwards at twice the speed (`rewind=2` in the plan) and ends on its first frame, so it loops. Green studio, seen from behind and above. 240 bpm, 72 beats.
+- The tunes were written from memory of the well-known pieces and not checked against a score.
+- Verified on a 2-core cloud session: contact sheets and thumbnails of the three finished mp4s were looked at: 28.0 s, 26.5 s and 30.0 s, all −13.0 LUFS, 4 to 10 minutes each (`invisible` traces two sets). `rewind`'s last frame matches its first to within compression noise. `nonstop`, `swap` and `paint` still write identical timelines, marble paths and soundtracks. Nobody has listened to the new ones yet.
+
 YouTube copy is in `style.json`.
 
 ## Files
@@ -32,6 +39,7 @@ YouTube copy is in `style.json`.
 | `episodes/*.py` | one file per Short: tempo (`BPM`), studio (`LOOK`), camera and tray (`ENV`), tune, and `plan()`, which lists every marble's landings |
 | `engine.py` | `Marble` (landings, size, colour, how it enters and leaves), exact hops of any length up or down, `Clock` (beats to video time, so a song can change speed), numba tray physics for spheres of any size, and the giant's `blast` |
 | `moving_set.py` | steps that sink into the floor and come back: every frame of a move is path-traced, but only the window it touches |
+| `ghost.py` | steps that show and hide: blends the full set with the bare one, step by step |
 | `snow.py` | falling snow in front of and behind everything, powder puffs, and a set that changes state at given times (the snow on a step) |
 | `music.py` | hits → melody, bass, chords and sparkles, octave shifts by size, thumps, scrapes, whoops; `check()` compares the result with the written notes |
 | `style.json` | the values of each episode, and the YouTube copy |
@@ -40,7 +48,7 @@ YouTube copy is in `style.json`.
 ```bash
 ./setup.sh ball-sims
 cd ball-sims/marble-stairs-rules
-python3 make_video.py vanish                 # or bigger, faster, nonstop, swap, doubling, paint, home, snowfall
+python3 make_video.py vanish                 # or bigger, faster, nonstop, swap, doubling, paint, home, snowfall, invisible, trampoline, rewind
 python3 make_video.py faster --check         # timeline and music only, in seconds
 MARBLE_RES=540x960 STATIC_SAMPLES=9,16 BUILD_DIR=build/draft python3 make_video.py bigger --stills 290,876,960
 LOOK=40,0.9,1 ... --stills 300               # try a studio colour (hue, saturation, brightness)

@@ -125,6 +125,35 @@ def roll_poses(RX, RY, RS, q0, s0, s1, dep, sig, rh):
     return Q
 
 
+def contacts(ep, step=6):
+    """[(sim time, pairs of touching marbles)] every `step` recorded moments."""
+    from scipy.spatial import cKDTree
+    out = []
+    for i in range(0, ep.NREC, step):
+        on = np.where(ep.RS[i] == 1)[0]
+        if len(on) > 1:
+            pr = cKDTree(np.stack([ep.RX[i, on], ep.RY[i, on]], 1)).query_pairs(2.08, output_type="ndarray")
+            out.append((i / ep.HZ, on[pr]))
+    return out
+
+
+def spread(con, n, zero, seed, incubate, rate):
+    rng = np.random.default_rng(seed)
+    sick = np.full(n, np.inf)
+    sick[zero] = -1.0
+    last = 0.0
+    for t, pr in con:
+        dt, last = t - last, t
+        if not len(pr):
+            continue
+        a, b = pr[:, 0], pr[:, 1]
+        hit = rng.random(len(pr)) < 1 - math.exp(-rate * dt)
+        for x, y in ((a, b), (b, a)):
+            k = hit & (sick[x] + incubate < t) & np.isinf(sick[y])
+            sick[y[k]] = t
+    return sick
+
+
 def hue_turn(c, turn, sat=1.0):
     """A linear colour with its hue turned by `turn` (0-1 round the wheel), at full value."""
     import colorsys
@@ -195,6 +224,39 @@ class Episode:
         self.cats = None
         if getattr(S, "CATS_EYE", False):
             self.cats_eyes()
+        if getattr(S, "GLOW_MARBLES", False):
+            self.btype[:] = -2
+        if getattr(S, "BEACH_BALLS", False):
+            self.beach_balls()
+        self.sick = None
+        if getattr(S, "INFECT", None):
+            self.infect(**S.INFECT)
+
+    def beach_balls(self):
+        """Beach balls (btype -3) that roll without slipping; the second panel colour is BEACH_SECOND."""
+        self.btype[:] = -3
+        q = np.random.default_rng(5).normal(size=(self.N, 4))
+        q /= np.linalg.norm(q, axis=1, keepdims=True)
+        P = S.SIM
+        self.Q = roll_poses(self.RX.astype(np.float64), self.RY.astype(np.float64), self.RS, q, P["S0"], P["S1"],
+                            P["DEP"], P["SIG"], P["RH"])
+        self.cats = (np.tile(np.asarray(S.BEACH_SECOND, float), (self.N, 1)), np.ones(self.N, np.int64))
+
+    def infect(self, zero=0, seed=1, incubate=0.8, rate=1.5, healthy=(0.9, 0.9, 0.88), infected=(0.12, 0.95, 0.05), fade=0.22):
+        """An infection: marble `zero` carries it from the start. A marble that touches an infected one (centres within
+        2.08 radii) catches it with `rate` chances a second, and passes it on `incubate` seconds later. self.sick is the
+        moment each marble turns (inf = never); infected marbles glow."""
+        self.sick = spread(contacts(self), self.N, zero, seed, incubate, rate)
+        self.sick_fade, self.sick_cols = fade, (np.asarray(healthy, float), np.asarray(infected, float))
+        self.btype[:] = 1
+
+    def coats(self, t):
+        """(btype, colours) at sim time t: fixed, except during an infection."""
+        if self.sick is None:
+            return self.btype, self.bcol
+        u = np.clip((t - self.sick) / self.sick_fade, 0, 1)[:, None]
+        a, b = self.sick_cols
+        return np.where(u[:, 0] > 0.35, -2, 1).astype(np.int64), a * (1 - u) + b * u
 
     def gold_one(self, place=1, crowd=(0.2, 0.02, 0.6), vary=0.1, halo=(0.25, 1.8)):
         """One gold marble (btype -1), the one that drains in `place` (1 = last), in a crowd of one colour whose

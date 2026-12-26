@@ -286,6 +286,67 @@
         "el": 25,
         "dist": 105
       }
+    },
+    "invisible": {
+      "song": "Habanera (Bizet, Carmen, 1875), A minor",
+      "bpm": 176,
+      "beats": 72,
+      "look": [
+        28,
+        1.15,
+        0.62
+      ],
+      "marbles_per_round": [
+        1,
+        2,
+        3,
+        5,
+        15
+      ],
+      "step_hold_s": 0.1,
+      "step_fade_s": 0.34
+    },
+    "trampoline": {
+      "song": "Toreador Song (Bizet, Carmen, 1875), C",
+      "bpm": 176,
+      "beats": 68,
+      "look": [
+        -24,
+        1.35,
+        1.12
+      ],
+      "marbles_per_round": [
+        1,
+        2,
+        3,
+        6,
+        12
+      ],
+      "throw_height": [
+        8,
+        13,
+        19,
+        26,
+        40
+      ]
+    },
+    "rewind": {
+      "song": "Für Elise (Beethoven, 1810), A minor",
+      "bpm": 240,
+      "beats": 72,
+      "look": [
+        -104,
+        0.85,
+        1.0
+      ],
+      "marbles_per_round": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "backwards_speed": 2
     }
   },
   "youtube": {
@@ -368,6 +429,33 @@
         "What's your favorite Christmas song? Tell us in the comments 🎄",
         "Made by Marble Pop with our own 3D animation",
         "#marbles #marblemusic #satisfying #christmas #3danimation"
+      ]
+    },
+    "invisible": {
+      "title": "These Stairs Are INVISIBLE 👀 Until a Marble Hits Them",
+      "description": [
+        "The marbles are bouncing on nothing… or are they? 👀",
+        "How many steps are there? Tell us in the comments",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #satisfying #rainbow #marblerun"
+      ]
+    },
+    "trampoline": {
+      "title": "One Step Is a TRAMPOLINE 😳 Watch How High They Go",
+      "description": [
+        "Every round the trampoline throws them higher. Wait for the last one! 😳",
+        "Pick your color in the comments 🔴🟠🟡🟢🔵🟣",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #trampoline #satisfying #marblerun"
+      ]
+    },
+    "rewind": {
+      "title": "The Marbles Go BACKWARDS ⏪ Wait for It",
+      "description": [
+        "Down the rainbow stairs… and then time turns around ⏪",
+        "Did you spot where it loops? Tell us in the comments",
+        "Made by Marble Pop with our own 3D animation",
+        "#marbles #rewind #satisfying #marblerun"
       ]
     }
   }

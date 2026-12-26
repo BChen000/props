@@ -85,6 +85,16 @@ def build(story, out_wav, log=print):
                 ba.add_st(L, Rr, ba.clap(0.35), t + 0.5 + q * 0.18, 1.0, -0.3 + 0.12 * q)
             for q in range(8):
                 ba.add_st(L, Rr, ba.pop(0.25, 600 + 90 * q), t + 0.05 + 0.04 * q, 1.0, -0.6 + 0.17 * q)
+    if C.FLASHLIGHT:                          # the lamps thump out, the flashlight clicks on; at the end the lamps come back
+        t_off, t_on = t_ready + C.LIGHTS_OFF_AFTER, t_up + C.LIGHTS_ON_AFTER
+        for t, g in ((t_off, 0.55), (t_off + 0.13, 0.9), (t_on, 0.5), (t_on + 0.15, 0.7), (t_on + 0.30, 0.9)):
+            ba.add_st(L, Rr, ba.tick(0.9, 900), t, g)
+        down = ba.sweep_sine(420, 60, 0.7, 1.0) * ba.env_ad(int(0.7 * SR), 0.01, 0.35)
+        ba.add_st(L, Rr, down, t_off + 0.05, 0.45)
+        for q, f in ((0.0, 2300), (0.045, 1700)):
+            ba.add_st(L, Rr, ba.tick(1.0, f), t_off + 0.62 + q, 0.9)
+        up = ba.sweep_sine(80, 520, 0.4, 1.0) * ba.env_ad(int(0.4 * SR), 0.01, 0.25)
+        ba.add_st(L, Rr, up, t_on, 0.35)
     # felt rumble from rolling marbles
     pos = story["pos"]
     sp = np.linalg.norm(np.gradient(pos[:, :, [0, 2]], axis=0), axis=-1) * C.FPS

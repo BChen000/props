@@ -55,6 +55,16 @@ CAMO = False
 CAMO_AT = (2.2, 6.8)             # where it sits (x, z), in the open in front of the seeker's counting spot
 CAMO_SRGB = None                 # its colour while it's hiding; None = the felt's colour (MAT_SRGB)
 CAMO_REVEAL_S = 0.5              # its colour comes back over this long at TIME'S UP
+
+# "lights out" (episodes/flashlight.py): after READY OR NOT! the lamps go out and the seeker searches with a flashlight
+# (flashlight.py); at TIME'S UP they come back on
+FLASHLIGHT = False
+LIGHTS_OFF_AFTER, LIGHTS_ON_AFTER = 0.45, 0.15    # s after READY / TIME'S UP
+FLASH = dict(inner=21.0, outer=30.0,              # the cone's bright and dark edge, degrees from the middle
+             reach=17.0, beam=2.9, lift=3.2,      # half-brightness distance, strength, the lamp's height above the seeker's centre
+             look=0.42,                           # how far the beam follows the eyes, radians
+             night=(0.030, 0.040, 0.085), warm=(1.0, 0.93, 0.76), samples=5,
+             found=0.28)                          # how brightly a found marble keeps shining
 THUMB_EVENT = None               # thumbnail at this story event (+ THUMB_AFTER s) instead of just after READY
 THUMB_AFTER = 0.0
 

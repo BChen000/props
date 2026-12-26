@@ -40,6 +40,12 @@ One command for a wooden marble run Short that ends in a picture: 130 glossy mar
 - `N_MARBLES` 157 is a count whose spots and colours are mirror-symmetric (158, one more, isn't).
 - Verified on a 2-core cloud session: the plan view, `PREVIEW=1` stills 200, 470, 640 and 790, then the full render (30 minutes while checks of other videos shared the cores) and a contact sheet of the finished file: 27.20 s, 816 frames, −13.2 LUFS. The heart, the present, the tree and the snowman get the same spots, colours and groups from `pile.picture()` as before.
 
+**The cat** (`EPISODE=cat`, Dec 25 2026, "What Are 207 Marbles Making?") is an orange cat's face: pointed ears with pink insides, tabby stripes, big black eyes with a glint, a pink nose and cheeks, and a smile, on a lavender mat with walnut blocks.
+- It's drawn as letters: `CAT["rows"]` is a picture of the face, one letter per marble, row by row of the lattice, and `cat_region_names()` reads the colours from it. `cat_boundary()` gives the outline.
+- `N_MARBLES` 207 is a count that comes out mirror-symmetric and matches the rows; another count needs new rows.
+- 207 marbles is the most so far, so they roll faster (`RATE` 8.6) and the camera sits further back (`CAM_DIST` 133).
+- Verified on a 2-core cloud session: the full command took 28 min 37 s while other work shared the cores, and a contact sheet of the finished file was looked at: 30.67 s, 920 frames, −13.3 LUFS. The heart, present, tree, snowman and butterfly get the same `pile.picture()` as before. Nobody has listened to it yet.
+
 ## How it works
 1. **Set.** `layout.py` places 40 pieces: plain cubes, the rail, the wave piece, the end blocks that carry the U-turns, and the groove blocks. `mesh.py` turns every carved piece into triangles with marching cubes on a signed distance field (a rounded box minus the groove, hole and tunnel tubes from `layout.carves()`), so a groove that crosses several blocks lines up across the seams, and a groove under a stacked block becomes a tunnel through both. Plain cubes are analytic rounded boxes. With the wall, baseboard and mat that's 1.06 million triangles.
 2. **Static render, once.** `meshtrace` path-traces the set at 2160×3840 (25 key-light and 36 ambient samples per pixel). Then `bake.py` paints the wood grain (a different log for every block), the floor boards, the felt and the wall into the key and ambient layers. Every textured surface is traced with gloss 0, so those layers are exactly albedo × light and multiplying them by a texture is the same as tracing it.

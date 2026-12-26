@@ -1,0 +1,12 @@
+{
+ "prop": "marble-ride-cam",
+ "canvas": {"width": 1080, "height": 1920, "fps": 30, "aspect": "9:16 Short", "words_on_screen": false},
+ "video": {"file": "ride.mp4", "length_s": 22.43, "frames": 673, "made": "Dec 25 2026, Marble Pop", "song": "Offenbach, Galop infernal (the Can-can), 1858, one note a hop", "steps": 64, "riders": 22, "bowl_marbles": 210, "hop_s": [0.345, 0.235]},
+ "look": {"steps": "two and a half rainbows, HSV saturation .86, glossy, bevelled", "sky": "violet over pink with stars high up", "clouds": "white puffs with lilac shade", "gold": "#ffc02e metal", "bowl": "#f4f1fb with a #ffd15c rim"},
+ "camera": "beside, behind, round the spiral, in front looking back up, beside, behind, then over the bowl",
+ "youtube": {
+  "title": "Ride the Rainbow Stairs WITH the Marble 🌈☁️",
+  "description": ["Follow the gold marble all the way down through the clouds ☁️", "Which marble would you be? 🟡🔴🔵🟢🟣", "Made by Marble Pop with our own 3D animation", "#marbles #rainbow #satisfying #marblerun"],
+  "thumbnail": "just before the gold marble jumps into the bowl, everybody behind it; no text"
+ }
+}

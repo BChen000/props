@@ -84,6 +84,12 @@ The physics really decides the order the marbles drain in. Every marble is ident
 - `EPISODE=ep13-ribbon`: 600 marbles whose colours follow the order they pour in (`RAINBOW_ORDER`), so the flood is a **rainbow ribbon** round the hole, on a cream board seen from higher up. Hole 2.4, seed 3 of 1–16 (`assets/drain600_seed3.npz`). YouTube: "600 Marbles Make a RAINBOW 🌈 Last One Left WINS".
 - Verified on a 2-core cloud session: stills were looked at before the renders (about 16 min each), then eight frames of each finished file: 29.8, 31.0 and 32.1 s, about −14 LUFS. Stills of `ep6` and `ep9-gold` are identical with the code before and after. Nobody has listened to the soundtracks yet.
 
+**Episodes 14, 15 and 16** (Dec 25 2026): GJ asked for "3 spirals" with new gimmicks.
+- `EPISODE=ep14-glow`: **lights out**. Six neon colours, 80 marbles each, glow on a black board and throw their colour on it (`GLOW_MARBLES`, `GLOW`), seen low and from the side. Seed 231. YouTube: "Last Color GLOWING Wins 🌟 Pick Your Color".
+- `EPISODE=ep15-infected`: **one infected marble**. 479 pearl marbles and one toxic green one; every touch can pass it on (`INFECT`: who starts, a seed, how long until a marble can infect others, the rate). `timeline.contacts()` finds the touches and `spread()` runs the infection, so the colours change with the race but never the race itself. 24 % are green at 8 s, 60 % at 12 s and 85 % at 17 s, and the last marble left is a healthy one. Seed 245, purple board, seen from straight above. YouTube: "1 Green Marble vs 479 White Marbles 😱 Who Survives?".
+- `EPISODE=ep16-beach`: **beach balls** (`BEACH_BALLS`): every ball its own colour with white panels, so you can see them turn as they roll, on a turquoise board, with a camera that walks round the swirl. Seed 246. YouTube: "Last Beach Ball Left WINS 🏖️ Pick Your Color".
+- @@DRAIN@@
+
 ## Files
 | file | what |
 |---|---|

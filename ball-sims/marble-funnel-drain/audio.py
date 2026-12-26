@@ -137,6 +137,19 @@ def make_audio(ep, out_wav):
         else:
             add(bell(LOSER_BELLS[place - 1], 1.2, 0.10), tv, 0, 1)
 
+    if getattr(ep, "sick", None) is not None:           # a wet little pop each time the infection spreads, thinned in a crowd
+        got = np.sort(ep.sick[np.isfinite(ep.sick) & (ep.sick > 0)])
+        prev = -1.0
+        for k, ts_ in enumerate(got):
+            tv = float(TL.vid_t(ts_))
+            if tv - prev < 0.045 or tv >= dur:
+                continue
+            prev = tv
+            m = np.arange(int(0.09 * SR)) / SR
+            f = (260 + 900 * min(1.0, k / len(got))) * (1 + 1.1 * np.minimum(1, m / 0.05))
+            y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, m / 0.003) * np.exp(-m / 0.022)
+            add(y, tv, float(rng.uniform(-14, 14)), 0.085 if k < 60 else 0.05)
+
     mix = np.stack([L, Rr], 1)
     fade = int(0.02 * SR)
     mix[:fade] *= np.linspace(0, 1, fade)[:, None]

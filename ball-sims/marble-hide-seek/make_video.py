@@ -127,6 +127,11 @@ def frame(comp, ov, st, f, text=True):
         u = u * u * (3 - 2 * u)
         comp.cols[cm["index"]] = (1 - u) * S.srgb2lin(cm["c0"]) + u * S.srgb2lin(cm["c1"])
     img = comp.render(f, title=False, watermark=text)
+    if C.FLASHLIGHT:
+        if not hasattr(comp, "flash"):
+            import flashlight
+            comp.flash = flashlight.Flashlight(comp, st)
+        img = comp.flash.apply(img, f)
     return ov.draw(img, f, st["pos"]) if text else img
 
 

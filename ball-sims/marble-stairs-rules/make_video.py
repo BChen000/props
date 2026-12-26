@@ -10,6 +10,9 @@
   python3 make_video.py paint        # white marbles take the colour of every step they touch
   python3 make_video.py home         # every marble hops down until it finds the step of its own colour, and stays
   python3 make_video.py snowfall     # marbles knock the snow off a snowed-in staircase, in falling snow
+  python3 make_video.py invisible    # the steps can only be seen while a marble hits them
+  python3 make_video.py trampoline   # one step throws the marbles into the sky, higher every round
+  python3 make_video.py rewind       # down the stairs, then everything runs backwards at double speed, and it loops
 Options: --stills 100,400 (PNG stills only), --check (timeline and music only), --thumb-only, --no-thumb.
 Environment: BUILD_DIR, MARBLE_RES (540x960 for drafts), STATIC_SAMPLES (49,64; 9,16 for drafts), WORKERS, CRF.
 
@@ -88,6 +91,54 @@ def static_render():
     S.write_scene(os.path.join(OUT, "scene.txt"), 2 * S.W, 2 * S.H, *STATIC_SAMPLES)
     log("static set: path tracing (cached after the first run)...")
     tracers.render_static(tracers.build("boxtrace", BUILD), os.path.join(OUT, "scene.txt"), G, G + ".log")
+
+
+def bare_render():
+    """The set without its steps (episodes with `bare`), traced once."""
+    boxes, txt = EP.bare(S, S._boxes()), os.path.join(OUT, "bare.txt")
+    with open(txt, "w") as f:
+        look.write_scene_header(f, S.camera(), S.CAM_FOVY, S.CAM_SHIFT, 2 * S.W, 2 * S.H, *STATIC_SAMPLES, S.FOG_START, S.FOG_DIST)
+        look.write_boxes(f, boxes)
+    tracers.render_static(tracers.build("boxtrace", BUILD), txt, os.path.join(OUT, "bare"), os.path.join(OUT, "bare.log"))
+
+
+def rewound(fwd, wav, out, speed):
+    """Appends the video to itself, backwards at `speed` x, picture and sound."""
+    import subprocess
+    from scipy.io import wavfile
+    from scipy.signal import resample_poly
+    w, h = S.W, S.H
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", fwd, "-an", "-vf", f"select=not(mod(n\\,{speed}))", "-fps_mode", "vfr", "-f",
+                          "rawvideo", "-pix_fmt", "yuv420p", "-"], capture_output=True, check=True).stdout
+    size = w * h * 3 // 2
+    k = len(raw) // size
+    back = out[:-4] + "_back.mp4"
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-s", f"{w}x{h}", "-r", str(S.FPS), "-i",
+                          "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", str(CRF), "-pix_fmt", "yuv420p", "-g", "60", back],
+                         stdin=subprocess.PIPE)
+    view = memoryview(raw)
+    for i in range(k - 1, -1, -1):
+        p.stdin.write(view[i * size:(i + 1) * size])
+    p.stdin.close()
+    p.wait()
+    sr, x = wavfile.read(wav)
+    x = x.astype(np.float64) / (32768.0 if x.dtype == np.int16 else 1.0)
+    n = int(sum(1 for _ in range(0, N_FRAMES)) / S.FPS * sr)
+    x = np.pad(x, ((0, max(0, n - len(x))), (0, 0)))[:n]
+    y = resample_poly(x[::-1], 1, speed, axis=0)
+    t = np.arange(int(0.42 * sr)) / sr                   # the tape catches: a falling squeal into a click, then it runs back
+    f = 1500 * np.exp(-t * 7) + 70
+    sq = np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-t * 6) * 0.20 * np.minimum(1, t / 0.004)
+    m = np.concatenate([x, y])
+    i0 = n - int(0.30 * sr)
+    m[i0:i0 + len(sq)] += sq[:, None]
+    r = np.random.default_rng(1).standard_normal(len(y))
+    r = np.convolve(r, np.hanning(40) / 20, "same") * np.sin(np.pi * np.linspace(0, 1, len(y))) ** 0.5 * 0.012
+    m[n:n + len(y)] += r[:, None]
+    m = np.clip(m / max(1.0, np.abs(m).max() / 0.98), -1, 1)
+    w2 = wav[:-4] + "_rewind.wav"
+    wavfile.write(w2, sr, (m * 32767).astype(np.int16))
+    return [fwd, back], w2
 
 
 def poses(n_frames):
@@ -172,6 +223,10 @@ def compositor():
         comp = C.Compositor(G, m["pos"], m["vis"], tl["colors"], glows, **kw)
     else:
         comp = moving_set.MovingSet(G, m["pos"], m["vis"], tl["colors"], glows, poses=ps, **kw)
+    if "shown" in PLAN:                         # steps that come and go
+        import ghost
+        comp = ghost.Ghost(comp, C.Compositor(os.path.join(OUT, "bare"), m["pos"], m["vis"], tl["colors"],
+                                              [dict(g, oid=250) for g in glows], **kw), S.boxes(), EP.bare(S, S._boxes()), PLAN["shown"])
     if "paint" in PLAN:                         # marbles that change colour: per marble [(time, sRGB), ...]
         comp.render = painted(comp, PLAN["paint"])
     if "puffs" in PLAN:                         # falling snow, and powder where a marble lands
@@ -208,7 +263,7 @@ def main():
         tl = engine.build(PLAN, OUT)
         song = PLAN["song"]
         mlog = music.build(tl, song, os.path.join(OUT, "music.wav"))
-        bad = music.check(tl, song, mlog)
+        bad = [b for b in music.check(tl, song, mlog) if not (song.get("silent_ok") and "nothing lands" in b)]
         log(f"{args.episode}: {tl['n_frames']} frames ({tl['n_frames'] / S.FPS:.2f} s), {len(tl['colors'])} marbles, "
             f"{len(tl['impacts'])} impacts; {len(song['melody'])} beats, "
             + ("every beat plays its note" if not bad else f"{len(bad)} PROBLEMS: " + "; ".join(bad[:6])))
@@ -216,6 +271,8 @@ def main():
     if args.check:
         return
     static_render()
+    if "shown" in PLAN:
+        bare_render()
     ps = poses(tl["n_frames"])
     thumb = PLAN["thumb_frame"](tl) if not args.no_thumb or args.thumb_only else None
     stills = [int(v) for v in args.stills.split(",") if v] or ([thumb] if args.thumb_only else [])
@@ -239,7 +296,16 @@ def main():
     parts = P.run_workers([sys.executable, __file__, args.episode], tl["n_frames"], WORKERS, OUT,
                           P.frame_costs(m["pos"], m["vis"]))
     out = os.path.join(OUT, EP.FILE + ".mp4")
-    P.mux(parts, os.path.join(OUT, "music.wav"), out)
+    wav = os.path.join(OUT, "music.wav")
+    if PLAN.get("rewind"):
+        global N_FRAMES
+        N_FRAMES = tl["n_frames"]
+        import subprocess
+        fwd, lst = os.path.join(OUT, "forward.mp4"), os.path.join(OUT, "fwd.txt")
+        open(lst, "w").writelines(f"file '{os.path.abspath(q)}'\n" for q in parts)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", fwd], check=True)
+        parts, wav = rewound(fwd, wav, out, PLAN["rewind"])
+    P.mux(parts, wav, out)
     log(f"video -> {out}")
     if thumb is not None:
         comp, _ = compositor()

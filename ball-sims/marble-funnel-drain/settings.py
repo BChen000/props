@@ -68,6 +68,15 @@ CATSEYE = dict(body=0.80,                      # the clear glass lets at least t
                twist=1.8, curl=1.6,            # their turn along the axis (radians per radius) and curl outward
                gain=1.3,                       # their brightness
                seed=1)                         # which marble gets which second colour, blade count and start pose
+GLOW_MARBLES = False                           # True: every marble glows in its own colour (see GLOW) on a dark board
+GLOW = dict(emit=3.2, core=0.9,                # a glowing marble's own light, and the white-hot spot in the middle
+            key=1.0, light=1.0,                # what is left of the key light, and the light the marbles throw on the board
+            near=1.5, far=4.5)                 # its reach, in marble radii
+BEACH_BALLS = False                            # True (with RAINBOW_COLOURS): beach balls that turn as they roll, panels of
+                                               # the marble's colour and BEACH_SECOND in turn
+BEACH_SECOND = (0.92, 0.92, 0.90)
+INFECT = None                                  # dict(zero, seed, incubate, rate, healthy, infected): marble `zero` starts
+                                               # infected, and touching passes it on (timeline.infect)
 PALETTE = {                                    # linear-light albedo; chrome marbles have none
     "RED": (0.90, 0.03, 0.02),
     "BLUE": (0.03, 0.17, 0.95),
