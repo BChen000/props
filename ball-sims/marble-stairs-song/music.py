@@ -23,6 +23,9 @@ TILE_PAN = [-0.42 + 0.11 * k for k in range(8)] if _T == 8 else [-0.42 + 0.77 * 
 FINALE = [(36, 0.55), (48, 0.60), (55, 0.40), (60, 0.42), (64, 0.36), (67, 0.34), (72, 0.40), (76, 0.30),
           (79, 0.26), (84, 0.20)]
 FINALE_ARP = [72, 76, 79, 84, 88, 91, 96, 100]
+FINALE_MIN = [(33, 0.55), (45, 0.60), (52, 0.40), (57, 0.42), (60, 0.36), (64, 0.34), (69, 0.40), (72, 0.30),
+              (76, 0.26), (81, 0.20)]             # a song with finale="Am" ends in A minor
+FINALE_ARP_MIN = [69, 72, 76, 81, 84, 88, 93, 96]
 PAD_S = 0.5             # buffer runs this long past the video before mastering
 # ================================================================= END SETTINGS
 
@@ -66,15 +69,17 @@ def build(tl, song, out_wav):
             else:
                 m, kind, g = ch["sp"][(vi - 5) % 3], "spark", GAINS[min(vi, 7)]
             g *= 1.0 + rng.uniform(-0.06, 0.06)
+            g *= song.get("accents", {}).get(b, 1.0)
             B.add(buf, note(m, kind), t, g * VOICE_LEVEL, TILE_PAN[h["tile"]])
             voices.append(m)
         log.append((b, round(t, 4), len(hs), voices))
 
     ft = tl["finale_t"]
-    for m, g in FINALE:
+    minor = song.get("finale") == "Am"
+    for m, g in FINALE_MIN if minor else FINALE:
         kind = "bass" if m < 55 else "lead"
         B.add(buf, note(m, kind), ft, g * VOICE_LEVEL, rng.uniform(-0.3, 0.3))
-    for i, m in enumerate(FINALE_ARP):
+    for i, m in enumerate(FINALE_ARP_MIN if minor else FINALE_ARP):
         B.add(buf, note(m, "spark"), ft + 0.035 + i * 0.045, 0.16 * VOICE_LEVEL, TILE_PAN[max(0, _T - 1 - i)])
 
     for im in tl["impacts"]:

@@ -87,7 +87,13 @@
       "length_s": 32.27,
       "frames": 968,
       "marbles": 19,
-      "rounds": [1, 2, 3, 5, 8],
+      "rounds": [
+        1,
+        2,
+        3,
+        5,
+        8
+      ],
       "entries": "each round's marbles on consecutive beats",
       "bpm": 112.5,
       "beats": 54,
@@ -98,7 +104,13 @@
       "length_s": 37.6,
       "frames": 1128,
       "marbles": 19,
-      "rounds": [1, 2, 3, 5, 8],
+      "rounds": [
+        1,
+        2,
+        3,
+        5,
+        8
+      ],
       "entries": "spread to fit the tune's phrases",
       "bpm": 112.5,
       "beats": 64
@@ -108,12 +120,54 @@
       "length_s": 37.6,
       "frames": 1128,
       "marbles": 19,
-      "rounds": [1, 2, 3, 5, 8],
-      "offsets": [[0], [0, 3], [0, 3, 6], [0, 2, 4, 6, 8], [0, 1, 2, 3, 4, 5, 6, 7]],
+      "rounds": [
+        1,
+        2,
+        3,
+        5,
+        8
+      ],
+      "offsets": [
+        [
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          3,
+          6
+        ],
+        [
+          0,
+          2,
+          4,
+          6,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
       "bpm": 112.5,
       "beats": 64,
       "song": "two 32-beat verses",
-      "look": {"hue": 100, "sat": 0.9, "marble_shift": 1, "studio": "rose pink", "first_marble": "#58C4FA"},
+      "look": {
+        "hue": 100,
+        "sat": 0.9,
+        "marble_shift": 1,
+        "studio": "rose pink",
+        "first_marble": "#58C4FA"
+      },
       "thumbnail_frame": 929
     },
     "old-macdonald": {
@@ -121,12 +175,54 @@
       "length_s": 31.27,
       "frames": 938,
       "marbles": 19,
-      "rounds": [1, 2, 3, 5, 8],
-      "offsets": [[0], [0, 1], [0, 2, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5, 6, 7]],
+      "rounds": [
+        1,
+        2,
+        3,
+        5,
+        8
+      ],
+      "offsets": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2,
+          4
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
       "bpm": 120.0,
       "beats": 56,
       "song": "'Old MacDonald had a farm, E-I-E-I-O' three times (no 'moo' part) + an 8-note run G4 C5 E5 G5 C6 E6 G6 C7",
-      "look": {"hue": -95, "sat": 0.7, "marble_shift": 5, "studio": "sage green", "first_marble": "#FFCE40"},
+      "look": {
+        "hue": -95,
+        "sat": 0.7,
+        "marble_shift": 5,
+        "studio": "sage green",
+        "first_marble": "#FFCE40"
+      },
       "thumbnail_frame": 751
     },
     "frere-jacques": {
@@ -134,12 +230,54 @@
       "length_s": 33.37,
       "frames": 1001,
       "marbles": 19,
-      "rounds": [1, 2, 3, 5, 8],
-      "offsets": [[0], [0, 2], [0, 1, 2], [0, 1, 2, 4, 5], [0, 1, 2, 3, 4, 5, 6, 7]],
+      "rounds": [
+        1,
+        2,
+        3,
+        5,
+        8
+      ],
+      "offsets": [
+        [
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2,
+          4,
+          5
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
       "bpm": 112.5,
       "beats": 56,
       "song": "the whole round once (36 beats; 'morning bells are ringing' as six even beats) + its second half again",
-      "look": {"hue": 40, "bright": 0.35, "marble_shift": 7, "studio": "dark indigo night", "first_marble": "#FF9634"},
+      "look": {
+        "hue": 40,
+        "bright": 0.35,
+        "marble_shift": 7,
+        "studio": "dark indigo night",
+        "first_marble": "#FF9634"
+      },
       "thumbnail_frame": 801
     },
     "joy-to-the-world": {
@@ -147,12 +285,55 @@
       "length_s": 35.47,
       "frames": 1064,
       "marbles": 19,
-      "rounds": [1, 2, 3, 5, 8],
-      "offsets": [[0], [0, 3], [0, 2, 4], [0, 1, 3, 4, 6], [0, 1, 2, 3, 4, 5, 6, 7]],
+      "rounds": [
+        1,
+        2,
+        3,
+        5,
+        8
+      ],
+      "offsets": [
+        [
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          2,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          4,
+          6
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
       "bpm": 112.5,
       "beats": 60,
       "song": "the verse with one syllable per beat; round 1's lone marble plays the opening C6-C5 scale, one stair per note",
-      "look": {"hue": 130, "sat": 1.7, "bright": 0.45, "marble_shift": 4, "studio": "Christmas red", "first_marble": "#5CE4A8"},
+      "look": {
+        "hue": 130,
+        "sat": 1.7,
+        "bright": 0.45,
+        "marble_shift": 4,
+        "studio": "Christmas red",
+        "first_marble": "#5CE4A8"
+      },
       "thumbnail_frame": 865
     },
     "joy-to-the-world-longform": {
@@ -160,7 +341,13 @@
       "length_s": 37.6,
       "frames": 1128,
       "marbles": 19,
-      "rounds": [1, 2, 3, 5, 8],
+      "rounds": [
+        1,
+        2,
+        3,
+        5,
+        8
+      ],
       "entries": "Jingle Bells' offsets",
       "bpm": 112.5,
       "beats": 64,
@@ -174,7 +361,13 @@
       "bpm": 112.5,
       "beats": 64,
       "song": "written from the public-domain tune, one note per beat; rendered only at 16:9 so far",
-      "rounds": [1, 2, 3, 5, 8]
+      "rounds": [
+        1,
+        2,
+        3,
+        5,
+        8
+      ]
     },
     "old-macdonald-longform": {
       "title_card": "Old MacDonald Had a Farm",
@@ -184,7 +377,13 @@
       "bpm": 112.5,
       "beats": 64,
       "song": "written from the public-domain tune, one note per beat; rendered only at 16:9 so far",
-      "rounds": [1, 2, 3, 5, 8]
+      "rounds": [
+        1,
+        2,
+        3,
+        5,
+        8
+      ]
     },
     "deck-the-halls": {
       "title_card": "Deck the Halls",
@@ -194,7 +393,13 @@
       "bpm": 112.5,
       "beats": 72,
       "song": "written from the public-domain tune, one note per beat; rendered only at 16:9 so far",
-      "rounds": [1, 2, 3, 5, 8]
+      "rounds": [
+        1,
+        2,
+        3,
+        5,
+        8
+      ]
     },
     "merry-christmas": {
       "title_card": "We Wish You a Merry Christmas",
@@ -204,15 +409,408 @@
       "bpm": 112.5,
       "beats": 64,
       "song": "written from the public-domain tune, one note per beat; rendered only at 16:9 so far",
-      "rounds": [1, 2, 3, 5, 8]
+      "rounds": [
+        1,
+        2,
+        3,
+        5,
+        8
+      ]
+    },
+    "round-the-mountain": {
+      "title_card": null,
+      "length_s": 37.97,
+      "frames": 1139,
+      "marbles": 29,
+      "bpm": 170,
+      "beats": 101,
+      "tiles": 24,
+      "song": "She'll Be Coming 'Round the Mountain, from folktunefinder.com tune 188474, moved to C",
+      "rounds": [
+        1,
+        4,
+        24
+      ],
+      "youtube_title": "EXTRA Long Marble Staircase 🌈 24 Tiles"
+    },
+    "moonlight-sonata": {
+      "title_card": null,
+      "length_s": 32.4,
+      "frames": 972,
+      "marbles": 19,
+      "bpm": 190.0,
+      "beats": 96,
+      "tiles": 12,
+      "tile_spacing": [
+        2.7,
+        1.9
+      ],
+      "step": [
+        1.2,
+        3.6,
+        0.4,
+        0.5
+      ],
+      "tile_srgb": [
+        [
+          196,
+          226,
+          255
+        ],
+        [
+          130,
+          196,
+          255
+        ],
+        [
+          84,
+          150,
+          255
+        ],
+        [
+          84,
+          96,
+          240
+        ],
+        [
+          140,
+          84,
+          232
+        ],
+        [
+          214,
+          110,
+          236
+        ]
+      ],
+      "camera": {
+        "CAM_AZ": 124,
+        "CAM_EL": 22,
+        "CAM_DIST": 128,
+        "CAM_TARGET": "20.3,12.8,0"
+      },
+      "look": {
+        "hue": 12,
+        "sat": 1.25,
+        "bright": 0.3
+      },
+      "rounds": [
+        1,
+        2,
+        4,
+        12
+      ],
+      "song": "Moonlight Sonata, 1st movement, bars 1 and 3 to 9, moved to A minor",
+      "thumbnail_frame": 712,
+      "youtube": {
+        "title": "Moonlight Sonata on Glowing Night Stairs 🌙",
+        "description": [
+          "Every step plays the next note, and every round brings more marbles 🌙",
+          "Which round sounded best? Tell us in the comments 🔵🟣⚪",
+          "#marbles #marblemusic #satisfying #moonlightsonata #3danimation"
+        ]
+      }
+    },
+    "william-tell": {
+      "title_card": null,
+      "length_s": 26.73,
+      "frames": 802,
+      "marbles": 21,
+      "bpm": 320.0,
+      "beats": 136,
+      "tiles": 16,
+      "tile_spacing": [
+        2.5,
+        2.1
+      ],
+      "step": [
+        1.2,
+        1.9,
+        1.1,
+        0.8
+      ],
+      "tile_srgb": [
+        [
+          255,
+          226,
+          60
+        ],
+        [
+          255,
+          160,
+          30
+        ],
+        [
+          250,
+          84,
+          40
+        ],
+        [
+          236,
+          40,
+          80
+        ],
+        [
+          222,
+          40,
+          150
+        ]
+      ],
+      "camera": {
+        "CAM_AZ": 60,
+        "CAM_EL": 19,
+        "CAM_DIST": 146,
+        "CAM_TARGET": "23.5,16.5,0"
+      },
+      "look": {
+        "hue": -15,
+        "sat": 1.5,
+        "bright": 1.1
+      },
+      "rounds": [
+        1,
+        2,
+        4,
+        14
+      ],
+      "song": "William Tell overture, the gallop, twice, moved to C",
+      "thumbnail_frame": 586,
+      "youtube": {
+        "title": "SUPER FAST Marble Staircase 🏇 Don't Blink",
+        "description": [
+          "16 tiny steps, one marble, then four, then way too many 👀",
+          "Can you keep up with one marble all the way down? 🟡🟠🔴",
+          "#marbles #marblemusic #satisfying #fast #3danimation"
+        ]
+      }
+    },
+    "surprise-symphony": {
+      "title_card": null,
+      "length_s": 32.4,
+      "frames": 972,
+      "marbles": 37,
+      "bpm": 190.0,
+      "beats": 96,
+      "tiles": 10,
+      "tile_spacing": [
+        2.9,
+        2.2
+      ],
+      "step": [
+        1.4,
+        4.4,
+        1.0,
+        1.1
+      ],
+      "tile_srgb": null,
+      "camera": {
+        "CAM_AZ": 71,
+        "CAM_EL": 30,
+        "CAM_DIST": 114,
+        "CAM_TARGET": "18.5,10.8,0"
+      },
+      "look": {
+        "hue": 105,
+        "sat": 1.3,
+        "bright": 1.05
+      },
+      "rounds": [
+        1,
+        2,
+        3,
+        3,
+        13
+      ],
+      "song": "Surprise Symphony, 2nd movement theme in C, three times",
+      "thumbnail_frame": 778,
+      "youtube": {
+        "title": "Wait for the Surprise… 😱 Marble Staircase",
+        "description": [
+          "Shhh, the marbles are tiptoeing. Turn your sound on 🤫",
+          "Did it make you jump? Comment YES or NO 👇",
+          "#marbles #marblemusic #satisfying #waitforit #3danimation"
+        ]
+      }
+    },
+    "prelude-in-c": {
+      "title_card": null,
+      "length_s": 28.5,
+      "frames": 855,
+      "marbles": 24,
+      "bpm": 216.0,
+      "beats": 96,
+      "tiles": 8,
+      "tile_spacing": [
+        3.6,
+        2.2
+      ],
+      "step": [
+        1.7,
+        6.0,
+        1.3,
+        1.5
+      ],
+      "tile_srgb": [
+        [
+          255,
+          120,
+          170
+        ],
+        [
+          255,
+          160,
+          120
+        ],
+        [
+          255,
+          216,
+          90
+        ],
+        [
+          130,
+          224,
+          130
+        ],
+        [
+          80,
+          205,
+          235
+        ],
+        [
+          120,
+          140,
+          250
+        ],
+        [
+          190,
+          120,
+          245
+        ]
+      ],
+      "camera": {
+        "CAM_AZ": 108,
+        "CAM_EL": 36,
+        "CAM_DIST": 100,
+        "CAM_TARGET": "16.5,8,0"
+      },
+      "look": {
+        "hue": 165,
+        "sat": 0.45,
+        "bright": 1.5
+      },
+      "rounds": [
+        1,
+        3,
+        5,
+        15
+      ],
+      "song": "Bach, Prelude in C (WTC I), bars 1 to 11 an octave up, each figure once",
+      "thumbnail_frame": 718,
+      "youtube": {
+        "title": "Extra WIDE Candy Marble Staircase 🍬",
+        "description": [
+          "Every marble plays one part of the song on its way down 🎶",
+          "Pick your favorite step in the comments 🩷🟠🟡🟢🔵🟣",
+          "#marbles #marblemusic #satisfying #bach #3danimation"
+        ]
+      }
+    },
+    "beethoven-fifth": {
+      "title_card": null,
+      "length_s": 31.47,
+      "frames": 944,
+      "marbles": 34,
+      "bpm": 205.0,
+      "beats": 101,
+      "tiles": 6,
+      "tile_spacing": [
+        4.4,
+        4.2
+      ],
+      "step": [
+        2.05,
+        4.2,
+        1.6,
+        1.9
+      ],
+      "tile_srgb": [
+        [
+          255,
+          236,
+          110
+        ],
+        [
+          255,
+          178,
+          30
+        ],
+        [
+          255,
+          110,
+          20
+        ],
+        [
+          240,
+          50,
+          30
+        ],
+        [
+          176,
+          20,
+          44
+        ]
+      ],
+      "camera": {
+        "CAM_AZ": 50,
+        "CAM_EL": 13,
+        "CAM_DIST": 126,
+        "CAM_TARGET": "19.5,13.6,0",
+        "CAM_FOVY": 30
+      },
+      "look": {
+        "hue": 140,
+        "sat": 1.5,
+        "bright": 0.28
+      },
+      "rounds": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        17
+      ],
+      "song": "Beethoven's Fifth, the opening, moved to A minor",
+      "thumbnail_frame": 598,
+      "youtube": {
+        "title": "GIANT Marble Staircase 🔥 Beethoven's 5th",
+        "description": [
+          "Only 6 steps, but they're HUGE. You know this song 👀",
+          "Did you guess it from the first 4 notes? 🟡🟠🔴",
+          "#marbles #marblemusic #satisfying #beethoven #3danimation"
+        ]
+      }
     }
   },
   "hook": "a marble is already rolling down the chute on frame 1; first tile hit at 1.07 s (2 beats)",
   "structure": "rounds back to back with no gap; titles change half a beat before each round's first hit; finale C chord with the tiles sweeping bottom to top, then 4.5 beats of tail",
   "set": {
     "tiles": 8,
-    "tile_srgb": ["#EE3434", "#FA8A1C", "#FACE26", "#96D630", "#24BE60", "#1CC4CC", "#2C76EE", "#9852E4"],
-    "tile_size": [2.7, 0.7, 7.2],
+    "tile_srgb": [
+      "#EE3434",
+      "#FA8A1C",
+      "#FACE26",
+      "#96D630",
+      "#24BE60",
+      "#1CC4CC",
+      "#2C76EE",
+      "#9852E4"
+    ],
+    "tile_size": [
+      2.7,
+      0.7,
+      7.2
+    ],
     "step": {
       "dx": 3.0,
       "dy": 2.4
@@ -222,13 +820,23 @@
     "hop_apex": 1.7,
     "chute": "6 deg, with a feeder tube that hides queued marbles (mouth at -5.4)",
     "tray": {
-      "inner_x": [22.6, 32.2],
-      "inner_z": [-5.2, 5.2],
+      "inner_x": [
+        22.6,
+        32.2
+      ],
+      "inner_z": [
+        -5.2,
+        5.2
+      ],
       "wall_top": 2.25
     }
   },
   "camera": {
-    "target": [16.0, 12.6, 0.5],
+    "target": [
+      16.0,
+      12.6,
+      0.5
+    ],
     "azimuth_deg": 55.0,
     "elevation_deg": 24.0,
     "distance": 126.0,
@@ -236,14 +844,38 @@
     "note": "the stairs run diagonally toward the camera, tray bottom right"
   },
   "thumbnail_camera": {
-    "target": [14.5, 12.8, 0.5],
+    "target": [
+      14.5,
+      12.8,
+      0.5
+    ],
     "azimuth_deg": 62.0,
     "elevation_deg": 26.0,
     "distance": 126.0,
     "fovy_deg": 24.0,
     "frame": "auto: the last round's beat with the most marbles on the stairs, +1 frame (twinkle 769, jingle-bells 897: the uploads' thumbnails)"
   },
-  "marble_srgb": ["#F6F6F6", "#58C4FA", "#FF7A62", "#FF70BE", "#5CE4A8", "#FFCE40", "#AC80FF", "#FF9634", "#40DEE8", "#F0547C", "#ACE64C", "#4A84FF", "#FFB088", "#CC60E8", "#40CC70", "#F2C22C", "#EC4646", "#78ECFF", "#FF78DC"],
+  "marble_srgb": [
+    "#F6F6F6",
+    "#58C4FA",
+    "#FF7A62",
+    "#FF70BE",
+    "#5CE4A8",
+    "#FFCE40",
+    "#AC80FF",
+    "#FF9634",
+    "#40DEE8",
+    "#F0547C",
+    "#ACE64C",
+    "#4A84FF",
+    "#FFB088",
+    "#CC60E8",
+    "#40CC70",
+    "#F2C22C",
+    "#EC4646",
+    "#78ECFF",
+    "#FF78DC"
+  ],
   "physics": {
     "tray_dt_s": 0.0008333333333333334,
     "restitution": {
@@ -256,27 +888,68 @@
   },
   "music": {
     "rule": "each beat plays the next note of the song; with several hits, highest tile = melody, then bass, 3 chord tones, sparkles",
-    "voice_gains": [1.0, 0.55, 0.3, 0.26, 0.22, 0.17, 0.15, 0.13],
+    "voice_gains": [
+      1.0,
+      0.55,
+      0.3,
+      0.26,
+      0.22,
+      0.17,
+      0.15,
+      0.13
+    ],
     "voicings_midi": {
       "C": {
         "bass": 48,
-        "inner": [64, 67, 60],
-        "sp": [84, 88, 91]
+        "inner": [
+          64,
+          67,
+          60
+        ],
+        "sp": [
+          84,
+          88,
+          91
+        ]
       },
       "F": {
         "bass": 41,
-        "inner": [69, 60, 65],
-        "sp": [89, 93, 84]
+        "inner": [
+          69,
+          60,
+          65
+        ],
+        "sp": [
+          89,
+          93,
+          84
+        ]
       },
       "G": {
         "bass": 43,
-        "inner": [59, 62, 67],
-        "sp": [86, 91, 83]
+        "inner": [
+          59,
+          62,
+          67
+        ],
+        "sp": [
+          86,
+          91,
+          83
+        ]
       },
       "G7": {
         "bass": 43,
-        "inner": [59, 65, 67],
-        "sp": [86, 89, 91]
+        "inner": [
+          59,
+          65,
+          67
+        ],
+        "sp": [
+          86,
+          89,
+          91
+        ]
       }
     },
     "level_jitter": "+-6%",
@@ -292,7 +965,11 @@
   "timing_2_cores": "static set 1.5 min (once) + frames ~3 min + thumbnail set 1.5 min (once)",
   "camera_16_9": {
     "env": "MARBLE_RES=1920x1080 MARBLE_CAM=wide (WIDE_FOVY/AZ/EL/DIST/TARGET override)",
-    "target": [16.5, 10.6, 0.0],
+    "target": [
+      16.5,
+      10.6,
+      0.0
+    ],
     "azimuth_deg": 22.0,
     "elevation_deg": 14.0,
     "distance": 60.0,
@@ -300,7 +977,11 @@
   },
   "thumbnail_camera_16_9": {
     "env": "MARBLE_CAM=widethumb",
-    "target": [15.5, 10.5, 0.0],
+    "target": [
+      15.5,
+      10.5,
+      0.0
+    ],
     "azimuth_deg": 30.0,
     "elevation_deg": 12.0,
     "distance": 46.0,

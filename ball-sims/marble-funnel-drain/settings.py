@@ -30,6 +30,11 @@ SIM = dict(
     BA=22.6, BB=47.3, BYC=9.7, BRC=13.0,        # invisible walls: rounded rectangle half-width, half-height, centre y, corner radius
 )
 
+# The area the board's maps cover (x0, y0, width, height): every shot must stay inside WORLD, and GRID must hold the walls.
+# A bigger board (more marbles) needs bigger ones, see episodes/ep10-1000.py.
+WORLD = (-40.0, -60.0, 80.0, 130.0)
+GRID = (-27.0, -45.0, 54.0, 108.0)
+
 # --------------------------------------------------------------------------- colours (picked from the drain order)
 PLACES = ["GREEN", "BLUE", "RED", "YELLOW"]    # 1st = last marble into the hole, 2nd, 3rd, 4th
 FOURTH_OUT_AT = 15.7                           # 4th place: the marble draining closest to this sim time (+-0.5 s)
@@ -40,6 +45,13 @@ TEAM_COLOURS = False                           # True: every marble wears one of
 RAINBOW_COLOURS = False                        # True: every marble gets its own colour (hundreds of colours, see
                                                # timeline.rainbow); the last marble left is the winner
 RAINBOW_SEED = 1                               # with RAINBOW_COLOURS: which marble gets which colour
+GOLD_ONE = None                                # dict(place=1, crowd=(linear colour), vary=0.1, halo=(strength, size)): one
+                                               # gold marble (the one that drains in that place, 1 = last) in a crowd that
+                                               # all wear one colour; a shot with follow=(dx, dy, dz) tracks it
+RAINBOW_ORDER = False                          # with RAINBOW_COLOURS: colours follow the order the marbles pour in, once
+                                               # round the wheel, so the flood is a rainbow ribbon
+METAL_MARBLES = False                          # True: every marble is polished metal, its colour is the mirror's tint
+MIRROR = False                                 # True: the race is mirrored left to right, so the flood spirals the other way
 TEAM_SEED = 1                                  # with TEAM_COLOURS: which marbles get which colour (the race is the same)
 GLASS_MARBLES = False                          # True: every marble is tinted glass in its colour (see GLASS)
 GLASS = dict(ior=1.5,                          # index of refraction
@@ -49,6 +61,13 @@ GLASS = dict(ior=1.5,                          # index of refraction
              caustic_r=0.16,                   # its radius, as a fraction of the shadow's
              floor_refl=0.35,                  # glass marbles reflected in the lacquer: how much light comes through them
              scatter=0.05)                     # light scattered inside the glass, in its colour
+CATS_EYE = False                               # True (with GLASS_MARBLES and RAINBOW_COLOURS): clear glass marbles with
+                                               # coloured cat's-eye blades inside, which turn as the marbles roll
+CATSEYE = dict(body=0.80,                      # the clear glass lets at least this much of every channel through
+               radius=0.46, half=0.78,         # the blades' reach from the marble's axis, and along it
+               twist=1.8, curl=1.6,            # their turn along the axis (radians per radius) and curl outward
+               gain=1.3,                       # their brightness
+               seed=1)                         # which marble gets which second colour, blade count and start pose
 PALETTE = {                                    # linear-light albedo; chrome marbles have none
     "RED": (0.90, 0.03, 0.02),
     "BLUE": (0.03, 0.17, 0.95),
@@ -58,6 +77,11 @@ PALETTE = {                                    # linear-light albedo; chrome mar
     "ORANGE": (0.95, 0.24, 0.01),
     "PINK": (0.95, 0.10, 0.40),
     "CYAN": (0.02, 0.60, 0.80),
+    # metals (METAL_MARBLES): the tint of the mirror
+    "GOLD": (1.0, 0.60, 0.13), "SILVER": (0.90, 0.91, 0.94), "ROSE": (0.98, 0.36, 0.30), "TITANIUM": (0.10, 0.30, 1.0),
+    # candy colours
+    "BUBBLEGUM": (0.95, 0.12, 0.38), "LILAC": (0.45, 0.22, 0.88), "MINT": (0.10, 0.74, 0.46), "LEMON": (0.98, 0.80, 0.10),
+    "SKY": (0.10, 0.48, 0.95), "PEACH": (0.98, 0.36, 0.14),
 }
 
 # --------------------------------------------------------------------------- look (render.py)
