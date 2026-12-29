@@ -1,0 +1,666 @@
+// loopworld: ray tracer for the "Where does it loop?" worlds (grown from ../marble-loop-path/loophop.c).
+// One or two glossy or mirror marbles, tiles (box, disc or hexagon prism, any rotation, optionally see-through) that
+// light up from the impact point or have their colour sucked out by it, a sky texture with procedural stars and an
+// optional retro sun, an optional floor (black ice, neon grid or sand with caustics), streak / dot / bubble particles,
+// bloom and ACES. Reads world.txt (name + numbers per line) and the frame records written by choreo.py; writes RGB24.
+//   loopworld scenes.bin sky.bin world.txt W H SPP f0 f1 > frames.rgb
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct { float x, y, z; } v3;
+static inline v3 V(float x, float y, float z) { v3 r = {x, y, z}; return r; }
+static inline v3 add(v3 a, v3 b) { return V(a.x + b.x, a.y + b.y, a.z + b.z); }
+static inline v3 sub(v3 a, v3 b) { return V(a.x - b.x, a.y - b.y, a.z - b.z); }
+static inline v3 mul(v3 a, float s) { return V(a.x * s, a.y * s, a.z * s); }
+static inline v3 mulv(v3 a, v3 b) { return V(a.x * b.x, a.y * b.y, a.z * b.z); }
+static inline float dot(v3 a, v3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+static inline v3 norm(v3 a) { float l = sqrtf(dot(a, a)); return mul(a, 1.0f / (l > 1e-20f ? l : 1e-20f)); }
+static inline v3 mix3(v3 a, v3 b, float t) { return add(mul(a, 1 - t), mul(b, t)); }
+static inline float clampf(float x, float a, float b) { return x < a ? a : (x > b ? b : x); }
+static inline float smoothstep(float a, float b, float x) { float t = clampf((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+static inline float lum(v3 c) { return 0.3f * c.x + 0.59f * c.y + 0.11f * c.z; }
+
+#define HDR_FLOATS 20
+#define MAX_MARBLES 2
+#define MARBLE_FLOATS 12
+#define MAX_SLABS 96
+#define SLAB_FLOATS 26
+#define MAX_PART 900
+#define PART_FLOATS 12
+#define REC_FLOATS (HDR_FLOATS + MAX_MARBLES * MARBLE_FLOATS + MAX_SLABS * SLAB_FLOATS + MAX_PART * PART_FLOATS)
+
+typedef struct { v3 c; float hx, hy, hz; v3 X, Y, Z; v3 col; float mode, fill, flash, ix, iy, lum, clear; int shape; float br; } Slab;
+typedef struct { v3 c; float r; v3 a, b; float fill, mirror; } Marble;
+
+// ---------------- world parameters ----------------
+static v3 C_UNLIT = {0.006f, 0.005f, 0.018f}, C_EDGE = {0.4f, 0.33f, 1.0f};
+static v3 KEY = {1.55f, 1.42f, 1.30f}, AMB_TOP = {0.075f, 0.055f, 0.16f}, AMB_BOT = {0.035f, 0.02f, 0.06f};
+static float BASE_GLOW = 0.34f, EXPOSURE = 1.05f, STAR_GAIN = 1.0f, FOG_START = 70, FOG_SCALE = 95, FOG_MAX = 0.92f;
+static float OPACITY = 1.0f, LIT_ALB = 0.32f, EDGE_GAIN = 0.8f, EDGE_W = 0.045f, BLOOM = 0.42f, BLOOM_T = 0.75f, VIG = 0.55f, AMB_REFL = 1.0f, LIT_SOLID = 0.85f;
+static float FLOOR = 0, FLOOR_Z = -8, GRID = 6, NOISE_L = 100, PHASE = 0;       // floor kind, height, grid step, y period
+static v3 FLOOR_COL = {0.01f, 0.02f, 0.03f}, FLOOR_LINE = {1, 0.1f, 0.8f}, FLOOR_FOG = {0.02f, 0.05f, 0.07f};
+static float SUN = 0, SUN_EL = 0.17f, SUN_R = 0.17f;
+static v3 SUN_A = {1.0f, 0.75f, 0.12f}, SUN_B = {1.0f, 0.05f, 0.45f};
+static float GLOW_K = 7.5f;
+
+static void load_world(const char *path) {
+    struct { const char *n; float *p; int k; } T[] = {
+        {"C_UNLIT", &C_UNLIT.x, 3}, {"C_EDGE", &C_EDGE.x, 3}, {"KEY", &KEY.x, 3}, {"AMB_TOP", &AMB_TOP.x, 3}, {"AMB_BOT", &AMB_BOT.x, 3},
+        {"BASE_GLOW", &BASE_GLOW, 1}, {"EXPOSURE", &EXPOSURE, 1}, {"STAR_GAIN", &STAR_GAIN, 1}, {"FOG_START", &FOG_START, 1},
+        {"FOG_SCALE", &FOG_SCALE, 1}, {"FOG_MAX", &FOG_MAX, 1}, {"OPACITY", &OPACITY, 1}, {"LIT_ALB", &LIT_ALB, 1}, {"EDGE_GAIN", &EDGE_GAIN, 1},
+        {"EDGE_W", &EDGE_W, 1}, {"BLOOM", &BLOOM, 1}, {"BLOOM_T", &BLOOM_T, 1}, {"VIG", &VIG, 1}, {"AMB_REFL", &AMB_REFL, 1}, {"FLOOR", &FLOOR, 1},
+        {"FLOOR_Z", &FLOOR_Z, 1}, {"GRID", &GRID, 1}, {"NOISE_L", &NOISE_L, 1}, {"FLOOR_COL", &FLOOR_COL.x, 3}, {"FLOOR_LINE", &FLOOR_LINE.x, 3}, {"FLOOR_FOG", &FLOOR_FOG.x, 3},
+        {"SUN", &SUN, 1}, {"SUN_EL", &SUN_EL, 1}, {"SUN_R", &SUN_R, 1}, {"SUN_A", &SUN_A.x, 3}, {"SUN_B", &SUN_B.x, 3}, {"GLOW_K", &GLOW_K, 1}, {"LIT_SOLID", &LIT_SOLID, 1}};
+    FILE *f = fopen(path, "r"); char name[64]; float a, b, c; char line[256];
+    while (f && fgets(line, sizeof line, f)) {
+        a = b = c = 0;
+        int k = sscanf(line, "%63s %f %f %f", name, &a, &b, &c), ok = 0;
+        if (k < 2) continue;
+        for (size_t i = 0; i < sizeof T / sizeof *T; i++)
+            if (!strcmp(name, T[i].n)) { T[i].p[0] = a; if (T[i].k == 3) { T[i].p[1] = b; T[i].p[2] = c; } ok = 1; }
+        if (!ok) { fprintf(stderr, "unknown world setting %s\n", name); exit(4); }
+    }
+    if (f) fclose(f);
+}
+
+static int W, H, SPP;
+static int SW, SH;
+static float *sky;
+
+// frame state
+static v3 cam, cf, cr, cu; static float tanfov, pixang;
+static v3 Ld;
+static Marble mb[MAX_MARBLES]; static int nm;
+static Slab sl[MAX_SLABS]; static int ns;
+static int lit[MAX_SLABS], nlit;                         // tiles that give off light
+static __thread const uint8_t *mlist; static __thread int mn = -1;
+static __thread int fc_ok; static __thread float fc[3];  // floor pattern of this pixel, worked out once for all its samples   // tiles that can show in the floor at this pixel
+static float stk[MAX_PART * PART_FLOATS]; static int nst;
+
+// ---------------- noise, sky ----------------
+static inline uint32_t hash2(int a, int b, int c) {
+    uint32_t h = (uint32_t)a * 0x8da6b343u ^ (uint32_t)b * 0xd8163841u ^ (uint32_t)c * 0xcb1ab31fu;
+    h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15; return h;
+}
+static inline float u01(uint32_t h) { return (h & 0xffffff) / 16777216.0f; }
+
+// value noise, periodic in y (py cells) and z (pz cells)
+static float pnoise(float x, float y, float z, int py, int pz, int seed) {
+    float fx = floorf(x), fy = floorf(y), fz = floorf(z);
+    int ix = (int)fx, iy = (int)fy, iz = (int)fz;
+    float u = x - fx, v = y - fy, w = z - fz;
+    u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); w = w * w * (3 - 2 * w);
+    float r = 0;
+    for (int k = 0; k < 2; k++) for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) {
+        int yy = ((iy + j) % py + py) % py, zz = ((iz + k) % pz + pz) % pz;
+        r += u01(hash2(ix + i, yy * 131 + zz, seed)) * (i ? u : 1 - u) * (j ? v : 1 - v) * (k ? w : 1 - w);
+    }
+    return r;
+}
+
+// the same noise with its x and y slopes
+static float pnoise_d(float x, float y, int py, int seed, float *gx, float *gy) {
+    float fx = floorf(x), fy = floorf(y), u0 = x - fx, v0 = y - fy;
+    int ix = (int)fx, y0 = (((int)fy) % py + py) % py, y1 = (y0 + 1) % py;
+    float u = u0 * u0 * (3 - 2 * u0), v = v0 * v0 * (3 - 2 * v0), du = 6 * u0 * (1 - u0), dv = 6 * v0 * (1 - v0);
+    float a = u01(hash2(ix, y0 * 131, seed)), b = u01(hash2(ix + 1, y0 * 131, seed)), c = u01(hash2(ix, y1 * 131, seed)), d = u01(hash2(ix + 1, y1 * 131, seed));
+    *gx = du * ((b - a) * (1 - v) + (d - c) * v); *gy = dv * ((c - a) * (1 - u) + (d - b) * u);
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+}
+
+static v3 stars(v3 d) {
+    float ax = fabsf(d.x), ay = fabsf(d.y), az = fabsf(d.z);
+    int face; float u, v;
+    if (ax >= ay && ax >= az) { face = d.x > 0 ? 0 : 1; u = d.y / ax; v = d.z / ax; }
+    else if (ay >= az) { face = d.y > 0 ? 2 : 3; u = d.x / ay; v = d.z / ay; }
+    else { face = d.z > 0 ? 4 : 5; u = d.x / az; v = d.y / az; }
+    const float G = 560.f;
+    float gu = (u * 0.5f + 0.5f) * G, gv = (v * 0.5f + 0.5f) * G;
+    int iu = (int)floorf(gu), iv = (int)floorf(gv);
+    v3 out = V(0, 0, 0);
+    for (int dj = -1; dj <= 1; dj++)
+        for (int di = -1; di <= 1; di++) {
+            uint32_t h = hash2(iu + di, iv + dj, face);
+            if (u01(h) > 0.13f) continue;
+            uint32_t h2 = hash2(h, 7, 11), h3 = hash2(h2, 3, 5);
+            float su = iu + di + u01(h2), sv = iv + dj + u01(h3);
+            float du = gu - su, dv = gv - sv, r2 = du * du + dv * dv;
+            if (r2 > 0.12f) continue;
+            float b = powf(u01(hash2(h3, 1, 2)), 5.0f) * 9.0f + 0.15f;
+            float sz = 0.055f + 0.05f * u01(hash2(h3, 9, 9));
+            float g = expf(-r2 / (sz * sz)) * b, tint = u01(hash2(h2, 5, 6));
+            v3 col = tint < 0.33f ? V(0.75f, 0.85f, 1.0f) : (tint < 0.66f ? V(1.0f, 0.86f, 0.95f) : V(1, 1, 1));
+            out = add(out, mul(col, g));
+        }
+    return out;
+}
+
+static v3 sky_dir(v3 d) {
+    float az = atan2f(d.x, d.y), pol = acosf(clampf(d.z, -1, 1));
+    float x = (az / (2 * (float)M_PI) + 0.5f) * SW - 0.5f, y = pol / (float)M_PI * SH - 0.5f;
+    int x0 = (int)floorf(x), y0 = (int)floorf(y);
+    float fx = x - x0, fy = y - y0;
+    v3 acc = V(0, 0, 0); float sv = 0;
+    for (int j = 0; j < 2; j++)
+        for (int i = 0; i < 2; i++) {
+            int xx = ((x0 + i) % SW + SW) % SW, yy = clampf(y0 + j, 0, SH - 1);
+            float w = (i ? fx : 1 - fx) * (j ? fy : 1 - fy);
+            float *p = sky + 4 * ((size_t)yy * SW + xx);
+            acc = add(acc, V(p[0] * w, p[1] * w, p[2] * w)); sv += p[3] * w;
+        }
+    float el = (float)M_PI / 2 - pol;
+    if (SUN > 0) {
+        float dx = az, dy = el - SUN_EL, r = sqrtf(dx * dx + dy * dy), aa = pixang * 1.2f;
+        float in = 1 - smoothstep(SUN_R - aa, SUN_R + aa, r);
+        if (in > 0) {
+            float h = clampf((dy + SUN_R) / (2 * SUN_R), 0, 1);           // 0 bottom .. 1 top
+            v3 c = mul(mix3(SUN_B, SUN_A, smoothstep(0.10f, 0.85f, h)), 1.0f);
+            float cut = 0;
+            for (int i = 0; i < 7; i++) {                                 // stripes, thicker toward the bottom
+                float yc = 0.56f - 0.085f * i, hw = 0.006f + 0.0042f * i;
+                cut = fmaxf(cut, 1 - smoothstep(hw, hw + aa / (2 * SUN_R), fabsf(h - yc)));
+            }
+            acc = mix3(acc, c, in * (1 - cut)); sv *= 1 - in;
+        }
+        acc = add(acc, mul(SUN_B, 0.20f * expf(-fmaxf(0, r - SUN_R) / 0.13f) * (1 - in)));
+    }
+    if (STAR_GAIN > 0 && sv > 0.01f) acc = add(acc, mul(stars(d), STAR_GAIN * sv));
+    return acc;
+}
+
+// ---------------- intersection ----------------
+typedef struct { float t; int type, idx; v3 p, n, pl, nl; } Hit;
+
+static inline float hit_sphere(v3 o, v3 d, v3 c, float r) {
+    v3 oc = sub(o, c);
+    float b = dot(oc, d), cc = dot(oc, oc) - r * r, disc = b * b - cc;
+    if (disc < 0) return 1e30f;
+    float s = sqrtf(disc), t = -b - s;
+    if (t > 1e-3f) return t;
+    t = -b + s;
+    return t > 1e-3f ? t : 1e30f;
+}
+
+static const float HEXN[3][2] = {{0, 1}, {0.8660254f, 0.5f}, {-0.8660254f, 0.5f}};
+
+// shape 0 box (hx, hy), 1 disc (radius hx), 2 hexagon (apothem hx, a flat side toward the camera)
+static inline int hit_slab(v3 o, v3 d, const Slab *s, float tmax, float *tout, v3 *nl, v3 *pl) {
+    v3 q = sub(o, s->c);
+    float b = dot(q, d), cc = dot(q, q) - s->br * s->br;
+    if (cc > 0 && (b > 0 || b * b - cc < 0)) return 0;
+    v3 ol = V(dot(q, s->X), dot(q, s->Y), dot(q, s->Z)), dl = V(dot(d, s->X), dot(d, s->Y), dot(d, s->Z));
+    float t0 = -1e30f, t1 = 1e30f; v3 n = V(0, 0, 0);
+    #define PLANE(on, dn, hh, nv) { float dd_ = fabsf(dn) > 1e-9f ? (dn) : 1e-9f, inv = 1.0f / dd_; \
+        float a_ = (-(hh) - (on)) * inv, c_ = ((hh) - (on)) * inv; if (a_ > c_) { float tm = a_; a_ = c_; c_ = tm; } \
+        if (a_ > t0) { t0 = a_; n = dd_ > 0 ? mul(nv, -1) : nv; } if (c_ < t1) t1 = c_; }
+    PLANE(ol.z, dl.z, s->hz, V(0, 0, 1))
+    if (s->shape == 0) {
+        PLANE(ol.x, dl.x, s->hx, V(1, 0, 0))
+        PLANE(ol.y, dl.y, s->hy, V(0, 1, 0))
+    } else if (s->shape == 2) {
+        for (int i = 0; i < 3; i++)
+            PLANE(ol.x * HEXN[i][0] + ol.y * HEXN[i][1], dl.x * HEXN[i][0] + dl.y * HEXN[i][1], s->hx, V(HEXN[i][0], HEXN[i][1], 0))
+    } else {
+        float A = dl.x * dl.x + dl.y * dl.y, B = ol.x * dl.x + ol.y * dl.y, C = ol.x * ol.x + ol.y * ol.y - s->hx * s->hx;
+        if (A < 1e-9f) { if (C > 0) return 0; }
+        else {
+            float disc = B * B - A * C;
+            if (disc < 0) return 0;
+            float sq = sqrtf(disc), a = (-B - sq) / A, c = (-B + sq) / A;
+            if (a > t0) { t0 = a; n = norm(V(ol.x + dl.x * a, ol.y + dl.y * a, 0)); }
+            if (c < t1) t1 = c;
+        }
+    }
+    if (t0 > t1 || t0 < 1e-3f || t0 >= tmax) return 0;
+    *tout = t0; *nl = n; *pl = add(ol, mul(dl, t0));
+    return 1;
+}
+
+static Hit trace(v3 o, v3 d, const uint8_t *list, int nl_) {
+    Hit h; h.t = 1e30f; h.type = 0; h.idx = -1;
+    for (int i = 0; i < nm; i++) {
+        float t = hit_sphere(o, d, mb[i].c, mb[i].r);
+        if (t < h.t) { h.t = t; h.type = 1; h.idx = i; }
+    }
+    int n = list ? nl_ : ns;
+    for (int j = 0; j < n; j++) {
+        int i = list ? list[j] : j;
+        float t; v3 nl, pl;
+        if (hit_slab(o, d, &sl[i], h.t, &t, &nl, &pl)) { h.t = t; h.type = 2; h.idx = i; h.nl = nl; h.pl = pl; }
+    }
+    if (FLOOR > 0 && d.z < -1e-5f) {
+        float t = (FLOOR_Z - o.z) / d.z;
+        if (t > 1e-3f && t < h.t) { h.t = t; h.type = 3; h.n = V(0, 0, 1); }
+    }
+    if (h.type) h.p = add(o, mul(d, h.t));
+    if (h.type == 1) h.n = mul(sub(h.p, mb[h.idx].c), 1.0f / mb[h.idx].r);
+    if (h.type == 2) {
+        const Slab *s = &sl[h.idx];
+        h.n = add(add(mul(s->X, h.nl.x), mul(s->Y, h.nl.y)), mul(s->Z, h.nl.z));
+    }
+    return h;
+}
+
+// ---------------- shading ----------------
+static float marble_shadow(v3 p) {
+    float s = 1;
+    for (int i = 0; i < nm; i++) {
+        v3 v = sub(mb[i].c, p);
+        float pr = dot(v, Ld), r = mb[i].r;
+        if (pr <= 0) continue;
+        v3 perp = sub(v, mul(Ld, pr));
+        float dist = sqrtf(dot(perp, perp)), w = r * 0.18f + pr * 0.09f;
+        s *= smoothstep(r - w, r + w, dist);
+    }
+    return s;
+}
+
+static float marble_ao(v3 p) {
+    float s = 1;
+    for (int i = 0; i < nm; i++) {
+        float h = mb[i].c.z - p.z, r = mb[i].r;
+        if (h < 0) continue;
+        float dx = mb[i].c.x - p.x, dy = mb[i].c.y - p.y, spread = r * r * (0.55f + 0.35f * h);
+        s *= 1 - 0.78f * expf(-(dx * dx + dy * dy) / spread) * expf(-fmaxf(0, h - r) / 2.2f);
+    }
+    return s;
+}
+
+static v3 shade(v3 o, v3 d, int depth, float *zout, const uint8_t *list, int nl_, int *id);
+
+static v3 tile_glow_on(v3 p, v3 n, float far2) {
+    v3 acc = V(0, 0, 0);
+    for (int j = 0; j < nlit; j++) {
+        const Slab *s = &sl[lit[j]];
+        v3 l = sub(add(s->c, mul(s->Z, s->hz)), p);
+        float d2 = dot(l, l);
+        if (d2 > far2) continue;
+        float nd = dot(n, mul(l, 1.0f / sqrtf(d2)));
+        if (nd <= 0) continue;
+        acc = add(acc, mul(s->col, s->lum * nd * GLOW_K / (d2 + 2.0f) * (1 - d2 / far2)));
+    }
+    return acc;
+}
+
+static v3 shade_slab(Hit *h, v3 d, int depth) {
+    const Slab *s = &sl[h->idx];
+    v3 pl = h->pl, nl = h->nl, n2 = nl;
+    float hx = s->hx, hy = s->hy, hz = s->hz, e = 1e9f;
+    const float BW = 0.11f, BEND = 1.15f;
+    int flat = fabsf(nl.z) > 0.5f, top = nl.z > 0.5f;
+    // distance to the face's edges, and a bevelled normal
+    #define EDGE_TO(dist, nv) { float e_ = (dist); if (e_ < BW) n2 = add(n2, mul(nv, (1 - e_ / BW) * BEND)); if (e_ < e) e = e_; }
+    if (!flat) EDGE_TO(hz - fabsf(pl.z), V(0, 0, pl.z > 0 ? 1 : -1))
+    if (s->shape == 1) {
+        if (flat) { float r = sqrtf(pl.x * pl.x + pl.y * pl.y); EDGE_TO(hx - r, V(pl.x / (r + 1e-6f), pl.y / (r + 1e-6f), 0)) }
+    } else if (s->shape == 0) {
+        if (fabsf(nl.x) < 0.5f) EDGE_TO(hx - fabsf(pl.x), V(pl.x > 0 ? 1 : -1, 0, 0))
+        if (fabsf(nl.y) < 0.5f) EDGE_TO(hy - fabsf(pl.y), V(0, pl.y > 0 ? 1 : -1, 0))
+    } else {
+        for (int i = 0; i < 3; i++) {
+            float pn = pl.x * HEXN[i][0] + pl.y * HEXN[i][1], nn = nl.x * HEXN[i][0] + nl.y * HEXN[i][1];
+            if (fabsf(nn) > 0.9f) continue;
+            float sg = pn > 0 ? 1 : -1;
+            EDGE_TO(hx - fabsf(pn), V(HEXN[i][0] * sg, HEXN[i][1] * sg, 0))
+        }
+    }
+    n2 = norm(n2);
+    v3 n = norm(add(add(mul(s->X, n2.x), mul(s->Y, n2.y)), mul(s->Z, n2.z)));
+    float line = expf(-(e * e) / (EDGE_W * EDGE_W));
+
+    float L = 0, front = 0;
+    float dx = pl.x - s->ix, dy = pl.y - s->iy, dz = top ? 0 : (hz - pl.z) * 1.2f, dist = sqrtf(dx * dx + dy * dy + dz * dz);
+    if (s->mode < 0.5f) {                                    // colour spreads from the impact point
+        if (s->fill > 0) {
+            L = 1 - smoothstep(s->fill - 0.5f, s->fill, dist);
+            if (s->fill < 7) front = expf(-((dist - s->fill) * (dist - s->fill)) / 0.045f) * (1 - s->fill / 7);
+        }
+    } else {                                                 // colour is sucked into the impact point (fill shrinks)
+        L = s->fill > 50 ? 1 : (s->fill <= 0 ? 0 : 1 - smoothstep(s->fill - 0.35f, s->fill + 0.05f, dist));
+        if (s->fill > 0 && s->fill < 50) front = expf(-((dist - s->fill) * (dist - s->fill)) / 0.05f) * 0.9f;
+    }
+    v3 alb = mix3(C_UNLIT, mul(s->col, LIT_ALB), L);
+    float glow = (BASE_GLOW + s->flash) * L * (top ? 1.0f : 0.62f);
+    if (nl.z < -0.5f) glow *= 0.35f;
+    v3 emis = mul(s->col, glow);
+    emis = add(emis, mul(add(mul(s->col, 1.4f), V(0.35f, 0.35f, 0.35f)), front));
+    v3 edgecol = mix3(mul(C_EDGE, 0.55f), add(mul(s->col, 1.5f), V(0.25f, 0.25f, 0.25f)), L);
+    emis = add(emis, mul(edgecol, line * (EDGE_GAIN + 0.6f * L)));
+
+    float sh = marble_shadow(h->p), ao = top ? marble_ao(h->p) : 1, nlite = fmaxf(0, dot(n, Ld));
+    v3 amb = mix3(AMB_BOT, AMB_TOP, 0.5f + 0.5f * n.z);
+    v3 col = add(mulv(alb, add(mul(KEY, nlite * sh), mul(amb, ao))), mul(emis, 0.55f + 0.45f * ao));
+    float cosv = fmaxf(0, -dot(d, n)), F = 0.045f + 0.955f * powf(1 - cosv, 5);
+    if (top) F = fminf(1, F * 1.6f + 0.03f);
+    float z;
+    if (OPACITY < 1 && depth == 0) {                         // see-through unlit glass
+        float op = OPACITY + (1 - OPACITY) * fmaxf(LIT_SOLID * L, line);
+        op += (fmaxf(0.07f, 0.8f * line) - op) * s->clear;       // clears up while it is in front of the other marble
+        v3 bc = shade(add(h->p, mul(d, 2e-3f)), d, 1, &z, 0, 0, 0);
+        col = add(mul(col, op), mul(mulv(bc, V(0.93f, 0.96f, 1.0f)), (1 - op) * (1 - F)));
+    }
+    v3 hv = norm(sub(Ld, d));
+    col = add(col, mul(KEY, powf(fmaxf(0, dot(n, hv)), 220) * 2.2f * sh * (top ? 1 : 0.5f)));
+    if (depth == 0) {
+        v3 r = sub(d, mul(n, 2 * dot(d, n)));
+        v3 rc = shade(add(h->p, mul(n, 1e-3f)), norm(r), 1, &z, 0, 0, 0);
+        col = add(col, mul(rc, F * ao * AMB_REFL));
+    } else
+        col = add(col, mul(mix3(AMB_BOT, AMB_TOP, 0.6f), F * 2));
+    return col;
+}
+
+static v3 shade_marble(Hit *h, v3 d, int depth) {
+    const Marble *m = &mb[h->idx];
+    v3 n = h->n;
+    float edge = -1.15f + 2.3f * m->fill;                    // new colour floods up from the contact point
+    float k = m->fill >= 1 ? 1 : 1 - smoothstep(edge - 0.10f, edge + 0.02f, n.z);
+    float frt = m->fill < 1 ? expf(-(n.z - edge) * (n.z - edge) / 0.012f) : 0;
+    v3 base = mix3(m->a, m->b, k);
+    float nl = dot(n, Ld), wrap = fmaxf(0, (nl + 0.05f) / 1.05f);
+    v3 amb = mix3(AMB_BOT, AMB_TOP, 0.5f + 0.5f * n.z), glow = tile_glow_on(h->p, n, 160);
+    v3 diff = add(add(mul(KEY, wrap * 1.1f), mul(amb, 0.9f)), glow);
+    v3 col = mul(mulv(base, diff), 1 - m->mirror);
+    col = add(col, mul(add(mul(base, 0.9f), V(0.3f, 0.3f, 0.3f)), frt * 0.9f));
+    v3 hv = norm(sub(Ld, d));
+    float nh = fmaxf(0, dot(n, hv));
+    col = add(col, mul(KEY, powf(nh, 520) * 10.0f + powf(nh, 45) * 0.3f));
+    float cosv = fmaxf(0, -dot(d, n)), F = 0.05f + 0.95f * powf(1 - cosv, 5);
+    if (depth == 0) {
+        v3 r = sub(d, mul(n, 2 * dot(d, n)));
+        float z;
+        v3 rc = shade(add(h->p, mul(n, 1e-3f)), norm(r), 1, &z, 0, 0, 0);
+        col = add(col, mul(rc, F * 0.95f * (1 - m->mirror)));
+        col = add(col, mulv(rc, mul(base, 0.22f * (1 - m->mirror) + m->mirror)));
+        col = add(col, mul(rc, F * m->mirror * 0.3f));
+    } else
+        col = add(col, mul(base, 0.35f * m->mirror));
+    return col;
+}
+
+static v3 shade_floor(Hit *h, v3 d, int depth) {
+    v3 p = h->p;
+    float foot = h->t * pixang / fmaxf(0.02f, -d.z);         // pixel footprint along the view
+    int kind = (int)(FLOOR + 0.5f);
+    v3 n = V(0, 0, 1), col = FLOOR_COL;
+    float z;
+    if (kind == 1) {                                         // black ice: soft ripples, a mirror near grazing angles
+        int cy = (int)roundf(NOISE_L / 5.0f);
+        float sc = cy / NOISE_L, a = 0.030f / (1 + foot * 0.25f), nx, ny;
+        pnoise_d(p.x * sc, p.y * sc, cy, 3, &nx, &ny);
+        n = norm(V(-nx * sc * a * 3.15f, -ny * sc * a * 3.15f, 1));
+        if (depth || !fc_ok) {
+            int c2 = (int)roundf(NOISE_L / 17.0f); float s2 = c2 / NOISE_L;
+            float fr = pnoise(p.x * s2, p.y * s2, 0, c2, 4, 8) * 0.6f + pnoise(p.x * s2 * 3, p.y * s2 * 3, 0, c2 * 3, 4, 9) * 0.4f;
+            float crack = fabsf(pnoise(p.x * s2 * 2, p.y * s2 * 2, 0, c2 * 2, 4, 21) - 0.5f);
+            float f0_ = 0.5f + 1.3f * smoothstep(0.42f, 0.75f, fr), f1_ = expf(-crack * crack / (0.000012f + foot * foot * 0.0005f)) * 0.16f / (1 + foot * 4);
+            if (depth) { col = add(mul(FLOOR_COL, f0_), mul(FLOOR_LINE, f1_)); goto ice_done; }
+            fc[0] = f0_; fc[1] = f1_; fc_ok = 1;
+        }
+        col = add(mul(FLOOR_COL, fc[0]), mul(FLOOR_LINE, fc[1]));    // frosted patches and hairline cracks
+        ice_done:;
+    } else if (kind == 2) {                                  // neon grid
+        float gx = p.x / GRID, gy = p.y / GRID, ax = fabsf(gx - roundf(gx)) * GRID, ay = fabsf(gy - roundf(gy)) * GRID;
+        float fx = h->t * pixang, w = 0.055f;
+        float lx = (1 - smoothstep(w, w + fx * 1.4f + 0.01f, ax)) * fminf(1, w * 2.2f / fx), ly = (1 - smoothstep(w, w + foot * 1.4f + 0.01f, ay)) * fminf(1, w * 2.2f / foot);
+        float gl = 0.16f * (expf(-ax / 0.42f) + expf(-ay / 0.42f)) / (1 + foot * 0.6f);
+        col = add(col, mul(FLOOR_LINE, 1.5f * fminf(1.3f, lx + ly) + gl));
+    } else {                                                 // rippled sand with caustic light
+        float web, rip, s = 1;
+        if (depth == 0 && fc_ok) { web = fc[0]; rip = fc[1]; s = fc[2]; }
+        else {
+            int c1 = (int)roundf(NOISE_L / 7.0f); float s1 = c1 / NOISE_L, x = p.x * s1, y = p.y * s1;
+            float wx = pnoise(x, y, PHASE * 3, c1, 3, 31), wy = pnoise(x + 7, y, PHASE * 3, c1, 3, 32), ca = 1e9f;
+            for (int k = 0; k < 2; k++) {
+                float v = pnoise(x * (k + 2) + 1.3f * wx * (k + 1), y * (k + 2) + 1.3f * wy, PHASE * 4 + k * 0.5f, c1 * (k + 2), 4, 40 + k);
+                ca = fminf(ca, fabsf(v - 0.5f));
+            }
+            float v3a = pnoise(x * 1.5f + wx, y * 2 + wy, PHASE * 3 + 0.4f, c1 * 2, 3, 47);
+            web = 0.75f * expf(-ca / (0.060f + foot * 0.02f)) + 0.45f * expf(-ca * ca / (0.0004f + foot * 0.004f)) * smoothstep(0.35f, 0.75f, v3a);
+            rip = 0.5f + 0.5f * sinf((p.y / NOISE_L * roundf(NOISE_L / 1.6f) + wx * 1.2f) * 2 * (float)M_PI);
+            rip = 1 - 0.16f * rip / (1 + foot * 2);
+            if (depth == 0) {
+                for (int i = 0; i < ns; i++) {               // soft tile shadows
+                    v3 v = sub(sl[i].c, p); float pr = dot(v, Ld); if (pr <= 0) continue;
+                    v3 pp = sub(v, mul(Ld, pr)); float d2 = dot(pp, pp), r = sl[i].br * 0.8f;
+                    if (d2 < (r + 2) * (r + 2)) s *= 0.45f + 0.55f * smoothstep(r * 0.4f, r + 1.5f, sqrtf(d2));
+                }
+                fc[0] = web; fc[1] = rip; fc[2] = s; fc_ok = 1;
+            }
+        }
+        v3 lit = add(mul(KEY, 0.30f + 0.62f * web / (1 + foot * 0.15f)), AMB_TOP);
+        return mulv(FLOOR_COL, add(mul(lit, rip * s * marble_shadow(p)), mul(tile_glow_on(p, n, 500), 1.2f)));
+    }
+    col = add(col, mulv(add(FLOOR_COL, V(0.02f, 0.02f, 0.02f)), mul(tile_glow_on(p, n, 400), 1.5f)));
+    float cosv = fmaxf(0.02f, -dot(d, n)), F = (kind == 1 ? 0.22f : 0.10f) + 0.75f * powf(1 - cosv, 4);
+    v3 r = sub(d, mul(n, 2 * dot(d, n)));
+    if (r.z < 0.01f) r.z = 0.01f;
+    v3 rc = depth == 0 ? shade(add(p, V(0, 0, 1e-3f)), norm(r), 1, &z, mn >= 0 ? mlist : 0, mn, 0) : sky_dir(norm(r));
+    return add(mul(col, 1 - 0.6f * F), mul(rc, F));
+}
+
+static v3 shade(v3 o, v3 d, int depth, float *zout, const uint8_t *list, int nl_, int *id) {
+    Hit h = trace(o, d, list, nl_);
+    if (id) *id = h.type * 1000 + (h.type == 3 ? 0 : h.idx);
+    if (!h.type) { *zout = 1e30f; return sky_dir(d); }
+    *zout = h.t;
+    v3 c = h.type == 1 ? shade_marble(&h, d, depth) : (h.type == 2 ? shade_slab(&h, d, depth) : shade_floor(&h, d, depth));
+    float fogd = h.t - FOG_START;
+    if (fogd > 0) {
+        float f = (1 - expf(-fogd / FOG_SCALE)) * (h.type == 3 ? fmaxf(FOG_MAX, 0.995f) : FOG_MAX);
+        c = mix3(c, h.type == 3 ? FLOOR_FOG : sky_dir(d), f);
+    }
+    return c;
+}
+
+// ---------------- post ----------------
+static void gblur(float *img, int w, int h, float sigma) {
+    int r = (int)ceilf(sigma * 3);
+    float *k = malloc(sizeof(float) * (2 * r + 1)), ks = 0;
+    for (int i = -r; i <= r; i++) { k[i + r] = expf(-0.5f * i * i / (sigma * sigma)); ks += k[i + r]; }
+    for (int i = 0; i <= 2 * r; i++) k[i] /= ks;
+    float *tmp = malloc(sizeof(float) * 3 * w * h);
+    #pragma omp parallel for
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            float a[3] = {0, 0, 0};
+            for (int i = -r; i <= r; i++) {
+                int xx = x + i; xx = xx < 0 ? 0 : (xx >= w ? w - 1 : xx);
+                for (int c = 0; c < 3; c++) a[c] += img[3 * (y * w + xx) + c] * k[i + r];
+            }
+            for (int c = 0; c < 3; c++) tmp[3 * (y * w + x) + c] = a[c];
+        }
+    #pragma omp parallel for
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            float a[3] = {0, 0, 0};
+            for (int i = -r; i <= r; i++) {
+                int yy = y + i; yy = yy < 0 ? 0 : (yy >= h ? h - 1 : yy);
+                for (int c = 0; c < 3; c++) a[c] += tmp[3 * (yy * w + x) + c] * k[i + r];
+            }
+            for (int c = 0; c < 3; c++) img[3 * (y * w + x) + c] = a[c];
+        }
+    free(tmp); free(k);
+}
+
+static inline float aces(float x) {
+    x *= EXPOSURE;
+    return clampf((x * (2.51f * x + 0.03f)) / (x * (2.43f * x + 0.59f) + 0.14f), 0, 1);
+}
+
+static int project(v3 p, float *sx, float *sy, float *z) {
+    v3 r = sub(p, cam);
+    *z = dot(r, cf);
+    if (*z < 0.5f) return 0;
+    float k = (H * 0.5f) / (*z * tanfov);
+    *sx = W * 0.5f + dot(r, cr) * k;
+    *sy = H * 0.5f - dot(r, cu) * k;
+    return 1;
+}
+
+#define BLK 24
+int main(int argc, char **argv) {
+    if (argc < 9) { fprintf(stderr, "usage: loopworld scenes.bin sky.bin world.txt W H SPP f0 f1\n"); return 1; }
+    load_world(argv[3]);
+    W = atoi(argv[4]); H = atoi(argv[5]); SPP = atoi(argv[6]);
+    int f0 = atoi(argv[7]), f1 = atoi(argv[8]);
+    FILE *fs = fopen(argv[2], "rb");
+    int hdr[2]; if (fread(hdr, 4, 2, fs) != 2) return 2;
+    SW = hdr[0]; SH = hdr[1];
+    sky = malloc(sizeof(float) * 4 * SW * SH);
+    if (fread(sky, sizeof(float), (size_t)4 * SW * SH, fs) != (size_t)4 * SW * SH) return 2;
+    fclose(fs);
+    FILE *fsc = fopen(argv[1], "rb");
+    float *rec = malloc(sizeof(float) * REC_FLOATS), *hdrbuf = malloc(sizeof(float) * 3 * W * H), *zbuf = malloc(sizeof(float) * W * H);
+    int qw = W / 4, qh = H / 4, bw = (W + BLK - 1) / BLK, bh = (H + BLK - 1) / BLK;
+    float *q1 = malloc(sizeof(float) * 3 * qw * qh), *q2 = malloc(sizeof(float) * 3 * qw * qh);
+    uint8_t *out = malloc(3 * W * H), *bl = malloc((size_t)bw * bh * MAX_SLABS), *bn = malloc(bw * bh), *ml = malloc((size_t)bw * bh * MAX_SLABS), *mc_ = malloc(bw * bh);
+    // samples: 4 spread ones first; a pixel that isn't flat gets the rest of a jittered SPP grid
+    float so[36][2]; int nall = 4, nfirst = 4;
+    float g4[4][2] = {{0.375f, 0.125f}, {0.875f, 0.375f}, {0.125f, 0.625f}, {0.625f, 0.875f}};
+    memcpy(so, g4, sizeof g4);
+    if (SPP == 1) { so[0][0] = so[0][1] = 0.5f; nall = nfirst = 1; }
+    else if (SPP > 4) {
+        int k = (int)sqrtf(SPP);
+        for (int j = 0; j < k; j++) for (int i = 0; i < k; i++) { so[nall][0] = (i + (j + 0.5f) / k) / k; so[nall][1] = (j + (i + 0.5f) / k) / k; nall++; }
+    }
+
+    for (int f = f0; f < f1; f++) {
+        fseek(fsc, (long)f * REC_FLOATS * 4, SEEK_SET);
+        if (fread(rec, 4, REC_FLOATS, fsc) != REC_FLOATS) { fprintf(stderr, "short read at frame %d\n", f); return 3; }
+        cam = V(rec[0], rec[1], rec[2]); cf = V(rec[3], rec[4], rec[5]); cr = V(rec[6], rec[7], rec[8]); cu = V(rec[9], rec[10], rec[11]);
+        tanfov = rec[12]; Ld = norm(V(rec[13], rec[14], rec[15]));
+        pixang = 2 * tanfov / H;
+        nm = (int)rec[16]; ns = (int)rec[17]; nst = (int)rec[18]; PHASE = rec[19];
+        for (int i = 0; i < nm; i++) {
+            float *p = rec + HDR_FLOATS + i * MARBLE_FLOATS;
+            mb[i].c = V(p[0], p[1], p[2]); mb[i].r = p[3]; mb[i].a = V(p[4], p[5], p[6]); mb[i].b = V(p[7], p[8], p[9]); mb[i].fill = p[10]; mb[i].mirror = p[11];
+        }
+        memset(bn, 0, bw * bh); memset(mc_, 0, bw * bh); nlit = 0;
+        for (int i = 0; i < ns; i++) {
+            float *p = rec + HDR_FLOATS + MAX_MARBLES * MARBLE_FLOATS + i * SLAB_FLOATS;
+            Slab *s = &sl[i];
+            s->c = V(p[0], p[1], p[2]); s->hx = p[3]; s->hy = p[4]; s->hz = p[5];
+            s->X = V(p[6], p[7], p[8]); s->Y = V(p[9], p[10], p[11]); s->Z = V(p[12], p[13], p[14]);
+            s->col = V(p[15], p[16], p[17]); s->mode = p[18]; s->fill = p[19]; s->flash = p[20]; s->ix = p[21]; s->iy = p[22]; s->lum = p[23]; s->shape = (int)p[24]; s->clear = p[25];
+            float rr = s->shape == 0 ? s->hx * s->hx + s->hy * s->hy : (s->shape == 1 ? s->hx * s->hx : s->hx * s->hx * 1.3334f);
+            s->br = sqrtf(rr + s->hz * s->hz) + 0.01f;
+            if (s->lum > 0.001f) lit[nlit++] = i;
+            // which screen blocks can see it, directly (pass 0) and mirrored in the floor (pass 1)
+            for (int pass = 0; pass < (FLOOR > 0 ? 2 : 1); pass++) {
+                v3 sc = s->c; if (pass) sc.z = 2 * FLOOR_Z - sc.z;
+                uint8_t *L_ = pass ? ml : bl, *N_ = pass ? mc_ : bn;
+                float sx, sy, z = dot(sub(sc, cam), cf); int bx0 = 0, bx1 = bw - 1, by0 = 0, by1 = bh - 1;
+                if (z < -s->br) continue;
+                if (z > s->br * 1.6f && project(sc, &sx, &sy, &z)) {
+                    float k = (H * 0.5f) / ((z - s->br) * tanfov) * s->br * (pass ? 1.4f : 1.12f) + (pass ? 45.0f * H / 1920 : 3);
+                    k *= 1 + 0.35f * (fabsf(sx - W * .5f) + fabsf(sy - H * .5f)) / H;
+                    float ky = pass ? k * 1.6f : k;
+                    bx0 = (int)floorf((sx - k) / BLK); bx1 = (int)floorf((sx + k) / BLK); by0 = (int)floorf((sy - ky) / BLK); by1 = (int)floorf((sy + ky) / BLK);
+                    if (bx1 < 0 || by1 < 0 || bx0 >= bw || by0 >= bh) continue;
+                    bx0 = bx0 < 0 ? 0 : bx0; by0 = by0 < 0 ? 0 : by0; bx1 = bx1 >= bw ? bw - 1 : bx1; by1 = by1 >= bh ? bh - 1 : by1;
+                }
+                for (int y = by0; y <= by1; y++) for (int x = bx0; x <= bx1; x++) L_[(size_t)(y * bw + x) * MAX_SLABS + N_[y * bw + x]++] = i;
+            }
+        }
+        memcpy(stk, rec + HDR_FLOATS + MAX_MARBLES * MARBLE_FLOATS + MAX_SLABS * SLAB_FLOATS, sizeof(float) * PART_FLOATS * nst);
+
+        #pragma omp parallel for schedule(dynamic, 4)
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++) {
+                int b = (y / BLK) * bw + x / BLK;
+                mlist = ml + (size_t)b * MAX_SLABS; mn = mc_[b]; fc_ok = 0;
+                v3 acc = V(0, 0, 0); float zc = 1e30f, lo = 1e30f, hi = -1e30f; int id0 = -1, same = 1, n = 0;
+                for (int s = 0; s < nall; s++) {
+                    if (s == nfirst && same && (hi - lo) < 0.012f + 0.07f * lo) break;
+                    float px = (2 * (x + so[s][0]) / W - 1) * tanfov * W / H, py = (1 - 2 * (y + so[s][1]) / H) * tanfov;
+                    v3 d = norm(add(cf, add(mul(cr, px), mul(cu, py))));
+                    float z; int id;
+                    v3 c = shade(cam, d, 0, &z, bl + (size_t)b * MAX_SLABS, bn[b], &id);
+                    c.x = fminf(c.x, 14); c.y = fminf(c.y, 14); c.z = fminf(c.z, 14);
+                    float l = lum(c); lo = fminf(lo, l); hi = fmaxf(hi, l);
+                    if (id0 < 0) id0 = id; else if (id != id0) same = 0;
+                    acc = add(acc, c); n++;
+                    if (z * dot(d, cf) < zc) zc = z * dot(d, cf);
+                }
+                acc = mul(acc, 1.0f / n);
+                float *o = hdrbuf + 3 * (y * W + x);
+                o[0] = acc.x; o[1] = acc.y; o[2] = acc.z;
+                zbuf[y * W + x] = zc;
+            }
+
+        // particles, depth tested: kind 0 streak or dot, 1 bubble
+        for (int i = 0; i < nst; i++) {
+            float *q = stk + PART_FLOATS * i, ax, ay, az, bx, by, bz;
+            if (!project(V(q[0], q[1], q[2]), &ax, &ay, &az)) continue;
+            v3 col = mul(V(q[8], q[9], q[10]), q[6]);
+            if (q[11] > 0.5f) {
+                float R = q[7] * (H * 0.5f) / (az * tanfov); if (R < 0.6f || R > 160) continue;
+                float lw = fmaxf(0.9f, R * 0.13f);
+                for (int yy = (int)fmaxf(0, ay - R - 2); yy <= (int)fminf(H - 1, ay + R + 2); yy++)
+                    for (int xx = (int)fmaxf(0, ax - R - 2); xx <= (int)fminf(W - 1, ax + R + 2); xx++) {
+                        if (az > zbuf[yy * W + xx]) continue;
+                        float ex = xx + .5f - ax, ey = yy + .5f - ay, dd = sqrtf(ex * ex + ey * ey);
+                        float a = expf(-(dd - R) * (dd - R) / (lw * lw)) * 0.75f + (dd < R ? 0.10f : 0);
+                        float hx = ex + R * .38f, hy = ey + R * .40f;
+                        a += expf(-(hx * hx + hy * hy) / (R * R * 0.035f + 0.3f)) * 1.3f;
+                        float *o = hdrbuf + 3 * (yy * W + xx);
+                        o[0] += col.x * a; o[1] += col.y * a; o[2] += col.z * a;
+                    }
+                continue;
+            }
+            if (!project(V(q[3], q[4], q[5]), &bx, &by, &bz)) continue;
+            float wpx = 0.9f * q[7] * (W / 1080.0f) * clampf(26.0f / az, 0.6f, 3.0f) + 0.35f;
+            int x0 = (int)floorf(fminf(ax, bx) - wpx - 2), x1 = (int)ceilf(fmaxf(ax, bx) + wpx + 2), y0 = (int)floorf(fminf(ay, by) - wpx - 2), y1 = (int)ceilf(fmaxf(ay, by) + wpx + 2);
+            if (x1 < 0 || y1 < 0 || x0 >= W || y0 >= H || (float)(x1 - x0) * (y1 - y0) > 400000) continue;
+            x0 = x0 < 0 ? 0 : x0; y0 = y0 < 0 ? 0 : y0; x1 = x1 >= W ? W - 1 : x1; y1 = y1 >= H ? H - 1 : y1;
+            float dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy + 1e-6f, near = fminf(1.f, az / 6.f);
+            for (int yy = y0; yy <= y1; yy++)
+                for (int xx = x0; xx <= x1; xx++) {
+                    float t = clampf(((xx + 0.5f - ax) * dx + (yy + 0.5f - ay) * dy) / l2, 0, 1);
+                    float ex = ax + dx * t - (xx + 0.5f), ey = ay + dy * t - (yy + 0.5f), dd = sqrtf(ex * ex + ey * ey);
+                    float a = 1 - smoothstep(wpx * 0.5f, wpx * 0.5f + 1.0f + wpx * 0.3f, dd);
+                    if (a <= 0 || az + (bz - az) * t > zbuf[yy * W + xx]) continue;
+                    a *= (1 - t) * (1 - t) * near;
+                    float *o = hdrbuf + 3 * (yy * W + xx);
+                    o[0] += col.x * a; o[1] += col.y * a; o[2] += col.z * a;
+                }
+        }
+
+        #pragma omp parallel for
+        for (int y = 0; y < qh; y++)
+            for (int x = 0; x < qw; x++) {
+                float a[3] = {0, 0, 0};
+                for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) { float *p = hdrbuf + 3 * ((4 * y + j) * W + 4 * x + i); for (int c = 0; c < 3; c++) a[c] += p[c]; }
+                for (int c = 0; c < 3; c++) { float v = a[c] / 16 - BLOOM_T; v = v > 0 ? v : 0; q1[3 * (y * qw + x) + c] = v; q2[3 * (y * qw + x) + c] = v; }
+            }
+        gblur(q1, qw, qh, 2.5f * W / 1080.f);
+        gblur(q2, qw, qh, 11.f * W / 1080.f);
+
+        #pragma omp parallel for
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++) {
+                float fx = (x + 0.5f) / 4 - 0.5f, fy = (y + 0.5f) / 4 - 0.5f, b[3] = {0, 0, 0};
+                int ix = (int)floorf(fx), iy = (int)floorf(fy);
+                float ax = fx - ix, ay = fy - iy;
+                for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) {
+                    int xx = clampf(ix + i, 0, qw - 1), yy = clampf(iy + j, 0, qh - 1);
+                    float w = (i ? ax : 1 - ax) * (j ? ay : 1 - ay);
+                    for (int c = 0; c < 3; c++) b[c] += w * (0.55f * q1[3 * (yy * qw + xx) + c] + 0.75f * q2[3 * (yy * qw + xx) + c]);
+                }
+                float vx = (x + 0.5f) / W - 0.5f, vy = (y + 0.5f) / H - 0.5f;
+                float vig = 1 - VIG * powf(vx * vx * 1.6f + vy * vy * 0.9f, 1.15f) * 1.6f, dith = (u01(hash2(x, y, f)) - 0.5f) / 255.f;
+                for (int c = 0; c < 3; c++) {
+                    float v = aces((hdrbuf[3 * (y * W + x) + c] + b[c] * BLOOM) * vig);
+                    v = v <= 0.0031308f ? 12.92f * v : 1.055f * powf(v, 1 / 2.4f) - 0.055f;
+                    out[3 * (y * W + x) + c] = (uint8_t)(clampf(v + dith, 0, 1) * 255.f + 0.5f);
+                }
+            }
+        fwrite(out, 1, 3 * W * H, stdout);
+        fflush(stdout);
+    }
+    return 0;
+}
