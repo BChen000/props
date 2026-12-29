@@ -247,8 +247,16 @@ class Episode:
         2.08 radii) catches it with `rate` chances a second, and passes it on `incubate` seconds later. self.sick is the
         moment each marble turns (inf = never); infected marbles glow."""
         self.sick = spread(contacts(self), self.N, zero, seed, incubate, rate)
-        self.sick_fade, self.sick_cols = fade, (np.asarray(healthy, float), np.asarray(infected, float))
+        self.sick_fade, self.sick_cols = fade, (None if healthy == "rainbow" else np.asarray(healthy, float), np.asarray(infected, float))
         self.btype[:] = 1
+        if healthy == "rainbow":                                 # every healthy marble its own colour, none of them near the infection's green
+            c = rainbow(4 * self.N, S.RAINBOW_SEED)
+            import colorsys
+            h = np.array([colorsys.rgb_to_hsv(*x)[0] for x in np.clip(c, 0, 1)])
+            c = c[(h < 0.12) | (h > 0.50)][:self.N]
+            c = c * np.maximum(1.0, 0.75 / c.max(1, keepdims=True))       # no dark ones
+            c[int(np.argsort(self.d["drain_t"])[-1])] = (1.0, 0.05, 0.38)  # the last one left is hot pink
+            self.sick_cols = (c, self.sick_cols[1])
 
     def coats(self, t):
         """(btype, colours) at sim time t: fixed, except during an infection."""

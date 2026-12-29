@@ -10,9 +10,9 @@ RECORDED_SIM = os.path.join(HERE, "assets", f"drain_seed{SEED}.npz")
 OUT_NAME = os.environ.get("OUT_NAME", "one_marble_infects_them_all_ep15")
 
 RAINBOW_COLOURS = True                          # one winner, no teams (the colours come from INFECT)
-INFECT = dict(zero=0, seed=4, incubate=0.8, rate=1.5, healthy=(0.90, 0.86, 0.92), infected=(0.10, 1.0, 0.03), fade=0.22)
-GLOW.update(emit=2.4, core=0.7, key=1.0, light=0.55, near=1.3, far=3.4)
-LOOK.update(RH=SIM["RH"], EARLY=(0.20, 0.075, 0.36), LATE=(0.10, 0.030, 0.21), WOOD_SEED=29, PORE=0.2, KI=1.7, BLOOM=0.35)
+INFECT = dict(zero=0, seed=4, incubate=0.8, rate=1.5, healthy="rainbow", infected=(0.08, 1.0, 0.02), fade=0.22)
+GLOW.update(emit=2.6, core=2.2, tight=5.0, key=1.0, light=1.6, cap=0.9, near=1.35, far=3.6)
+LOOK.update(RH=SIM["RH"], EARLY=(0.090, 0.040, 0.34), LATE=(0.045, 0.018, 0.20), WOOD_SEED=29, PORE=0.2, KI=1.7, BLOOM=1.1, WIDE=0.9)
 
 _T3, _T1 = 21.34, 24.06
 _CAM = _T3 - 2.91
@@ -24,7 +24,7 @@ T_END = _T1 + 1.51
 
 SPEED[0:2] = [(0.0, 0.40), (1.0, 0.40)]          # time to notice the green one
 SHOTS["MAIN"] = dict(T=(0.0, 3.0, 0.0), D=122.0, yaw=0.0, elev=84.0, hf=0.20, kd=0.0)
-SHOTS["MAIN2"] = dict(T=(0.0, 0.5, 0.0), D=62.0, yaw=0.0, elev=80.0, hf=0.20, kd=0.0)
+SHOTS["MAIN2"] = dict(T=(0.0, 0.5, 0.0), D=46.0, yaw=0.0, elev=80.0, hf=0.20, kd=0.0)
 SHOTS["FINALE"] = dict(T=(0.0, 0.0, -0.2), D=19.0, yaw=0.0, elev=62.0, hf=0.27, kd=10.0)
 THUMB = dict(t=8.6, T=(0.0, 0.0, 0.0), D=66.0, yaw=0.0, elev=76.0, hf=0.20, kd=0.0)
 VOLUME_DB = -1.3                               # lands at -14 LUFS

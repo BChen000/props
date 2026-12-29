@@ -54,7 +54,7 @@ C4R, C4G, C4B = [float(a) for a in _cfg['C4']]
 KI = float(_cfg['KI']); KA = float(_cfg['KA']); ALPHA = float(_cfg['ALPHA'])
 SB = float(_cfg['SB']); SB2 = float(_cfg['SB2'])
 BEND = float(_cfg['BEND']); EXPO = float(_cfg['EXPO']); F0F = float(_cfg['F0F'])
-BLOOM = float(_cfg['BLOOM'])
+BLOOM = float(_cfg['BLOOM']); WIDE = float(_cfg.get('WIDE', 0.0))   # WIDE: strength of a second, much wider bloom
 PORE = float(_cfg.get('PORE', 0.35))                       # how dark the wood's pores are
 ER_, EG_, EB_ = _cfg['EARLY']; LR_, LG_, LB_ = _cfg['LATE']
 MR = 0.1
@@ -81,6 +81,7 @@ CTWIST = float(_c.get('twist', 1.8))                       # turn of the blades 
 CCURL = float(_c.get('curl', 1.6))                         # how far each blade curls round between the axis and its edge
 _e = getattr(S, 'GLOW', {})
 GEM = float(_e.get('emit', 3.2))                           # glowing marbles (btype -2): brightness of their own light
+GPW = float(_e.get('tight', 5.0))                         # how small that spot is (higher = smaller)
 GWH = float(_e.get('core', 0.9))                           # and of the white-hot spot in the middle
 CGAIN = float(_c.get('gain', 1.3))                        # brightness of the blades
 
@@ -810,7 +811,7 @@ def shade_ball(b, hx, hy, hz, dx, dy, dz, bx, by, bz, btype, bcol, CE, nbs, nbi,
         return shade_glass(b, hx, hy, hz, nx, ny, nz, dx, dy, dz, cs, rx, ry, rz, bx, by, bz, btype, bcol, CE, nbs, nbi,
                            MA, MD, aod, shd, falling, lowq)
     if btype[b] == -2:                   # a glowing marble: its own light, whiter in the middle, and a thin reflection
-        e = GEM * (0.42 + 0.62 * cs); w = GWH * cs ** 5
+        e = GEM * (0.42 + 0.62 * cs); w = GWH * cs ** GPW
         er, eg, eb = env_sky(rx, ry, rz, 0.0)
         fr = 0.05 + 0.95 * (1 - cs) ** 5 if rz > 0.0 and not falling else 0.0
         return (bcol[b, 0] * e + w * (0.35 + 0.65 * bcol[b, 0]) + er * fr, bcol[b, 1] * e + w * (0.35 + 0.65 * bcol[b, 1]) + eg * fr,
@@ -1408,7 +1409,10 @@ class Renderer:
         for sg, a in ((G.get('near', 1.5), 0.62), (G.get('far', 4.5), 0.38)):
             px = sg / (2 * MR)
             sm += cv2.GaussianBlur(m, (0, 0), px) * np.float32(a * 2 * math.pi * px * px)
-        self.shd += cv2.resize(sm, (NMX, NMY), interpolation=cv2.INTER_LINEAR) * np.float32(G.get('light', 1.0))
+        sm *= np.float32(G.get('light', 1.0))
+        if 'cap' in G:                                           # hundreds together don't bleach the board: brightness levels off
+            sm /= 1 + sm.max(axis=2, keepdims=True) / np.float32(G['cap'])
+        self.shd += cv2.resize(sm, (NMX, NMY), interpolation=cv2.INTER_LINEAR)
 
     def frame(self, cam, bx, by, bz, state, btype, bcol, subs, kd=0.0, zf=100.0, grain_seed=0, cats=None,
               halo=None):
@@ -1465,7 +1469,14 @@ class Renderer:
             small = cv2.resize(hi, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
             b1 = cv2.GaussianBlur(small, (0, 0), 2.0)
             b2 = cv2.GaussianBlur(small, (0, 0), 8.0)
-            bl = cv2.resize(b1 * 0.55 + b2 * 0.45, (W, H), interpolation=cv2.INTER_LINEAR)
+            bl = b1 * 0.55 + b2 * 0.45
+            if WIDE > 0:                                         # a neon haze far around the light
+                tiny = cv2.resize(hi, (W // 16, H // 16), interpolation=cv2.INTER_AREA)
+                tiny = cv2.GaussianBlur(tiny, (0, 0), 5.0)
+                tiny /= 1 + tiny.max(axis=2, keepdims=True) / 0.30
+                bl = bl / (1 + bl.max(axis=2, keepdims=True) / 2.0)
+                bl = bl + cv2.resize(tiny, (W // 4, H // 4), interpolation=cv2.INTER_CUBIC) * (WIDE / BLOOM)
+            bl = cv2.resize(bl, (W, H), interpolation=cv2.INTER_LINEAR)
             src = src + bl * (BLOOM / EXPO)
             src = np.ascontiguousarray(src, dtype=np.float32)
         if halo is not None and state[halo[0]] == 1:
