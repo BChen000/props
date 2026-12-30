@@ -1,4 +1,4 @@
-"""Canvas and episode choice. EPISODE=lava|clouds|aurora|synthwave|ocean, RES=540x960 and SPP=1 for drafts."""
+"""Canvas and episode choice. EPISODE=<a name in episodes.EPISODES>, RES=540x960 and SPP=1 for drafts."""
 import os
 import episodes
 

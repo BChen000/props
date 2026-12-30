@@ -141,4 +141,101 @@ OCEAN = dict(
                STAR_GAIN=0, FOG_START=16, FOG_SCALE=62, FOG_MAX=0.97, EDGE_GAIN=0.55, OPACITY=0.80, FLOOR=3, FLOOR_Z=-10.5, FLOOR_COL=(0.27, 0.45, 0.44),
                EXPOSURE=1.05, BLOOM_T=0.95, VIG=0.5))
 
-EPISODES = {"lava": LAVA, "clouds": CLOUDS, "aurora": AURORA, "synthwave": SYNTHWAVE, "ocean": OCEAN}
+# ================================================================ round 2 (Dec 30 2026)
+# Of the first five on Instagram, clouds got 20.5K and ocean 17.1K while the other three stopped at ~130 (as did all 15 Reels
+# before them). The two hits share: a bright world (51-66% mean brightness, no dark areas; the misses 20-38%), a 12 s
+# loop (the misses 15 s), one marble, the whole path in view, a piano classic. These five keep all of that.
+
+# ---------------------------------------------------------------- 6. bubbles: every landing pops one
+_nacht = [(79, 3), (74, 1), (79, 3), (74, 1), (79, 1), (74, 1), (79, 1), (83, 1), (86, 4), (84, 3), (81, 1), (84, 3), (81, 1), (84, 1), (81, 1), (78, 1), (81, 1), (74, 4)]
+BUBBLES = dict(
+    out="Marble_Where_Does_It_Loop_Bubble_Pop", song_name="Eine kleine Nachtmusik (Mozart)",
+    unit=0.1875, voices=[dict(song=_nacht * 2, path=sway([(1, 3.4, 0.9), (2, 2.4, 0.3), (3, 0.8, 2.0)]), marble=["#ff4a12"], mirror=0.0)],
+    hop=(3.7, 0.72, 1.05, 0.85), rise=0.30, ref=79, shape=6, tile=(1.72, 1.72, 1.72),
+    palette=["#ff5fb0", "#35b6ff", "#ffd23a", "#8f6bff", "#2fe0a8"], pal_step=1,
+    glow=0.0, flash=(0, 0.1), fill_speed=0, anim="pop",
+    burst=dict(kind=3, n=18, life=0.55, ring=1.5, speed=6.5, up=5.0, g=13.0, size=0.17, color="tile", pale=0.45),
+    cam=dict(back=14.5, up=4.6, ahead=9.0, look_up=-0.4, fovy=52, sxy=0.5, sz=0.9, follow=0.6, orbit=(0, 0)),
+    light=(-0.50, -0.40, 0.77), behind=2, ahead=44,
+    particles=dict(n=70, box=(60, 0, 44), vel=(0, 0, 1), color="#ffffff", bright=0.5, size=(0.05, 0.22), trail=0.0, kind=1),
+    sky="noon",
+    world=dict(C_UNLIT="#ffffff", C_EDGE="#ffffff", KEY=(1.25, 1.15, 1.00), AMB_TOP=(0.20, 0.28, 0.44), AMB_BOT=(0.20, 0.25, 0.34),
+               STAR_GAIN=0, FOG_START=60, FOG_SCALE=90, FOG_MAX=0.80, EXPOSURE=0.92, BLOOM_T=1.3, BLOOM=0.28, VIG=0.28, GLOW_K=5))
+
+# ---------------------------------------------------------------- 7. star thief: the ocean idea in cotton-candy clouds
+KOROBEINIKI = [(76, 2), (71, 1), (72, 1), (74, 2), (72, 1), (71, 1), (69, 2), (69, 1), (72, 1), (76, 2), (74, 1), (72, 1), (71, 3), (72, 1), (74, 2), (76, 2),
+               (72, 2), (69, 2), (69, 5), (74, 2), (77, 1), (81, 2), (79, 1), (77, 1), (76, 3), (72, 1), (76, 2), (74, 1), (72, 1),
+               (71, 2), (71, 1), (72, 1), (74, 2), (76, 2), (72, 2), (69, 2), (69, 4)]
+STARS = dict(
+    out="Marble_Where_Does_It_Loop_Star_Thief", song_name="Korobeiniki (Russian folk song)",
+    unit=0.1875, voices=[dict(song=KOROBEINIKI, path=sway([(1, 3.6, 2.4), (2, 2.4, 1.0), (3, 0.8, 0.2)]), marble=["steal"], mirror=0.0)],
+    hop=(3.55, 0.78, 1.00, 0.92), rise=0.34, ref=73, shape=4, tile=(2.15, 2.15, 0.42),
+    palette=["#ff2f7d", "#18b9ff", "#ffc400", "#8a3dff", "#14cf7a", "#ff6a10", "#2f5bff"], pal_step=3,
+    glow=0.46, flash=(1.4, 0.10), fill_speed=0, anim="steal", steal_t=0.20,
+    burst=dict(kind=4, n=5, life=0.65, ring=1.2, speed=0, up=0, g=0, size=0.75, color="#ffffff", pale=0.4),
+    cam=dict(back=14.0, up=6.6, ahead=8.5, look_up=-1.3, fovy=52, sxy=0.45, sz=0.85, follow=0.55, orbit=(0, 0)),
+    light=(-0.40, -0.35, 0.85), behind=6, ahead=48,
+    particles=dict(n=130, box=(64, 0, 44), vel=(0, 0, 0), color="#fff4fa", bright=0.6, size=(1.2, 2.8), trail=0.04, kind=0),
+    sky="cotton",
+    world=dict(C_UNLIT="#fff4fb", C_EDGE="#ffffff", KEY=(1.10, 0.95, 0.92), AMB_TOP=(0.20, 0.21, 0.34), AMB_BOT=(0.27, 0.13, 0.25), AMB_REFL=0.6,
+               STAR_GAIN=0, FOG_START=58, FOG_SCALE=85, FOG_MAX=0.82, EDGE_GAIN=0.45, EDGE_W=0.06, OPACITY=0.50, LIT_ALB=0.55,
+               EXPOSURE=0.92, BLOOM_T=1.3, BLOOM=0.28, VIG=0.30, GLOW_K=4.5))
+
+# ---------------------------------------------------------------- 8. bloom: buds open into flowers over a spring lake
+_c, _d, _g = (60, 64, 67, 72, 76, 67, 72, 76), (60, 62, 69, 74, 77, 69, 74, 77), (59, 62, 67, 74, 77, 67, 74, 77)
+PRELUDE = [(n, 1) for ch in (_c, _d, _g, _c) for n in ch * 2]
+BLOOM = dict(
+    out="Marble_Where_Does_It_Loop_Bloom", song_name="Prelude in C (Bach)",
+    unit=0.1875, voices=[dict(song=PRELUDE, path=sway([(1, 4.0, 0.2), (2, 2.4, 1.6), (3, 0.8, 0.4)]), marble=["#1f3dff"], mirror=0.0)],
+    hop=(3.05, 1.0, 0.95, 1.0), rise=0.07, ref=68, shape=5, tile=(1.42, 1.42, 0.30),
+    palette={59: "#ff3b6b", 60: "#ff2f86", 62: "#ff5a3c", 64: "#ff7a1f", 67: "#ffb400", 69: "#ff5fa8", 72: "#d63cff", 74: "#8f4dff", 76: "#ff3fc0", 77: "#5a6bff"},
+    glow=0.30, flash=(0.8, 0.14), fill_speed=15.0, anim="bloom",
+    burst=dict(kind=2, n=5, life=0.9, ring=1.0, speed=4.0, up=5.5, g=5.0, size=0.26, color="tile", pale=0.45),
+    cam=dict(back=14.0, up=7.0, ahead=8.5, look_up=-0.9, fovy=52, sxy=0.55, sz=0.9, follow=0.55, orbit=(0, 0)),
+    light=(-0.45, -0.35, 0.82), behind=6, ahead=62,
+    particles=dict(n=150, box=(60, 0, 40), vel=(0, 0, -1), color="#ffb3d0", bright=0.95, size=(0.14, 0.30), trail=0.0, kind=2),
+    sky="spring",
+    world=dict(C_UNLIT="#4fb52e", C_EDGE="#eaffc0", KEY=(1.25, 1.15, 0.98), AMB_TOP=(0.20, 0.28, 0.36), AMB_BOT=(0.14, 0.25, 0.20),
+               STAR_GAIN=0, FOG_START=60, FOG_SCALE=150, FOG_MAX=0.60, FLOOR_FAR=420, EDGE_GAIN=0.30, EDGE_W=0.05, LIT_ALB=0.62, AMB_REFL=0.5,
+               FLOOR=4, FLOOR_Z=-6.0, FLOOR_COL=(0.008, 0.115, 0.105), FLOOR_LINE=(0.025, 0.21, 0.16), FLOOR_F=0.20, WAVE=0.6,
+               EXPOSURE=0.94, BLOOM_T=1.3, BLOOM=0.26, VIG=0.30, GLOW_K=3.5))
+
+# ---------------------------------------------------------------- 9. gold: white stone turns to gold over a tropical sea
+MOZART40 = ([(75, 1), (74, 1), (74, 2)] * 3 + [(82, 4), (82, 1), (81, 1), (79, 2), (79, 1), (77, 1), (75, 2), (75, 1), (74, 1), (72, 2), (72, 4)]
+            + [(74, 1), (72, 1), (72, 2)] * 3 + [(81, 4), (81, 1), (79, 1), (78, 2), (78, 1), (75, 1), (74, 2), (74, 1), (72, 1), (70, 2), (70, 4)])
+GOLD = dict(
+    out="Marble_Where_Does_It_Loop_Turns_To_Gold", song_name="Symphony No. 40 (Mozart)",
+    unit=0.1875, voices=[dict(song=MOZART40, path=sway([(1, 3.8, 0.8), (2, 2.4, 2.6), (3, 0.8, 1.2)]), marble=["#e8102e"], mirror=0.0)],
+    hop=(3.45, 0.80, 1.00, 0.92), rise=0.34, ref=75, shape=7, tile=(2.15, 1.32, 0.42),
+    palette=["#ffa820"], glow=0.06, flash=(1.0, 0.12), fill_speed=13.0, metal=1.0,
+    burst=dict(kind=4, n=6, life=0.85, ring=1.35, speed=0, up=0, g=0, size=1.0, color="#fff0b8", pale=0.3),
+    cam=dict(back=15.5, up=6.4, ahead=7.5, look_up=-1.0, fovy=52, sxy=0.5, sz=0.9, follow=0.58, orbit=(0, 0)),
+    light=(-0.45, -0.35, 0.82), behind=6, ahead=48,
+    particles=dict(n=60, box=(60, 0, 40), vel=(0, 0, 0), color="#ffffff", bright=0.35, size=(0.8, 1.6), trail=0.04, kind=0),
+    sky="sea",
+    world=dict(C_UNLIT="#f4efe6", C_EDGE="#ffffff", KEY=(1.00, 0.92, 0.80), AMB_TOP=(0.15, 0.20, 0.28), AMB_BOT=(0.06, 0.20, 0.23),
+               STAR_GAIN=0, FOG_START=62, FOG_SCALE=150, FOG_MAX=0.60, FLOOR_FAR=420, EDGE_GAIN=0.10, EDGE_W=0.05, LIT_ALB=0.5, VEIN=0.30, AMB_REFL=0.6,
+               FLOOR=4, FLOOR_Z=-6.5, FLOOR_COL=(0.002, 0.125, 0.185), FLOOR_LINE=(0.008, 0.30, 0.31), FLOOR_F=0.06, WAVE=1.4,
+               EXPOSURE=0.95, BLOOM_T=1.3, BLOOM=0.30, VIG=0.30, GLOW_K=4))
+
+# ---------------------------------------------------------------- 10. hearts: they fill up under a giant moon
+_m1, _m3 = (68, 73, 76), (69, 73, 76)
+MOONLIGHT = [(n, 1) for ch in [_m1] * 8 + [_m3, _m3, (69, 74, 78), (69, 74, 78), (68, 72, 78), (68, 73, 76), (68, 73, 75), (66, 72, 75)] for n in ch]
+HEARTS = dict(
+    out="Marble_Where_Does_It_Loop_Hearts", song_name="Moonlight Sonata (Beethoven)",
+    unit=0.25, voices=[dict(song=MOONLIGHT, path=sway([(1, 3.6, 1.7), (2, 2.4, 0.6), (4, 0.6, 0.7)]), marble=["#ffae12"], mirror=0.0)],
+    hop=(3.65, 1.0, 1.15, 1.0), rise=0.15, ref=72, shape=3, tile=(1.95, 1.95, 0.42),
+    palette={66: "#ff1744", 68: "#ff1f5a", 69: "#ff2b6e", 72: "#ff3b86", 73: "#ff3f9e", 74: "#ff4bb0", 75: "#ff52b4", 76: "#ff5cc4", 78: "#ff6ad8"},
+    glow=0.46, flash=(1.5, 0.14), fill_speed=10.0,
+    burst=dict(kind=5, n=5, life=1.0, ring=0.9, speed=3.2, up=6.5, g=2.5, size=0.36, color="#ff2a6a", pale=0.0),
+    cam=dict(back=14.5, up=6.0, ahead=9.0, look_up=0.1, fovy=52, sxy=0.55, sz=0.9, follow=0.42, orbit=(0, 0)),
+    light=(-0.45, -0.35, 0.82), behind=6, ahead=52,
+    particles=dict(n=120, box=(64, 0, 44), vel=(0, 0, 1), color="#ffe6f6", bright=0.6, size=(1.2, 2.8), trail=0.02, kind=0),
+    sky="moon",
+    world=dict(C_UNLIT="#fff0fa", C_EDGE="#ffffff", KEY=(1.10, 0.94, 0.96), AMB_TOP=(0.22, 0.16, 0.36), AMB_BOT=(0.22, 0.09, 0.24), AMB_REFL=0.7,
+               STAR_GAIN=0.5, FOG_START=60, FOG_SCALE=130, FOG_MAX=0.70, FLOOR_FAR=420, EDGE_GAIN=0.55, EDGE_W=0.06, OPACITY=0.50, LIT_ALB=0.55,
+               FLOOR=4, FLOOR_Z=-6.5, FLOOR_COL=(0.085, 0.040, 0.20), FLOOR_LINE=(0.15, 0.065, 0.28), FLOOR_F=0.36, WAVE=0.5,
+               EXPOSURE=0.98, BLOOM_T=1.2, BLOOM=0.32, VIG=0.30, GLOW_K=4.5))
+
+EPISODES = {"lava": LAVA, "clouds": CLOUDS, "aurora": AURORA, "synthwave": SYNTHWAVE, "ocean": OCEAN,
+            "bubbles": BUBBLES, "stars": STARS, "bloom": BLOOM, "gold": GOLD, "hearts": HEARTS}

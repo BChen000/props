@@ -1,7 +1,8 @@
 // loopworld: ray tracer for the "Where does it loop?" worlds (grown from ../marble-loop-path/loophop.c).
-// One or two glossy or mirror marbles, tiles (box, disc or hexagon prism, any rotation, optionally see-through) that
-// light up from the impact point or have their colour sucked out by it, a sky texture with procedural stars and an
-// optional retro sun, an optional floor (black ice, neon grid or sand with caustics), streak / dot / bubble particles,
+// One or two glossy or mirror marbles, tiles (box, disc, hexagon, rounded box, heart, star, flower or soap bubble, any
+// rotation, optionally see-through or metal) that light up from the impact point or have their colour sucked out by it, a sky texture with procedural stars and an
+// optional retro sun, an optional floor (black ice, neon grid, sand with caustics or open water), streak / dot / bubble /
+// petal / droplet / glint / heart particles,
 // bloom and ACES. Reads world.txt (name + numbers per line) and the frame records written by choreo.py; writes RGB24.
 //   loopworld scenes.bin sky.bin world.txt W H SPP f0 f1 > frames.rgb
 #include <math.h>
@@ -27,12 +28,12 @@ static inline float lum(v3 c) { return 0.3f * c.x + 0.59f * c.y + 0.11f * c.z; }
 #define MAX_MARBLES 2
 #define MARBLE_FLOATS 12
 #define MAX_SLABS 96
-#define SLAB_FLOATS 26
+#define SLAB_FLOATS 28
 #define MAX_PART 900
 #define PART_FLOATS 12
 #define REC_FLOATS (HDR_FLOATS + MAX_MARBLES * MARBLE_FLOATS + MAX_SLABS * SLAB_FLOATS + MAX_PART * PART_FLOATS)
 
-typedef struct { v3 c; float hx, hy, hz; v3 X, Y, Z; v3 col; float mode, fill, flash, ix, iy, lum, clear; int shape; float br; } Slab;
+typedef struct { v3 c; float hx, hy, hz; v3 X, Y, Z; v3 col; float mode, fill, flash, ix, iy, lum, clear, p1, metal; int shape; float br; } Slab;
 typedef struct { v3 c; float r; v3 a, b; float fill, mirror; } Marble;
 
 // ---------------- world parameters ----------------
@@ -44,7 +45,7 @@ static float FLOOR = 0, FLOOR_Z = -8, GRID = 6, NOISE_L = 100, PHASE = 0;       
 static v3 FLOOR_COL = {0.01f, 0.02f, 0.03f}, FLOOR_LINE = {1, 0.1f, 0.8f}, FLOOR_FOG = {0.02f, 0.05f, 0.07f};
 static float SUN = 0, SUN_EL = 0.17f, SUN_R = 0.17f;
 static v3 SUN_A = {1.0f, 0.75f, 0.12f}, SUN_B = {1.0f, 0.05f, 0.45f};
-static float GLOW_K = 7.5f;
+static float GLOW_K = 7.5f, WAVE = 1, FLOOR_F = 0.12f, VEIN = 0, FILM = 1, FLOOR_FAR = 0;
 
 static void load_world(const char *path) {
     struct { const char *n; float *p; int k; } T[] = {
@@ -53,7 +54,8 @@ static void load_world(const char *path) {
         {"FOG_SCALE", &FOG_SCALE, 1}, {"FOG_MAX", &FOG_MAX, 1}, {"OPACITY", &OPACITY, 1}, {"LIT_ALB", &LIT_ALB, 1}, {"EDGE_GAIN", &EDGE_GAIN, 1},
         {"EDGE_W", &EDGE_W, 1}, {"BLOOM", &BLOOM, 1}, {"BLOOM_T", &BLOOM_T, 1}, {"VIG", &VIG, 1}, {"AMB_REFL", &AMB_REFL, 1}, {"FLOOR", &FLOOR, 1},
         {"FLOOR_Z", &FLOOR_Z, 1}, {"GRID", &GRID, 1}, {"NOISE_L", &NOISE_L, 1}, {"FLOOR_COL", &FLOOR_COL.x, 3}, {"FLOOR_LINE", &FLOOR_LINE.x, 3}, {"FLOOR_FOG", &FLOOR_FOG.x, 3},
-        {"SUN", &SUN, 1}, {"SUN_EL", &SUN_EL, 1}, {"SUN_R", &SUN_R, 1}, {"SUN_A", &SUN_A.x, 3}, {"SUN_B", &SUN_B.x, 3}, {"GLOW_K", &GLOW_K, 1}, {"LIT_SOLID", &LIT_SOLID, 1}};
+        {"SUN", &SUN, 1}, {"SUN_EL", &SUN_EL, 1}, {"SUN_R", &SUN_R, 1}, {"SUN_A", &SUN_A.x, 3}, {"SUN_B", &SUN_B.x, 3}, {"GLOW_K", &GLOW_K, 1}, {"LIT_SOLID", &LIT_SOLID, 1},
+        {"WAVE", &WAVE, 1}, {"FLOOR_F", &FLOOR_F, 1}, {"VEIN", &VEIN, 1}, {"FILM", &FILM, 1}, {"FLOOR_FAR", &FLOOR_FAR, 1}};
     FILE *f = fopen(path, "r"); char name[64]; float a, b, c; char line[256];
     while (f && fgets(line, sizeof line, f)) {
         a = b = c = 0;
@@ -76,8 +78,8 @@ static v3 Ld;
 static Marble mb[MAX_MARBLES]; static int nm;
 static Slab sl[MAX_SLABS]; static int ns;
 static int lit[MAX_SLABS], nlit;                         // tiles that give off light
-static __thread const uint8_t *mlist; static __thread int mn = -1;
-static __thread int fc_ok; static __thread float fc[3];  // floor pattern of this pixel, worked out once for all its samples   // tiles that can show in the floor at this pixel
+static __thread const uint8_t *mlist; static __thread int mn = -1;   // tiles that can show in the floor at this pixel
+static __thread int fc_ok; static __thread float fc[3];  // floor pattern of this pixel, worked out once for all its samples
 static float stk[MAX_PART * PART_FLOATS]; static int nst;
 
 // ---------------- noise, sky ----------------
@@ -186,12 +188,77 @@ static inline float hit_sphere(v3 o, v3 d, v3 c, float r) {
 
 static const float HEXN[3][2] = {{0, 1}, {0.8660254f, 0.5f}, {-0.8660254f, 0.5f}};
 
-// shape 0 box (hx, hy), 1 disc (radius hx), 2 hexagon (apothem hx, a flat side toward the camera)
+// outlines of the soft shapes as signed distances: 3 heart, 4 star, 5 flower (p1 0 bud .. 1 open), 7 rounded box
+static float heart2(float x, float y) {
+    x = fabsf(x);
+    if (y + x > 1) return sqrtf((x - .25f) * (x - .25f) + (y - .75f) * (y - .75f)) - 0.35355339f;
+    float m = 0.5f * fmaxf(x + y, 0), a = x * x + (y - 1) * (y - 1), b = (x - m) * (x - m) + (y - m) * (y - m);
+    return sqrtf(fminf(a, b)) * (x > y ? 1.f : -1.f);
+}
+static inline float petal(float th, float R, float open) { return R * (0.66f + open * (0.10f + 0.40f * powf(fabsf(cosf(2.5f * th)), 0.55f))); }
+static float outline(const Slab *s, float x, float y) {
+    float R = s->hx;
+    if (s->shape == 3) { float k = R / 0.60f; return heart2(x / k, y / k + 0.56f) * k; }
+    if (s->shape == 4) {
+        const float kx = 0.809016994f, ky = -0.587785252f, r = R * 0.98f, rf = 0.56f; float d;
+        x = fabsf(x);
+        d = 2 * fmaxf(kx * x + ky * y, 0); x -= d * kx; y -= d * ky;
+        d = 2 * fmaxf(-kx * x + ky * y, 0); x += d * kx; y -= d * ky;
+        x = fabsf(x); y -= r;
+        float bx = rf * -ky, by = rf * kx - 1, h = clampf((x * bx + y * by) / (bx * bx + by * by), 0, r);
+        float ex = x - bx * h, ey = y - by * h;
+        return sqrtf(ex * ex + ey * ey) * (y * bx - x * by > 0 ? 1.f : -1.f) - R * 0.13f;
+    }
+    if (s->shape == 5) return (sqrtf(x * x + y * y) - petal(atan2f(x, y), R, s->p1)) * 0.62f;
+    const float cr_ = 0.42f;
+    float qx = fabsf(x) - s->hx + cr_, qy = fabsf(y) - s->hy + cr_, ax = fmaxf(qx, 0), ay = fmaxf(qy, 0);
+    return fminf(fmaxf(qx, qy), 0) + sqrtf(ax * ax + ay * ay) - cr_;
+}
+// the outline pulled up into a slab with round edges, found by stepping along the ray
+static int hit_soft(v3 ol, v3 dl, const Slab *s, float tmax, float *tout, v3 *nl, v3 *pl) {
+    float rr = fminf(0.17f, s->hz * 0.7f), Rb = s->br, t0 = 1e-3f, t1 = tmax;
+    float iz = 1.0f / (fabsf(dl.z) > 1e-6f ? dl.z : 1e-6f), a = (-s->hz - ol.z) * iz, b = (s->hz - ol.z) * iz;
+    if (a > b) { float q = a; a = b; b = q; }
+    t0 = fmaxf(t0, a); t1 = fminf(t1, b);
+    float A = dl.x * dl.x + dl.y * dl.y, B = ol.x * dl.x + ol.y * dl.y, C = ol.x * ol.x + ol.y * ol.y - Rb * Rb;
+    if (A > 1e-9f) { float D = B * B - A * C; if (D < 0) return 0; D = sqrtf(D); t0 = fmaxf(t0, (-B - D) / A); t1 = fminf(t1, (-B + D) / A); }
+    if (t0 >= t1) return 0;
+    float t = t0;
+    for (int i = 0; i < 56 && t < t1; i++) {
+        v3 p = add(ol, mul(dl, t));
+        float d2 = outline(s, p.x, p.y) + rr, dz = fabsf(p.z) - s->hz + rr, ax = fmaxf(d2, 0), az = fmaxf(dz, 0);
+        float d = fminf(fmaxf(d2, dz), 0) + sqrtf(ax * ax + az * az) - rr;
+        if (t < 0.12f && d < 0.010f) {                       // just left this tile (a mirror or see-through ray), or started inside
+            if (d < -0.03f) return 0;
+            t += 0.012f; continue;
+        }
+        if (d < 0.004f) {
+            const float h = 0.012f;
+            float gx = outline(s, p.x + h, p.y) - outline(s, p.x - h, p.y), gy = outline(s, p.x, p.y + h) - outline(s, p.x, p.y - h), g = sqrtf(gx * gx + gy * gy) + 1e-9f;
+            float wx = ax + (dz < d2 && ax == 0 ? 1e-3f : 0), wz = az + 1e-4f;
+            *nl = norm(V(gx / g * wx, gy / g * wx, (p.z > 0 ? 1 : -1) * wz)); *pl = p; *tout = t;
+            return 1;
+        }
+        t += fmaxf(d, 0.004f);
+    }
+    return 0;
+}
+
+// shape 0 box (hx, hy), 1 disc (radius hx), 2 hexagon (apothem hx, a flat side toward the camera), 6 soap bubble (radius hx)
 static inline int hit_slab(v3 o, v3 d, const Slab *s, float tmax, float *tout, v3 *nl, v3 *pl) {
     v3 q = sub(o, s->c);
     float b = dot(q, d), cc = dot(q, q) - s->br * s->br;
     if (cc > 0 && (b > 0 || b * b - cc < 0)) return 0;
     v3 ol = V(dot(q, s->X), dot(q, s->Y), dot(q, s->Z)), dl = V(dot(d, s->X), dot(d, s->Y), dot(d, s->Z));
+    if (s->shape == 6) {
+        float r = s->hx, bb = dot(ol, dl), c2 = dot(ol, ol) - r * r, D = bb * bb - c2;
+        if (D < 0) return 0;
+        float t = -bb - sqrtf(D);
+        if (t < 1e-3f || t >= tmax) return 0;
+        *tout = t; *pl = add(ol, mul(dl, t)); *nl = mul(*pl, 1.0f / r);
+        return 1;
+    }
+    if (s->shape >= 3) return hit_soft(ol, dl, s, tmax, tout, nl, pl);
     float t0 = -1e30f, t1 = 1e30f; v3 n = V(0, 0, 0);
     #define PLANE(on, dn, hh, nv) { float dd_ = fabsf(dn) > 1e-9f ? (dn) : 1e-9f, inv = 1.0f / dd_; \
         float a_ = (-(hh) - (on)) * inv, c_ = ((hh) - (on)) * inv; if (a_ > c_) { float tm = a_; a_ = c_; c_ = tm; } \
@@ -285,16 +352,39 @@ static v3 tile_glow_on(v3 p, v3 n, float far2) {
     return acc;
 }
 
+// a soap bubble: tinted film with rainbow bands, bright rim, see-through; p1 is how far it has popped
+static v3 shade_bubble(Hit *h, v3 d, int depth) {
+    const Slab *s = &sl[h->idx];
+    v3 n = h->n; float z, c = fmaxf(0, -dot(d, n)), rim = powf(1 - c, 2.2f), keep = 1 - s->p1;
+    v3 back = depth < 4 ? shade(add(h->p, mul(d, 2e-3f)), d, depth + 1, &z, 0, 0, 0) : sky_dir(d);
+    float th = 1.1f + 0.9f * n.z + 0.35f * sinf(5 * n.x + 3 * n.z + s->ix) + 0.25f * sinf(7 * n.y - 4 * n.x) + 1.6f * rim;
+    v3 film = V(0.5f + 0.5f * cosf(6.2832f * th), 0.5f + 0.5f * cosf(6.2832f * (th * 1.15f + 0.33f)), 0.5f + 0.5f * cosf(6.2832f * (th * 1.3f + 0.67f)));
+    v3 tint = mix3(s->col, film, (0.12f + 0.38f * rim) * FILM);
+    float a = (0.42f + 0.50f * rim) * keep;
+    v3 col = add(mul(back, 1 - a), mul(tint, a * (0.80f + s->flash)));
+    v3 hv = norm(sub(Ld, d)); float nh = fmaxf(0, dot(n, hv));
+    col = add(col, mul(V(1, 1, 1), keep * (powf(nh, 260) * 5.0f + powf(nh, 40) * 0.35f)));
+    v3 m = V(-n.x, -n.y, -n.z); nh = fmaxf(0, dot(m, hv));   // the glint on the far inside wall
+    v3 r = sub(d, mul(n, 2 * dot(d, n)));
+    col = add(col, mul(sky_dir(norm(r)), keep * (0.04f + 0.55f * powf(1 - c, 4))));
+    float e = expf(-c * c / 0.012f);
+    return add(col, mul(mix3(V(1, 1, 1), film, 0.35f), e * 0.75f * keep));
+}
+
 static v3 shade_slab(Hit *h, v3 d, int depth) {
     const Slab *s = &sl[h->idx];
+    if (s->shape == 6) return shade_bubble(h, d, depth);
     v3 pl = h->pl, nl = h->nl, n2 = nl;
     float hx = s->hx, hy = s->hy, hz = s->hz, e = 1e9f;
     const float BW = 0.11f, BEND = 1.15f;
     int flat = fabsf(nl.z) > 0.5f, top = nl.z > 0.5f;
     // distance to the face's edges, and a bevelled normal
     #define EDGE_TO(dist, nv) { float e_ = (dist); if (e_ < BW) n2 = add(n2, mul(nv, (1 - e_ / BW) * BEND)); if (e_ < e) e = e_; }
-    if (!flat) EDGE_TO(hz - fabsf(pl.z), V(0, 0, pl.z > 0 ? 1 : -1))
-    if (s->shape == 1) {
+    v3 scol = s->col;
+    if (s->shape >= 3) e = top ? fmaxf(0, -outline(s, pl.x, pl.y) - 0.05f) : fmaxf(0, hz - fabsf(pl.z));
+    else if (!flat) EDGE_TO(hz - fabsf(pl.z), V(0, 0, pl.z > 0 ? 1 : -1))
+    if (s->shape >= 3) ;
+    else if (s->shape == 1) {
         if (flat) { float r = sqrtf(pl.x * pl.x + pl.y * pl.y); EDGE_TO(hx - r, V(pl.x / (r + 1e-6f), pl.y / (r + 1e-6f), 0)) }
     } else if (s->shape == 0) {
         if (fabsf(nl.x) < 0.5f) EDGE_TO(hx - fabsf(pl.x), V(pl.x > 0 ? 1 : -1, 0, 0))
@@ -322,13 +412,26 @@ static v3 shade_slab(Hit *h, v3 d, int depth) {
         L = s->fill > 50 ? 1 : (s->fill <= 0 ? 0 : 1 - smoothstep(s->fill - 0.35f, s->fill + 0.05f, dist));
         if (s->fill > 0 && s->fill < 50) front = expf(-((dist - s->fill) * (dist - s->fill)) / 0.05f) * 0.9f;
     }
-    v3 alb = mix3(C_UNLIT, mul(s->col, LIT_ALB), L);
+    v3 unlit = C_UNLIT;
+    if (s->shape == 5) {                                     // petals: pale at the heart, a golden middle, a crease between them
+        float r = sqrtf(pl.x * pl.x + pl.y * pl.y), th = atan2f(pl.x, pl.y), k = r / petal(th, hx, s->p1), cr2 = powf(fabsf(cosf(2.5f * th)), 0.5f);
+        scol = mix3(mix3(V(1, 0.93f, 0.95f), s->col, smoothstep(0.25f, 0.85f, k)), mul(s->col, 0.55f), (1 - cr2) * 0.75f * smoothstep(0.2f, 0.5f, k));
+        float mid = 1 - smoothstep(0.24f, 0.30f, r / hx);
+        scol = mix3(scol, V(1.0f, 0.62f, 0.03f), mid);
+        unlit = mul(C_UNLIT, 0.80f + 0.35f * cr2 * smoothstep(0.1f, 0.9f, k));
+    }
+    if (VEIN > 0) {
+        float vx = pl.x * 0.55f + s->p1 * 3.7f, vy = pl.y * 0.8f + pl.z, w = pnoise(vx * 2, vy * 2, 0.3f, 512, 4, 61);
+        float v = fabsf(pnoise(vx + w * 1.3f, vy + w, 0.5f, 512, 4, 60) - 0.5f);
+        unlit = mul(unlit, 1 - VEIN * expf(-v / 0.022f) - 0.10f * w);
+    }
+    v3 alb = mix3(unlit, mul(scol, LIT_ALB), L);
     float glow = (BASE_GLOW + s->flash) * L * (top ? 1.0f : 0.62f);
     if (nl.z < -0.5f) glow *= 0.35f;
-    v3 emis = mul(s->col, glow);
+    v3 emis = mul(scol, glow);
     emis = add(emis, mul(add(mul(s->col, 1.4f), V(0.35f, 0.35f, 0.35f)), front));
     v3 edgecol = mix3(mul(C_EDGE, 0.55f), add(mul(s->col, 1.5f), V(0.25f, 0.25f, 0.25f)), L);
-    emis = add(emis, mul(edgecol, line * (EDGE_GAIN + 0.6f * L)));
+    emis = add(emis, mul(edgecol, line * (EDGE_GAIN + 0.6f * L * (1 - s->metal))));
 
     float sh = marble_shadow(h->p), ao = top ? marble_ao(h->p) : 1, nlite = fmaxf(0, dot(n, Ld));
     v3 amb = mix3(AMB_BOT, AMB_TOP, 0.5f + 0.5f * n.z);
@@ -347,7 +450,19 @@ static v3 shade_slab(Hit *h, v3 d, int depth) {
     if (depth == 0) {
         v3 r = sub(d, mul(n, 2 * dot(d, n)));
         v3 rc = shade(add(h->p, mul(n, 1e-3f)), norm(r), 1, &z, 0, 0, 0);
-        col = add(col, mul(rc, F * ao * AMB_REFL));
+        if (s->metal > 0 && L > 0) {                         // polished metal: the world mirrored in the tile's colour
+            float gx, gy; pnoise_d(pl.x * 0.9f + s->p1 * 3.1f, pl.y * 0.9f + pl.z, 512, 71, &gx, &gy);
+            v3 nm_ = norm(add(n, add(mul(s->X, gx * 0.07f), mul(s->Y, gy * 0.07f))));
+            v3 r2 = sub(d, mul(nm_, 2 * dot(d, nm_))); if (top && r2.z < 0.10f) r2.z = 0.10f;
+            rc = shade(add(h->p, mul(n, 1e-3f)), norm(r2), 1, &z, 0, 0, 0);
+            rc = mix3(V(lum(rc), lum(rc), lum(rc)), rc, 0.30f);
+            hv = norm(sub(Ld, d)); n = nm_; nlite = fmaxf(0, dot(n, Ld));
+            v3 mt = add(mulv(rc, mul(s->col, 1.75f)), mulv(s->col, add(mul(KEY, nlite * sh * 0.30f), mul(amb, 0.45f))));
+            mt = add(mt, mul(KEY, powf(fmaxf(0, dot(n, hv)), 60) * 0.8f * sh));
+            mt = add(mul(mt, 0.35f + 0.65f * ao), add(mul(s->col, s->flash * 0.8f), mul(add(s->col, V(0.4f, 0.4f, 0.4f)), front + 0.5f * line)));
+            col = mix3(col, mt, L * s->metal);
+        }
+        col = add(col, mul(rc, F * ao * AMB_REFL * (1 - 0.7f * L * s->metal)));
     } else
         col = add(col, mul(mix3(AMB_BOT, AMB_TOP, 0.6f), F * 2));
     return col;
@@ -402,6 +517,30 @@ static v3 shade_floor(Hit *h, v3 d, int depth) {
         }
         col = add(mul(FLOOR_COL, fc[0]), mul(FLOOR_LINE, fc[1]));    // frosted patches and hairline cracks
         ice_done:;
+    } else if (kind == 4) {                                  // open water: running ripples, colour from below, the sky on top
+        int c1 = (int)roundf(NOISE_L / 6.0f), c2 = (int)roundf(NOISE_L / 1.9f); float s1 = c1 / NOISE_L, s2 = c2 / NOISE_L, gx, gy, hx_, hy_;
+        float w1 = 2 * (float)M_PI * PHASE, w2 = 3 * w1;    // the ripples move in small circles, whole turns per loop
+        float v1 = pnoise_d(p.x * s1 + 0.55f * cosf(w1), p.y * s1 + 0.55f * sinf(w1), c1, 3, &gx, &gy), v2 = pnoise_d(p.x * s2 + 5 + 0.6f * cosf(w2), p.y * s2 - 0.6f * sinf(w2), c2, 4, &hx_, &hy_);
+        float a1 = 0.22f * WAVE / (1 + foot * 0.10f), a2 = 0.13f * WAVE / (1 + foot * 0.9f);
+        n = norm(V(-gx * s1 * a1 - hx_ * s2 * a2, -gy * s1 * a1 - hy_ * s2 * a2, 1));
+        float sh = 1;
+        if (depth == 0) {
+            if (fc_ok) sh = fc[0];
+            else {
+                for (int i = 0; i < ns; i++) {
+                    v3 v = sub(sl[i].c, p); float pr = dot(v, Ld); if (pr <= 0) continue;
+                    v3 pp = sub(v, mul(Ld, pr)); float d2 = dot(pp, pp), r = sl[i].br * 0.85f;
+                    if (d2 < (r + 2.5f) * (r + 2.5f)) sh *= 0.72f + 0.28f * smoothstep(r * 0.3f, r + 2, sqrtf(d2));
+                }
+                fc[0] = sh; fc_ok = 1;
+            }
+        }
+        col = mul(mix3(FLOOR_COL, FLOOR_LINE, smoothstep(0.35f, 0.85f, 0.65f * v1 + 0.35f * v2)), sh * (0.70f + 0.30f * marble_shadow(p)));
+        float cs = fmaxf(0.02f, -dot(d, n)), Fr = FLOOR_F + (0.92f - FLOOR_F) * powf(1 - cs, 4);
+        v3 r = sub(d, mul(n, 2 * dot(d, n))); if (r.z < 0.015f) r.z = 0.015f;
+        v3 rc = depth == 0 ? shade(add(p, V(0, 0, 1e-3f)), norm(r), 1, &z, mn >= 0 ? mlist : 0, mn, 0) : sky_dir(norm(r));
+        col = add(col, mulv(add(FLOOR_COL, V(0.05f, 0.05f, 0.05f)), mul(tile_glow_on(p, V(0, 0, 1), 400), 0.8f)));
+        return add(mul(col, 1 - Fr), mul(rc, Fr));
     } else if (kind == 2) {                                  // neon grid
         float gx = p.x / GRID, gy = p.y / GRID, ax = fabsf(gx - roundf(gx)) * GRID, ay = fabsf(gy - roundf(gy)) * GRID;
         float fx = h->t * pixang, w = 0.055f;
@@ -450,7 +589,7 @@ static v3 shade(v3 o, v3 d, int depth, float *zout, const uint8_t *list, int nl_
     v3 c = h.type == 1 ? shade_marble(&h, d, depth) : (h.type == 2 ? shade_slab(&h, d, depth) : shade_floor(&h, d, depth));
     float fogd = h.t - FOG_START;
     if (fogd > 0) {
-        float f = (1 - expf(-fogd / FOG_SCALE)) * (h.type == 3 ? fmaxf(FOG_MAX, 0.995f) : FOG_MAX);
+        float f = (1 - expf(-fogd / (h.type == 3 && FLOOR_FAR > 0 ? FLOOR_FAR : FOG_SCALE))) * (h.type == 3 ? fmaxf(FOG_MAX, 0.995f) : FOG_MAX);
         c = mix3(c, h.type == 3 ? FLOOR_FOG : sky_dir(d), f);
     }
     return c;
@@ -545,8 +684,8 @@ int main(int argc, char **argv) {
             Slab *s = &sl[i];
             s->c = V(p[0], p[1], p[2]); s->hx = p[3]; s->hy = p[4]; s->hz = p[5];
             s->X = V(p[6], p[7], p[8]); s->Y = V(p[9], p[10], p[11]); s->Z = V(p[12], p[13], p[14]);
-            s->col = V(p[15], p[16], p[17]); s->mode = p[18]; s->fill = p[19]; s->flash = p[20]; s->ix = p[21]; s->iy = p[22]; s->lum = p[23]; s->shape = (int)p[24]; s->clear = p[25];
-            float rr = s->shape == 0 ? s->hx * s->hx + s->hy * s->hy : (s->shape == 1 ? s->hx * s->hx : s->hx * s->hx * 1.3334f);
+            s->col = V(p[15], p[16], p[17]); s->mode = p[18]; s->fill = p[19]; s->flash = p[20]; s->ix = p[21]; s->iy = p[22]; s->lum = p[23]; s->shape = (int)p[24]; s->clear = p[25]; s->p1 = p[26]; s->metal = p[27];
+            float rr = s->shape == 0 ? s->hx * s->hx + s->hy * s->hy : (s->shape == 1 ? s->hx * s->hx : (s->shape == 2 ? s->hx * s->hx * 1.3334f : (s->shape == 6 ? 0 : (s->shape == 7 ? s->hx * s->hx + s->hy * s->hy : s->hx * s->hx * 1.7f))));
             s->br = sqrtf(rr + s->hz * s->hz) + 0.01f;
             if (s->lum > 0.001f) lit[nlit++] = i;
             // which screen blocks can see it, directly (pass 0) and mirrored in the floor (pass 1)
@@ -597,6 +736,29 @@ int main(int argc, char **argv) {
             float *q = stk + PART_FLOATS * i, ax, ay, az, bx, by, bz;
             if (!project(V(q[0], q[1], q[2]), &ax, &ay, &az)) continue;
             v3 col = mul(V(q[8], q[9], q[10]), q[6]);
+            if (q[11] > 1.5f) {                              // 2 petal, 3 droplet, 4 sparkle, 5 heart: q[3] turn, q[4] squash
+                float R = q[7] * (H * 0.5f) / (az * tanfov); if (R < 0.5f || R > 220) continue;
+                int k = (int)q[11]; float ca = cosf(q[3]), sa = sinf(q[3]), sq = fmaxf(0.12f, q[4]), aa = 1.0f / R, ext = k == 4 ? R * 1.05f : R + 2;
+                v3 base = V(q[8], q[9], q[10]);
+                for (int yy = (int)fmaxf(0, ay - ext); yy <= (int)fminf(H - 1, ay + ext); yy++)
+                    for (int xx = (int)fmaxf(0, ax - ext); xx <= (int)fminf(W - 1, ax + ext); xx++) {
+                        if (az > zbuf[yy * W + xx]) continue;
+                        float ex = (xx + .5f - ax) / R, ey = (ay - yy - .5f) / R, u = ex * ca + ey * sa, v = (-ex * sa + ey * ca), al, hl = 0;
+                        float *o = hdrbuf + 3 * (yy * W + xx);
+                        if (k == 4) {                        // four-pointed glint, added
+                            float g = expf(-fabsf(u) * 5) * expf(-v * v * 900 / (1 + 40 * fabsf(u))) + expf(-fabsf(v) * 5) * expf(-u * u * 900 / (1 + 40 * fabsf(v))) + 1.4f * expf(-(u * u + v * v) * 90);
+                            g *= q[6] * (1 - smoothstep(0.6f, 1.0f, sqrtf(u * u + v * v)));
+                            o[0] += base.x * g; o[1] += base.y * g; o[2] += base.z * g; continue;
+                        }
+                        v /= sq;
+                        if (k == 5) { float h2 = heart2(u * 0.62f, v * 0.62f + 0.54f) / 0.62f; al = 1 - smoothstep(-aa * 0.6f, aa * 0.6f, h2); hl = 1.3f * expf(-((u + .38f) * (u + .38f) + (v - .34f) * (v - .34f)) * 16) - 0.25f * smoothstep(-0.25f, 0, h2); }
+                        else if (k == 2) { float w = 0.62f * sqrtf(fmaxf(0, 1 - u * u)) * (1 - 0.35f * u); al = 1 - smoothstep(-aa, aa, fabsf(v) - w); hl = 0.25f * u; }
+                        else { float r = sqrtf(u * u + v * v); al = 1 - smoothstep(1 - aa * 1.5f, 1 + aa * 0.5f, r); hl = 1.6f * expf(-((u + .35f) * (u + .35f) + (v - .35f) * (v - .35f)) * 9) + 0.5f * r * r; }
+                        al *= q[6]; if (al <= 0) continue;
+                        o[0] += (base.x * (1 + hl) + 0.4f * fmaxf(0, hl) - o[0]) * al; o[1] += (base.y * (1 + hl) + 0.4f * fmaxf(0, hl) - o[1]) * al; o[2] += (base.z * (1 + hl) + 0.4f * fmaxf(0, hl) - o[2]) * al;
+                    }
+                continue;
+            }
             if (q[11] > 0.5f) {
                 float R = q[7] * (H * 0.5f) / (az * tanfov); if (R < 0.6f || R > 160) continue;
                 float lw = fmaxf(0.9f, R * 0.13f);

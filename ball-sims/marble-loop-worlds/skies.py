@@ -63,7 +63,8 @@ def hexl(h):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 
 
-HAZE = {"aurora": (0.022, 0.085, 0.100), "synth": (0.22, 0.014, 0.21), "ocean": (0.010, 0.150, 0.280)}
+HAZE = {"aurora": (0.022, 0.085, 0.100), "synth": (0.22, 0.014, 0.21), "ocean": (0.010, 0.150, 0.280),
+        "spring": (0.16, 0.34, 0.36), "sea": (0.10, 0.34, 0.46), "moon": (0.27, 0.115, 0.36)}
 
 
 def horizon(img, el, name, w):
@@ -189,6 +190,133 @@ def ocean(az, el, d):
     img += np.array([0.35, 1.0, 1.0]) * np.exp(-(far / 0.20) ** 2)[..., None] * 0.9
     img *= (0.86 + 0.28 * fbm(d * 3.0, _lat(81), 4))[..., None]
     return horizon(img, el, "ocean", 0.085)
+
+
+# ---- bright worlds (Dec 30 2026)
+def puffs(img, az, el, base, h, f, seed, light, shade, haze=(1, 1, 1), hz=0.0, cover=0.45):
+    """A bank of cumulus standing on the horizon: round tops, lit from above, soft shaded undersides."""
+    ca, sa = np.cos(az) * f, np.sin(az) * f
+    bil = lambda p, s, o: 1 - np.abs(2 * fbm(p, _lat(s), o, 0.5) - 1)
+    ring = np.stack([ca, sa, 0 * az + seed * 0.37], -1)
+    big = ss(cover, 0.95, fbm(ring * 0.55, _lat(seed), 3, 0.5) * 0.55 + bil(ring * 1.0, seed + 1, 3) * 0.45)
+    lump = np.stack([ca * 3.2, sa * 3.2, el * f * 3.2], -1)
+    b1 = bil(lump, seed + 2, 5)
+    top = base + h * big * (0.72 + 0.42 * b1)
+    y = (top - el) / np.maximum(h, 1e-3)
+    a = ss(0.0, 0.035, y) * ss(base - 0.02, base + 0.012, el) * ss(0.02, 0.10, big)
+    up = np.stack([ca * 3.2, sa * 3.2, (el + 0.035) * f * 3.2], -1)
+    lit = np.clip(0.80 - 0.55 * y / np.maximum(big, 0.15) + 2.0 * (b1 - bil(up, seed + 2, 5)) + 0.45 * (b1 - 0.55), 0, 1.12)[..., None]
+    c = np.array(shade) * (1 - lit) + np.array(light) * lit
+    c = c * (1 - hz) + np.array(haze) * hz
+    return img * (1 - a[..., None]) + c * a[..., None]
+
+
+def deck(img, d, el, seed, light, shade, far, lo=0.40, hi=0.60, scale=0.8, k=1.0, side=-1):
+    """A sheet of cloud below (side -1) or high above (side 1), shrinking toward the horizon."""
+    q = np.maximum(side * d[..., 2], 0) + 0.085
+    p = np.stack([d[..., 0] / q, d[..., 1] / q, 0 * q + 0.5], -1) * scale
+    warp = fbm(p * 0.9, _lat(seed), 3)[..., None] * 1.1
+    n = fbm(p * 1.25 + warp, _lat(seed + 1), 7, 0.55)
+    toward = fbm((p + np.array([0.0, 0.18, 0])) * 1.25 + warp, _lat(seed + 1), 7, 0.55)
+    dens = ss(lo, hi, n) * ss(0.004, 0.05, side * el) * k
+    lit = np.clip(0.50 + (n - toward) * 6.5, 0, 1.15)[..., None]
+    c = np.array(shade) * (1 - lit) + np.array(light) * lit
+    w = np.exp(-np.abs(el) / 0.07)[..., None]
+    c = c * (1 - 0.7 * w) + np.array(far) * 0.7 * w
+    return img * (1 - dens[..., None]) + c * dens[..., None]
+
+
+def sundisc(img, d, az, el, r, col, glow, w):
+    s = np.array([np.cos(el) * np.sin(az), np.cos(el) * np.cos(az), np.sin(el)])
+    ang = np.arccos(np.clip(d @ s, -1, 1))
+    img = img + np.array(glow) * np.exp(-(ang / w) ** 1.2)[..., None]
+    m = (ss(r * 1.04, r * 0.96, ang) if r else 0 * ang)[..., None]
+    return img * (1 - m) + np.array(col) * m
+
+
+def deepen(img, gain, sat):
+    """Take a bright sky down to the winners' level (50-66% on screen) and push its colour."""
+    y = (img @ np.array([0.3, 0.59, 0.11]))[..., None]
+    return np.maximum(y + (img - y) * sat, 0.002) * gain
+
+
+def noon(az, el, d):
+    """A clear blue day high above white clouds."""
+    img = ramp(el, [(-1.57, (0.05, 0.20, 0.52)), (-0.35, (0.09, 0.32, 0.72)), (-0.05, (0.36, 0.66, 0.95)), (0.0, (0.52, 0.78, 0.98)), (0.08, (0.32, 0.64, 0.96)),
+                    (0.28, (0.085, 0.36, 0.86)), (0.7, (0.035, 0.20, 0.68)), (1.57, (0.02, 0.12, 0.50))])
+    img = sundisc(img, d, -0.30, 0.52, 0.03, (3, 2.8, 2.4), (0.55, 0.45, 0.28), 0.25)
+    img = deck(img, d, el, 120, (1.15, 1.18, 1.22), (0.30, 0.52, 0.86), (0.80, 0.92, 1.02), 0.44, 0.60)
+    img = puffs(img, az, el, -0.015, 0.20, 3.2, 130, (1.05, 1.10, 1.16), (0.42, 0.62, 0.92), (0.52, 0.78, 0.98), 0.30)
+    img = puffs(img, az, el, -0.03, 0.105, 5.2, 140, (1.30, 1.28, 1.26), (0.42, 0.62, 0.95), (0.6, 0.82, 1.0), 0.06, 0.40)
+    return deepen(img, 0.52, 1.30)
+
+
+def cotton(az, el, d):
+    """Cotton-candy clouds: pink and white heaps in a mint and baby-blue sky."""
+    img = ramp(el, [(-1.57, (0.30, 0.16, 0.52)), (-0.35, (0.62, 0.26, 0.60)), (-0.05, (0.98, 0.55, 0.62)), (0.0, (1.0, 0.70, 0.66)), (0.07, (0.62, 0.80, 0.82)),
+                    (0.18, (0.16, 0.66, 0.78)), (0.5, (0.07, 0.40, 0.78)), (1.57, (0.05, 0.22, 0.60))])
+    img = sundisc(img, d, 0.22, 0.40, 0.03, (3, 2.6, 2.3), (0.50, 0.32, 0.28), 0.30)
+    img = deck(img, d, el, 150, (1.18, 0.74, 0.86), (0.52, 0.20, 0.60), (1.02, 0.66, 0.70), 0.42, 0.60)
+    img = puffs(img, az, el, -0.015, 0.135, 2.8, 160, (1.20, 0.70, 0.86), (0.70, 0.26, 0.72), (1.0, 0.66, 0.70), 0.16)
+    img = puffs(img, az, el, -0.03, 0.075, 4.6, 170, (1.32, 0.82, 0.90), (0.85, 0.24, 0.60), (1.0, 0.66, 0.70), 0.05, 0.40)
+    return deepen(img, 0.54, 1.40)
+
+
+def spring(az, el, d):
+    """A mild spring morning: pale blue sky, small clouds, three rows of soft green hills behind a lake."""
+    img = ramp(el, [(-1.57, (0.10, 0.34, 0.36)), (0.0, (0.72, 0.88, 0.92)), (0.10, (0.46, 0.76, 0.95)), (0.32, (0.16, 0.50, 0.90)), (0.8, (0.06, 0.28, 0.76)), (1.57, (0.03, 0.17, 0.58))])
+    img = sundisc(img, d, -0.16, 0.42, 0.0, (1, 1, 1), (0.50, 0.40, 0.22), 0.22)
+    img = puffs(img, az, el, 0.05, 0.17, 3.0, 180, (1.16, 1.12, 1.12), (0.58, 0.66, 0.86), (0.72, 0.88, 0.94), 0.22, 0.52)
+    for i, (h0, h1, f, lo, hi, hz) in enumerate(((0.050, 0.075, 3.0, (0.10, 0.34, 0.30), (0.26, 0.58, 0.40), 0.52), (0.022, 0.055, 4.4, (0.06, 0.32, 0.12), (0.26, 0.62, 0.16), 0.24),
+                                                  (0.004, 0.030, 7.0, (0.05, 0.30, 0.05), (0.38, 0.70, 0.10), 0.05))):
+        ring = np.stack([np.cos(az) * f, np.sin(az) * f, 0 * az + 2.3 * i], -1)
+        top = h0 + h1 * ss(0.25, 0.75, fbm(ring, _lat(190 + i), 3, 0.42)) + (0.004 * (fbm(ring * 22, _lat(193 + i), 3, 0.6) - 0.5) if i else 0)
+        tree = fbm(np.stack([np.cos(az) * f * 14, np.sin(az) * f * 14, el * f * 26], -1), _lat(196 + i), 4, 0.6)
+        g = np.clip(el / np.maximum(top, 1e-3), 0, 1)
+        t = np.clip(0.25 + 0.55 * g + 1.5 * (tree - 0.5), 0, 1)[..., None]
+        c = np.array(lo) * (1 - t) + np.array(hi) * t
+        c = c * (1 - hz) + np.array((0.66, 0.84, 0.92)) * hz
+        m = (ss(PX, -PX, el - top) * (el > -0.01))[..., None]
+        img = img * (1 - m) + c * m
+        if i == 2:                                           # blossom trees along the shore
+            tr = np.stack([np.cos(az) * 17, np.sin(az) * 17, 0 * az], -1)
+            crown = 0.004 + 0.034 * np.sqrt(ss(0.42, 0.80, noise(tr, _lat(200)))) * (0.55 + 0.9 * fbm(tr * 4, _lat(201), 3))
+            leaf = fbm(np.stack([np.cos(az) * 150, np.sin(az) * 150, el * 150], -1), _lat(202), 3, 0.6)
+            t = np.clip(0.35 + 0.5 * el / np.maximum(crown, 1e-3) + 1.3 * (leaf - 0.5), 0, 1.1)[..., None]
+            c = np.array((0.70, 0.12, 0.30)) * (1 - t) + np.array((1.10, 0.62, 0.74)) * t
+            m = (ss(PX, -PX, el - crown + 0.006 * (leaf - 0.5)) * (crown > 0.010) * (el > -0.01))[..., None]
+            img = img * (1 - m) + c * m
+    return horizon(deepen(img, 0.60, 1.30), el, "spring", 0.004)
+
+
+def sea(az, el, d):
+    """A tropical noon: deep blue sky, towering white clouds, sun high ahead."""
+    img = ramp(el, [(-1.57, (0.01, 0.20, 0.32)), (0.0, (0.46, 0.78, 0.95)), (0.09, (0.24, 0.62, 0.95)), (0.30, (0.050, 0.34, 0.84)), (0.7, (0.02, 0.17, 0.62)), (1.57, (0.015, 0.10, 0.45))])
+    img = sundisc(img, d, 0.10, 0.46, 0.009, (14, 12.5, 10), (0.75, 0.62, 0.36), 0.28)
+    img = puffs(img, az, el, 0.004, 0.27, 2.4, 210, (1.18, 1.16, 1.12), (0.46, 0.62, 0.88), (0.46, 0.78, 0.95), 0.22, 0.48)
+    img = puffs(img, az, el, 0.0, 0.10, 5.0, 220, (1.25, 1.22, 1.18), (0.52, 0.68, 0.90), (0.5, 0.80, 0.95), 0.10, 0.46)
+    return horizon(deepen(img, 0.55, 1.25), el, "sea", 0.004)
+
+
+def moon(az, el, d):
+    """Lilac dusk with a huge pale moon over still water."""
+    img = ramp(el, [(-1.57, (0.10, 0.05, 0.26)), (0.0, (0.86, 0.42, 0.62)), (0.07, (0.80, 0.40, 0.70)), (0.20, (0.50, 0.28, 0.72)), (0.42, (0.24, 0.17, 0.62)), (0.9, (0.10, 0.09, 0.42)), (1.57, (0.06, 0.05, 0.30))])
+    ma, me, R = 0.0, 0.172, 0.118
+    s = np.array([np.cos(me) * np.sin(ma), np.cos(me) * np.cos(ma), np.sin(me)])
+    rt = np.array([np.cos(ma), -np.sin(ma), 0.0]); up = np.cross(rt, s)
+    ang = np.arccos(np.clip(d @ s, -1, 1))
+    x, y = (d @ rt) / R, (d @ up) / R
+    img = img + np.array((0.46, 0.30, 0.36)) * np.exp(-np.maximum(ang - R, 0) / 0.11)[..., None] * 0.75
+    p = np.stack([x * 1.5, y * 1.5, 0 * x], -1)
+    sea_ = ss(0.48, 0.62, fbm(p + 4, _lat(230), 5, 0.55))
+    fine = fbm(p * 5, _lat(231), 4, 0.6)
+    face = (np.array((1.42, 1.22, 1.12)) * (1 - 0.30 * sea_)[..., None]) * (0.90 + 0.22 * fine)[..., None] * (0.82 + 0.18 * np.sqrt(np.clip(1 - x * x - y * y, 0, 1)))[..., None]
+    m = ss(R + PX, R - PX, ang)[..., None]
+    img = img * (1 - m) + face * m
+    img = puffs(img, az, el, 0.0, 0.13, 3.4, 240, (1.12, 0.66, 0.78), (0.46, 0.22, 0.60), (0.84, 0.44, 0.64), 0.25, 0.50)
+    img = puffs(img, az, el, -0.004, 0.055, 6.0, 250, (1.18, 0.72, 0.80), (0.56, 0.26, 0.60), (0.84, 0.44, 0.64), 0.10, 0.44)
+    star = ss(0.22, 0.6, el) * (1 - m[..., 0])
+    return horizon(deepen(img, 0.62, 1.30), el, "moon", 0.004), star
 
 
 def write(name, path):

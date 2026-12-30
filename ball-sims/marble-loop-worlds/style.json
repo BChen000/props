@@ -1,22 +1,133 @@
 {
   "prop": "marble-loop-worlds",
-  "canvas": {"width": 1080, "height": 1920, "fps": 30, "aspect": "9:16 Short", "words_on_screen": false},
-  "loop": {"seamless": true, "seconds": {"lava": 15.0, "clouds": 12.0, "aurora": 15.0, "synthwave": 15.0, "ocean": 12.0}},
-  "worlds": {
-    "lava": {"song": "In the Hall of the Mountain King (Grieg)", "path": "one full turn of a spiral going down 72 units per loop", "tiles": "obsidian hexagons, ember edges, freeze blue to mint to violet", "marble": "#c4ecff"},
-    "clouds": {"song": "Für Elise (Beethoven)", "path": "winding", "tiles": "clear glass discs that fill with bold colour", "marble": "#ff1f4b"},
-    "aurora": {"song": "Canon in D (Pachelbel)", "path": "two lanes that swap sides twice, one over the other", "tiles": "see-through ice blocks, warm lane and cool lane", "marbles": ["#ff2f6e", "#f4fbff"]},
-    "synthwave": {"song": "Can-Can (Offenbach)", "path": "winding", "tiles": "neon-edged slabs that fly in 1.05 s ahead, snap in 0.26 s before the landing and drop 0.5 s after it", "marble": "chrome"},
-    "ocean": {"song": "Turkish March (Mozart)", "path": "winding", "tiles": "candy bars lit all the way down the path; each loses its colour to the marble in 0.2 s", "marble": "takes the colour of the last bar"}
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "aspect": "9:16 Short",
+    "words_on_screen": false
   },
-  "camera": {"behind": "14.5-19.5", "fovy_deg": "52-55", "smoothing": "gaussian wrapped round the loop"},
-  "post": {"bloom": "quarter size, sigma 2.5 and 11 px", "tonemap": "ACES", "vignette": true},
-  "sound": {"lead": "bells.py lead bell layered with each world's own instrument (pizzicato, piano, music box, chip synth, marimba)", "loudness": "-13 LUFS static gain, peak under -1 dBFS"},
+  "loop": {
+    "seamless": true,
+    "seconds": {
+      "lava": 15.0,
+      "clouds": 12.0,
+      "aurora": 15.0,
+      "synthwave": 15.0,
+      "ocean": 12.0,
+      "bubbles": 12.0,
+      "stars": 12.0,
+      "bloom": 12.0,
+      "gold": 12.0,
+      "hearts": 12.0
+    }
+  },
+  "worlds": {
+    "lava": {
+      "song": "In the Hall of the Mountain King (Grieg)",
+      "path": "one full turn of a spiral going down 72 units per loop",
+      "tiles": "obsidian hexagons, ember edges, freeze blue to mint to violet",
+      "marble": "#c4ecff"
+    },
+    "clouds": {
+      "song": "Für Elise (Beethoven)",
+      "path": "winding",
+      "tiles": "clear glass discs that fill with bold colour",
+      "marble": "#ff1f4b"
+    },
+    "aurora": {
+      "song": "Canon in D (Pachelbel)",
+      "path": "two lanes that swap sides twice, one over the other",
+      "tiles": "see-through ice blocks, warm lane and cool lane",
+      "marbles": [
+        "#ff2f6e",
+        "#f4fbff"
+      ]
+    },
+    "synthwave": {
+      "song": "Can-Can (Offenbach)",
+      "path": "winding",
+      "tiles": "neon-edged slabs that fly in 1.05 s ahead, snap in 0.26 s before the landing and drop 0.5 s after it",
+      "marble": "chrome"
+    },
+    "ocean": {
+      "song": "Turkish March (Mozart)",
+      "path": "winding",
+      "tiles": "candy bars lit all the way down the path; each loses its colour to the marble in 0.2 s",
+      "marble": "takes the colour of the last bar"
+    },
+    "stars": {
+      "song": "Korobeiniki (Russian folk song)",
+      "path": "winding",
+      "tiles": "rounded candy stars lit all the way down the path; each loses its colour to the marble",
+      "marble": "takes the colour of the last star"
+    },
+    "hearts": {
+      "song": "Moonlight Sonata (Beethoven)",
+      "path": "winding, three-step waves",
+      "tiles": "clear hearts that fill with pink; little hearts fly up",
+      "marble": "#ffae12"
+    },
+    "bubbles": {
+      "song": "Eine kleine Nachtmusik (Mozart)",
+      "path": "winding",
+      "tiles": "soap bubbles that pop into droplets on every landing",
+      "marble": "#ff4a12"
+    },
+    "gold": {
+      "song": "Symphony No. 40 (Mozart)",
+      "path": "winding",
+      "tiles": "white marble slabs that turn to polished gold and glint",
+      "marble": "#e8102e"
+    },
+    "bloom": {
+      "song": "Prelude in C (Bach)",
+      "path": "winding, 64 landings",
+      "tiles": "green buds that open into five-petal flowers",
+      "marble": "#1f3dff"
+    }
+  },
+  "camera": {
+    "behind": "14.5-19.5",
+    "fovy_deg": "52-55",
+    "smoothing": "gaussian wrapped round the loop"
+  },
+  "post": {
+    "bloom": "quarter size, sigma 2.5 and 11 px",
+    "tonemap": "ACES",
+    "vignette": true
+  },
+  "sound": {
+    "lead": "bells.py lead bell layered with each world's own instrument (pizzicato, piano, music box, chip synth, marimba)",
+    "loudness": "-13 LUFS static gain, peak under -1 dBFS"
+  },
   "youtube": {
     "lava": "This Marble Freezes Everything It Touches 🧊🔥",
     "clouds": "Can You Find Where It Loops? ☁️",
     "aurora": "2 Marbles, 1 Song 💗🤍 Where Does It Loop?",
     "synthwave": "The Tiles Show Up At The LAST Second 😳",
-    "ocean": "This Marble Steals Every Color 🌈"
+    "ocean": "This Marble Steals Every Color 🌈",
+    "stars": "This Marble Steals Every Star ⭐",
+    "hearts": "Every Heart It Touches Fills Up 💗",
+    "bubbles": "This Marble Pops Every Bubble 🫧",
+    "gold": "Everything It Touches Turns To GOLD ✨",
+    "bloom": "Everything It Touches Blooms 🌸"
+  },
+  "what_worked": {
+    "instagram_views_dec_30_2026": {
+      "clouds": 20500,
+      "ocean": 17100,
+      "aurora": 135,
+      "synthwave": 131,
+      "lava": 128,
+      "marble-loop-path": 210
+    },
+    "hits_share": [
+      "12 s loop (misses 15 s)",
+      "51-66% mean brightness, no dark areas (misses 20-38%)",
+      "one marble, the whole path in view",
+      "a famous piano piece"
+    ],
+    "caution": "six videos, two hits: length and brightness always moved together, so which one matters isn't separated yet"
   }
 }

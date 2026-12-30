@@ -44,6 +44,8 @@ class Voice:
             lo, hi = (hex_lin(h) for h in v["pal"])
             k = np.clip((self.midi - self.midi.min()) / max(1, np.ptp(self.midi)), 0, 1)[:, None]
             self.col = lo * (1 - k) + hi * k
+        elif isinstance(E["palette"], list):                 # colours in turn instead of by pitch
+            self.col = np.array([hex_lin(E["palette"][(i * E.get("pal_step", 1)) % len(E["palette"])]) for i in range(self.N)])
         else:
             self.col = np.array([hex_lin(E["palette"][int(m)]) for m in self.midi])
         self.steal = v["marble"][0] == "steal"
@@ -155,7 +157,7 @@ def rot(axis, a):
 
 
 def tile_record(vi, k, t):
-    """One tile at time t as the tracer's 26 floats, or None while it isn't there."""
+    """One tile at time t as the tracer's 28 floats, or None while it isn't there."""
     v = VO[vi]
     n = k % v.N
     c = v.tile(k).astype(float).copy()
@@ -165,8 +167,8 @@ def tile_record(vi, k, t):
     M = rot((0, 0, 1), v.yaw[n])                            # columns are the tile's axes in the world
     col, glow = v.col[n], E["glow"]
     fl, flt = E["flash"]
-    mode, fill, flash, lum = 0.0, -1.0, 0.0, 0.0
-    if a >= 0:
+    mode, fill, flash, lum, p1 = 0.0, -1.0, 0.0, 0.0, 0.0
+    if a >= 0 and ANIM != "pop":
         dip = S.DIP * a / 0.04 if a < 0.04 else S.DIP * np.exp(-(a - 0.04) / S.DIP_T) * np.cos((a - 0.04) * 18.0)
         c[2] -= dip
     if ANIM == "steal":
@@ -180,6 +182,24 @@ def tile_record(vi, k, t):
         fill = E["fill_speed"] * a
         flash = fl * np.exp(-a / flt)
         lum = (glow + flash) * min(1.0, fill / 2.6)
+    if ANIM == "pop":                                       # a bubble: wobbles, swells as the marble touches it and is gone
+        if a > 0.10:
+            return None
+        w = 0.035 * np.sin(2 * np.pi * (3 * t / PERIOD + n * 0.37))
+        hx, hy, hz = hx * (1 + w), hx * (1 + w), hx * (1 + w)
+        c[2] += E["tile"][2] - hz                           # its top stays where the marble lands
+        flash, lum = 0.0, 0.10
+        if a > -0.03:
+            q = (a + 0.03) / 0.13
+            hx = hy = hz = hx * (1 + 0.16 * q)
+            p1, flash = q ** 1.5, 0.9 * q
+    if ANIM == "bloom" and a >= 0:                          # a bud opens into a flower with a little overshoot
+        q = a / 0.42
+        p1 = 1.0 if q > 2.2 else 1 - np.exp(-4.2 * q) * np.cos(5.2 * q)
+        hx = hy = hx * (1 + 0.12 * p1)
+        M = M @ rot((0, 0, 1), 0.55 * (min(p1, 1.0) - 1) * _SPIN[vi][n])
+    if E["world"].get("VEIN"):
+        p1 = float(n)
     if ANIM == "flyin":
         lead, settle, hold = E["lead"], E["settle"], E["hold"]
         if a < -lead:
@@ -194,7 +214,7 @@ def tile_record(vi, k, t):
             d = a - hold
             c[2] -= 11.0 * d * d
             M = M @ rot((0.9285, 0.3714, 0), d * d * 4.2 * _SPIN[vi][n])
-    return [*c, hx, hy, hz, *M[:, 0], *M[:, 1], *M[:, 2], *col, mode, fill, flash, 0.0, 0.0, lum, E["shape"], 0.0]
+    return [*c, hx, hy, hz, *M[:, 0], *M[:, 1], *M[:, 2], *col, mode, fill, flash, 0.0, 0.0, lum, E["shape"], 0.0, p1, E.get("metal", 0.0)]
 
 
 # ---- particles: a box of points that wraps round the camera, whole boxes per loop ----------------------------------
@@ -210,6 +230,45 @@ _pcol = hex_lin(_pp["color"])
 for _i in range(3):
     if DELTA[_i]:
         assert abs((DELTA[_i] / _box[_i]) % 1) < 1e-6 or abs((DELTA[_i] / _box[_i]) % 1 - 1) < 1e-6, "particle box must divide the path"
+
+
+BU = E.get("burst")
+
+
+def bursts(t, pos, f):
+    """What flies out of a tile when the marble lands: droplets, petals, glints or little hearts. Every one depends only on
+    the time since its landing, so it loops."""
+    if not BU:
+        return np.zeros((0, 12), np.float32)
+    out, v = [], VO[0]
+    i = v.index(t)
+    for k in range(i - 14, i + 1):
+        a, n = t - v.time(k), k % v.N
+        if not 0 <= a < BU["life"]:
+            continue
+        r = np.random.default_rng(1000 + n)
+        q = a / BU["life"]
+        for _ in range(BU["n"]):
+            th, sp, up, tw, sz = r.uniform(0, 2 * np.pi), r.uniform(0.45, 1.0), r.uniform(0.35, 1.0), r.uniform(-1, 1), r.uniform(0.6, 1.0)
+            o = v.tile(k) + np.array([np.cos(th), np.sin(th), 0]) * BU["ring"] * r.uniform(0.75, 1.0)
+            late = r.uniform(0, 0.45) if BU["kind"] == 4 else 0.0
+            b = np.clip((q - late) / (1 - late), 0, 1)
+            if BU["kind"] == 4:                              # glints sit on the gold and twinkle
+                o[2] += 0.12
+                size, alpha = BU["size"] * sz * np.sin(np.pi * b), np.sin(np.pi * b) * 2.2
+            else:
+                drag = (1 - np.exp(-3.0 * a)) / 3.0
+                o = o + np.array([np.cos(th), np.sin(th), 0]) * BU["speed"] * sp * drag
+                o[2] += BU["up"] * up * drag * 1.6 - 0.5 * BU["g"] * a * a + (0.25 if BU["kind"] == 3 else 0.35)
+                size, alpha = BU["size"] * sz * min(1.0, a / 0.06) * (1 - 0.35 * q), 1 - q ** 3
+            col = v.col[n] if BU["color"] == "tile" else hex_lin(BU["color"])
+            col = col * (1 - BU["pale"]) + BU["pale"]
+            d = (o - pos) @ f
+            if d < 5:
+                continue
+            turn = tw * (0.5 if BU["kind"] == 5 else 3.0) + tw * 3.0 * a * (BU["kind"] == 2)
+            out.append([*o, turn, 0.55 + 0.45 * np.cos(tw * 9 + 6 * a) if BU["kind"] == 2 else 1.0, 0, alpha, size, *col, BU["kind"]])
+    return np.array(out, np.float32).reshape(-1, 12)
 
 
 def particles(t, pos, f):
@@ -234,11 +293,15 @@ def particles(t, pos, f):
     out[:, 7] = _ps[keep]
     out[:, 8:11] = _pcol
     out[:, 11] = _pp["kind"]
+    if _pp["kind"] == 2:                                    # drifting petals turn over as they fall
+        out[:, 3] = (_wob[:, 0] + 2 * w * np.sign(_wob[:, 1] - np.pi))[keep]
+        out[:, 4] = (0.55 + 0.45 * np.cos(3 * w + _wob[:, 1]))[keep]
+        out[:, 6] = fade[keep] * _pp["bright"]
     return out
 
 
 # ---- frame records -------------------------------------------------------------------------------------------------
-HDR, MAX_MARBLES, MF, MAX_SLABS, SF, MAX_PART, PF = 20, 2, 12, 96, 26, 900, 12
+HDR, MAX_MARBLES, MF, MAX_SLABS, SF, MAX_PART, PF = 20, 2, 12, 96, 28, 900, 12
 REC = HDR + MAX_MARBLES * MF + MAX_SLABS * SF + MAX_PART * PF
 
 
@@ -300,7 +363,7 @@ def frame_record(fr):
             if len(VO) > 1:
                 s[25] = smooth_clearing(vi, k, fr)
             slabs.append(s)
-    p = particles(t, pos, f)[:MAX_PART]
+    p = np.concatenate([particles(t, pos, f), bursts(t, pos, f)])[:MAX_PART]
     rec[0:3], rec[3:6], rec[6:9], rec[9:12] = pos, f, r, u
     rec[12] = np.tan(np.radians(C["fovy"]) / 2)
     rec[13:16] = light(t)
@@ -324,6 +387,7 @@ def write_world(path):
     w = dict(E["world"])
     w.setdefault("BASE_GLOW", E["glow"])
     w["NOISE_L"] = abs(DELTA[1]) or 100.0
+    w["WAVE"] = w.get("WAVE", 1.0)
     w["GRID"] = w["NOISE_L"] / round(w["NOISE_L"] / 5.0)
     if E["sky"] in skies.HAZE:
         w["FLOOR_FOG"] = skies.HAZE[E["sky"]]
