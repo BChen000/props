@@ -137,7 +137,7 @@ ball_sims() {
   tool ffmpeg "apt-get install -y ffmpeg / brew install ffmpeg"
   tool gcc "apt-get install -y gcc (marble-raytrace-kit compiles its C path tracers with OpenMP)"
   if command -v ispc >/dev/null 2>&1 && [ -e /usr/include/embree4/rtcore.h ]; then echo "  ok       ispc + Embree 4 (marble-christmas-special)"
-  else echo "  info     no ispc/Embree 4: only marble-christmas-special needs them -> apt-get install -y ispc libembree-dev libtbb-dev"; fi
+  else echo "  info     no ispc/Embree 4: only marble-christmas-special and marble-style-remixes need them -> apt-get install -y ispc libembree-dev libtbb-dev"; fi
   if command -v blender >/dev/null 2>&1; then echo "  info     $(blender --version 2>/dev/null | head -1) (marble-song-battle needs 4.0 or 4.1)"
   else echo "  info     no blender: only marble-song-battle needs it -> apt-get install -y blender (Ubuntu 24.04 ships 4.0.2)"; fi
   if ! has_mod cairo; then echo "  hint     pycairo builds from source on Linux: apt-get install -y libcairo2-dev pkg-config python3-dev"; fi

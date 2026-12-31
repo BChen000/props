@@ -3,7 +3,7 @@ import math, os, subprocess, sys
 import numpy as np
 import xlib
 from paths import *
-xlib.XR = ENG + '/xr'
+xlib.XR = os.environ.get('XR', ENG + '/xr')
 from scipy.spatial.transform import Rotation as Ro
 JOBS = BUILD + '/jobs'
 st = {}
@@ -70,7 +70,7 @@ def job(name):
     if M.nglow: j.arr['glow.f32'] = st['glow']
     if 'mb' in st:
         P, A, Q = zip(*st['mb']); j.marbles(np.concatenate(P, 1), np.concatenate(A, 0), np.concatenate(Q, 1))
-    for k in ('pl.f32', 'gains.f32', 'tex.f32', 'poff.i32', 'pdat.f32'):
+    for k in ('pl.f32', 'gains.f32', 'tex.f32', 'poff.i32', 'pdat.f32', 'focus.f32'):
         if k in st: j.arr[k] = st[k]
     j.write(); return j
 

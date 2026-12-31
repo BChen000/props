@@ -560,7 +560,7 @@ class Job:
         w('V.f32', p['V']); w('N.f32', p['N']); w('UV.f32', p['UV']); w('VC.f32', p['VC']); w('T.i32', p['T']); w('TM.i32', p['TM']); w('TG.i32', p['TG']); w('DO.i32', p['DO'])
         mats = np.array(self.m.mats, np.float32); w('mats.f32', mats); w('bulbs.f32', np.array(self.m.bulbs, np.float32).reshape(-1, 8)); w('sprites.f32', np.array(self.m.sprites, np.float32).reshape(-1, 8))
         w('cams.f32', self.cam.astype(np.float32))
-        for k in ('mp.f32', 'mq.i16', 'ms.f32', 'gains.f32', 'glow.f32', 'pl.f32', 'DX.f32', 'poff.i32', 'pdat.f32', 'tex.f32'):
+        for k in ('mp.f32', 'mq.i16', 'ms.f32', 'gains.f32', 'glow.f32', 'pl.f32', 'DX.f32', 'poff.i32', 'pdat.f32', 'tex.f32', 'focus.f32'):
             q = os.path.join(self.path, k)
             if k in self.arr:
                 w(k, self.arr[k])

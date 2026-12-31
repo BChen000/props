@@ -78,7 +78,7 @@ int main(int argc, char** argv) {
   S.ktan = mf("keytan", 0.08f); S.hl = mf("hl", 1.6f);
   S.skymode = mf("skymode", 0); for (int i = 0; i < 3; i++) { S.sky0[i] = mf("sky0", 0.02f, i); S.sky1[i] = mf("sky1", 0.02f, i); S.aur[i] = mf("aurora", 0, i); S.fogc[i] = mf("fogcol", 0, i); }
   S.stars = mf("stars", 0); S.moon = mf("moon", 0); S.fogd = mf("fog", 0); S.fogz0 = mf("fogz", 0, 0); S.fogzh = mf("fogz", 0, 1);
-  S.aoR = mf("aor", 3.2f); S.aostr = mf("aostr", 0.85f); S.tmaxk = mf("keymax", 26);
+  S.aoR = mf("aor", 3.2f); S.aostr = mf("aostr", 0.85f); S.tmaxk = mf("keymax", 26); S.dynkey = (int)mf("dynkey", 0); S.glassm = 0; S.dynoff = mf("dynoff", 0.003f);
   auto texa = load<float>("tex.f32"); if (texa.p) { S.tw = mf("tex", 0, 0); S.th = mf("tex", 0, 1); S.tex = texa.p; }
   vector<float> amb((size_t)S.nv * S.G * 3 + 16), key(S.nv + 16), tmp((size_t)S.nv * S.G * 3 + 16);
   S.amb = amb.data(); S.key = key.data(); S.tmp = tmp.data();
@@ -122,9 +122,11 @@ int main(int argc, char** argv) {
 
   int fa = atoi(argv[3]), fb = atoi(argv[4]), step = atoi(argv[5]); W = atoi(argv[6]); H = atoi(argv[7]); int aa = argc > 8 ? atoi(argv[8]) : 4; S.W = W; S.H = H;
   auto cams = load<float>("cams.f32"); int CF = 16; int F = cams.n / CF;     // pos3 fwd3 up3 tanhalf(vertical) exposure fade vig time bloom snowgain
-  auto MP = load<float>("mp.f32"); auto MQ = load<short>("mq.i16"); auto MS = load<float>("ms.f32"); int M = MS.n / 10;
+  auto MP = load<float>("mp.f32"); auto MQ = load<short>("mq.i16"); auto MS = load<float>("ms.f32"); int M = MS.n / 10; for (int i = 0; i < M; i++) if (MS.p[i*10+8] == 7) S.glassm = 1;
   auto DO = load<int>("DO.i32"); auto DX = load<float>("DX.f32"); int K = DO.n / 2;
   auto GN = load<float>("gains.f32"); auto GL = load<float>("glow.f32"); S.nglow = F ? GL.n / F : 0;
+  auto FO = load<float>("focus.f32");                    // per frame: distance in focus, blur far away and close up (share of the picture width)
+  VF blr, blw, blt; vector<float> coc;
   auto PL = load<float>("pl.f32"); S.npl = F ? PL.n / F / 8 : 0;
   auto SP = load<float>("sprites.f32"); int nsp = SP.n / 8; auto PO = load<int>("poff.i32"); auto PD = load<float>("pdat.f32");
   VF V0(V.p, V.p + V.n), N0(N.p, N.p + N.n);
@@ -137,9 +139,9 @@ int main(int argc, char** argv) {
     dy = rtcNewScene(dev); rtcSetSceneFlags(dy, RTC_SCENE_FLAG_DYNAMIC); rtcSetSceneBuildQuality(dy, RTC_BUILD_QUALITY_LOW);
     if (ndT > 0) { gd = rtcNewGeometry(dev, RTC_GEOMETRY_TYPE_TRIANGLE); rtcSetGeometryBuildQuality(gd, RTC_BUILD_QUALITY_LOW);
       rtcSetSharedGeometryBuffer(gd, RTC_BUFFER_TYPE_VERTEX, 0, RTC_FORMAT_FLOAT3, V.p, 0, 12, S.nv); rtcSetSharedGeometryBuffer(gd, RTC_BUFFER_TYPE_INDEX, 0, RTC_FORMAT_UINT3, T.p, (size_t)S.nsT * 12, 12, ndT);
-      rtcCommitGeometry(gd); rtcAttachGeometryByID(dy, gd, 0); }
+      if (S.dynkey > 0) rtcSetGeometryMask(gd, 1); rtcCommitGeometry(gd); rtcAttachGeometryByID(dy, gd, 0); }
     if (M > 0) { gs = rtcNewGeometry(dev, RTC_GEOMETRY_TYPE_SPHERE_POINT); rtcSetGeometryBuildQuality(gs, RTC_BUILD_QUALITY_LOW);
-      rtcSetSharedGeometryBuffer(gs, RTC_BUFFER_TYPE_VERTEX, 0, RTC_FORMAT_FLOAT4, mp.data(), 0, 16, M); rtcCommitGeometry(gs); rtcAttachGeometryByID(dy, gs, 1); }
+      rtcSetSharedGeometryBuffer(gs, RTC_BUFFER_TYPE_VERTEX, 0, RTC_FORMAT_FLOAT4, mp.data(), 0, 16, M); if (S.dynkey > 0) rtcSetGeometryMask(gs, 2); rtcCommitGeometry(gs); rtcAttachGeometryByID(dy, gs, 1); }
   }
   S.dy = dy; S.mp = mp.data(); S.ms = msv.data(); S.mq = mq.data(); S.cube = cube.data(); S.mkey = mkey.data();
   int nd = mf("mrays", 64); vector<float> dirs(nd * 3); for (int i = 0; i < nd; i++) { float z = 1 - (i + 0.5f) * 2 / nd, r = sqrtf(1 - z*z), a = i * 2.39996323f; dirs[3*i] = r * cosf(a); dirs[3*i+1] = r * sinf(a); dirs[3*i+2] = z; }
@@ -261,6 +263,31 @@ int main(int argc, char** argv) {
       for (int a = 0; a < 3; a++) { float u = q[a] - S.cam[a] + sL*0.5f; u -= floorf(u/sL)*sL; p[a] = S.cam[a] + u - sL*0.5f; }
       disc(p, sr*(0.6f+0.8f*rnd(i+50021)), snc, 1, sng); }
     double t4 = omp_get_wtime(); acc[3] += t4 - t3;
+    // depth of field: the far part of the picture, blurred without letting the sharp part bleed into it, then the near part over everything
+    if (FO.p) {
+      const float* fo = FO.p + 3*(size_t)f; const int Q = 2; int w = (W+Q-1)/Q, h = (H+Q-1)/Q; coc.resize((size_t)W*H);
+      #pragma omp parallel for schedule(static)
+      for (long i = 0; i < (long)W*H; i++) { float z = max(0.05f, dep[i]); float c0 = 1 - fo[0]/z; coc[i] = c0 > 0 ? min(1.0f, max(0.0f, c0 - 0.03f)*fo[1])*1.0f : -min(1.0f, max(0.0f, -c0 - 0.06f)*fo[2]); }
+      for (int side = 0; side < 2; side++) {
+        if ((side == 0 ? fo[1] : fo[2]) <= 0) continue;
+        const int NL = 4; static const float lv[NL] = {0.12f, 0.30f, 0.60f, 1.0f}; vector<VF> L(NL); float Rm = W*mf("dofmax", 0.016f)/Q;
+        for (int l = 0; l < NL; l++) {
+          VF a((size_t)w*h*3, 0.0f), b((size_t)w*h*3, 0.0f), t2((size_t)w*h*3);
+          #pragma omp parallel for schedule(static)
+          for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { float s[3] = {0,0,0}, sw = 0; int n = 0; for (int yy = y*Q; yy < min(H, y*Q+Q); yy++) for (int xx = x*Q; xx < min(W, x*Q+Q); xx++) { size_t i = (size_t)yy*W+xx; float c0 = side == 0 ? coc[i] : -coc[i]; float wt = min(1.0f, max(0.0f, (c0 - 0.35f*lv[l])/(0.3f*lv[l]) )); if (side == 0 && l == 0) wt = c0 > 0.02f; for (int a_ = 0; a_ < 3; a_++) s[a_] += min(hdr[i*4+a_], 12.0f)*wt; sw += wt; n++; }
+            size_t j = ((size_t)y*w+x)*3; for (int a_ = 0; a_ < 3; a_++) a[j+a_] = s[a_]/n; b[j] = sw/n; }
+          int r = max(1, (int)lroundf(Rm*lv[l]*0.62f)); for (int k = 0; k < 3; k++) { boxblur(a, t2, w, h, r); boxblur(b, t2, w, h, r); }
+          L[l].resize((size_t)w*h*4); for (size_t j = 0; j < (size_t)w*h; j++) { float q = max(1e-4f, b[j*3]); for (int a_ = 0; a_ < 3; a_++) L[l][j*4+a_] = a[j*3+a_]/q; L[l][j*4+3] = min(1.0f, b[j*3]); }
+        }
+        #pragma omp parallel for schedule(static)
+        for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { size_t i = (size_t)y*W+x; float c0 = side == 0 ? coc[i] : -coc[i];
+          float u = min((float)w-1.001f, max(0.0f, (x+0.5f)/Q-0.5f)), v = min((float)h-1.001f, max(0.0f, (y+0.5f)/Q-0.5f)); int ix = (int)u, iy = (int)v; float fx = u-ix, fy = v-iy; size_t j = (size_t)iy*w+ix;
+          auto sm = [&](int l, float* o) { const float* p = &L[l][j*4]; const float* q = &L[l][min((size_t)w*h-2, j+w)*4]; for (int a_ = 0; a_ < 4; a_++) { float t0_ = p[a_]+(p[a_+4]-p[a_])*fx, t1_ = q[a_]+(q[a_+4]-q[a_])*fx; o[a_] = t0_+(t1_-t0_)*fy; } };
+          float* hh = &hdr[i*4];
+          if (side == 0) { if (c0 <= 0.02f) continue; float o0[4], o1[4]; int l = 0; while (l < NL-1 && c0 > lv[l+1]) l++; if (c0 < lv[0]) { sm(0, o0); float k = c0/lv[0]; for (int a_ = 0; a_ < 3; a_++) hh[a_] += (o0[a_]-hh[a_])*k; } else { sm(l, o0); sm(min(l+1, NL-1), o1); float k = l == NL-1 ? 0 : (c0-lv[l])/(lv[l+1]-lv[l]); if (o1[3] < 0.02f) k = 0; for (int a_ = 0; a_ < 3; a_++) hh[a_] = o0[a_]+(o1[a_]-o0[a_])*k; } }
+          else for (int l = 0; l < NL; l++) { float o0[4]; sm(l, o0); float k = min(1.0f, o0[3]*1.6f)*(l == 0 ? min(1.0f, max(0.0f, c0)/lv[0]) : 1.0f); if (k > 0.002f) for (int a_ = 0; a_ < 3; a_++) hh[a_] += (o0[a_]-hh[a_])*k; } }
+      }
+    }
     // bloom
     #pragma omp parallel for schedule(static)
     for (int y = 0; y < bh; y++) for (int x = 0; x < bw; x++) { float s[3] = {0,0,0}; int n = 0; for (int yy = y*4; yy < min(H,y*4+4); yy++) for (int xx = x*4; xx < min(W,x*4+4); xx++) { float* h = &hdr[((size_t)yy*W+xx)*4]; float l = max(h[0],max(h[1],h[2]))*ex; float k = l > 0.75f ? min(1.0f,(l-0.75f)*0.7f)*min(1.0f, 14.0f/l) : 0; for (int a = 0; a < 3; a++) s[a] += h[a]*k; n++; } for (int a = 0; a < 3; a++) bl[((size_t)y*bw+x)*3+a] = s[a]/n; }
