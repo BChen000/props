@@ -237,5 +237,89 @@ HEARTS = dict(
                FLOOR=4, FLOOR_Z=-6.5, FLOOR_COL=(0.085, 0.040, 0.20), FLOOR_LINE=(0.15, 0.065, 0.28), FLOOR_F=0.36, WAVE=0.5,
                EXPOSURE=0.98, BLOOM_T=1.2, BLOOM=0.32, VIG=0.30, GLOW_K=4.5))
 
+# ================================================================ round 3 (Dec 31 2026)
+# Round 2 on Instagram a day later: gold 135K, stars 24.2K, bloom 22.6K, bubbles 22.1K, hearts 1.7K; ocean had grown to 76K
+# while clouds stopped at 22.9K. Only the two that kept growing share bright teal water, flat rectangular bars and a fast,
+# driving classic, so these five have all three. Notes checked against Mutopia scores, except Badinerie.
+def seq(text, unit=1):
+    """'83*2 86 83' -> [(83, 2), (86, 1), (83, 1)]"""
+    return [(int(a.split("*")[0]), (int(a.split("*")[1]) if "*" in a else 1) * unit) for a in text.split()]
+
+
+def teal(**kw):
+    """The sea of round 3: open teal water under whatever sky the world has."""
+    w = dict(C_UNLIT="#f4efe6", C_EDGE="#ffffff", KEY=(1.00, 0.93, 0.82), AMB_TOP=(0.16, 0.21, 0.28), AMB_BOT=(0.06, 0.20, 0.23), STAR_GAIN=0,
+             FOG_START=62, FOG_SCALE=150, FOG_MAX=0.60, FLOOR_FAR=420, EDGE_GAIN=0.10, EDGE_W=0.05, LIT_ALB=0.5, AMB_REFL=0.6,
+             FLOOR=4, FLOOR_Z=-6.5, FLOOR_COL=(0.002, 0.130, 0.170), FLOOR_LINE=(0.010, 0.31, 0.30), FLOOR_F=0.06, WAVE=1.3,
+             EXPOSURE=0.96, BLOOM_T=1.3, BLOOM=0.30, VIG=0.30, GLOW_K=4)
+    w.update(kw)
+    return w
+
+
+_cam3 = dict(back=15.5, up=6.4, ahead=7.5, look_up=-1.0, fovy=52, sxy=0.5, sz=0.9, follow=0.58, orbit=(0, 0))
+_dust = dict(n=60, box=(60, 0, 40), vel=(0, 0, 0), color="#ffffff", bright=0.35, size=(0.8, 1.6), trail=0.04, kind=0)
+
+# ---------------------------------------------------------------- 11. diamond: coal turns to diamond
+BADINERIE = seq("83*2 86 83  78*2 83 78 74*2 78 74  71*4 66 71 74 71  73 71 73 71 70 73 76 73  74*2 71*2") * 2
+DIAMOND = dict(
+    out="Marble_Where_Does_It_Loop_Turns_To_Diamond", song_name="Badinerie (Bach)",
+    unit=0.1875, voices=[dict(song=BADINERIE, path=sway([(1, 3.8, 2.0), (2, 2.4, 0.5), (3, 0.8, 1.9)]), marble=["#ff5a00"], mirror=0.0)],
+    hop=(3.45, 0.80, 1.00, 0.92), rise=0.26, ref=74, shape=0, tile=(2.15, 1.30, 0.46),
+    palette=["#cfeeff"], glow=0.10, flash=(1.4, 0.12), fill_speed=13.0,
+    burst=dict(kind=4, n=7, life=0.80, ring=1.45, speed=0, up=0, g=0, size=1.15, color="#e8fbff", pale=0.2),
+    in_phase=True, cam=_cam3, light=(-0.45, -0.35, 0.82), behind=6, ahead=48, particles=_dust, sky="isles",
+    world=teal(BEFORE=1, AFTER=1, BEVEL=0.24, C_UNLIT="#101014", FLOOR_COL=(0.002, 0.150, 0.170), FLOOR_LINE=(0.015, 0.36, 0.32)))
+
+# ---------------------------------------------------------------- 12. gold thief: it drinks the gold and leaves bare stone
+CAPRICE24 = seq("69*3 69 69 72 71 69  76*3 64 64 68 66 64  81*3 81 81 82 81 79  77*3 74 74 77 76 74"
+                "  79*3 79 79 81 79 77  76*3 72 72 76 74 72  77*3 75 64 76 74 71  69*4 69*4")
+THIEF = dict(
+    out="Marble_Where_Does_It_Loop_Gold_Thief", song_name="Caprice No. 24 (Paganini)",
+    unit=0.1875, voices=[dict(song=CAPRICE24, path=sway([(1, 3.8, 3.4), (2, 2.4, 1.4), (3, 0.8, 0.6)]), marble=["#0c0c12", "#ffae1c"], mirror=-0.8)],
+    hop=(3.45, 0.80, 1.00, 0.92), rise=0.26, ref=74, shape=7, tile=(2.15, 1.32, 0.42),
+    palette=["#ffa820"], glow=0.06, flash=(0.35, 0.12), fill_speed=0, anim="steal", steal_t=0.20, metal=1.0,
+    burst=dict(kind=3, n=9, life=0.40, ring=1.35, speed=0, up=0.9, g=0, size=0.17, color="#ffb82e", pale=0.0, suck=True),
+    in_phase=True, cam=_cam3, light=(-0.45, -0.35, 0.82), behind=6, ahead=48, particles=dict(_dust, color="#ffe9b0", bright=0.5), sky="treasure",
+    world=teal(C_UNLIT="#77787c", VEIN=0.45, KEY=(1.10, 0.92, 0.72), AMB_TOP=(0.17, 0.20, 0.25), FLOOR_COL=(0.002, 0.125, 0.150), FLOOR_LINE=(0.012, 0.30, 0.27)))
+
+# ---------------------------------------------------------------- 13. paint: white bars burst into colour
+FIFTH = seq("67 67 67 63*5  65 65 65 62*5  67 67 67 63 68 68 68 67 75 75 75 72*5  67 67 67 62 68 68 68 67 77 77 77 74*5"
+            "  79 79 77 75*4 74 79 79 77 75*4 74 79 79 77 75*4 72*4 79*5")
+PAINT = dict(
+    out="Marble_Where_Does_It_Loop_Paints_Everything", song_name="Symphony No. 5 (Beethoven)",
+    unit=0.15, voices=[dict(song=FIFTH, path=sway([(1, 3.8, 4.4), (2, 2.4, 2.2), (3, 0.8, 1.0)]), marble=["paint"], mirror=0.0)],
+    hop=(3.35, 0.74, 0.95, 0.86), rise=0.27, ref=71, shape=7, tile=(2.15, 1.30, 0.42),
+    palette=["#ff1f3d", "#ff7a12", "#ffd012", "#1fd65a", "#12c8ff", "#2d5bff", "#a23bff", "#ff3fb4"], glow=0.10, flash=(0.5, 0.12), fill_speed=16.0,
+    burst=dict(kind=3, n=11, life=0.62, ring=0.9, speed=6.0, up=5.0, g=16.0, size=0.21, color="tile", pale=0.0),
+    in_phase=True, cam=_cam3, light=(-0.45, -0.35, 0.82), behind=6, ahead=48, particles=_dust, sky="rainbow",
+    world=teal(BEFORE=4, AFTER=2, C_UNLIT="#f3f1ec"))
+
+# ---------------------------------------------------------------- 14. ice: wooden planks freeze and frost the water
+WINTER = seq("79*2 79 79 79 79 79 79  80 72 80 72 80 72 80 72  73*2 73 73 73 73 73 73  79 73 79 73 79 73 79 73"
+             "  72*2 72 72 72 72 72 72  77 72 77 72 77 72 77 72  70*2 70 70 70 70 70 70  76 70 76 70 76 70 76 70")
+ICE = dict(
+    out="Marble_Where_Does_It_Loop_Freezes_Everything", song_name="Winter (Vivaldi)",
+    unit=0.1875, voices=[dict(song=WINTER, path=sway([(1, 3.8, 5.2), (2, 2.4, 0.9), (3, 0.8, 2.6)]), marble=["#ff1a4d"], mirror=0.0)],
+    hop=(3.45, 0.80, 1.05, 0.92), rise=0.20, ref=74, shape=0, tile=(2.25, 1.22, 0.34),
+    palette=["#bfeeff"], glow=0.08, flash=(1.0, 0.12), fill_speed=11.0,
+    burst=dict(kind=4, n=6, life=0.80, ring=1.40, speed=0, up=0, g=0, size=0.95, color="#dff8ff", pale=0.3),
+    in_phase=True, cam=dict(_cam3, up=6.8, look_up=-1.3), light=(-0.45, -0.35, 0.82), behind=6, ahead=48,
+    particles=dict(n=150, box=(60, 0, 40), vel=(0, 0, -1), color="#ffffff", bright=0.9, size=(1.6, 3.6), trail=0.012, kind=0), sky="alps",
+    world=teal(BEFORE=2, AFTER=3, FROST=5.6, BEVEL=0.08, FLOOR_Z=-2.3, FLOOR_COL=(0.002, 0.120, 0.150), FLOOR_LINE=(0.010, 0.28, 0.28), WAVE=0.9))
+
+# ---------------------------------------------------------------- 15. jelly: stone turns to wobbling jelly
+TOREADORS = seq("81*2 81 81 81 76 74 76  81*2 81 81 81 83 85 83  81*2 81 81 83 81 80 81  83*6 82 83"
+                "  86*2 86 86 86 81 79 81  86*2 86 86 86 88 90 88  86*2 86 85 83*2 83 81  80*6 78 80")
+TOREADORS = [(m - 12, u) for m, u in TOREADORS]
+JELLY = dict(
+    out="Marble_Where_Does_It_Loop_Turns_To_Jelly", song_name="Les Toreadors from Carmen (Bizet)",
+    unit=0.1875, voices=[dict(song=TOREADORS, path=sway([(1, 3.8, 0.2), (2, 2.4, 3.0), (3, 0.8, 1.4)]), marble=["#ffd21a"], mirror=0.0)],
+    hop=(3.45, 0.80, 1.05, 0.92), rise=0.30, ref=69, shape=7, tile=(2.15, 1.32, 0.52),
+    palette=["#ff2448", "#ff8a14", "#3fdc2e", "#ff3fa8", "#9a3cff"], glow=0.22, flash=(1.0, 0.13), fill_speed=13.0, anim="jelly",
+    burst=dict(kind=3, n=6, life=0.55, ring=1.0, speed=4.5, up=5.0, g=15.0, size=0.15, color="tile", pale=0.25),
+    in_phase=True, cam=_cam3, light=(-0.45, -0.35, 0.82), behind=6, ahead=48, particles=dict(_dust, color="#ffe0f0"), sky="candy",
+    world=teal(BEFORE=3, AFTER=4, AMB_TOP=(0.20, 0.20, 0.28), FLOOR_COL=(0.002, 0.150, 0.165), FLOOR_LINE=(0.015, 0.36, 0.31), EXPOSURE=1.0))
+
 EPISODES = {"lava": LAVA, "clouds": CLOUDS, "aurora": AURORA, "synthwave": SYNTHWAVE, "ocean": OCEAN,
-            "bubbles": BUBBLES, "stars": STARS, "bloom": BLOOM, "gold": GOLD, "hearts": HEARTS}
+            "bubbles": BUBBLES, "stars": STARS, "bloom": BLOOM, "gold": GOLD, "hearts": HEARTS,
+            "diamond": DIAMOND, "thief": THIEF, "paint": PAINT, "ice": ICE, "jelly": JELLY}

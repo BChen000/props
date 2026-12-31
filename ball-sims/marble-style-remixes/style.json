@@ -1,0 +1,11 @@
+{
+  "prop": "marble-style-remixes",
+  "canvas": {"width": 1080, "height": 1920, "fps": 30, "aspect": "9:16 Short", "words_on_screen": false},
+  "videos": {
+    "lagoon": {"seconds": 12, "marbles": ["cyan", "red", "yellow", "purple", "green"], "obstacles": "rainbow bumpers, sliding bars, turnstiles", "setting": "white track over a turquoise lagoon with sandbars, umbrellas and rocks, midday sun", "camera": "behind and above the pack, 60 degrees", "music": "our own marimba tune in C at 160 bpm; every knock rings a note of the scale"},
+    "walltoy": {"seconds": 9, "marble": "cobalt and white pinwheel", "colors": {"room": "#ff9d85", "board": "#fbfaf6", "rails": "#0fb5ae", "screw": ["#ff3d6e", "#fffaf2"], "bars": ["#ff4f8b", "#ff9a1f", "#ffd21f", "#19c3a6"], "wheels": ["#8a5bff", "#ff7a2a"], "caps": "#27348b"}, "camera": "still, a slow 0.35 sway", "music": "toy sounds only: chimes C, G, E, C going down, wood, drum, soft climbing notes, a quiet pad"},
+    "neon": {"seconds": 12, "marble": "glowing orange and cream swirl", "neon": ["#ffb000", "#ff2f7e", "#18dcff", "#7dff2e", "#9a4dff", "#ff5a1c", "#2f7bff", "#ff4fe0"], "signs": ["heart", "moon", "drop", "star", "clover", "bolt", "gem", "note", "crown"], "setting": "a round plaster room at dusk, rose on one side and blue on the other", "camera": "close, swings round the marble and rolls a little", "music": "Spanish Romance (anonymous) on kalimba and harp, one note a block"}
+  },
+  "youtube": {"lagoon": "The Marble Race That Never Ends 🏖️", "walltoy": "This Marble Can Never Get Off 🎡", "neon": "This Marble Turns On Every Light 💡"},
+  "loudness_lufs": -13
+}

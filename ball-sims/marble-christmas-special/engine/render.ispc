@@ -32,6 +32,8 @@ struct Scn {
   uniform float* uniform tex; uniform int tw, th;
   uniform int W, H;
   uniform float aostr;
+  uniform float dynoff;      // how far off the surface those rays start (raise it if round parts show a dashed shadow line)
+  uniform int dynkey;        // >0: sun shadows of the set and its moving parts are traced per pixel with this many rays, instead of baked
 };
 
 static inline float3 L3(uniform float* uniform a, int i) { float3 r = {a[3*i], a[3*i+1], a[3*i+2]}; return r; }
@@ -46,6 +48,7 @@ static inline float fracf(float x) { return x - floor(x); }
 static inline float3 mix3(float3 a, float3 b, float t) { return a + (b - a) * t; }
 static inline float stepf(float e, float x) { return x < e ? 0.0f : 1.0f; }
 static inline float3 min3(float3 a, float m) { return mk(min(a.x, m), min(a.y, m), min(a.z, m)); }
+static inline float square_(float x) { return x*x; }
 static inline float lum(float3 c) { return 0.2126f*c.x + 0.7152f*c.y + 0.0722f*c.z; }
 
 static inline unsigned int hashu(unsigned int x) {
@@ -62,12 +65,27 @@ static float vnoise(float x, float y) {
 }
 static inline float fbm(float x, float y) { return 0.55f*vnoise(x, y) + 0.3f*vnoise(x*2.13f+7, y*2.13f+3) + 0.15f*vnoise(x*4.7f+1, y*4.7f+9); }
 
+static inline float yper(float x, float y, uniform float L, uniform float f, uniform int oct) {   // noise that repeats every L metres in y
+  float q = y - floor(y/L)*L; float a = oct > 1 ? fbm(x*f, q*f) : vnoise(x*f, q*f); uniform float w = min(5.0f, L*0.3f);
+  cif (q > L - w) { float b = oct > 1 ? fbm(x*f, (q - L)*f) : vnoise(x*f, (q - L)*f); a = a + (b - a)*smooth(L - w, L, q); }
+  return a;
+}
+
 static float3 sky(uniform Scn* uniform S, float3 d) {
   float3 z = mku(S->sky0), h = mku(S->sky1);
   float e = max(0.0f, d.z);
   float k0 = max(0.0f, 1 - e); float k = k0*k0*k0;
   float3 c = mix3(z, h, k);
   if (d.z < 0) c = h * (1 + 0.6f * d.z);
+  if (S->skymode == 2) {     // a summer day: deep blue overhead, a pale horizon, small clouds
+    float k1 = exp(-e*5.5f); c = mix3(z, h, k1);
+    cif (d.z > 0.015f) {
+      float q = 1/(d.z + 0.06f); float n = fbm(d.x*q*1.6f + 3, d.y*q*1.6f), n2 = fbm(d.x*q*4.1f, d.y*q*4.1f + 7);
+      float cl = smooth(0.50f, 0.78f, n*0.75f + n2*0.30f) * smooth(0.015f, 0.12f, d.z);
+      c = mix3(c, mk(1.0f, 1.0f, 1.02f)*(h.x + h.y + h.z)*0.42f, cl*0.9f);
+    }
+    return c;
+  }
   if (S->skymode == 1) {
     // stars
     if (S->stars > 0) {
@@ -268,6 +286,35 @@ static void texture(uniform Scn* uniform S, int type, int m, float a, float b, f
     } else if (ty == 16) {  // gingerbread
       float n = vnoise(P.x*30 + P.z*11, P.y*30 + P.z*23), m2 = fbm(P.x*3 + P.z, P.y*3 + P.z*2);
       s.alb = s.alb * (0.82f + 0.28f*m2) * (1 - 0.25f*(n > 0.78f ? 1.0f : 0.0f)*sat(1.2f - dist*0.05f));
+    } else if (ty == 19) {  // beach and shallow sea in one: a = height of the sand over the still water, p0 = loop seconds, p1 = loop metres
+      float L_ = p1;
+      foreach_unique (Lp in L_) {
+        float ph = 2*PI*S->t/p0;
+        float tide = 0.030f*sin(3*ph + P.x*0.35f) + 0.05f*(yper(P.x, P.y, Lp, 0.55f, 1) - 0.5f);
+        float ha = a - tide;
+        float n1 = yper(P.x, P.y, Lp, 0.8f, 2), n2 = yper(P.x + 31, P.y, Lp, 9.0f, 1), n3 = yper(P.x + 7, P.y, Lp, 34.0f, 1);
+        float fine = sat(1.25f - dist*0.045f);
+        float rip = sin(P.x*2.3f + P.y*(2*PI*floor(Lp*0.62f)/Lp) + n1*21.0f);
+        float3 sand = s.alb * (0.84f + 0.22f*n1 + (0.14f*(n2 - 0.5f) + 0.26f*(n3 - 0.5f))*fine + 0.030f*rip*fine);
+        sand = sand * (0.60f + 0.40f*smooth(0.01f, 0.22f, ha));                       // wet sand is darker
+        float dp = max(0.0f, -ha); float under = smooth(0.012f, -0.012f, ha);
+        // light bent by the ripples: a net of bright lines on the bottom
+        float wx = yper(P.x + 0.10f*sin(2*ph), P.y, Lp, 1.1f, 1), wy = yper(P.x + 13, P.y, Lp, 1.1f, 1);
+        float v1 = yper(P.x + 1.1f*wx + 0.12f*sin(3*ph), P.y + 0.9f*wy + 0.12f*cos(3*ph), Lp, 1.55f, 1), v2 = yper(P.x + 5 - 1.0f*wy + 0.10f*cos(4*ph), P.y + 1.1f*wx - 0.10f*sin(4*ph), Lp, 2.3f, 1);
+        float ca = min(abs(v1 - 0.5f), abs(v2 - 0.5f)); float net = 0.55f*exp(-ca*ca/0.0011f) + 0.55f*exp(-ca/0.06f);
+        sand = sand * (1 + under*(net*1.15f*exp(-dp*0.55f) - 0.10f)*sat(1.5f - dist*0.022f));
+        float3 kk = mk(exp(-dp*2.6f), exp(-dp*0.62f), exp(-dp*0.55f));
+        float3 sea = mk(sand.x*kk.x, sand.y*kk.y + 0.30f*(1 - kk.y), sand.z*kk.z + 0.36f*(1 - kk.z)) ;
+        float3 cc = mix3(sand, sea, under);
+        // foam where the water thins out, sliding with the tide
+        float fb = yper(P.x, P.y + 0.2f*sin(ph), Lp, 3.4f, 2);
+        float foam = under * (1 - smooth(0.0f, 0.085f + 0.10f*(fb - 0.4f), dp)) * smooth(0.28f, 0.52f, fb + 0.20f*(1 - smooth(0.0f, 0.03f, dp)));
+        foam = max(foam, 0.75f*under*smooth(0.60f, 0.72f, fb)*exp(-square_(dp - 0.17f)/0.0012f));
+        s.alb = mix3(cc, mk(0.92f, 0.95f, 0.95f), sat(foam));
+        float g1 = yper(P.x + 0.15f*sin(2*ph) + 0.12f, P.y, Lp, 2.1f, 1) - yper(P.x + 0.15f*sin(2*ph) - 0.12f, P.y, Lp, 2.1f, 1), g2 = yper(P.x, P.y + 0.15f*cos(2*ph) + 0.12f, Lp, 2.1f, 1) - yper(P.x, P.y + 0.15f*cos(2*ph) - 0.12f, Lp, 2.1f, 1);
+        s.N = norm(s.N + mk(g1, g2, 0) * (0.34f * under * (1 - sat(foam))));
+        s.spec = 0.045f * under * (1 - 0.8f*sat(foam));
+      }
     } else if (ty == 17) {  // water: moving ripples for the reflection
       float e1 = sin(P.x*2.1f + S->t*0.9f) + sin(P.y*2.7f - S->t*0.7f) + 0.6f*sin((P.x + P.y)*4.3f + S->t*1.6f);
       float e2 = cos(P.x*2.4f - S->t*0.8f) + cos(P.y*2.2f + S->t*1.0f) + 0.6f*cos((P.x - P.y)*4.9f - S->t*1.4f);
@@ -362,6 +409,7 @@ static void sph_surf(uniform Scn* uniform S, int i, float3 o, float3 d, float t,
       }
     }
   }
+  if (pat > 0 && ek > 0) s.emis = s.alb * (ek*(0.28f + 1.5f*ff*ff));   // a glowing marble with a pattern glows in the pattern's colours
   s.E = cube_eval(S, i, s.N);
   s.K = S->mkey[i] * max(0.0f, dot(s.N, mku(S->kd)));
   s.id = 1000 + i;
@@ -468,6 +516,22 @@ static float3 radiance(uniform Scn* uniform S, float3 o, float3 d, float& depth,
         } else {
           float ao, ks; int self = kind == 2 ? prim : -1;
           marble_occ(S, s.P, s.N, self, usekey, ao, ks);
+          if (usekey && S->dynkey > 0 && S->dy != NULL) {
+            uniform float3 KA = mku(S->ku), KB = mku(S->kv); float vis = 0;
+            if (kind == 1) s.K = max(0.0f, dot(s.N, L));
+            cif (s.K*ks > 0.01f) {
+              float3 so = s.P + s.N*S->dynoff;
+              for (uniform int q = 0; q < S->dynkey; q++) {
+                uniform float rr = sqrt((q + 0.5f)/S->dynkey)*S->ktan, an = q*2.39996f; uniform float3 sd = L + KA*(rr*cos(an)) + KB*(rr*sin(an));
+                RTCRay ray; ray.org_x = so.x; ray.org_y = so.y; ray.org_z = so.z; ray.tnear = 0.004f; ray.dir_x = sd.x; ray.dir_y = sd.y; ray.dir_z = sd.z;
+                ray.time = 0; ray.tfar = 1e6f; ray.mask = 1; ray.id = 0; ray.flags = 0;
+                rtcOccludedV(S->dy, &ray);
+                cif (ray.tfar >= 0 && kind == 1) rtcOccludedV(S->st, &ray);
+                vis += ray.tfar >= 0 ? 1.0f : 0.0f;
+              }
+              ks *= vis / S->dynkey;
+            }
+          }
           float3 E = s.E*ao;
           if (usekey) E = E + kc*(s.K*ks);
           if (S->npl > 0) E = E + plights(S, s.P, s.N);

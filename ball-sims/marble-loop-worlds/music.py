@@ -134,7 +134,8 @@ def chords(name):
     return {"Am": [57, 60, 64], "C": [55, 60, 64], "E": [56, 59, 64], "E7": [56, 62, 64], "D": [57, 62, 66], "A7": [57, 61, 67], "A": [57, 61, 64],
             "G": [55, 59, 62], "Bm": [54, 59, 62], "F#m": [54, 57, 61], "Em": [55, 59, 64], "B7": [57, 59, 63],
             "Dm": [57, 62, 65], "D7": [54, 60, 62], "Gm": [55, 58, 62], "Cm": [55, 60, 63], "Adim": [57, 60, 63], "Dm7": [57, 62, 65], "G7": [55, 59, 65],
-            "C#m": [56, 61, 64], "D/F#": [57, 62, 66], "G#7": [56, 60, 66]}[name]
+            "C#m": [56, 61, 64], "D/F#": [57, 62, 66], "G#7": [56, 60, 66], "F#7": [54, 58, 64], "F": [57, 60, 65],
+            "Fm": [56, 60, 65], "C7": [55, 58, 64], "Bbm": [53, 58, 61], "Eb7": [55, 58, 61], "Ab": [56, 60, 63], "Db": [56, 61, 65], "Gdim": [55, 58, 61], "C#7": [56, 59, 65]}[name]
 
 
 def band_lava():
@@ -279,6 +280,96 @@ def band_hearts():
     return ev
 
 
+def _oompah(prog, step, bass, chord, vol=0.6, off=0.17, padv=0.09, cut=900):
+    """prog: (units, chord, bass note, answering bass note). Bass on the beats, the chord on the off-beats."""
+    ev, u = [], 0
+    for n, ch, a, b in prog:
+        for k in range(int(n / step)):
+            t = (u + k * step) * U
+            ev.append((t, bass(B.mtof(a if k % 2 == 0 else b)), vol, -0.15))
+            for j, m in enumerate(chords(ch)):
+                ev.append((t + step / 2 * U + 0.003 * j, chord(B.mtof(m)), off, (j - 1) * 0.5))
+        ev.append((u * U - 0.05, pad([B.mtof(m) for m in chords(ch)], n * U + 0.7, cut), padv, 0.0))
+        u += n
+    return ev
+
+
+def band_diamond():
+    ev = _oompah([(4, "Bm", 47, 42), (8, "Bm", 47, 42), (8, "Bm", 47, 42), (8, "F#7", 42, 46), (4, "Bm", 47, 47)] * 2, 4,
+                 lambda f: pizz(f, 0.26), lambda f: pizz(f, 0.12), 0.78, 0.17, 0.08)
+    v = C.VO[0]
+    for i in range(v.N):                                    # a run of glassy bells as the coal cracks into diamond
+        ev.append((v.t[i] + 0.06, shimmer(B.mtof(95 + (0, 4, 7)[i % 3]), 5), 0.070, float(_r.uniform(-.6, .6))))
+        ev.append((v.t[i], noise_hit(3500, 9000, 0.018, 0.08), 0.10, 0.0))
+    return ev
+
+
+def band_thief():
+    ev = _oompah([(8, "Am", 45, 40), (8, "E7", 40, 44), (8, "A7", 45, 49), (8, "Dm", 50, 45), (8, "G7", 43, 47), (8, "C", 48, 43), (4, "F", 41, 41), (4, "E7", 40, 40), (8, "Am", 45, 45)], 4,
+                 lambda f: pizz(f, 0.28), lambda f: pizz(f, 0.13), 0.85, 0.18, 0.08)
+    v = C.VO[0]
+    for i in range(v.N):                                    # coins leaving the bar
+        for j in range(3):
+            ev.append((v.t[i] + 0.03 + 0.045 * j, _partials(_r.uniform(2300, 3600), 0.25, [(1, 1, 0.05), (1.51, 0.6, 0.04), (2.32, 0.35, 0.03)], 0.001), 0.055, float(_r.uniform(-.5, .5))))
+    return ev
+
+
+def band_paint():
+    ev = []
+    for u, n, ch, b in ((3, 5, "Cm", 36), (11, 5, "G7", 43), (19, 4, "Cm", 36), (23, 4, "Cm", 48), (27, 5, "Cm", 36), (35, 4, "G7", 43), (39, 4, "G7", 47), (43, 5, "G7", 43),
+                        (51, 4, "Cm", 48), (55, 4, "G7", 47), (59, 4, "Cm", 48), (63, 4, "G7", 47), (67, 4, "Cm", 48), (71, 4, "Adim", 42), (75, 5, "G7", 43)):
+        ev.append((u * U, timp(B.mtof(b)), 0.55, 0.0))
+        ev.append((u * U, piano(B.mtof(b), 0.7), 0.50, -0.1))
+        ev.append((u * U - 0.03, pad([B.mtof(b)] + [B.mtof(m) for m in chords(ch)], n * U + 0.45, 1300), 0.24, 0.0))
+        for k in range(1, n):
+            for j, m in enumerate(chords(ch)):
+                ev.append(((u + k) * U + 0.002 * j, pizz(B.mtof(m), 0.10), 0.13, (j - 1) * 0.5))
+    v = C.VO[0]
+    for i in range(v.N):                                    # a wet splat under every landing
+        n = int(0.16 * SR)
+        y = sig.lfilter(*sig.butter(2, [260 / (SR / 2), 2100 / (SR / 2)], btype="band"), _r.standard_normal(n)) * np.exp(-np.arange(n) / SR / 0.030)
+        ev.append((v.t[i], y, 0.42, 0.0))
+        ev.append((v.t[i] + 0.05, drop(_r.uniform(500, 1100)), 0.10, float(_r.uniform(-.5, .5))))
+    return ev
+
+
+def band_ice():
+    ev = []
+    for h, (ch, b) in enumerate([("C7", 48), ("Fm", 41), ("Bbm", 46), ("Eb7", 39), ("Ab", 44), ("Db", 37), ("Gdim", 43), ("C7", 36)]):
+        t = h * 8 * U
+        for k in range(8 if h % 2 else 4):                  # the stamping octaves of the original
+            ev.append((t + k * (1 if h % 2 else 2) * U, pizz(B.mtof(b + (12 if h % 2 and k % 2 == 0 else 0)), 0.22), 0.62 if k % 2 == 0 else 0.48, -0.15))
+        for k in range(4):
+            for j, m in enumerate(chords(ch)):
+                ev.append((t + k * 2 * U + 0.002 * j, pizz(B.mtof(m), 0.12), 0.16, (j - 1) * 0.5))
+        ev.append((t - 0.05, pad([B.mtof(b)] + [B.mtof(m) for m in chords(ch)], 8 * U + 0.7, 1500), 0.17, 0.0))
+    v = C.VO[0]
+    for i in range(v.N):                                    # ice crackling outward
+        for j in range(4):
+            ev.append((v.t[i] + 0.03 + 0.03 * j + _r.uniform(0, 0.02), noise_hit(4200, 11000, 0.006, 0.04), 0.13 * 0.8 ** j, float(_r.uniform(-.6, .6))))
+        ev.append((v.t[i] + 0.04, shimmer(B.mtof(96 + (0, 3, 7)[i % 3]), 3), 0.035, float(_r.uniform(-.6, .6))))
+    return ev
+
+
+def boing(f, depth=0.55):
+    """Jelly: a soft low note that wobbles as it dies."""
+    t = np.arange(int(0.42 * SR)) / SR
+    ph = 2 * np.pi * np.cumsum(f * (1 + depth * 0.30 * np.sin(2 * np.pi * 9.0 * t) * np.exp(-t / 0.13))) / SR
+    y = (np.sin(ph) + 0.25 * np.sin(2 * ph)) * np.exp(-t / 0.11)
+    y[:96] *= np.linspace(0, 1, 96)
+    y[-480:] *= np.linspace(1, 0, 480)
+    return y
+
+
+def band_jelly():
+    ev = _oompah([(8, "A", 45, 40), (8, "A", 45, 40), (8, "A", 45, 44), (4, "B7", 42, 42), (4, "E7", 40, 40), (8, "D", 50, 45), (8, "D", 50, 45), (4, "D", 50, 50), (4, "Bm", 44, 44), (4, "C#7", 49, 49), (4, "E7", 40, 40)], 4,
+                 lambda f: marimba(f, 0.42), lambda f: pizz(f, 0.12), 0.72, 0.20, 0.08)
+    v = C.VO[0]
+    for i in range(v.N):
+        ev.append((v.t[i], boing(B.mtof(int(v.midi[i]) - 24)), 0.34, 0.0))
+    return ev
+
+
 LEAD = {   # what plays each landing: (sound, gain) layers over the channel's bell
     "lava": lambda m, T: [(B.bell(B.mtof(m), kind="lead"), 0.62), (pizz(B.mtof(m), 0.30), 0.62), (marimba(B.mtof(m - 12), 0.35), 0.30)],
     "clouds": lambda m, T: [(piano(B.mtof(m), 1.0), 0.80), (B.bell(B.mtof(m + 12), kind="spark"), 0.17), (B.bell(B.mtof(m), kind="lead"), 0.30)],
@@ -290,8 +381,27 @@ LEAD = {   # what plays each landing: (sound, gain) layers over the channel's be
     "bloom": lambda m, T: [(piano(B.mtof(m), 0.9), 0.66), (B.bell(B.mtof(m), kind="lead"), 0.24), (B.bell(B.mtof(m + 12), kind="spark"), 0.10)],
     "gold": lambda m, T: [(piano(B.mtof(m), 1.0), 0.80), (B.bell(B.mtof(m), kind="lead"), 0.36), (pizz(B.mtof(m - 12), 0.24), 0.26)],
     "hearts": lambda m, T: [(piano(B.mtof(m), 0.8), 0.74), (B.bell(B.mtof(m), kind="lead"), 0.24), (B.bell(B.mtof(m + 12), kind="spark"), 0.09)],
+    "diamond": lambda m, T: [(B.bell(B.mtof(m), kind="lead"), 0.70), (pizz(B.mtof(m), 0.30), 0.44), (B.bell(B.mtof(m + 12), kind="spark"), 0.16)],
+    "thief": lambda m, T: [(pizz(B.mtof(m), 0.34), 0.70), (piano(B.mtof(m), 1.1), 0.52), (B.bell(B.mtof(m), kind="lead"), 0.32)],
+    "paint": lambda m, T: [(piano(B.mtof(m), 1.1), 0.72), (piano(B.mtof(m - 12), 0.9), 0.40), (B.bell(B.mtof(m), kind="lead"), 0.34), (marimba(B.mtof(m), 0.4), 0.26)],
+    "ice": lambda m, T: [(B.bell(B.mtof(m), kind="lead"), 0.62), (pizz(B.mtof(m), 0.28), 0.60), (B.bell(B.mtof(m + 12), kind="spark"), 0.12)],
+    "jelly": lambda m, T: [(marimba(B.mtof(m), 0.46), 0.72), (B.bell(B.mtof(m), kind="lead"), 0.42), (pizz(B.mtof(m), 0.24), 0.40)],
 }
-WET = {"lava": 0.34, "clouds": 0.36, "aurora": 0.42, "synthwave": 0.20, "ocean": 0.34, "bubbles": 0.28, "stars": 0.32, "bloom": 0.38, "gold": 0.32, "hearts": 0.42}
+WET = {"lava": 0.34, "clouds": 0.36, "aurora": 0.42, "synthwave": 0.20, "ocean": 0.34, "bubbles": 0.28, "stars": 0.32, "bloom": 0.38, "gold": 0.32, "hearts": 0.42,
+       "diamond": 0.36, "thief": 0.28, "paint": 0.30, "ice": 0.38, "jelly": 0.24}
+
+
+def choke(y, gap, fade=0.018):
+    """Let a note ring until its bar is struck again."""
+    n, m = int(gap * SR), int(fade * SR)
+    if len(y) <= n:
+        return y
+    y = np.array(y[:n + m // 3])
+    y[-m:] *= np.cos(np.linspace(0, np.pi / 2, len(y[-m:]))) ** 2
+    return y
+
+
+OCTAVE_BELOW = {"paint"}   # leads with a layer an octave down
 
 
 def events():
@@ -300,8 +410,15 @@ def events():
     for v in C.VO:
         for i in range(v.N):
             pan = float(np.clip(v.P[i, 0] / 6.0, -1, 1)) * (0.0 if C._turns else 0.40)
+            t, f = v.t[i], B.mtof(int(v.midi[i]))
+            if S.E.get("in_phase"):   # the same pitch again can land half a wave off and cancel what still rings: put every landing of a pitch on one phase, under 4 ms away
+                g0 = f / 2 if S.EPISODE in OCTAVE_BELOW else f
+                t += ((-g0 * t + 0.5) % 1.0 - 0.5) / g0
             for y, g in LEAD[S.EPISODE](int(v.midi[i]), v.T[i]):
-                ev.append((v.t[i], y, g, pan))
+                if S.E.get("in_phase"):                     # striking a ringing bar again stops the old ring, so repeats don't pile up louder and louder
+                    gap = min((v.t[j] - v.t[i]) % C.PERIOD or C.PERIOD for j in range(v.N) if v.midi[j] == v.midi[i])
+                    y = choke(y, gap)
+                ev.append((t, y, g, pan))
             ev.append((v.t[i], B.knock(_r.uniform(2400, 2900), 0.006, 0.45, 0.07), 0.09, pan))
     return ev + globals()["band_" + S.EPISODE]()
 

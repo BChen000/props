@@ -46,6 +46,7 @@ static v3 FLOOR_COL = {0.01f, 0.02f, 0.03f}, FLOOR_LINE = {1, 0.1f, 0.8f}, FLOOR
 static float SUN = 0, SUN_EL = 0.17f, SUN_R = 0.17f;
 static v3 SUN_A = {1.0f, 0.75f, 0.12f}, SUN_B = {1.0f, 0.05f, 0.45f};
 static float GLOW_K = 7.5f, WAVE = 1, FLOOR_F = 0.12f, VEIN = 0, FILM = 1, FLOOR_FAR = 0;
+static float BEFORE = 0, AFTER = 0, FROST = 0, BEVEL = 0.11f;                   // tile materials: BEFORE 1 coal, 2 wood, 3 stone, 4 porcelain; AFTER 1 diamond, 2 paint, 3 ice, 4 jelly
 
 static void load_world(const char *path) {
     struct { const char *n; float *p; int k; } T[] = {
@@ -55,7 +56,8 @@ static void load_world(const char *path) {
         {"EDGE_W", &EDGE_W, 1}, {"BLOOM", &BLOOM, 1}, {"BLOOM_T", &BLOOM_T, 1}, {"VIG", &VIG, 1}, {"AMB_REFL", &AMB_REFL, 1}, {"FLOOR", &FLOOR, 1},
         {"FLOOR_Z", &FLOOR_Z, 1}, {"GRID", &GRID, 1}, {"NOISE_L", &NOISE_L, 1}, {"FLOOR_COL", &FLOOR_COL.x, 3}, {"FLOOR_LINE", &FLOOR_LINE.x, 3}, {"FLOOR_FOG", &FLOOR_FOG.x, 3},
         {"SUN", &SUN, 1}, {"SUN_EL", &SUN_EL, 1}, {"SUN_R", &SUN_R, 1}, {"SUN_A", &SUN_A.x, 3}, {"SUN_B", &SUN_B.x, 3}, {"GLOW_K", &GLOW_K, 1}, {"LIT_SOLID", &LIT_SOLID, 1},
-        {"WAVE", &WAVE, 1}, {"FLOOR_F", &FLOOR_F, 1}, {"VEIN", &VEIN, 1}, {"FILM", &FILM, 1}, {"FLOOR_FAR", &FLOOR_FAR, 1}};
+        {"WAVE", &WAVE, 1}, {"FLOOR_F", &FLOOR_F, 1}, {"VEIN", &VEIN, 1}, {"FILM", &FILM, 1}, {"FLOOR_FAR", &FLOOR_FAR, 1},
+        {"BEFORE", &BEFORE, 1}, {"AFTER", &AFTER, 1}, {"FROST", &FROST, 1}, {"BEVEL", &BEVEL, 1}};
     FILE *f = fopen(path, "r"); char name[64]; float a, b, c; char line[256];
     while (f && fgets(line, sizeof line, f)) {
         a = b = c = 0;
@@ -371,12 +373,148 @@ static v3 shade_bubble(Hit *h, v3 d, int depth) {
     return add(col, mul(mix3(V(1, 1, 1), film, 0.35f), e * 0.75f * keep));
 }
 
+// ---------------- tile materials that change when the marble lands ----------------
+// nearest random point of a grid: returns its id and how far the border with its neighbour is
+static uint32_t cells(float x, float y, int seed, float *border) {
+    int ix = (int)floorf(x), iy = (int)floorf(y); float d1 = 1e9f, d2 = 1e9f; uint32_t id = 0;
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+        uint32_t q = hash2(ix + i, iy + j, seed); float a = ix + i + 0.1f + 0.8f * u01(q) - x, b = iy + j + 0.1f + 0.8f * u01(hash2(q, 5, 7)) - y, d = a * a + b * b;
+        if (d < d1) { d2 = d1; d1 = d; id = q; } else if (d < d2) d2 = d;
+    }
+    *border = sqrtf(d2) - sqrtf(d1);
+    return id;
+}
+static float ridge(float x, float y, float w, int seed) { return expf(-fabsf(pnoise(x, y, 0.5f, 512, 4, seed) - 0.5f) / w); }
+
+// a gem cut on a rectangular bar: a table, a ring of kites, a ring of long facets; returns three random numbers and the edge distance
+static void gem(float x, float y, float hx, float hy, float turn, int id, float *t, float *ed) {
+    float qx = x / hx, qy = y / hy, r = powf(qx * qx * qx * qx + qy * qy * qy * qy, 0.25f), an = atan2f(y * hx / hy, x) / (2 * (float)M_PI) + 0.5f + turn;
+    #define ZIG(n_, o_) (fabsf(an * (n_) + (o_) - floorf(an * (n_) + (o_)) - 0.5f) * 2)
+    float b0 = 0.12f + 0.20f * ZIG(8, 0.25f), b1 = 0.44f + 0.14f * ZIG(8, 0), b2 = 0.72f + 0.14f * ZIG(16, 0.5f);
+    int ring = r < b0 ? 0 : (r < b1 ? 1 : (r < b2 ? 2 : 3)), n = ring == 0 ? 8 : (ring == 1 ? 16 : (ring == 2 ? 16 : 32));
+    float sv = an * n + (ring == 1 ? 0.5f : 0), sf = sv - floorf(sv); int f = ((int)floorf(sv)) % n;
+    *ed = fminf(fminf(fabsf(r - b0), fminf(fabsf(r - b1), fabsf(r - b2))) * 1.3f, fminf(sf, 1 - sf) * r * 5.0f / n);
+    for (int i = 0; i < 3; i++) t[i] = u01(hash2(f, ring + 10 * id, 131 + i));
+}
+
+static v3 shade_skin(Hit *h, v3 d, int depth, v3 pl, v3 nl, v3 n, float L, float front, float line, int top) {
+    const Slab *s = &sl[h->idx];
+    float u, v, id = s->p1 * 7.31f, z;                       // u, v run along the face that was hit
+    v3 T, Bt; float ax = fabsf(nl.x), ay = fabsf(nl.y), az = fabsf(nl.z);
+    if (az >= ax && az >= ay) { u = pl.x; v = pl.y; T = s->X; Bt = s->Y; }
+    else if (ax > ay) { u = pl.y; v = pl.z + 5; T = s->Y; Bt = s->Z; }
+    else { u = pl.x; v = pl.z + 9; T = s->X; Bt = s->Z; }
+    u += 40; v += 40 + id;
+    float sh = marble_shadow(h->p), ao = top ? marble_ao(h->p) : 1, cosv = fmaxf(0, -dot(d, n));
+    v3 amb = mix3(AMB_BOT, AMB_TOP, 0.5f + 0.5f * n.z), c0 = V(0, 0, 0), c1 = V(0, 0, 0), W1 = V(1, 1, 1);
+    v3 hv = norm(sub(Ld, d));
+    #define BUMP(gx, gy, k) norm(add(n, add(mul(T, (gx) * (k)), mul(Bt, (gy) * (k)))))
+    if (L < 0.999f) {                                        // before
+        v3 a = C_UNLIT, nb = n; float gx, gy, spec = 0.10f, ex = 40, refl = 0.6f;
+        if (BEFORE == 1) {                                   // coal: black, broken into little shiny planes
+            float bd; uint32_t c = cells(u * 1.7f, v * 1.7f, 101, &bd), c2 = cells(u * 4.3f, v * 4.3f, 102, &bd);
+            float r1 = u01(c) - 0.5f + 0.35f * (u01(c2) - 0.5f), r2 = u01(hash2(c, 1, 2)) - 0.5f + 0.35f * (u01(hash2(c2, 1, 2)) - 0.5f), g = pnoise_d(u * 6, v * 6, 512, 105, &gx, &gy);
+            a = mul(V(0.026f, 0.027f, 0.032f), 0.5f + g);
+            nb = BUMP(r1 * 1.15f + gx * 0.16f, r2 * 1.15f + gy * 0.16f, 1); spec = 0.45f; ex = 24; refl = 0.85f;
+        } else if (BEFORE == 2) {                            // wood: long grain, darker rings
+            float w = pnoise(u * 0.7f, v * 1.3f, 0.5f, 512, 4, 111), g1 = pnoise(u * 1.1f, v * 9 + w * 5, 0.5f, 512, 4, 112), g2 = pnoise_d(u * 2.5f, v * 34, 512, 113, &gx, &gy);
+            float ring = 0.5f + 0.5f * sinf((v * 3.2f + w * 4.5f) * 3.1f);
+            a = mul(mix3(V(0.150f, 0.052f, 0.018f), V(0.46f, 0.205f, 0.075f), clampf(0.30f * ring + 0.50f * g1 + 0.30f * g2, 0, 1)), 1.0f);
+            nb = BUMP(gx * 0.2f, gy, 0.05f); spec = 0.12f; ex = 30; refl = 0.5f;
+        } else if (BEFORE == 3) {                            // granite
+            float g = pnoise_d(u * 3, v * 3, 512, 121, &gx, &gy), f1 = pnoise(u * 11, v * 11, 0.5f, 512, 4, 122), f2 = u01(hash2((int)floorf(u * 26), (int)floorf(v * 26), 123));
+            a = mul(V(0.30f, 0.31f, 0.34f), 0.55f + 0.55f * g + 0.45f * (f1 - 0.5f) + (f2 > 0.93f ? 0.55f : 0) - (f2 < 0.09f ? 0.35f : 0));
+            nb = BUMP(gx, gy, 0.14f); spec = 0.04f; ex = 20; refl = 0.25f;
+        }
+        c0 = mulv(a, add(mul(KEY, fmaxf(0, dot(nb, Ld)) * sh), mul(amb, ao)));
+        c0 = add(c0, mul(KEY, powf(fmaxf(0, dot(nb, hv)), ex) * spec * sh));
+        if (BEFORE == 4) c0 = add(c0, mul(KEY, powf(fmaxf(0, dot(n, hv)), 260) * 2.0f * sh));
+        float F = 0.04f + 0.96f * powf(1 - fmaxf(0, -dot(d, nb)), 5);
+        v3 r = sub(d, mul(nb, 2 * dot(d, nb))); if (top && r.z < 0.03f) r.z = 0.03f;
+        v3 rc = depth == 0 ? shade(add(h->p, mul(n, 2e-3f)), norm(r), 1, &z, 0, 0, 0) : mix3(AMB_BOT, AMB_TOP, 0.7f);
+        c0 = add(c0, mul(rc, F * refl * ao));
+    }
+    if (L > 0.001f) {                                        // after
+        float F = 0.04f + 0.96f * powf(1 - cosv, 5), nh = fmaxf(0, dot(n, hv));
+        v3 rf = sub(d, mul(n, 2 * dot(d, n))); if (top && rf.z < 0.03f) rf.z = 0.03f;
+        v3 rc = depth == 0 ? shade(add(h->p, mul(n, 2e-3f)), norm(rf), 1, &z, 0, 0, 0) : mix3(AMB_BOT, AMB_TOP, 0.8f);
+        if (AFTER == 1) {                                    // diamond: hard facets, each bending red, green and blue its own way
+            float tf[3], tp[3], ed, ed2; int cell = (int)s->p1;
+            v3 dl = V(dot(d, s->X), dot(d, s->Y), dot(d, s->Z));
+            if (top) {
+                float k = 0.62f * s->hz / fmaxf(0.25f, -dl.z);   // how far the ray slides before it meets the lower facets
+                gem(pl.x, pl.y, s->hx, s->hy, 0, cell, tf, &ed);
+                gem((pl.x + dl.x * k + 0.30f * (tf[0] - 0.5f)) * 1.30f, (pl.y + dl.y * k + 0.30f * (tf[1] - 0.5f)) * 1.30f, s->hx, s->hy, 0.031f, cell + 3, tp, &ed2);
+            } else {
+                for (int l = 0; l < 2; l++) {
+                    float k = l ? 1.9f : 1.1f, uu = u + (l ? dot(d, T) * 0.5f + 0.3f * (tf[0] - 0.5f) : 0), vv = v + (l ? dot(d, Bt) * 0.5f : 0), sk = (vv - 40) * (l ? -0.8f : 0.9f); int cx = (int)floorf(uu * k + sk), cy = (int)floorf(vv * k); float a_ = uu * k + sk - cx, b_ = vv * k - cy;
+                    for (int i = 0; i < 3; i++) (l ? tp : tf)[i] = u01(hash2(cx * 2 + (a_ + b_ > 1), cy + 100 * l, 131 + i));
+                    *(l ? &ed2 : &ed) = fminf(fminf(a_, b_), fabsf(a_ + b_ - 1) * 0.7f);
+                }
+            }
+            float t3 = tp[2];
+            v3 nf = BUMP(tf[0] - 0.5f, tf[1] - 0.5f, 0.55f), c; float *cc = &c.x;
+            for (int i = 0; i < 3; i++) {                    // the light that comes back up, its colours fanned out a little
+                v3 q = norm(V(dl.x * 0.6f + (tp[0] - 0.5f) * 2.0f + (i - 1) * 0.16f + 0.35f * pl.x, dl.y * 0.6f + (tp[1] - 0.5f) * 2.0f + 0.35f * pl.y, 0.42f + 0.5f * tf[2]));
+                v3 e = sky_dir(norm(add(add(mul(s->X, q.x), mul(s->Y, q.y)), mul(s->Z, q.z)))); cc[i] = (&e.x)[i];
+            }
+            float g = lum(c); c = mix3(V(g, g, g), c, 0.62f);
+            c = mulv(c, V(1.05f, 1.22f, 1.32f));
+            float br = t3 < 0.30f ? 0.16f : (t3 < 0.72f ? 0.95f : 2.7f);   // dark, clear and blazing facets side by side, as in a real stone
+            c = add(mul(c, br * (0.75f + 0.5f * tf[2])), V(0.015f, 0.05f, 0.08f));
+            float fire = powf(fmaxf(0, dot(norm(add(nf, mul(n, 0.4f))), hv)), 60) + 0.5f * (tp[1] > 0.88f);
+            v3 hue = V(0.5f + 0.5f * cosf(6.28f * t3), 0.5f + 0.5f * cosf(6.28f * (t3 + 0.33f)), 0.5f + 0.5f * cosf(6.28f * (t3 + 0.67f)));
+            c = add(c, mul(add(mul(hue, 2.2f), W1), fire * 1.6f * sh));
+            c = add(c, mul(W1, 0.22f * expf(-ed * ed / 0.00018f) + 0.07f * expf(-ed2 * ed2 / 0.00018f)));
+            c1 = add(mul(c, 1 - F), mul(rc, F + 0.10f)); c1 = add(c1, mul(W1, line * 0.55f + powf(nh, 200) * 5 * sh));
+            c1 = mul(c1, 0.45f + 0.55f * ao);
+        } else if (AFTER == 2) {                             // wet paint
+            float nd = fmaxf(0, dot(n, Ld));
+            c1 = mulv(mul(s->col, 0.92f), add(mul(KEY, (0.25f + 0.75f * nd) * (0.35f + 0.65f * sh)), mul(amb, ao)));
+            c1 = add(c1, mul(s->col, 0.10f + s->flash * 0.5f));
+            c1 = add(c1, add(mul(rc, 0.05f + F * 0.9f), mul(KEY, (powf(nh, 300) * 5 + powf(nh, 30) * 0.18f) * sh)));
+        } else if (AFTER == 3) {                             // ice: see-through blue, white cracks inside, frost on the edges
+            float par = 0.35f, uu = u + dot(d, T) * par, vv = v + dot(d, Bt) * par;
+            float cr1 = ridge(uu * 1.1f, vv * 1.1f, 0.018f, 141), cr2 = ridge(uu * 2.7f + 5, vv * 2.7f, 0.022f, 142), cl = pnoise(uu * 1.6f, vv * 1.6f, 0.5f, 512, 4, 143);
+            float fr = clampf(line * 1.4f + 0.55f * smoothstep(0.55f, 0.85f, pnoise(u * 4, v * 4, 0.5f, 512, 4, 144)) + front * 1.5f, 0, 1);
+            v3 bc = depth == 0 ? shade(add(h->p, mul(d, 2e-3f)), norm(add(d, mul(n, -0.22f))), 1, &z, 0, 0, 0) : V(0.25f, 0.55f, 0.65f);
+            v3 body = mix3(V(0.20f, 0.62f, 0.86f), V(0.72f, 0.92f, 1.0f), cl);
+            c1 = add(mul(mulv(bc, V(0.62f, 0.92f, 1.0f)), 0.55f), mul(mulv(body, add(mul(KEY, 0.30f + 0.30f * fmaxf(0, dot(n, Ld)) * sh), mul(amb, 0.8f))), 0.62f));
+            c1 = add(c1, mul(V(0.85f, 0.97f, 1.0f), 0.38f * cr1 + 0.20f * cr2));
+            c1 = mix3(c1, mulv(V(0.93f, 0.97f, 1.0f), add(mul(KEY, 0.35f + 0.55f * sh), mul(amb, ao))), fr * 0.80f);
+            float tw = u01(hash2((int)floorf(u * 17), (int)floorf(v * 17), 145));
+            c1 = add(c1, mul(W1, tw > 0.972f ? 1.3f * powf(fmaxf(0, sinf(tw * 9000 + 22 * dot(d, T) + 17 * dot(d, Bt))), 6) : 0));
+            c1 = add(c1, add(mul(rc, (0.06f + F) * (1 - 0.6f * fr)), mul(KEY, powf(nh, 240) * 4.5f * sh)));
+            c1 = mul(c1, 0.55f + 0.45f * ao);
+        } else if (AFTER == 4) {                             // jelly: the light goes through it and comes out coloured
+            v3 dl = V(dot(d, s->X), dot(d, s->Y), dot(d, s->Z)); float len = 1e9f;
+            len = fminf(len, (s->hz - pl.z * (dl.z > 0 ? 1 : -1)) / (fabsf(dl.z) + 1e-3f)); len = fminf(len, (s->hx - pl.x * (dl.x > 0 ? 1 : -1)) / (fabsf(dl.x) + 1e-3f)); len = fminf(len, (s->hy - pl.y * (dl.y > 0 ? 1 : -1)) / (fabsf(dl.y) + 1e-3f));
+            len = clampf(len, 0.02f, 3.5f);
+            v3 tr = V(expf(-len * 1.35f * (1.05f - s->col.x)), expf(-len * 1.35f * (1.05f - s->col.y)), expf(-len * 1.35f * (1.05f - s->col.z)));
+            v3 bc = depth == 0 ? shade(add(h->p, mul(d, 2e-3f)), norm(add(d, mul(n, -0.18f))), 1, &z, 0, 0, 0) : V(0.3f, 0.5f, 0.55f);
+            float thick = 1 - expf(-len * 0.9f), under = 0.5f + 0.5f * clampf(-pl.z / s->hz, -1, 1);
+            c1 = mul(mulv(bc, tr), 0.95f);
+            c1 = add(c1, mulv(s->col, add(mul(KEY, (0.20f + 0.28f * thick + 0.42f * under) * (0.45f + 0.55f * sh)), mul(amb, 0.7f))));
+            c1 = add(c1, mul(s->col, 0.10f + s->flash * 0.55f + 0.35f * line));
+            int bx = (int)floorf(u * 3.1f), by = (int)floorf(v * 3.1f); float q = u01(hash2(bx, by, 151));
+            if (q > 0.72f) { float ox = u * 3.1f - bx - 0.3f - 0.4f * u01(hash2(bx, by, 152)), oy = v * 3.1f - by - 0.3f - 0.4f * u01(hash2(bx, by, 153)), rr = 0.05f + 0.10f * (q - 0.72f) / 0.28f, dd = sqrtf(ox * ox + oy * oy);
+                c1 = add(c1, mul(add(s->col, V(0.4f, 0.4f, 0.4f)), 0.40f * expf(-(dd - rr) * (dd - rr) / 0.0006f))); }
+            c1 = add(c1, add(mul(rc, 0.06f + F * 0.95f), mul(KEY, (powf(nh, 170) * 6 + powf(nh, 22) * 0.22f) * sh)));
+            c1 = mul(c1, 0.6f + 0.4f * ao);
+        }
+    }
+    v3 col = mix3(c0, c1, L);
+    v3 fc_ = AFTER == 3 ? V(0.85f, 0.97f, 1.0f) : (AFTER == 1 ? V(0.9f, 1.0f, 1.1f) : s->col);
+    if (AFTER != 2) col = add(col, mul(add(mul(fc_, 1.0f), V(0.25f, 0.25f, 0.25f)), front * (AFTER == 4 ? 0.8f : 1.3f)));
+    return col;
+}
+
 static v3 shade_slab(Hit *h, v3 d, int depth) {
     const Slab *s = &sl[h->idx];
     if (s->shape == 6) return shade_bubble(h, d, depth);
     v3 pl = h->pl, nl = h->nl, n2 = nl;
     float hx = s->hx, hy = s->hy, hz = s->hz, e = 1e9f;
-    const float BW = 0.11f, BEND = 1.15f;
+    const float BW = BEVEL, BEND = 1.15f;
     int flat = fabsf(nl.z) > 0.5f, top = nl.z > 0.5f;
     // distance to the face's edges, and a bevelled normal
     #define EDGE_TO(dist, nv) { float e_ = (dist); if (e_ < BW) n2 = add(n2, mul(nv, (1 - e_ / BW) * BEND)); if (e_ < e) e = e_; }
@@ -405,6 +543,14 @@ static v3 shade_slab(Hit *h, v3 d, int depth) {
     float dx = pl.x - s->ix, dy = pl.y - s->iy, dz = top ? 0 : (hz - pl.z) * 1.2f, dist = sqrtf(dx * dx + dy * dy + dz * dz);
     if (s->mode < 0.5f) {                                    // colour spreads from the impact point
         if (s->fill > 0) {
+            if (AFTER == 2) {
+                if (top) { float th = atan2f(pl.y, pl.x); dist *= 1.25f - 0.62f * pnoise(2.1f * cosf(th) + 9 + s->p1 * 2.3f, 2.1f * sinf(th) + 9, 0.5f, 512, 4, 91) - 0.18f * pnoise(6 * cosf(th) + 19, 6 * sinf(th) + 9 + s->p1, 0.5f, 512, 4, 92); L = 1 - smoothstep(s->fill - 0.10f, s->fill, dist); }
+                else {
+                    float u = fabsf(nl.x) > fabsf(nl.y) ? pl.y * (nl.x > 0 ? 1 : -1) + 11 : pl.x * (nl.y > 0 ? 1 : -1) + 31, q = pnoise(u * 2.1f + s->p1 * 5.3f, 3.5f, 0.5f, 512, 4, 93), run = 1 - expf(-fmaxf(0, s->fill - 1.6f) / 3.4f);
+                    float len = hz * (0.55f + 3.4f * smoothstep(0.30f, 0.80f, q)) * run;
+                    L = 1 - smoothstep(len - 0.05f, len, hz - pl.z);
+                }
+            } else
             L = 1 - smoothstep(s->fill - 0.5f, s->fill, dist);
             if (s->fill < 7) front = expf(-((dist - s->fill) * (dist - s->fill)) / 0.045f) * (1 - s->fill / 7);
         }
@@ -412,6 +558,7 @@ static v3 shade_slab(Hit *h, v3 d, int depth) {
         L = s->fill > 50 ? 1 : (s->fill <= 0 ? 0 : 1 - smoothstep(s->fill - 0.35f, s->fill + 0.05f, dist));
         if (s->fill > 0 && s->fill < 50) front = expf(-((dist - s->fill) * (dist - s->fill)) / 0.05f) * 0.9f;
     }
+    if (AFTER > 0) return shade_skin(h, d, depth, pl, nl, n, L, front, line, top);
     v3 unlit = C_UNLIT;
     if (s->shape == 5) {                                     // petals: pale at the heart, a golden middle, a crease between them
         float r = sqrtf(pl.x * pl.x + pl.y * pl.y), th = atan2f(pl.x, pl.y), k = r / petal(th, hx, s->p1), cr2 = powf(fabsf(cosf(2.5f * th)), 0.5f);
@@ -474,11 +621,11 @@ static v3 shade_marble(Hit *h, v3 d, int depth) {
     float edge = -1.15f + 2.3f * m->fill;                    // new colour floods up from the contact point
     float k = m->fill >= 1 ? 1 : 1 - smoothstep(edge - 0.10f, edge + 0.02f, n.z);
     float frt = m->fill < 1 ? expf(-(n.z - edge) * (n.z - edge) / 0.012f) : 0;
-    v3 base = mix3(m->a, m->b, k);
+    v3 base = mix3(m->a, m->b, k); float mir = m->mirror < 0 ? -m->mirror * k : m->mirror;   // below 0: only the new colour is a mirror
     float nl = dot(n, Ld), wrap = fmaxf(0, (nl + 0.05f) / 1.05f);
     v3 amb = mix3(AMB_BOT, AMB_TOP, 0.5f + 0.5f * n.z), glow = tile_glow_on(h->p, n, 160);
     v3 diff = add(add(mul(KEY, wrap * 1.1f), mul(amb, 0.9f)), glow);
-    v3 col = mul(mulv(base, diff), 1 - m->mirror);
+    v3 col = mul(mulv(base, diff), 1 - mir);
     col = add(col, mul(add(mul(base, 0.9f), V(0.3f, 0.3f, 0.3f)), frt * 0.9f));
     v3 hv = norm(sub(Ld, d));
     float nh = fmaxf(0, dot(n, hv));
@@ -488,11 +635,12 @@ static v3 shade_marble(Hit *h, v3 d, int depth) {
         v3 r = sub(d, mul(n, 2 * dot(d, n)));
         float z;
         v3 rc = shade(add(h->p, mul(n, 1e-3f)), norm(r), 1, &z, 0, 0, 0);
-        col = add(col, mul(rc, F * 0.95f * (1 - m->mirror)));
-        col = add(col, mulv(rc, mul(base, 0.22f * (1 - m->mirror) + m->mirror)));
-        col = add(col, mul(rc, F * m->mirror * 0.3f));
+        if (m->mirror < 0) rc = mix3(rc, mul(V(1, 1, 1), lum(rc) * 1.25f), 0.80f * k);   // gold keeps its own colour under a blue sky
+        col = add(col, mul(rc, F * 0.95f * (1 - mir)));
+        col = add(col, mulv(rc, mul(base, 0.22f * (1 - mir) + mir)));
+        col = add(col, mul(rc, F * mir * 0.3f));
     } else
-        col = add(col, mul(base, 0.35f * m->mirror));
+        col = add(col, mul(base, 0.35f * mir));
     return col;
 }
 
@@ -536,7 +684,24 @@ static v3 shade_floor(Hit *h, v3 d, int depth) {
             }
         }
         col = mul(mix3(FLOOR_COL, FLOOR_LINE, smoothstep(0.35f, 0.85f, 0.65f * v1 + 0.35f * v2)), sh * (0.70f + 0.30f * marble_shadow(p)));
-        float cs = fmaxf(0.02f, -dot(d, n)), Fr = FLOOR_F + (0.92f - FLOOR_F) * powf(1 - cs, 4);
+        float cs = fmaxf(0.02f, -dot(d, n)), Fr = FLOOR_F + (0.92f - FLOOR_F) * powf(1 - cs, 4), frost = 0;
+        if (FROST > 0) {
+            float jag = 0, got = 0;
+            for (int i = 0; i < ns; i++) {
+                const Slab *q = &sl[i]; if (q->fill <= 0.1f) continue;
+                v3 w = sub(p, q->c); if (w.x * w.x + w.y * w.y > 90) continue;
+                float lx = fmaxf(0, fabsf(dot(w, q->X)) - q->hx * 0.5f), ly = fmaxf(0, fabsf(dot(w, q->Y)) - q->hy * 0.5f), dd = sqrtf(lx * lx + ly * ly), R = FROST * (1 - expf(-(q->fill - 0.1f) / 1.7f));
+                if (dd > R + 1.4f) continue;
+                if (!got) { int c3 = (int)roundf(NOISE_L / 1.1f), c4 = (int)roundf(NOISE_L / 0.42f); float s3 = c3 / NOISE_L, s4 = c4 / NOISE_L;
+                    jag = 1.5f * (fabsf(pnoise(p.x * s3, p.y * s3, 0.5f, c3, 4, 161) - 0.5f) * 2) + 0.7f * pnoise(p.x * s4, p.y * s4, 0.5f, c4, 4, 162); got = 1; }
+                frost = fmaxf(frost, smoothstep(R + 0.15f, R - 0.35f, dd + jag) * (0.55f + 0.45f * smoothstep(0, R, R - dd)));
+            }
+            if (frost > 0) {
+                int c5 = (int)roundf(NOISE_L / 1.7f); float s5 = c5 / NOISE_L, cr = expf(-fabsf(pnoise(p.x * s5, p.y * s5, 0.5f, c5, 4, 163) - 0.5f) / 0.02f);
+                v3 fz = mul(mix3(V(0.42f, 0.72f, 0.84f), V(0.92f, 0.98f, 1.0f), clampf(jag * 0.6f + 0.5f * cr, 0, 1)), 0.62f * sh * (0.6f + 0.4f * marble_shadow(p)));
+                col = mix3(col, fz, frost * 0.92f); Fr *= 1 - 0.75f * frost;
+            }
+        }
         v3 r = sub(d, mul(n, 2 * dot(d, n))); if (r.z < 0.015f) r.z = 0.015f;
         v3 rc = depth == 0 ? shade(add(p, V(0, 0, 1e-3f)), norm(r), 1, &z, mn >= 0 ? mlist : 0, mn, 0) : sky_dir(norm(r));
         col = add(col, mulv(add(FLOOR_COL, V(0.05f, 0.05f, 0.05f)), mul(tile_glow_on(p, V(0, 0, 1), 400), 0.8f)));

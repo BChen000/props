@@ -45,21 +45,24 @@ def main():
     import music
     import bells as B
     t0 = time.time()
-    exe, skyp, world = prepare()
     tag = f"{S.W}x{S.H}"
-    scn = os.path.join(S.BUILD, f"scenes_{tag}.bin")
-    C.write_scenes(scn, range(C.NF))
     wav = os.path.join(S.BUILD, "music.wav")
-    B.write_wav(wav, music.soundtrack())
     silent = os.path.join(S.BUILD, f"video_{tag}.mp4")
-    tr = subprocess.Popen([exe, scn, skyp, world, str(S.W), str(S.H), str(S.SPP), "0", str(C.NF)], stdout=subprocess.PIPE)
-    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{S.W}x{S.H}", "-r", str(S.FPS), "-i", "-",
-                            "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p",
-                            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", silent], stdin=tr.stdout)
-    tr.stdout.close()
-    enc.wait()
-    if tr.wait() or enc.returncode:
-        raise SystemExit("render failed")
+    sound_only = "--sound" in sys.argv                          # keep the finished picture, redo the music
+    if not sound_only:
+        exe, skyp, world = prepare()
+        scn = os.path.join(S.BUILD, f"scenes_{tag}.bin")
+        C.write_scenes(scn, range(C.NF))
+    B.write_wav(wav, music.soundtrack())
+    if not sound_only:
+        tr = subprocess.Popen([exe, scn, skyp, world, str(S.W), str(S.H), str(S.SPP), "0", str(C.NF)], stdout=subprocess.PIPE)
+        enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{S.W}x{S.H}", "-r", str(S.FPS), "-i", "-",
+                                "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p",
+                                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", silent], stdin=tr.stdout)
+        tr.stdout.close()
+        enc.wait()
+        if tr.wait() or enc.returncode:
+            raise SystemExit("render failed")
     out = os.path.join(S.BUILD, f"{S.OUT}.mp4" if S.W == 1080 else f"{S.OUT}_{tag}.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", silent, "-i", wav, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                     "-af", f"volume={loud_gain(wav):.2f}dB", "-ar", "48000", "-shortest", "-movflags", "+faststart", out], check=True)

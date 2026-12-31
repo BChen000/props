@@ -48,8 +48,10 @@ class Voice:
             self.col = np.array([hex_lin(E["palette"][(i * E.get("pal_step", 1)) % len(E["palette"])]) for i in range(self.N)])
         else:
             self.col = np.array([hex_lin(E["palette"][int(m)]) for m in self.midi])
-        self.steal = v["marble"][0] == "steal"
-        self.base = None if self.steal else hex_lin(v["marble"][0])
+        self.kind = v["marble"][0] if v["marble"][0] in ("steal", "paint") else ("gulp" if len(v["marble"]) > 1 else "plain")
+        self.steal = self.kind == "steal"
+        self.base = None if self.kind in ("steal", "paint") else hex_lin(v["marble"][0])
+        self.gulp = hex_lin(v["marble"][1]) if self.kind == "gulp" else None
         self.mirror = v["mirror"]
 
     def tile(self, k):
@@ -79,6 +81,14 @@ class Voice:
         if self.steal:
             i = self.index(t)
             return [*c, S.R, *self.col[(i - 1) % self.N], *self.col[i % self.N], min(1.0, (t - self.time(i)) / 0.17 + 0.04), self.mirror]
+        if self.kind == "paint":                             # it carries the colour of the tile it is about to paint
+            i = self.index(t)
+            return [*c, S.R, *self.col[i % self.N], *self.col[(i + 1) % self.N], min(1.0, (t - self.time(i)) / 0.17 + 0.04), self.mirror]
+        if self.kind == "gulp":                              # the tile's metal floods up it on every landing, then drains away
+            i = self.index(t)
+            a, level = t - self.time(i), lambda x: 0.12 + 0.94 * np.exp(-max(0.0, x - 0.13) / 0.17)
+            was = level(self.T[(i - 1) % self.N])
+            return [*c, S.R, *self.base, *self.gulp, was + (1.06 - was) * min(1.0, a / 0.09) if a < 0.13 else level(a), self.mirror]
         return [*c, S.R, *self.base, *self.base, 1.0, self.mirror]
 
 
@@ -198,7 +208,12 @@ def tile_record(vi, k, t):
         p1 = 1.0 if q > 2.2 else 1 - np.exp(-4.2 * q) * np.cos(5.2 * q)
         hx = hy = hx * (1 + 0.12 * p1)
         M = M @ rot((0, 0, 1), 0.55 * (min(p1, 1.0) - 1) * _SPIN[vi][n])
-    if E["world"].get("VEIN"):
+    if ANIM == "jelly" and a >= 0:                          # the marble squashes it and it wobbles, bulging as it flattens
+        w = 0.40 * np.exp(-a / 0.34) * np.sin(2 * np.pi * 3.1 * a) * min(1.0, a / 0.02)
+        hz *= 1 - w
+        hx, hy = hx * (1 + 0.30 * w), hy * (1 + 0.42 * w)
+        M = M @ rot((1, 0, 0), 0.16 * np.exp(-a / 0.40) * np.sin(2 * np.pi * 2.3 * a) * _SPIN[vi][n])
+    if E["world"].get("VEIN") or E["world"].get("AFTER"):
         p1 = float(n)
     if ANIM == "flyin":
         lead, settle, hold = E["lead"], E["settle"], E["hold"]
@@ -251,9 +266,14 @@ def bursts(t, pos, f):
         for _ in range(BU["n"]):
             th, sp, up, tw, sz = r.uniform(0, 2 * np.pi), r.uniform(0.45, 1.0), r.uniform(0.35, 1.0), r.uniform(-1, 1), r.uniform(0.6, 1.0)
             o = v.tile(k) + np.array([np.cos(th), np.sin(th), 0]) * BU["ring"] * r.uniform(0.75, 1.0)
-            late = r.uniform(0, 0.45) if BU["kind"] == 4 else 0.0
+            late = r.uniform(0, 0.45) if BU["kind"] == 4 or BU.get("suck") else 0.0
             b = np.clip((q - late) / (1 - late), 0, 1)
-            if BU["kind"] == 4:                              # glints sit on the gold and twinkle
+            if BU.get("suck"):                               # drops leap off the tile and are drawn into the marble
+                m, b = v.pos(t)[0], np.clip((q - 0.35 * late) / (1 - 0.35 * late), 0, 1)
+                o[2] += 1.5 * up * np.sin(np.pi * min(1.0, b * 1.1))
+                o = o + (m - o) * b ** 1.7
+                size, alpha = BU["size"] * sz * min(1.0, a / 0.03) * (1 - 0.55 * b), 1.0 if b < 0.97 else 0.0
+            elif BU["kind"] == 4:                            # glints sit on the gold and twinkle
                 o[2] += 0.12
                 size, alpha = BU["size"] * sz * np.sin(np.pi * b), np.sin(np.pi * b) * 2.2
             else:

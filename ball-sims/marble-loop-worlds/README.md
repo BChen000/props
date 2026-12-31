@@ -1,6 +1,6 @@
 # marble-loop-worlds
 
-Ten worlds for the "Where does it loop?" Short, one command each: a glossy marble hops along a path, every landing plays the next note of a famous song and changes its tile, and the video loops seamlessly. It keeps what made `../marble-loop-path` work (one marble, a path you can see ahead, one note per landing, no visible loop point) and gives every video its own place, song, tile shape, marble and one big new idea. Made from GJ's request on Dec 29 2026 after the original got 65K views on Facebook and was #1 and #3 of 15 on Instagram and TikTok: "Create 5 variations of this".
+Fifteen worlds for the "Where does it loop?" Short, one command each: a glossy marble hops along a path, every landing plays the next note of a famous song and changes its tile, and the video loops seamlessly. It keeps what made `../marble-loop-path` work (one marble, a path you can see ahead, one note per landing, no visible loop point) and gives every video its own place, song, tile shape, marble and one big new idea. Made from GJ's request on Dec 29 2026 after the original got 65K views on Facebook and was #1 and #3 of 15 on Instagram and TikTok: "Create 5 variations of this".
 
 ![preview](preview.png)
 
@@ -16,30 +16,40 @@ Ten worlds for the "Where does it loop?" Short, one command each: a glossy marbl
 | `bubbles` | blue sky above white clouds | *Eine kleine Nachtmusik* | the path is soap bubbles; every landing pops one |
 | `gold` | tropical sea | *Symphony No. 40* | white marble slabs turn to polished gold |
 | `bloom` | spring lake, hills, cherry trees | *Prelude in C* | buds open into flowers, 64 landings |
+| `diamond` | lagoon with green islands | *Badinerie* | black coal bars crack into cut diamond |
+| `thief` | teal sea at golden hour | *Caprice No. 24* | the whole path is gold; the marble drinks it and leaves bare stone |
+| `paint` | teal sea under a rainbow | *Symphony No. 5* | white bars burst into colour, with splats and drips; the marble carries the next colour |
+| `ice` | teal lake under a glacier | *Winter* | wooden planks freeze, and frost spreads over the water round them |
+| `jelly` | teal sea, pink clouds | *Les Toréadors* | granite bars turn to jelly that squashes and wobbles |
 
-## What worked (Instagram, Dec 30 2026, about 3 hours after posting)
-| Video | Views | Loop | Mean brightness | Dark pixels |
-|---|---|---|---|---|
-| `clouds` | 20.5K | 12 s | 66% | 0% |
-| `ocean` | 17.1K | 12 s | 51% | 0% |
-| `aurora` | 135 | 15 s | 33% | 35% |
-| `synthwave` | 131 | 15 s | 38% | 26% |
-| `lava` | 128 | 15 s | 26% | 62% |
+## What worked (Instagram, read Dec 31 2026, 3 am ET)
+| Video | Views | Loop | Setting | Tiles | Tune |
+|---|---|---|---|---|---|
+| `gold` | 135K | 12 s | bright teal water | flat rectangular slabs | fast Mozart, minor |
+| `ocean` | 76.2K | 12 s | bright teal water | flat rectangular bars | fast Mozart, minor |
+| `stars` | 24.2K | 12 s | pink clouds | stars | *Korobeiniki* |
+| `clouds` | 22.9K | 12 s | sunset clouds | discs | *Für Elise* |
+| `bloom` | 22.6K | 12 s | teal lake | flowers | Bach prelude |
+| `bubbles` | 22.1K | 12 s | blue sky | bubbles | *Eine kleine Nachtmusik* |
+| `hearts` | 1,656 | 12 s | lilac dusk | hearts | *Moonlight Sonata* |
+| `aurora`, `synthwave`, `lava` | 166, 160, 148 | 15 s | dark | blocks, slabs, hexagons | |
 
-All 15 Reels posted before these got 119-210 (the original loop was the 210), so 2 of 20 ever left the test batch. `aurora` went up about a minute after `clouds` with the same kind of caption, so time and copy don't explain it. Likes were low on both hits (0.4% of views) with no comments: the views came from watching, not reacting. The five worlds from `stars` down (Dec 30) keep everything the two hits share: 12 s, 50-66% brightness with no dark areas, one marble, the whole path in view, a famous piano piece. Length and brightness always moved together in these six videos, so which one matters isn't separated yet. On TikTok every loop video stayed under 400 views.
+- The recipe that gets out of the test batch: a bright 12 s loop with one marble and the whole path in view (6 of 7; the three dark 15 s ones all stopped under 170). Length and brightness always moved together, so which one matters isn't separated.
+- Four hits stopped between 22K and 24K, which looks like the end of a first push: `clouds` went from 20.5K to 22.9K in a day while `ocean` went from 17.1K to 76.2K. Only the two that kept going have bright teal water, flat rectangular bars and a fast, driving tune together. Two videos are a hint, not proof; `diamond`, `thief`, `paint`, `ice` and `jelly` (Dec 31) are built to test it.
+- Likes don't predict it: `bubbles` had the best rate (0.92% of views) and stopped at 22K, `gold` had 0.35%.
 
-**Used in:** ten Marble Pop Shorts (the first five posted Dec 30 2026, the second five made the same day). Checked with `check.py` on the first five finished files: the step from the last frame to the first is within the range of its neighbouring frames, the marble and camera after one loop match the start exactly, the soundtrack has no step at the seam, and loudness is -13.0 to -13.1 LUFS. The note check finds 45 of 47 landings starting their own note in `synthwave`, 35 of 35 in `clouds`, 49 of 50 in `lava` and 38 of 38 in `ocean`; in `aurora` it separates only 60 of 72, because two marbles play overlapping notes at once. The second five pass the same checks (every loop step within its neighbours, -13.0 to -13.1 LUFS; repeated notes that still ring are the only landings the note check can't separate). Their full renders took 5 min (`bubbles`), 8 (`stars`), 9 (`gold`), 12 (`hearts`) and 14 (`bloom`). For the first five, full renders took 11 min (`clouds`), 13 min (`lava`), 15 min (`synthwave`), 22 min (`ocean`) and 26 min (`aurora`) on 2 cores, including painting the sky.
+**Used in:** fifteen Marble Pop Shorts (the first ten posted Dec 30 2026, the last five made Dec 31). Checked with `check.py` on the first five finished files: the step from the last frame to the first is within the range of its neighbouring frames, the marble and camera after one loop match the start exactly, the soundtrack has no step at the seam, and loudness is -13.0 to -13.1 LUFS. The note check finds 45 of 47 landings starting their own note in `synthwave`, 35 of 35 in `clouds`, 49 of 50 in `lava` and 38 of 38 in `ocean`; in `aurora` it separates only 60 of 72, because two marbles play overlapping notes at once. The second five pass the same checks (every loop step within its neighbours, -13.0 to -13.1 LUFS; repeated notes that still ring are the only landings the note check can't separate). The last five pass too (loop steps within or level with their neighbours, -13.0 LUFS): all 48 notes of `diamond` and all 47 of `jelly` start on their own; `ice` (44 of 60), `thief` (40 of 44) and `paint` (31 of 48) repeat pitches while they still ring, and there the weakest note is 0.44 to 0.62 of the typical level. Badinerie's notes were written from memory, not checked against a score. The sound was measured, not listened to. Full renders of the last five took 13 min (`paint`), 22 (`diamond`), 23 (`thief`, `jelly`) and 39 (`ice`), most of it while another render shared the cores. The second five's full renders took 5 min (`bubbles`), 8 (`stars`), 9 (`gold`), 12 (`hearts`) and 14 (`bloom`). For the first five, full renders took 11 min (`clouds`), 13 min (`lava`), 15 min (`synthwave`), 22 min (`ocean`) and 26 min (`aurora`) on 2 cores, including painting the sky.
 
 ## Files
 | file | what |
 |---|---|
-| `episodes.py` | the five worlds: song, path, tiles, palette, marble, camera, light, particles, tracer settings |
+| `episodes.py` | the fifteen worlds: song, path, tiles, palette, marble, camera, light, particles, tracer settings |
 | `settings.py` | canvas, `EPISODE`, `RES`, `SPP`, `OUT` |
 | `choreo.py` | timeline, paths (winding, spiral, crossing lanes), marble flight, camera, tile states, particles; writes the frame records. Run it alone to check that an episode loops |
-| `loopworld.c` | the ray tracer: boxes, discs, hexagons, rounded slabs, hearts, stars, flowers and soap bubbles at any angle, see-through glass, polished metal, colour spreading or being sucked out, one or two marbles (glossy or chrome), floors (black ice, neon grid, sand with caustics, open water), retro sun, stars, streaks, bubbles, petals, droplets, glints, little hearts, bloom |
-| `skies.py` | the ten sky textures |
-| `music.py` | the ten looping soundtracks and their synthesized instruments |
-| `make_video.py` | one command: sky, records, frames, soundtrack, mux |
+| `loopworld.c` | the ray tracer: boxes, discs, hexagons, rounded slabs, hearts, stars, flowers and soap bubbles at any angle, see-through glass, polished metal, tiles that change material (coal, wood, granite or porcelain into diamond, paint, ice or jelly), frost on water, colour spreading or being sucked out, one or two marbles (glossy or chrome), floors (black ice, neon grid, sand with caustics, open water), retro sun, stars, streaks, bubbles, petals, droplets, glints, little hearts, bloom |
+| `skies.py` | the fifteen sky textures |
+| `music.py` | the fifteen looping soundtracks and their synthesized instruments |
+| `make_video.py` | one command: sky, records, frames, soundtrack, mux; `--sound` keeps a finished picture and only redoes the music |
 | `stills.py` | chosen frames as PNG |
 | `check.py` | checks a finished video: loop step, each landing's note, loudness, specs |
 | `style.json` | looks, sounds, titles |
@@ -53,9 +63,13 @@ EPISODE=ocean python3 check.py
 ```
 - **New song:** a list of `(midi, units)` per landing, rests folded into the note before; `unit` is the seconds per unit, and the loop must be a whole number of frames. Give new pitches a colour in `palette` and write a `band_<episode>` in `music.py`.
 - **New world:** copy an episode, paint a sky in `skies.py`, pick a floor (`FLOOR` 0 none, 1 ice, 2 grid, 3 sand, 4 open water) and a palette that contrasts with both the background and the marble.
-- **New tile behaviour:** `anim` in `tile_record()`: `still`, `flyin`, `steal`, `pop`, `bloom`; `metal=1` makes the lit part metal; `burst` throws droplets, petals, glints or hearts out of every landing. Make it depend only on the time since (or before) the landing and it will loop.
+- **New material:** `BEFORE` (1 coal, 2 wood, 3 granite, 4 porcelain) and `AFTER` (1 diamond, 2 wet paint, 3 ice, 4 jelly) in `world`; a new one is a branch in `shade_skin()`. `teal(...)` in `episodes.py` is the sea the last five share.
+- **New marble behaviour:** the `marble` list: `[colour]`, `["steal"]`, `["paint"]` (carries the next tile's colour) or `[colour, metal]` (the metal floods up on every landing and drains).
+- **New tile behaviour:** `anim` in `tile_record()`: `still`, `flyin`, `steal`, `pop`, `bloom`, `jelly`; `metal=1` makes the lit part metal; `burst` throws droplets, petals, glints or hearts out of every landing. `burst` with `suck=True` pulls the drops into the marble. Make it depend only on the time since (or before) the landing and it will loop.
 
 ## Gotchas
+- The same pitch struck again while it still rings can cancel itself (the first jelly and ice soundtracks each had two notes at a tenth of their level). `in_phase=True` starts every landing of a pitch on one phase, less than 4 ms away, and stops the old ring when its bar is struck again; it's on for the last five only, so the older soundtracks stay as posted. After a change to a tune, look at how even the notes are, not only at the note check.
+- A gold marble under a blue sky turns olive, because the reflection is tinted twice; `shade_marble` takes most of the colour out of what gold reflects.
 - Anything that moves with time in the tracer must come back after one loop: water ripples move in small circles (`PHASE`), because sliding the noise along jumps at the seam. Check drafts for the seam before a full render.
 - Bright skies wash out easily: `deepen()` in `skies.py` takes them to the 50-66% the hits had.
 - In `aurora`, a tile that would hide the other lane's marble fades to clear glass (`smooth_clearing`). Coloured see-through ice wasn't enough: pink behind cyan turns grey.

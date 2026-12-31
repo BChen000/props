@@ -78,7 +78,7 @@ int main(int argc, char** argv) {
   S.ktan = mf("keytan", 0.08f); S.hl = mf("hl", 1.6f);
   S.skymode = mf("skymode", 0); for (int i = 0; i < 3; i++) { S.sky0[i] = mf("sky0", 0.02f, i); S.sky1[i] = mf("sky1", 0.02f, i); S.aur[i] = mf("aurora", 0, i); S.fogc[i] = mf("fogcol", 0, i); }
   S.stars = mf("stars", 0); S.moon = mf("moon", 0); S.fogd = mf("fog", 0); S.fogz0 = mf("fogz", 0, 0); S.fogzh = mf("fogz", 0, 1);
-  S.aoR = mf("aor", 3.2f); S.aostr = mf("aostr", 0.85f); S.tmaxk = mf("keymax", 26);
+  S.aoR = mf("aor", 3.2f); S.aostr = mf("aostr", 0.85f); S.tmaxk = mf("keymax", 26); S.dynkey = (int)mf("dynkey", 0); S.dynoff = mf("dynoff", 0.003f);
   auto texa = load<float>("tex.f32"); if (texa.p) { S.tw = mf("tex", 0, 0); S.th = mf("tex", 0, 1); S.tex = texa.p; }
   vector<float> amb((size_t)S.nv * S.G * 3 + 16), key(S.nv + 16), tmp((size_t)S.nv * S.G * 3 + 16);
   S.amb = amb.data(); S.key = key.data(); S.tmp = tmp.data();
@@ -137,9 +137,9 @@ int main(int argc, char** argv) {
     dy = rtcNewScene(dev); rtcSetSceneFlags(dy, RTC_SCENE_FLAG_DYNAMIC); rtcSetSceneBuildQuality(dy, RTC_BUILD_QUALITY_LOW);
     if (ndT > 0) { gd = rtcNewGeometry(dev, RTC_GEOMETRY_TYPE_TRIANGLE); rtcSetGeometryBuildQuality(gd, RTC_BUILD_QUALITY_LOW);
       rtcSetSharedGeometryBuffer(gd, RTC_BUFFER_TYPE_VERTEX, 0, RTC_FORMAT_FLOAT3, V.p, 0, 12, S.nv); rtcSetSharedGeometryBuffer(gd, RTC_BUFFER_TYPE_INDEX, 0, RTC_FORMAT_UINT3, T.p, (size_t)S.nsT * 12, 12, ndT);
-      rtcCommitGeometry(gd); rtcAttachGeometryByID(dy, gd, 0); }
+      if (S.dynkey > 0) rtcSetGeometryMask(gd, 1); rtcCommitGeometry(gd); rtcAttachGeometryByID(dy, gd, 0); }
     if (M > 0) { gs = rtcNewGeometry(dev, RTC_GEOMETRY_TYPE_SPHERE_POINT); rtcSetGeometryBuildQuality(gs, RTC_BUILD_QUALITY_LOW);
-      rtcSetSharedGeometryBuffer(gs, RTC_BUFFER_TYPE_VERTEX, 0, RTC_FORMAT_FLOAT4, mp.data(), 0, 16, M); rtcCommitGeometry(gs); rtcAttachGeometryByID(dy, gs, 1); }
+      rtcSetSharedGeometryBuffer(gs, RTC_BUFFER_TYPE_VERTEX, 0, RTC_FORMAT_FLOAT4, mp.data(), 0, 16, M); if (S.dynkey > 0) rtcSetGeometryMask(gs, 2); rtcCommitGeometry(gs); rtcAttachGeometryByID(dy, gs, 1); }
   }
   S.dy = dy; S.mp = mp.data(); S.ms = msv.data(); S.mq = mq.data(); S.cube = cube.data(); S.mkey = mkey.data();
   int nd = mf("mrays", 64); vector<float> dirs(nd * 3); for (int i = 0; i < nd; i++) { float z = 1 - (i + 0.5f) * 2 / nd, r = sqrtf(1 - z*z), a = i * 2.39996323f; dirs[3*i] = r * cosf(a); dirs[3*i+1] = r * sinf(a); dirs[3*i+2] = z; }

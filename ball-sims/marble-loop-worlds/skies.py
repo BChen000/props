@@ -64,7 +64,8 @@ def hexl(h):
 
 
 HAZE = {"aurora": (0.022, 0.085, 0.100), "synth": (0.22, 0.014, 0.21), "ocean": (0.010, 0.150, 0.280),
-        "spring": (0.16, 0.34, 0.36), "sea": (0.10, 0.34, 0.46), "moon": (0.27, 0.115, 0.36)}
+        "spring": (0.16, 0.34, 0.36), "sea": (0.10, 0.34, 0.46), "moon": (0.27, 0.115, 0.36),
+        "isles": (0.10, 0.35, 0.44), "treasure": (0.36, 0.33, 0.22), "rainbow": (0.12, 0.35, 0.46), "alps": (0.17, 0.38, 0.47), "candy": (0.36, 0.30, 0.44)}
 
 
 def horizon(img, el, name, w):
@@ -296,6 +297,92 @@ def sea(az, el, d):
     img = puffs(img, az, el, 0.004, 0.27, 2.4, 210, (1.18, 1.16, 1.12), (0.46, 0.62, 0.88), (0.46, 0.78, 0.95), 0.22, 0.48)
     img = puffs(img, az, el, 0.0, 0.10, 5.0, 220, (1.25, 1.22, 1.18), (0.52, 0.68, 0.90), (0.5, 0.80, 0.95), 0.10, 0.46)
     return horizon(deepen(img, 0.55, 1.25), el, "sea", 0.004)
+
+
+def ridge_line(img, az, el, i, h0, h1, f, lo, hi, hz, haze, seed):
+    """One row of rounded green land on the horizon."""
+    q = fbm(np.stack([np.cos(az) * f, np.sin(az) * f, 0 * az + 2.3 * i + seed * 0.11], -1), _lat(seed), 3, 0.42)
+    top = h0 + h1 * ss(0.46, 0.78, q) - 0.012
+    tree = fbm(np.stack([np.cos(az) * f * 14, np.sin(az) * f * 14, el * f * 26], -1), _lat(seed + 1), 4, 0.6)
+    t = np.clip(0.25 + 0.55 * np.clip(el / np.maximum(top, 1e-3), 0, 1) + 1.5 * (tree - 0.5), 0, 1)[..., None]
+    c = np.array(lo) * (1 - t) + np.array(hi) * t
+    c = c * (1 - hz) + np.array(haze) * hz
+    m = (ss(PX, -PX, el - top) * (el > -0.01))[..., None]
+    return img * (1 - m) + c * m
+
+
+def isles(az, el, d):
+    """A bright lagoon: high blue sky, a few clouds, green islands far out."""
+    img = ramp(el, [(-1.57, (0.01, 0.20, 0.32)), (0.0, (0.55, 0.84, 0.94)), (0.09, (0.26, 0.66, 0.94)), (0.30, (0.055, 0.38, 0.84)), (0.7, (0.02, 0.20, 0.64)), (1.57, (0.015, 0.11, 0.46))])
+    img = sundisc(img, d, -0.22, 0.50, 0.009, (14, 12.5, 10), (0.70, 0.60, 0.36), 0.26)
+    img = puffs(img, az, el, 0.05, 0.20, 2.8, 310, (1.18, 1.16, 1.12), (0.50, 0.66, 0.90), (0.5, 0.80, 0.94), 0.22, 0.54)
+    img = puffs(img, az, el, 0.0, 0.08, 5.4, 320, (1.25, 1.22, 1.18), (0.54, 0.70, 0.90), (0.55, 0.84, 0.94), 0.14, 0.50)
+    img = ridge_line(img, az, el, 0, 0.006, 0.105, 3.2, (0.10, 0.30, 0.32), (0.24, 0.50, 0.44), 0.46, (0.50, 0.80, 0.92), 330)
+    img = ridge_line(img, az, el, 1, 0.002, 0.060, 5.0, (0.03, 0.22, 0.10), (0.26, 0.56, 0.16), 0.14, (0.50, 0.80, 0.92), 334)
+    return horizon(deepen(img, 0.56, 1.28), el, "isles", 0.003)
+
+
+def treasure(az, el, d):
+    """Late gold light: warm clouds and a low sun over a teal sea."""
+    img = ramp(el, [(-1.57, (0.02, 0.22, 0.30)), (0.0, (1.10, 0.74, 0.36)), (0.035, (0.98, 0.78, 0.50)), (0.085, (0.46, 0.74, 0.80)), (0.17, (0.12, 0.52, 0.78)), (0.34, (0.05, 0.36, 0.72)), (0.8, (0.03, 0.22, 0.58)), (1.57, (0.02, 0.13, 0.44))])
+    img = sundisc(img, d, 0.10, 0.085, 0.024, (5, 4.0, 2.2), (0.55, 0.32, 0.08), 0.13)
+    img = puffs(img, az, el, 0.004, 0.16, 3.4, 340, (1.34, 1.02, 0.62), (0.62, 0.46, 0.56), (0.98, 0.76, 0.48), 0.06, 0.60)
+    img = puffs(img, az, el, 0.0, 0.055, 6.0, 350, (1.40, 1.04, 0.56), (0.74, 0.46, 0.46), (1.05, 0.78, 0.44), 0.05, 0.50)
+    return horizon(deepen(img, 0.55, 1.22), el, "treasure", 0.004)
+
+
+def rainbow(az, el, d):
+    """After the rain: blue sky, white clouds and a wide rainbow standing on the water."""
+    img = ramp(el, [(-1.57, (0.01, 0.20, 0.32)), (0.0, (0.60, 0.84, 0.95)), (0.10, (0.34, 0.68, 0.95)), (0.32, (0.09, 0.42, 0.88)), (0.7, (0.03, 0.22, 0.68)), (1.57, (0.02, 0.12, 0.48))])
+    c = np.array([np.sin(0.02), np.cos(0.02), -0.16])
+    c /= np.linalg.norm(c)
+    ang = np.arccos(np.clip(d @ c, -1, 1))
+    x = (ang - 0.315) / 0.070                                # 0 violet inside .. 1 red outside
+    band = ss(0.0, 0.10, x) * ss(1.0, 0.90, x) * ss(-0.01, 0.03, el)
+    hue = np.stack([np.interp(x, [0, .18, .36, .54, .72, 1], [ch[k] for ch in ((.50, .12, .95), (.10, .35, 1.0), (.05, .85, .55), (1.0, .95, .12), (1.0, .50, .06), (1.0, .12, .14))]) for k in range(3)], -1)
+    img = img * (1 - 0.52 * band[..., None]) + hue * 1.15 * 0.52 * band[..., None]
+    img = img + 0.07 * (ss(0.0, -0.2, x) * ss(-0.01, 0.03, el))[..., None]
+    img = puffs(img, az, el, 0.0, 0.19, 2.6, 360, (1.20, 1.18, 1.16), (0.50, 0.64, 0.88), (0.6, 0.84, 0.95), 0.14, 0.52)
+    img = puffs(img, az, el, 0.0, 0.07, 5.4, 370, (1.28, 1.25, 1.22), (0.56, 0.70, 0.92), (0.6, 0.84, 0.95), 0.06, 0.46)
+    return horizon(deepen(img, 0.56, 1.30), el, "rainbow", 0.004)
+
+
+def alps(az, el, d):
+    """A cold clear morning: snowy peaks behind a teal lake."""
+    img = ramp(el, [(-1.57, (0.02, 0.22, 0.30)), (0.0, (0.80, 0.92, 0.98)), (0.10, (0.52, 0.80, 0.97)), (0.32, (0.17, 0.52, 0.92)), (0.8, (0.05, 0.27, 0.74)), (1.57, (0.03, 0.15, 0.52))])
+    img = sundisc(img, d, -0.30, 0.44, 0.009, (12, 11.5, 10.5), (0.55, 0.52, 0.42), 0.24)
+    img = puffs(img, az, el, 0.10, 0.12, 3.4, 380, (1.18, 1.18, 1.18), (0.62, 0.74, 0.92), (0.75, 0.90, 0.97), 0.25, 0.58)
+    for i, (h0, h1, f, hz) in enumerate(((0.024, 0.088, 5.0, 0.42), (0.006, 0.060, 8.0, 0.16))):
+        r3 = lambda sh, up=0.0: np.stack([np.cos(az + sh) * f, np.sin(az + sh) * f, 0 * az + 3.1 * i + up], -1)
+
+        def ht(sh):                                          # peaks: folded noise, sharp at the top
+            a = 1 - np.abs(2 * fbm(r3(sh), _lat(390 + i), 2, 0.45) - 1)
+            b = 1 - np.abs(2 * fbm(r3(sh) * 3.1, _lat(392 + i), 3, 0.5) - 1)
+            return h0 + h1 * (0.80 * ss(0.35, 1.0, a) ** 1.2 + 0.34 * (b - 0.5))
+        top = ht(0.0)
+        y = np.clip((top - el) / h1, 0, 3)                   # how far below the ridge
+        # gullies run down and outward from the ridge, so light and shadow streak down the faces
+        fold = lambda sh: 1 - np.abs(2 * fbm(np.stack([np.cos(az + sh) * f * 5, np.sin(az + sh) * f * 5, y * 1.6 + 7 * i], -1), _lat(395 + i), 4, 0.55) - 1)
+        slope = (ht(0.006) - ht(-0.006)) / 0.012 * 0.55 + (fold(0.004) - fold(-0.004)) / 0.008 * 0.030
+        t = ss(-0.55, 0.55, slope)[..., None]
+        bare = ss(0.62, 0.80, fold(0.0) * 0.55 + 0.30 * y + 0.12 * (1 - t[..., 0]))[..., None]
+        snow = np.array((0.50, 0.68, 0.94)) * (1 - t) + np.array((1.30, 1.27, 1.22)) * t
+        rock = np.array((0.10, 0.17, 0.28)) * (1 - t) + np.array((0.36, 0.42, 0.50)) * t
+        c = snow * (1 - bare) + rock * bare
+        c = c * (1 - hz) + np.array((0.70, 0.87, 0.97)) * hz
+        m = (ss(PX, -PX, el - top) * (el > -0.01))[..., None]
+        img = img * (1 - m) + c * m
+    img = ridge_line(img, az, el, 2, 0.014, 0.016, 9.0, (0.02, 0.11, 0.11), (0.14, 0.33, 0.27), 0.06, (0.7, 0.87, 0.97), 402)
+    return horizon(deepen(img, 0.56, 1.22), el, "alps", 0.003)
+
+
+def candy(az, el, d):
+    """Pink heaps of cloud over a mint sea."""
+    img = ramp(el, [(-1.57, (0.05, 0.28, 0.34)), (0.0, (1.0, 0.76, 0.78)), (0.07, (0.86, 0.80, 0.90)), (0.20, (0.36, 0.72, 0.94)), (0.5, (0.12, 0.46, 0.88)), (1.57, (0.06, 0.24, 0.62))])
+    img = sundisc(img, d, 0.24, 0.42, 0.0, (1, 1, 1), (0.45, 0.32, 0.26), 0.28)
+    img = puffs(img, az, el, 0.004, 0.25, 2.5, 410, (1.24, 0.92, 1.02), (0.72, 0.46, 0.80), (0.96, 0.76, 0.84), 0.18, 0.48)
+    img = puffs(img, az, el, 0.0, 0.10, 5.0, 420, (1.32, 0.96, 1.02), (0.86, 0.46, 0.74), (1.0, 0.78, 0.82), 0.08, 0.46)
+    return horizon(deepen(img, 0.56, 1.30), el, "candy", 0.004)
 
 
 def moon(az, el, d):

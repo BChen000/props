@@ -70,6 +70,7 @@ cd scenes && python3 course.py 0 16                  # try 16 races; put the one
 - Never scale a part to zero to hide it: move it to z = −60.
 - Side cameras need a clear view, so `Zone.keep` leaves trees and crowds out of their way.
 - Stretches of the ski run have 0.8–1.6 million vertices and take 1–4 min to bake. The rooms take 2–20 s.
+- For other scenes (used by `../marble-style-remixes`): `extra=dict(dynkey=14)` traces the sun's shadows per pixel, moving parts included, instead of using the baked ones; texture 19 is a beach and shallow sea in one surface (`uv.x` is the sand's height over the water, `p` is loop seconds and loop metres); `skymode=2` is a summer sky; a marble kind with a pattern and a glow glows in its pattern's colours.
 - `render.ispc` is compiled for AVX-512 where the CPU has it, otherwise AVX2 (`ISA=…` overrides).
 
 ## What it can't do

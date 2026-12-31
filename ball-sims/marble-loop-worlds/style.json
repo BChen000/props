@@ -19,7 +19,12 @@
       "stars": 12.0,
       "bloom": 12.0,
       "gold": 12.0,
-      "hearts": 12.0
+      "hearts": 12.0,
+      "diamond": 12.0,
+      "thief": 12.0,
+      "paint": 12.0,
+      "ice": 12.0,
+      "jelly": 12.0
     }
   },
   "worlds": {
@@ -85,6 +90,36 @@
       "path": "winding, 64 landings",
       "tiles": "green buds that open into five-petal flowers",
       "marble": "#1f3dff"
+    },
+    "diamond": {
+      "song": "Badinerie (Bach)",
+      "path": "winding",
+      "tiles": "coal bars that crack into cut diamond",
+      "marble": "#ff5a00"
+    },
+    "thief": {
+      "song": "Caprice No. 24 (Paganini)",
+      "path": "winding",
+      "tiles": "gold slabs that turn to bare grey stone",
+      "marble": "black, floods with gold on every landing"
+    },
+    "paint": {
+      "song": "Symphony No. 5 (Beethoven)",
+      "path": "winding",
+      "tiles": "white porcelain slabs that burst into eight colours and drip",
+      "marble": "the colour of the next slab"
+    },
+    "ice": {
+      "song": "Winter (Vivaldi)",
+      "path": "winding, zigzag heights",
+      "tiles": "wooden planks that freeze; frost spreads on the water",
+      "marble": "#ff1a4d"
+    },
+    "jelly": {
+      "song": "Les Toreadors (Bizet)",
+      "path": "winding",
+      "tiles": "granite slabs that turn to wobbling jelly",
+      "marble": "#ffd21a"
     }
   },
   "camera": {
@@ -111,7 +146,12 @@
     "hearts": "Every Heart It Touches Fills Up 💗",
     "bubbles": "This Marble Pops Every Bubble 🫧",
     "gold": "Everything It Touches Turns To GOLD ✨",
-    "bloom": "Everything It Touches Blooms 🌸"
+    "bloom": "Everything It Touches Blooms 🌸",
+    "diamond": "This Marble Turns Coal Into DIAMONDS 💎",
+    "thief": "This Marble Steals All The GOLD 🪙",
+    "paint": "This Marble Paints Everything It Touches 🎨",
+    "ice": "This Marble Freezes The Whole Lake 🥶",
+    "jelly": "Everything It Touches Turns To JELLY 🍬"
   },
   "what_worked": {
     "instagram_views_dec_30_2026": {
@@ -128,6 +168,23 @@
       "one marble, the whole path in view",
       "a famous piano piece"
     ],
-    "caution": "six videos, two hits: length and brightness always moved together, so which one matters isn't separated yet"
+    "caution": "six of the seven bright 12 s loops passed 22K; the teal-water, bars and fast-tune idea rests on two videos (gold, ocean) and is what the last five test",
+    "instagram_views_dec_31_2026": {
+      "gold": 135000,
+      "ocean": 76200,
+      "stars": 24200,
+      "clouds": 22900,
+      "bloom": 22600,
+      "bubbles": 22100,
+      "hearts": 1656,
+      "aurora": 166,
+      "synthwave": 160,
+      "lava": 148
+    },
+    "top_two_share": [
+      "bright teal water",
+      "flat rectangular bars",
+      "a fast, driving tune in a minor key"
+    ]
   }
 }
