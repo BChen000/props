@@ -381,7 +381,7 @@ BUTTERFLY = dict(
     out="Marble_Where_Does_It_Loop_Butterflies", song_name="Spring (Vivaldi)",
     unit=0.15, voices=[dict(song=SPRING4, path=sway([(1, 3.8, 0.9), (2, 2.4, 3.4), (3, 0.8, 0.3)]), marble=["#ff2f5e"], mirror=0.0)],
     hop=(3.45, 0.80, 1.05, 0.92), rise=0.36, ref=75, shape=7, tile=(2.15, 1.32, 0.40),
-    palette=["#ffb43a"], glow=0.10, flash=(0.5, 0.12), fill_speed=7.0, fx=dict(kind="butterflies", life=2.0, n=15, size=0.62,
+    palette=["#ffb43a"], glow=0.10, flash=(0.5, 0.12), fill_speed=7.0, fx=dict(kind="butterflies", life=2.5, n=12, size=0.62,
         colors=["#ff8a10", "#1f8dff", "#ff3f8e", "#ffd21a", "#8a4bff", "#17c98a", "#ff4a2a"]),
     in_phase=True, cam=_cam3, light=(-0.45, -0.35, 0.82), behind=6, ahead=48, particles=dict(_dust, color="#fff6d8", bright=0.5), sky="meadow",
     world=teal(BEFORE=4, AFTER=8, C_UNLIT="#f6f1ea", KEY=(1.04, 0.95, 0.80), FLOOR_COL=(0.002, 0.135, 0.150), FLOOR_LINE=(0.018, 0.33, 0.27)))

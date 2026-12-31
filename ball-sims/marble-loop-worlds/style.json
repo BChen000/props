@@ -157,7 +157,7 @@
     "butterfly": {
       "song": "Spring, first movement (Vivaldi)",
       "path": "winding",
-      "tiles": "white bars that dissolve into fifteen butterflies each",
+      "tiles": "white bars that dissolve into twelve butterflies each, which fly along with the marble",
       "marble": "#ff2f5e",
       "setting": "teal sea, pink hills"
     }

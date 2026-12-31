@@ -366,7 +366,8 @@ def extras(t, pos, f):
             for j in range(m):
                 gx, gy = (j % 5 + r.uniform(0.2, 0.8)) / 2.5 - 1, (j // 5 + r.uniform(0.2, 0.8)) / (m / 10) - 1
                 wait = 0.05 + 0.10 * np.hypot(gx, gy) * r.uniform(0.6, 1.4)
-                th, sp, rise, ph, sz = r.uniform(0, 2 * np.pi), r.uniform(1.8, 5.0), r.uniform(3.4, 7.5), r.uniform(0, 6.28), r.uniform(0.75, 1.15)
+                th, sp, rise, ph, sz = r.uniform(0, 2 * np.pi), r.uniform(1.8, 5.0), r.uniform(1.0, 3.4), r.uniform(0, 6.28), r.uniform(0.75, 1.15)
+                out_, along = (1 if gx > 0 else -1) * r.uniform(1.2, 3.6), r.uniform(0.95, 1.55) * v.L / PERIOD      # up both sides of the path, about as fast as the marble
                 u_ = b - wait
                 if u_ < 0:
                     continue
@@ -374,7 +375,7 @@ def extras(t, pos, f):
                 if q >= 1:
                     continue
                 s_ = u_ ** 1.25
-                o = base + M @ np.array([gx * hx * 0.9, gy * hy * 0.9, 0.0]) + np.array([np.cos(th) * sp * s_ + 0.45 * np.sin(5.2 * u_ + ph), np.sin(th) * sp * s_ + 3.0 * s_, 0.15 + rise * s_ + 0.30 * np.sin(8.0 * u_ + ph)])
+                o = base + M @ np.array([gx * hx * 0.9, gy * hy * 0.9, 0.0]) + np.array([0.3 * np.cos(th) * sp * s_ + out_ * (1 - np.exp(-1.6 * u_)) * 1.5 + 0.45 * np.sin(5.2 * u_ + ph), along * u_ ** 2 / (u_ + 0.16), 0.15 + rise * s_ + 0.30 * np.sin(8.0 * u_ + ph)])
                 d = (o - pos) @ f
                 if d < 4.5:
                     continue

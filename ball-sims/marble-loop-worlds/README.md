@@ -25,7 +25,7 @@ Twenty worlds for the "Where does it loop?" Short, one command each: a glossy ma
 | `fruit` | teal sea, green hills | *La Cucaracha* | white bars turn into slices of six fruits, with a splash of juice |
 | `molten` | teal sea under a volcano | *Toccata and Fugue in D minor* | white stone turns to lava with drifting crust, embers and steam |
 | `shatter` | teal sea, crystal peaks | *Summer* (Vivaldi) | rainbow glass bars break into tumbling pieces; chrome marble |
-| `butterfly` | teal sea, pink hills | *Spring* (Vivaldi) | every bar dissolves into butterflies that fly off |
+| `butterfly` | teal sea, pink hills | *Spring* (Vivaldi) | every bar dissolves into butterflies that fly along with the marble |
 
 ## What worked (Instagram, read Dec 31 2026, 9 am ET)
 | Video | Views | Age | Setting | Tiles | Tune |
@@ -78,6 +78,7 @@ EPISODE=ocean python3 check.py
 - A gold marble under a blue sky turns olive, because the reflection is tinted twice; `shade_marble` takes most of the colour out of what gold reflects.
 - Anything that moves with time in the tracer must come back after one loop: water ripples move in small circles (`PHASE`), because sliding the noise along jumps at the seam. Check drafts for the seam before a full render.
 - Fireworks: keep the light of each burst small and dim while its sparks are still bunched up, or the whole sky flashes white several times a second.
+- The camera moves at 20 units a second, so anything thrown up by a landing is gone in half a second unless it flies forward too: the butterflies first dropped out of the bottom of the picture.
 - Short notes matter for a tune people know: *Spring* first had its quick D-C at full length and limped. A unit of a sixteenth fixed it.
 - Bright skies wash out easily: `deepen()` in `skies.py` takes them to the 50-66% the hits had.
 - In `aurora`, a tile that would hide the other lane's marble fades to clear glass (`smooth_clearing`). Coloured see-through ice wasn't enough: pink behind cyan turns grey.
