@@ -33,6 +33,7 @@ struct Scn {
   uniform int W, H;
   uniform float aostr;
   uniform float dynoff;      // how far off the surface those rays start (raise it if round parts show a dashed shadow line)
+  uniform int glassm;        // 1 when some marbles are clear glass (pattern 7): their shadows are tinted and carry a bright spot
   uniform int dynkey;        // >0: sun shadows of the set and its moving parts are traced per pixel with this many rays, instead of baked
 };
 
@@ -71,6 +72,11 @@ static inline float yper(float x, float y, uniform float L, uniform float f, uni
   return a;
 }
 
+static inline float3 rainbow(float h) {      // 0..1 round the colour wheel, linear light, strong colours
+  float x = fracf(h)*6; float r = sat(abs(x - 3) - 1), g = sat(2 - abs(x - 2)), b = sat(2 - abs(x - 4));
+  return mk(0.012f + 0.95f*r*r, 0.012f + 0.78f*g*g, 0.012f + 0.95f*b*b);
+}
+
 static float3 sky(uniform Scn* uniform S, float3 d) {
   float3 z = mku(S->sky0), h = mku(S->sky1);
   float e = max(0.0f, d.z);
@@ -83,6 +89,16 @@ static float3 sky(uniform Scn* uniform S, float3 d) {
       float q = 1/(d.z + 0.06f); float n = fbm(d.x*q*1.6f + 3, d.y*q*1.6f), n2 = fbm(d.x*q*4.1f, d.y*q*4.1f + 7);
       float cl = smooth(0.50f, 0.78f, n*0.75f + n2*0.30f) * smooth(0.015f, 0.12f, d.z);
       c = mix3(c, mk(1.0f, 1.0f, 1.02f)*(h.x + h.y + h.z)*0.42f, cl*0.9f);
+    }
+    return c;
+  }
+  if (S->skymode == 3) {     // a white studio with two big windows, seen in the reflections
+    cif (d.z > 0.12f) {
+      float u = d.x/d.z, v = d.y/d.z; float w = 0.05f; float g = 0;
+      float a = smooth(-1.75f, -1.75f + w, u)*smooth(-0.35f, -0.35f - w, u)*smooth(0.10f, 0.10f + w, v)*smooth(1.60f, 1.60f - w, v);
+      a *= (1 - smooth(0.07f, 0.04f, abs(u + 1.05f)))*(1 - smooth(0.07f, 0.04f, abs(v - 0.85f)));
+      float b = smooth(0.70f, 0.70f + w, u)*smooth(1.90f, 1.90f - w, u)*smooth(-1.3f, -1.3f + w, v)*smooth(0.9f, 0.9f - w, v)*0.55f;
+      c = c + (a + b)*S->stars*mk(1.0f, 0.985f, 0.95f);
     }
     return c;
   }
@@ -150,6 +166,14 @@ static void trace(uniform Scn* uniform S, float3 o, float3 d, float tn, float tf
 }
 
 struct Surf { float3 P, N, alb, emis, E; float spec, metal, K, rough; float glass; int id; };
+
+static float3 beech(float a, float b, float p0, float dist, float3 light, float3 dark) {
+  float g0 = fbm(a*0.35f*p0 + 40, b*2.6f*p0), g1 = vnoise(a*1.1f*p0 + 45, b*26*p0), g2 = vnoise(a*2.6f*p0 + 43, b*88*p0);
+  float ring = 0.5f + 0.5f*sin((b*5.0f + g0*3.4f)*p0*4.2f);
+  float3 c = mix3(light, dark, sat(0.10f + 0.50f*ring*ring + 0.30f*(g1 - 0.4f)));
+  float fleck = smooth(0.74f, 0.90f, vnoise(a*7.5f*p0 + 60, b*52*p0)) * sat(1.4f - dist*0.16f);     // beech's little dark ticks
+  return c * (0.93f + 0.13f*g2*sat(1.3f - dist*0.12f)) * (1 - 0.24f*fleck);
+}
 
 static void texture(uniform Scn* uniform S, int type, int m, float a, float b, float3 P, float3 V, float dist, Surf& s) {
   const uniform float* uniform M = S->mats;
@@ -286,6 +310,43 @@ static void texture(uniform Scn* uniform S, int type, int m, float a, float b, f
     } else if (ty == 16) {  // gingerbread
       float n = vnoise(P.x*30 + P.z*11, P.y*30 + P.z*23), m2 = fbm(P.x*3 + P.z, P.y*3 + P.z*2);
       s.alb = s.alb * (0.82f + 0.28f*m2) * (1 - 0.25f*(n > 0.78f ? 1.0f : 0.0f)*sat(1.2f - dist*0.05f));
+    } else if (ty == 21) {  // a painted wall: colour bands along (p0, p1) in x, z that repeat, and light rings from S->tex = rows of x, z, time, r, g, b, size, 0
+      float q = fracf(P.x*p0 + P.z*p1)*6; int iq = (int)q; float fq = q - iq; fq = fq*fq*(3 - 2*fq);
+      const uniform float C[7][3] = {{0.95f,0.030f,0.20f},{0.96f,0.105f,0.020f},{1.0f,0.175f,0.012f},{0.93f,0.045f,0.16f},{0.42f,0.030f,0.60f},{0.11f,0.075f,0.80f},{0.95f,0.030f,0.20f}};
+      s.alb = mk(C[iq][0], C[iq][1], C[iq][2])*(1 - fq) + mk(C[iq+1][0], C[iq+1][1], C[iq+1][2])*fq;
+      if (S->tex != NULL) {
+        for (uniform int j = 0; j < S->tw; j++) {
+          uniform float* uniform h = S->tex + 8*j; uniform float age = S->t - h[2];
+          if (age > 0 && age < 6.5f) {
+            float dx = P.x - h[0], dz = P.z - h[1]; float r2 = dx*dx + dz*dz; uniform float R = h[6];
+            cif (r2 < 16.0f*R*R) {
+              float r = sqrt(r2); uniform float grow = 1 - exp(-age/0.10f), life = exp(-age/0.42f), keep_ = min(1.0f, (6.5f - age)*0.8f);
+              uniform float rr = 3.3f*R*(1 - exp(-age/0.36f)); float edge = R*grow;
+              float disc_ = 1 - smooth(edge - 0.05f*R - dist*0.0012f, edge, r);
+              float3 hc = mk(h[3], h[4], h[5]);
+              s.alb = mix3(s.alb, hc, disc_*0.88f*keep_) * (1 + 0.35f*disc_*smooth(edge - 0.12f*R, edge - 0.04f*R, r));
+              float ring = exp(-square_((r - rr)/(0.030f*R + 0.028f*rr))) * life;
+              s.emis = s.emis + hc*(ring*1.05f + exp(-r2/(1.7f*R*R))*life*0.42f) + mk(1, 0.9f, 0.8f)*(ring*0.10f);
+            }
+          }
+        }
+      }
+    } else if (ty == 23) {  // a toy track that lights up piece by piece: a = distance along it, S->tex = cells of p1 metres from p0 on, each (time it lights, r, g, b)
+      float x = (a - p0)/p1; int ix = clamp((int)x, 0, S->tw - 1);
+      float age = S->t - S->tex[4*ix]; float3 hc = mk(S->tex[4*ix+1], S->tex[4*ix+2], S->tex[4*ix+3]);
+      float on = smooth(0.0f, 0.035f, age); float3 hot = hc*(1.7f*exp(-max(age, 0.0f)*4.2f) + 0.10f) + mk(1, 0.95f, 0.85f)*(0.8f*exp(-max(age, 0.0f)*22));
+      s.alb = mix3(s.alb, hc, on); s.emis = hot*on;
+    } else if (ty == 24) {  // a round rug: rings of c2 every p0 metres out to p1
+      float r = sqrt(a*a + b*b); float f = fracf(r/p0); float k = smooth(0.0f, 0.04f, f) - smooth(0.42f, 0.46f, f);
+      s.alb = mix3(s.alb, c2, k*(1 - smooth(p1, p1 + 0.1f, r))) * (0.90f + 0.2f*vnoise(a*6, b*6)*sat(1.3f - dist*0.02f));
+    } else if (ty == 20) {  // carved beech: a runs along the grain and repeats every p1 metres (0: never), b across; p0 = how fine
+      float3 c = beech(a, b, p0, dist, s.alb, c2);
+      if (p1 > 0) {
+        float q = a - floor(a/p1)*p1; float w = min(6.0f, p1*0.3f);
+        c = beech(q, b, p0, dist, s.alb, c2);
+        cif (q > p1 - w) c = mix3(c, beech(q - p1, b, p0, dist, s.alb, c2), smooth(p1 - w, p1, q));
+      }
+      s.alb = c;
     } else if (ty == 19) {  // beach and shallow sea in one: a = height of the sand over the still water, p0 = loop seconds, p1 = loop metres
       float L_ = p1;
       foreach_unique (Lp in L_) {
@@ -357,6 +418,16 @@ static void tri_surf(uniform Scn* uniform S, int prim, float u, float v, float3 
     float a = S->UV[2*i0]*w + S->UV[2*i1]*u + S->UV[2*i2]*v, b = S->UV[2*i0+1]*w + S->UV[2*i1+1]*u + S->UV[2*i2+1]*v;
     texture(S, ty, m, a, b, s.P, d, full ? t : t + 3, s);
   }
+  if (M[mb+23] > 0) {        // a pad that takes on its colour (the vertex colour) from the middle outwards; its glow track holds the seconds since the hit
+    float3 pale = mk(M[mb], M[mb+1], M[mb+2]); float age = gl >= 0 ? S->glow[gl] : 0;
+    float a = S->UV[2*i0]*w + S->UV[2*i1]*u + S->UV[2*i2]*v;
+    float front = (age - 0.0005f)*M[mb+23]; float on = age > 0 ? smooth(front, front - 0.22f, a) : 0;
+    float ndv = abs(dot(s.N, d)); float q = ndv*1.25f + a*0.55f;             // a soft shift of hue with the angle, like soap film
+    float3 film = mk(0.5f + 0.5f*cos(6.2832f*q), 0.5f + 0.5f*cos(6.2832f*(q + 0.33f)), 0.5f + 0.5f*cos(6.2832f*(q + 0.67f)));
+    float3 on_ = vc * (0.80f + 0.42f*lum(film)) + film*0.075f;
+    s.alb = mix3(pale, on_, on); s.spec = s.spec + (0.09f - s.spec)*on;
+    s.emis = on_ * (on * (0.16f + 2.4f*exp(-age*5.5f))) + mk(1, 0.96f, 0.88f) * (age > 0 ? 2.2f*exp(-square_((a - front)/0.07f))*exp(-age*7) : 0);
+  }
   float hitk = M[mb+9];
   if (hitk > 0 && gl >= 0) s.emis = s.emis + s.alb * (hitk * S->glow[gl]);
 }
@@ -404,6 +475,11 @@ static void sph_surf(uniform Scn* uniform S, int i, float3 o, float3 d, float t,
           k = max(k, smooth(0.955f - w*0.5f, 0.965f, n.x*dx + n.y*dy + n.z*z));
         }
         s.alb = mix3(s.alb, c2, k);
+      } else if (pt == 6) {  // rainbow bands, a little twisted
+        float r2 = sqrt(max(0.0f, 1 - n.z*n.z)); float an = atan2(n.y + 1e-6f, n.x + 1e-6f);
+        s.alb = rainbow(n.z*0.62f + 0.10f*r2*sin(an*2 + n.z*2.2f) + 0.5f);
+        float f = fracf((n.z*0.62f + 0.10f*r2*sin(an*2 + n.z*2.2f) + 0.5f)*6); float wl = min(0.4f, w*4);
+        s.alb = mix3(s.alb, mk(0.86f, 0.86f, 0.86f), 0.40f*(1 - smooth(0.02f, 0.02f + wl, min(f, 1 - f))));
       } else if (pt == 5) {  // half and half
         s.alb = mix3(s.alb, c2, smooth(-w, w, n.z));
       }
@@ -445,8 +521,8 @@ static float3 lite(uniform Scn* uniform S, float3 o, float3 d, uniform float max
   return c;
 }
 
-static void marble_occ(uniform Scn* uniform S, float3 P, float3 N, int self, uniform bool usekey, float& ao, float& ks) {
-  ao = 1; ks = 1;
+static void marble_occ(uniform Scn* uniform S, float3 P, float3 N, int self, uniform bool usekey, float& ao, float& ks, float3& caus) {
+  ao = 1; ks = 1; caus.x = 0; caus.y = 0; caus.z = 0;
   if (S->nm == 0) return;
   float fx = (P.x - S->gmin[0])/S->gcs, fy = (P.y - S->gmin[1])/S->gcs, fz = (P.z - S->gmin[2])/S->gcs;
   cif (fx >= 0 && fy >= 0 && fz >= 0 && fx < S->gx && fy < S->gy && fz < S->gz) {
@@ -460,6 +536,7 @@ static void marble_occ(uniform Scn* uniform S, float3 P, float3 N, int self, uni
         float w = sat(1 - d2/(R*R));
         float ct = dot(N, vv)*rsqrt(d2 + 1e-9f);
         float o = max(0.0f, ct*0.85f + 0.15f) * min(1.0f, r*r/max(d2, r*r*0.9f)) * w;
+        if (S->glassm) o *= S->ms[i*SF+8] == 7 ? 0.42f : 1.0f;
         ao *= 1 - S->aostr*o;
       }
       k++;
@@ -479,6 +556,14 @@ static void marble_occ(uniform Scn* uniform S, float3 P, float3 N, int self, uni
             float dl = sqrt(max(0.0f, dot(vv, vv) - t*t)); float w = max(0.04f*r, t*S->ktan);
             float peak = min(1.0f, (r*r)/(w*w));
             float o = (1 - smooth(r - w, r + w, dl)) * peak * smooth(S->tmaxk*r, S->tmaxk*r*0.5f, t);
+            if (S->glassm) {
+              cif (S->ms[i*SF+8] == 7) {      // a glass ball gathers the sun behind it: a dim tinted shadow with a hot spot that is sharpest 1.5 radii away
+                float q = t/(1.5f*r); float wc = r*(0.17f + 0.55f*abs(1 - q)); float pk = min(3.4f, 0.30f*r*r/(wc*wc));
+                float3 tc = {S->ms[i*SF+1], S->ms[i*SF+2], S->ms[i*SF+3]};
+                caus = caus + tc*(1.35f*pk*exp(-dl*dl/(wc*wc)) + 0.24f*o);
+                o *= 0.86f;
+              }
+            }
             ks *= 1 - o;
           }
         }
@@ -504,7 +589,37 @@ static float3 radiance(uniform Scn* uniform S, float3 o, float3 d, float& depth,
         else sph_surf(S, prim, o, d, t, s);
         if (seg == 0) id = s.id;
         float cv = abs(dot(s.N, d)); float f0 = max(0.0f, 1 - cv); float fr = f0*f0*f0*f0*f0;
-        cif (s.glass > 0) {
+        bool ball = false; if (S->glassm && kind == 2) ball = S->ms[prim*SF+8] == 7;
+        cif (ball) {
+          float3 cc = {S->mp[4*prim], S->mp[4*prim+1], S->mp[4*prim+2]}; float rr = S->mp[4*prim+3];
+          float3 tint = {S->ms[prim*SF+1], S->ms[prim*SF+2], S->ms[prim*SF+3]}, rib = {S->ms[prim*SF+4], S->ms[prim*SF+5], S->ms[prim*SF+6]};
+          float F = 0.045f + 0.955f*fr;
+          float3 r = d - s.N*(2*dot(d, s.N)); float tt; float3 rc = lite(S, s.P + s.N*0.001f, r, 12.0f, tt);
+          float hg = 0; if (usekey) { float a = dot(r, L); hg = smooth(0.975f, 0.992f, a)*S->mkey[prim]; }
+          C = C + Tr*(rc*F + kc*(hg*S->hl));
+          uniform float eta = 1/1.5f; float co = -dot(d, s.N); float k = 1 - eta*eta*(1 - co*co);
+          float3 d1 = norm(d*eta + s.N*(eta*co - sqrt(max(0.0f, k)))); float ch = max(0.0f, -2*dot(s.N, d1)*rr);
+          // a twisted ribbon inside, so you can see it roll
+          float3 qv = {-S->mq[4*prim], -S->mq[4*prim+1], -S->mq[4*prim+2]}; float qw = S->mq[4*prim+3];
+          float3 a0 = s.N, a1 = d1*(ch/rr); float3 t0_ = cross(qv, a0)*2.0f, t1_ = cross(qv, a1)*2.0f;
+          a0 = a0 + t0_*qw + cross(qv, t0_); a1 = a1 + t1_*qw + cross(qv, t1_);
+          float op = 1; float3 rcol = {0, 0, 0};
+          for (uniform int j = 0; j < 22; j++) {
+            float3 q = a0 + a1*((j + 0.5f)/22); float rq = sqrt(q.x*q.x + q.y*q.y); float lim = 0.42f*sqrt(max(0.0f, 1 - q.z*q.z/0.62f));
+            float an = q.z*2.6f; float e1 = q.x*sin(an) - q.y*cos(an), e2 = q.x*cos(an) + q.y*sin(an);
+            float dn = (1 - smooth(0.020f, 0.060f, abs(e1 - 0.10f*sin(e2*5)))) * (1 - smooth(lim*0.86f, lim + 0.01f, rq));
+            float a = 1 - exp(-dn*ch/rr*2.4f); float side = 0.72f + 0.5f*sat(q.z*0.4f + 0.5f*(e1 > 0 ? 1.0f : 0.0f));
+            rcol = rcol + rib*(op*a*side); op *= 1 - a;
+          }
+          float3 lt = s.E*1.2f + kc*(0.45f*S->mkey[prim]);
+          C = C + Tr*(1 - F)*rcol*lt;
+          float dq = ch/(2*rr); float3 ab = mk(pow(max(0.02f, tint.x), dq*1.7f), pow(max(0.02f, tint.y), dq*1.7f), pow(max(0.02f, tint.z), dq*1.7f));
+          C = C + Tr*(1 - F)*tint*(s.emis.x + s.emis.y + s.emis.z)*op*0.33f;
+          Tr = Tr*ab*((1 - F)*op);
+          float3 p2 = s.P + d1*ch; float3 n2 = norm(p2 - cc); float c2 = dot(d1, n2); float k2 = 1 - 2.25f*(1 - c2*c2);
+          float3 d2 = k2 > 0 ? d1*1.5f + n2*(sqrt(max(0.0f, k2)) - 1.5f*c2) : d1 - n2*(2*c2);
+          o = p2 + n2*(0.002f*rr); d = norm(d2); base += t + ch;
+        } else cif (s.glass > 0) {
           float F = 0.05f + 0.75f*fr;
           float3 r = d - s.N*(2*dot(d, s.N)); float tt;
           float3 rc = lite(S, s.P + r*0.002f, r, 6.0f, tt);
@@ -514,8 +629,8 @@ static float3 radiance(uniform Scn* uniform S, float3 o, float3 d, float& depth,
           Tr = Tr * s.alb * (1 - F);
           o = s.P + d*0.0015f; base += t;
         } else {
-          float ao, ks; int self = kind == 2 ? prim : -1;
-          marble_occ(S, s.P, s.N, self, usekey, ao, ks);
+          float ao, ks; float3 caus; int self = kind == 2 ? prim : -1;
+          marble_occ(S, s.P, s.N, self, usekey, ao, ks, caus);
           if (usekey && S->dynkey > 0 && S->dy != NULL) {
             uniform float3 KA = mku(S->ku), KB = mku(S->kv); float vis = 0;
             if (kind == 1) s.K = max(0.0f, dot(s.N, L));
@@ -529,11 +644,12 @@ static float3 radiance(uniform Scn* uniform S, float3 o, float3 d, float& depth,
                 cif (ray.tfar >= 0 && kind == 1) rtcOccludedV(S->st, &ray);
                 vis += ray.tfar >= 0 ? 1.0f : 0.0f;
               }
-              ks *= vis / S->dynkey;
+              ks *= vis / S->dynkey; caus = caus * (vis / S->dynkey);
             }
           }
           float3 E = s.E*ao;
           if (usekey) E = E + kc*(s.K*ks);
+          if (S->glassm && usekey) E = E + kc*caus*s.K;
           if (S->npl > 0) E = E + plights(S, s.P, s.N);
           float3 col = s.alb*E + s.emis;
           float sp = s.spec;
@@ -545,7 +661,7 @@ static float3 radiance(uniform Scn* uniform S, float3 o, float3 d, float& depth,
             if (usekey) {
               float a = dot(r, L);
               float vis = kind == 2 ? S->mkey[max(prim, 0)]*ks : (s.K > 0.02f ? ks : 0);
-              hg = smooth(0.982f - 0.03f*s.rough, 0.992f, a) * vis;
+              hg = smooth(0.982f - 0.03f*s.rough, 0.992f, a) * vis * min(1.0f, sp*50);     // nearly matte things barely show the sun
             }
             float occ = 0.35f + 0.65f*ao;
             float3 plast = col*(1 - F) + rc*(F*occ) + kc*(hg*S->hl);

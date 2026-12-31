@@ -2,7 +2,7 @@
 // One or two glossy or mirror marbles, tiles (box, disc, hexagon, rounded box, heart, star, flower or soap bubble, any
 // rotation, optionally see-through or metal) that light up from the impact point or have their colour sucked out by it, a sky texture with procedural stars and an
 // optional retro sun, an optional floor (black ice, neon grid, sand with caustics or open water), streak / dot / bubble /
-// petal / droplet / glint / heart particles,
+// petal / droplet / glint / heart / butterfly / glow particles,
 // bloom and ACES. Reads world.txt (name + numbers per line) and the frame records written by choreo.py; writes RGB24.
 //   loopworld scenes.bin sky.bin world.txt W H SPP f0 f1 > frames.rgb
 #include <math.h>
@@ -27,9 +27,9 @@ static inline float lum(v3 c) { return 0.3f * c.x + 0.59f * c.y + 0.11f * c.z; }
 #define HDR_FLOATS 20
 #define MAX_MARBLES 2
 #define MARBLE_FLOATS 12
-#define MAX_SLABS 96
+#define MAX_SLABS 200
 #define SLAB_FLOATS 28
-#define MAX_PART 900
+#define MAX_PART 2600
 #define PART_FLOATS 12
 #define REC_FLOATS (HDR_FLOATS + MAX_MARBLES * MARBLE_FLOATS + MAX_SLABS * SLAB_FLOATS + MAX_PART * PART_FLOATS)
 
@@ -46,7 +46,8 @@ static v3 FLOOR_COL = {0.01f, 0.02f, 0.03f}, FLOOR_LINE = {1, 0.1f, 0.8f}, FLOOR
 static float SUN = 0, SUN_EL = 0.17f, SUN_R = 0.17f;
 static v3 SUN_A = {1.0f, 0.75f, 0.12f}, SUN_B = {1.0f, 0.05f, 0.45f};
 static float GLOW_K = 7.5f, WAVE = 1, FLOOR_F = 0.12f, VEIN = 0, FILM = 1, FLOOR_FAR = 0;
-static float BEFORE = 0, AFTER = 0, FROST = 0, BEVEL = 0.11f;                   // tile materials: BEFORE 1 coal, 2 wood, 3 stone, 4 porcelain; AFTER 1 diamond, 2 paint, 3 ice, 4 jelly
+static float BEFORE = 0, AFTER = 0, FROST = 0, BEVEL = 0.11f;                   // tile materials: BEFORE 1 coal, 2 wood, 3 stone, 4 porcelain; AFTER 1 diamond, 2 paint, 3 ice, 4 jelly, 5 fruit, 6 glass, 7 lava, 8 gone
+static float MIRROR = 0;                                                       // how strongly streaks and glows show in the water
 
 static void load_world(const char *path) {
     struct { const char *n; float *p; int k; } T[] = {
@@ -57,7 +58,7 @@ static void load_world(const char *path) {
         {"FLOOR_Z", &FLOOR_Z, 1}, {"GRID", &GRID, 1}, {"NOISE_L", &NOISE_L, 1}, {"FLOOR_COL", &FLOOR_COL.x, 3}, {"FLOOR_LINE", &FLOOR_LINE.x, 3}, {"FLOOR_FOG", &FLOOR_FOG.x, 3},
         {"SUN", &SUN, 1}, {"SUN_EL", &SUN_EL, 1}, {"SUN_R", &SUN_R, 1}, {"SUN_A", &SUN_A.x, 3}, {"SUN_B", &SUN_B.x, 3}, {"GLOW_K", &GLOW_K, 1}, {"LIT_SOLID", &LIT_SOLID, 1},
         {"WAVE", &WAVE, 1}, {"FLOOR_F", &FLOOR_F, 1}, {"VEIN", &VEIN, 1}, {"FILM", &FILM, 1}, {"FLOOR_FAR", &FLOOR_FAR, 1},
-        {"BEFORE", &BEFORE, 1}, {"AFTER", &AFTER, 1}, {"FROST", &FROST, 1}, {"BEVEL", &BEVEL, 1}};
+        {"BEFORE", &BEFORE, 1}, {"AFTER", &AFTER, 1}, {"FROST", &FROST, 1}, {"MIRROR", &MIRROR, 1}, {"BEVEL", &BEVEL, 1}};
     FILE *f = fopen(path, "r"); char name[64]; float a, b, c; char line[256];
     while (f && fgets(line, sizeof line, f)) {
         a = b = c = 0;
@@ -246,6 +247,31 @@ static int hit_soft(v3 ol, v3 dl, const Slab *s, float tmax, float *tout, v3 *nl
     return 0;
 }
 
+// shape 8: one piece of a broken bar. The bar is cut into the cells of 12 points; this piece is the cell of point p1 (tile number in clear)
+#define SHARDS 12
+static inline void shard_site(const Slab *s, int j, float *x, float *y) {
+    int id = (int)(s->clear + 0.5f);
+    *x = (-1 + (j % 4 + 0.5f + 0.75f * (u01(hash2(id, j, 77)) - 0.5f)) / 2.0f) * s->hx;
+    *y = (-1 + 2 * (j / 4 + 0.5f + 0.75f * (u01(hash2(id, j, 78)) - 0.5f)) / 3.0f) * s->hy;
+}
+static int hit_shard(v3 ol, v3 dl, const Slab *s, float tmax, float *tout, v3 *nl, v3 *pl) {
+    float t0 = -1e30f, t1 = 1e30f; v3 n = V(0, 0, 0), o = V(ol.x + s->ix, ol.y + s->iy, ol.z);
+    #define CUT(nx_, ny_, nz_, dd) { float on = o.x * (nx_) + o.y * (ny_) + o.z * (nz_) - (dd), dn = dl.x * (nx_) + dl.y * (ny_) + dl.z * (nz_); \
+        if (fabsf(dn) < 1e-9f) { if (on > 0) return 0; } else { float t_ = -on / dn; if (dn < 0) { if (t_ > t0) { t0 = t_; n = V(nx_, ny_, nz_); } } else if (t_ < t1) t1 = t_; } }
+    CUT(0, 0, 1, s->hz) CUT(0, 0, -1, s->hz) CUT(1, 0, 0, s->hx) CUT(-1, 0, 0, s->hx) CUT(0, 1, 0, s->hy) CUT(0, -1, 0, s->hy)
+    int me = (int)(s->p1 + 0.5f);
+    for (int j = 0; j < SHARDS; j++) {
+        if (j == me) continue;
+        float x, y; shard_site(s, j, &x, &y);
+        float dx = x - s->ix, dy = y - s->iy, l = 1 / sqrtf(dx * dx + dy * dy); dx *= l; dy *= l;
+        CUT(dx, dy, 0, dx * 0.5f * (x + s->ix) + dy * 0.5f * (y + s->iy) - 0.008f)
+        if (t0 > t1) return 0;
+    }
+    if (t0 > t1 || t0 < 1e-3f || t0 >= tmax) return 0;
+    *tout = t0; *nl = n; *pl = V(ol.x + dl.x * t0, ol.y + dl.y * t0, ol.z + dl.z * t0);
+    return 1;
+}
+
 // shape 0 box (hx, hy), 1 disc (radius hx), 2 hexagon (apothem hx, a flat side toward the camera), 6 soap bubble (radius hx)
 static inline int hit_slab(v3 o, v3 d, const Slab *s, float tmax, float *tout, v3 *nl, v3 *pl) {
     v3 q = sub(o, s->c);
@@ -260,6 +286,7 @@ static inline int hit_slab(v3 o, v3 d, const Slab *s, float tmax, float *tout, v
         *tout = t; *pl = add(ol, mul(dl, t)); *nl = mul(*pl, 1.0f / r);
         return 1;
     }
+    if (s->shape == 8) return hit_shard(ol, dl, s, tmax, tout, nl, pl);
     if (s->shape >= 3) return hit_soft(ol, dl, s, tmax, tout, nl, pl);
     float t0 = -1e30f, t1 = 1e30f; v3 n = V(0, 0, 0);
     #define PLANE(on, dn, hh, nv) { float dd_ = fabsf(dn) > 1e-9f ? (dn) : 1e-9f, inv = 1.0f / dd_; \
@@ -386,6 +413,61 @@ static uint32_t cells(float x, float y, int seed, float *border) {
 }
 static float ridge(float x, float y, float w, int seed) { return expf(-fabsf(pnoise(x, y, 0.5f, 512, 4, seed) - 0.5f) / w); }
 
+// a cut of fruit: colour of the flesh at x, y on the face; *seed 0..1 where a pip sits, *wet how much light comes through it
+static v3 fruit(int kind, float x, float y, float hx, float hy, int id, float *seed, float *wet) {
+    float qx = x / hx, qy = y / hy, r = powf(powf(fabsf(qx), 3.4f) + powf(fabsf(qy), 3.4f), 1 / 3.4f), an = atan2f(qy, qx) / (2 * (float)M_PI) + 0.5f;
+    float cx = cosf(2 * (float)M_PI * an), sx = sinf(2 * (float)M_PI * an), n1 = pnoise(x * 3 + 40, y * 3 + 40 + id * 3, 0.5f, 512, 4, 181);
+    *seed = 0; *wet = 0.5f;
+    if (kind == 1 || kind == 4 || kind == 5) {               // orange, lemon, grapefruit: zest, pith, ten segments
+        static const v3 F[3] = {{1.0f, 0.30f, 0.006f}, {1.0f, 0.72f, 0.03f}, {0.95f, 0.10f, 0.075f}}, Z[3] = {{1.0f, 0.26f, 0.004f}, {1.0f, 0.68f, 0.012f}, {1.0f, 0.36f, 0.03f}};
+        int c = kind == 1 ? 0 : kind - 3; v3 pith = V(1.0f, 0.90f, 0.70f);
+        float sg = an * 10 + 0.12f * sinf(id * 2.1f), f = sg - floorf(sg), m = fminf(f, 1 - f) * 0.628f * r * hy * 1.25f;
+        float ves = pnoise(r * 5.5f + 3 * cx + 9, cx * 15 + 40, sx * 15 + 40, 512, 512, 182), v2 = pnoise(r * 13 + 9, cx * 34 + 60, sx * 34 + 60, 512, 512, 183);
+        v3 fl = mul(F[c], 0.62f + 0.55f * ves + 0.30f * (v2 - 0.5f)); fl = add(fl, mul(V(1, 0.85f, 0.6f), 0.10f * smoothstep(0.70f, 0.95f, v2)));
+        float mem = 1 - smoothstep(0.016f, 0.050f, m), corner = smoothstep(0.76f, 0.83f, r - 0.05f * (1 - smoothstep(0, 0.14f, fminf(f, 1 - f))) + 0.06f * (1 - smoothstep(0.0f, 0.22f, fminf(f, 1 - f))));
+        fl = mix3(fl, mul(pith, 0.94f), fmaxf(fmaxf(mem * 0.92f, corner), 1 - smoothstep(0.08f, 0.13f, r)));
+        *wet = 0.75f * (1 - fmaxf(corner, mem));
+        return mix3(fl, Z[c], smoothstep(0.915f, 0.945f, r));
+    }
+    if (kind == 0) {                                         // watermelon
+        v3 fl = mul(mix3(V(0.95f, 0.030f, 0.045f), V(1.0f, 0.13f, 0.11f), n1), 0.88f + 0.24f * pnoise(x * 11 + 40, y * 11 + 40, 0.5f, 512, 4, 184));
+        for (int ring = 0; ring < 2; ring++) {
+            float R = ring ? 0.68f : 0.40f, k = ring ? 13 : 8, a = an * k + 0.4f * ring + id * 0.37f, ia = floorf(a), jr = R + 0.10f * (u01(hash2((int)ia, ring, id)) - 0.5f), da = (a - ia - 0.5f - 0.3f * (u01(hash2((int)ia, ring + 5, id)) - 0.5f)) / k * 6.283f * R * 1.55f, dr = (r - jr) * 1.5f;
+            float w = 0.055f * (1 - 0.45f * clampf(-dr / 0.10f, -1, 1)); float q = da * da / (w * w) + dr * dr / 0.0110f;
+            *seed = fmaxf(*seed, 1 - smoothstep(0.75f, 1.05f, q));
+        }
+        fl = mix3(fl, V(1.0f, 0.80f, 0.66f), smoothstep(0.80f, 0.875f, r)); fl = mix3(fl, V(0.62f, 0.86f, 0.36f), smoothstep(0.87f, 0.915f, r));
+        *wet = 0.6f * (1 - smoothstep(0.80f, 0.87f, r));
+        return mix3(fl, V(0.030f, 0.23f, 0.035f), smoothstep(0.935f, 0.955f, r));
+    }
+    if (kind == 2) {                                         // kiwi
+        float ray = pnoise(cx * 17 + 40, sx * 17 + 40, 0.5f, 512, 4, 185), ed = 0.27f + 0.05f * ray;
+        v3 fl = mix3(V(0.44f, 0.80f, 0.055f), V(0.13f, 0.47f, 0.012f), smoothstep(0.35f, 0.90f, r)); fl = mix3(fl, V(0.70f, 0.95f, 0.30f), 0.50f * smoothstep(0.52f, 0.80f, ray) * (1 - smoothstep(0.7f, 0.9f, r)));
+        fl = mix3(V(0.93f, 0.95f, 0.66f), fl, smoothstep(ed - 0.05f, ed + 0.06f, r));
+        for (int ring = 0; ring < 2; ring++) {
+            float k = 26, a = an * k + 0.5f * ring, ia = floorf(a), jr = 0.42f + 0.10f * ring + 0.05f * (u01(hash2((int)ia, ring, id + 3)) - 0.5f), da = (a - ia - 0.5f) / k * 6.283f * jr * 1.6f, dr = (r - jr) * 1.5f, q = da * da / 0.0011f + dr * dr / 0.0042f;
+            *seed = fmaxf(*seed, 1 - smoothstep(0.7f, 1.05f, q));
+        }
+        *wet = 0.7f;
+        return mix3(fl, V(0.20f, 0.095f, 0.028f), smoothstep(0.945f, 0.965f, r));
+    }
+    v3 fl = mix3(V(0.70f, 0.010f, 0.19f), V(0.95f, 0.035f, 0.34f), n1);   // red dragon fruit: tiny pips everywhere
+    for (int o = 0; o < 2; o++) { float g = o ? 9.5f : 7.0f, u = (x + 40 + 0.31f * o) * g, v = (y + 40) * g; int iu = (int)floorf(u), iv = (int)floorf(v); uint32_t q = hash2(iu, iv, id + 191 + o);
+        if (u01(q) < 0.55f) { float du = u - iu - 0.3f - 0.4f * u01(hash2(q, 1, 1)), dv = v - iv - 0.3f - 0.4f * u01(hash2(q, 2, 1)); *seed = fmaxf(*seed, 1 - smoothstep(0.028f, 0.055f, du * du + dv * dv)); } }
+    *seed *= 1 - smoothstep(0.84f, 0.88f, r); *wet = 0.6f;
+    fl = mix3(fl, V(1.0f, 0.62f, 0.78f), smoothstep(0.86f, 0.89f, r) * 0.6f);
+    return mix3(fl, V(0.98f, 0.055f, 0.33f), smoothstep(0.91f, 0.93f, r));
+}
+static v3 fruit_rind(int kind, float u, float v, float *rough) {
+    float n = pnoise(u * 9, v * 9, 0.5f, 512, 4, 186); *rough = 0;
+    if (kind == 0) { float w = pnoise(u * 1.8f, v * 3, 0.5f, 512, 4, 187), st = 0.5f + 0.5f * sinf(u * 7.5f + 5 * w); return mix3(V(0.018f, 0.16f, 0.022f), V(0.26f, 0.55f, 0.10f), smoothstep(0.35f, 0.75f, st + 0.3f * (n - 0.5f))); }
+    if (kind == 1) return mul(V(1.0f, 0.25f, 0.004f), 0.85f + 0.3f * n);
+    if (kind == 2) { *rough = 0.8f; return mul(V(0.23f, 0.115f, 0.035f), 0.7f + 0.6f * n); }
+    if (kind == 3) return mix3(V(0.95f, 0.035f, 0.28f), V(0.45f, 0.75f, 0.10f), smoothstep(0.66f, 0.80f, n));
+    if (kind == 4) return mul(V(1.0f, 0.66f, 0.010f), 0.88f + 0.24f * n);
+    return mix3(V(1.0f, 0.36f, 0.025f), V(1.0f, 0.18f, 0.06f), n);
+}
+
 // a gem cut on a rectangular bar: a table, a ring of kites, a ring of long facets; returns three random numbers and the edge distance
 static void gem(float x, float y, float hx, float hy, float turn, int id, float *t, float *ed) {
     float qx = x / hx, qy = y / hy, r = powf(qx * qx * qx * qx + qy * qy * qy * qy, 0.25f), an = atan2f(y * hx / hy, x) / (2 * (float)M_PI) + 0.5f + turn;
@@ -486,6 +568,37 @@ static v3 shade_skin(Hit *h, v3 d, int depth, v3 pl, v3 nl, v3 n, float L, float
             c1 = add(c1, mul(W1, tw > 0.972f ? 1.3f * powf(fmaxf(0, sinf(tw * 9000 + 22 * dot(d, T) + 17 * dot(d, Bt))), 6) : 0));
             c1 = add(c1, add(mul(rc, (0.06f + F) * (1 - 0.6f * fr)), mul(KEY, powf(nh, 240) * 4.5f * sh)));
             c1 = mul(c1, 0.55f + 0.45f * ao);
+        } else if (AFTER == 5) {                             // fruit: a wet slice, the light glowing through its flesh
+            int kind = ((int)s->p1) % 6; float seed = 0, wet = 0.3f, rgh = 0, nd = fmaxf(0, dot(n, Ld));
+            v3 a = top ? fruit(kind, pl.x, pl.y, s->hx, s->hy, (int)s->p1, &seed, &wet) : fruit_rind(kind, u, v, &rgh);
+            if (!top) wet = 0.1f;
+            a = mix3(a, V(0.012f, 0.008f, 0.006f), seed);
+            float gx, gy; pnoise_d(u * 4.5f, v * 4.5f, 512, 188, &gx, &gy); v3 nw = top ? BUMP(gx, gy, 0.035f) : n; nh = fmaxf(0, dot(nw, hv));
+            c1 = mulv(a, add(mul(KEY, (0.22f + 0.78f * nd) * (0.35f + 0.65f * sh)), mul(amb, ao)));
+            c1 = add(c1, mul(a, (0.20f * wet + s->flash * 0.4f) * (1 - seed)));
+            c1 = add(c1, add(mul(rc, (0.045f + F * 0.75f) * (1 - rgh)), mul(KEY, (powf(nh, 220) * 4.0f + powf(nh, 26) * 0.16f + seed * powf(nh, 60) * 0.5f) * (1 - rgh) * sh)));
+            c1 = mul(c1, 0.55f + 0.45f * ao);
+        } else if (AFTER == 6) {                             // coloured glass: clear body, bright edges, a sparkle on every cut
+            v3 tr = V(0.10f + 0.90f * s->col.x, 0.10f + 0.90f * s->col.y, 0.10f + 0.90f * s->col.z);
+            v3 bc = depth == 0 ? shade(add(h->p, mul(d, 2e-3f)), norm(add(d, mul(n, top ? -0.20f : 0.12f))), 1, &z, 0, 0, 0) : mix3(AMB_BOT, AMB_TOP, 1.4f);
+            float thick = top ? 0.62f : 0.45f;
+            c1 = mul(mulv(bc, mix3(V(1, 1, 1), tr, 0.85f)), 1 - thick * 0.62f);
+            c1 = add(c1, mul(mulv(s->col, add(mul(KEY, 0.40f + 0.30f * fmaxf(0, dot(n, Ld)) * sh), mul(amb, 0.9f))), thick));
+            c1 = add(c1, mul(add(mul(s->col, 0.9f), V(0.55f, 0.55f, 0.55f)), line * (0.42f + 1.2f * s->flash)));
+            c1 = add(c1, mul(s->col, s->flash * 0.7f));
+            c1 = add(c1, add(mul(rc, 0.06f + F * 0.9f), mul(KEY, (powf(nh, 260) * 7 + powf(nh, 30) * 0.20f) * sh)));
+            c1 = mul(c1, 0.65f + 0.35f * ao);
+        } else if (AFTER == 7) {                             // lava: dark plates drifting on a bright melt
+            float dr = 0.10f * s->fill, w1 = pnoise(u * 1.3f, v * 1.3f, 0.5f, 512, 4, 201), w2 = pnoise(u * 1.3f + 7, v * 1.3f, 0.5f, 512, 4, 202), bd, bd2;
+            float uu = u + 0.9f * (w1 - 0.5f) + 0.05f * dr, vv = v + 0.9f * (w2 - 0.5f) - 0.12f * dr; cells(uu * 1.15f, vv * 1.15f, 203, &bd); cells(uu * 3.1f, vv * 3.1f, 204, &bd2);
+            float n3 = pnoise(uu * 6, vv * 6, 0.5f, 512, 4, 205), cool = clampf((s->fill - 2.2f) / 7.0f, 0, 1);
+            float plate = smoothstep(0.10f + 0.16f * (1 - cool), 0.30f + 0.16f * (1 - cool), bd + 0.16f * (n3 - 0.5f)) * (0.62f + 0.38f * cool);
+            float heat = clampf(1 - bd * 2.1f + 0.35f * (w1 - 0.5f), 0, 1), vein = expf(-bd2 / 0.05f) * 0.55f;
+            v3 melt = mix3(V(0.80f, 0.040f, 0.002f), V(1.75f, 0.30f, 0.010f), heat); melt = mix3(melt, V(2.7f, 1.25f, 0.16f), smoothstep(0.80f, 1.0f, heat) * 0.65f + 0.35f * expf(-s->fill / 1.6f));
+            v3 crust = mulv(mul(V(0.050f, 0.032f, 0.030f), 0.6f + 0.9f * n3), add(mul(KEY, 0.2f + 0.8f * fmaxf(0, dot(n, Ld)) * sh), mul(amb, ao)));
+            crust = add(crust, add(mul(V(1.3f, 0.16f, 0.006f), vein * 0.8f), mul(rc, F * 0.3f)));
+            c1 = mix3(melt, crust, plate); c1 = add(c1, add(mul(V(1.2f, 0.5f, 0.1f), s->flash * 0.5f), mul(rc, 0.03f)));
+            c1 = mul(c1, 0.80f + 0.20f * ao);
         } else if (AFTER == 4) {                             // jelly: the light goes through it and comes out coloured
             v3 dl = V(dot(d, s->X), dot(d, s->Y), dot(d, s->Z)); float len = 1e9f;
             len = fminf(len, (s->hz - pl.z * (dl.z > 0 ? 1 : -1)) / (fabsf(dl.z) + 1e-3f)); len = fminf(len, (s->hx - pl.x * (dl.x > 0 ? 1 : -1)) / (fabsf(dl.x) + 1e-3f)); len = fminf(len, (s->hy - pl.y * (dl.y > 0 ? 1 : -1)) / (fabsf(dl.y) + 1e-3f));
@@ -504,8 +617,9 @@ static v3 shade_skin(Hit *h, v3 d, int depth, v3 pl, v3 nl, v3 n, float L, float
         }
     }
     v3 col = mix3(c0, c1, L);
-    v3 fc_ = AFTER == 3 ? V(0.85f, 0.97f, 1.0f) : (AFTER == 1 ? V(0.9f, 1.0f, 1.1f) : s->col);
-    if (AFTER != 2) col = add(col, mul(add(mul(fc_, 1.0f), V(0.25f, 0.25f, 0.25f)), front * (AFTER == 4 ? 0.8f : 1.3f)));
+    v3 fc_ = AFTER == 3 ? V(0.85f, 0.97f, 1.0f) : (AFTER == 1 ? V(0.9f, 1.0f, 1.1f) : (AFTER == 7 ? V(2.2f, 0.9f, 0.15f) : (AFTER == 8 ? V(1.5f, 1.05f, 0.45f) : s->col)));
+    if (AFTER == 8) return mix3(col, V(1.35f, 0.62f, 0.07f), clampf(front * 0.9f, 0, 1));
+    if (AFTER != 2 && AFTER != 5) col = add(col, mul(add(mul(fc_, 1.0f), V(0.25f, 0.25f, 0.25f)), front * (AFTER == 4 ? 0.8f : 1.3f)));
     return col;
 }
 
@@ -519,9 +633,22 @@ static v3 shade_slab(Hit *h, v3 d, int depth) {
     // distance to the face's edges, and a bevelled normal
     #define EDGE_TO(dist, nv) { float e_ = (dist); if (e_ < BW) n2 = add(n2, mul(nv, (1 - e_ / BW) * BEND)); if (e_ < e) e = e_; }
     v3 scol = s->col;
+    if (s->shape == 8) {
+        float qx = pl.x + s->ix, qy = pl.y + s->iy; int me = (int)(s->p1 + 0.5f);
+        if (!flat) EDGE_TO(hz - fabsf(pl.z), V(0, 0, pl.z > 0 ? 1 : -1))
+        if (fabsf(nl.x) < 0.95f) EDGE_TO(hx - fabsf(qx), V(qx > 0 ? 1 : -1, 0, 0))
+        if (fabsf(nl.y) < 0.95f) EDGE_TO(hy - fabsf(qy), V(0, qy > 0 ? 1 : -1, 0))
+        for (int j = 0; j < SHARDS; j++) {
+            if (j == me) continue;
+            float x, y; shard_site(s, j, &x, &y);
+            float ex = x - s->ix, ey = y - s->iy, l = 1 / sqrtf(ex * ex + ey * ey); ex *= l; ey *= l;
+            if (nl.x * ex + nl.y * ey > 0.95f) continue;
+            EDGE_TO(ex * (0.5f * (x + s->ix) - qx) + ey * (0.5f * (y + s->iy) - qy), V(ex, ey, 0))
+        }
+    } else
     if (s->shape >= 3) e = top ? fmaxf(0, -outline(s, pl.x, pl.y) - 0.05f) : fmaxf(0, hz - fabsf(pl.z));
     else if (!flat) EDGE_TO(hz - fabsf(pl.z), V(0, 0, pl.z > 0 ? 1 : -1))
-    if (s->shape >= 3) ;
+    if (s->shape >= 3) ;                                     // the soft outlines and shards are done above
     else if (s->shape == 1) {
         if (flat) { float r = sqrtf(pl.x * pl.x + pl.y * pl.y); EDGE_TO(hx - r, V(pl.x / (r + 1e-6f), pl.y / (r + 1e-6f), 0)) }
     } else if (s->shape == 0) {
@@ -543,7 +670,7 @@ static v3 shade_slab(Hit *h, v3 d, int depth) {
     float dx = pl.x - s->ix, dy = pl.y - s->iy, dz = top ? 0 : (hz - pl.z) * 1.2f, dist = sqrtf(dx * dx + dy * dy + dz * dz);
     if (s->mode < 0.5f) {                                    // colour spreads from the impact point
         if (s->fill > 0) {
-            if (AFTER == 2) {
+            if (AFTER == 2 || AFTER == 5 || AFTER == 7) {
                 if (top) { float th = atan2f(pl.y, pl.x); dist *= 1.25f - 0.62f * pnoise(2.1f * cosf(th) + 9 + s->p1 * 2.3f, 2.1f * sinf(th) + 9, 0.5f, 512, 4, 91) - 0.18f * pnoise(6 * cosf(th) + 19, 6 * sinf(th) + 9 + s->p1, 0.5f, 512, 4, 92); L = 1 - smoothstep(s->fill - 0.10f, s->fill, dist); }
                 else {
                     float u = fabsf(nl.x) > fabsf(nl.y) ? pl.y * (nl.x > 0 ? 1 : -1) + 11 : pl.x * (nl.y > 0 ? 1 : -1) + 31, q = pnoise(u * 2.1f + s->p1 * 5.3f, 3.5f, 0.5f, 512, 4, 93), run = 1 - expf(-fmaxf(0, s->fill - 1.6f) / 3.4f);
@@ -557,6 +684,11 @@ static v3 shade_slab(Hit *h, v3 d, int depth) {
     } else {                                                 // colour is sucked into the impact point (fill shrinks)
         L = s->fill > 50 ? 1 : (s->fill <= 0 ? 0 : 1 - smoothstep(s->fill - 0.35f, s->fill + 0.05f, dist));
         if (s->fill > 0 && s->fill < 50) front = expf(-((dist - s->fill) * (dist - s->fill)) / 0.05f) * 0.9f;
+    }
+    if (AFTER == 8 && s->fill > 0) {                         // the bar comes apart: a ragged hole grows from where it was hit, with a glowing rim
+        float q = pnoise(pl.x * 2.6f + 40 + s->p1 * 3.1f, pl.y * 2.6f + 40 + pl.z * 2, 0.5f, 512, 4, 171), g = s->fill * 1.15f - dist - 1.7f * (q - 0.5f);
+        if (g > 0) { float z_; return depth < 4 ? shade(add(h->p, mul(d, 2e-3f)), d, depth ? depth + 1 : 0, &z_, 0, 0, 0) : sky_dir(d); }
+        front = 1.5f * expf(g * 7.0f); L = 0;
     }
     if (AFTER > 0) return shade_skin(h, d, depth, pl, nl, n, L, front, line, top);
     v3 unlit = C_UNLIT;
@@ -818,7 +950,7 @@ int main(int argc, char **argv) {
     if (fread(sky, sizeof(float), (size_t)4 * SW * SH, fs) != (size_t)4 * SW * SH) return 2;
     fclose(fs);
     FILE *fsc = fopen(argv[1], "rb");
-    float *rec = malloc(sizeof(float) * REC_FLOATS), *hdrbuf = malloc(sizeof(float) * 3 * W * H), *zbuf = malloc(sizeof(float) * W * H);
+    float *rec = malloc(sizeof(float) * REC_FLOATS), *hdrbuf = malloc(sizeof(float) * 3 * W * H), *zbuf = malloc(sizeof(float) * W * H); uint8_t *wet = malloc(W * H);
     int qw = W / 4, qh = H / 4, bw = (W + BLK - 1) / BLK, bh = (H + BLK - 1) / BLK;
     float *q1 = malloc(sizeof(float) * 3 * qw * qh), *q2 = malloc(sizeof(float) * 3 * qw * qh);
     uint8_t *out = malloc(3 * W * H), *bl = malloc((size_t)bw * bh * MAX_SLABS), *bn = malloc(bw * bh), *ml = malloc((size_t)bw * bh * MAX_SLABS), *mc_ = malloc(bw * bh);
@@ -850,7 +982,7 @@ int main(int argc, char **argv) {
             s->c = V(p[0], p[1], p[2]); s->hx = p[3]; s->hy = p[4]; s->hz = p[5];
             s->X = V(p[6], p[7], p[8]); s->Y = V(p[9], p[10], p[11]); s->Z = V(p[12], p[13], p[14]);
             s->col = V(p[15], p[16], p[17]); s->mode = p[18]; s->fill = p[19]; s->flash = p[20]; s->ix = p[21]; s->iy = p[22]; s->lum = p[23]; s->shape = (int)p[24]; s->clear = p[25]; s->p1 = p[26]; s->metal = p[27];
-            float rr = s->shape == 0 ? s->hx * s->hx + s->hy * s->hy : (s->shape == 1 ? s->hx * s->hx : (s->shape == 2 ? s->hx * s->hx * 1.3334f : (s->shape == 6 ? 0 : (s->shape == 7 ? s->hx * s->hx + s->hy * s->hy : s->hx * s->hx * 1.7f))));
+            float rr = s->shape == 0 ? s->hx * s->hx + s->hy * s->hy : (s->shape == 1 ? s->hx * s->hx : (s->shape == 2 ? s->hx * s->hx * 1.3334f : (s->shape == 6 ? 0 : s->shape == 8 ? 1.7f : (s->shape == 7 ? s->hx * s->hx + s->hy * s->hy : s->hx * s->hx * 1.7f))));
             s->br = sqrtf(rr + s->hz * s->hz) + 0.01f;
             if (s->lum > 0.001f) lit[nlit++] = i;
             // which screen blocks can see it, directly (pass 0) and mirrored in the floor (pass 1)
@@ -893,7 +1025,7 @@ int main(int argc, char **argv) {
                 acc = mul(acc, 1.0f / n);
                 float *o = hdrbuf + 3 * (y * W + x);
                 o[0] = acc.x; o[1] = acc.y; o[2] = acc.z;
-                zbuf[y * W + x] = zc;
+                zbuf[y * W + x] = zc; wet[y * W + x] = id0 >= 3000;
             }
 
         // particles, depth tested: kind 0 streak or dot, 1 bubble
@@ -901,7 +1033,22 @@ int main(int argc, char **argv) {
             float *q = stk + PART_FLOATS * i, ax, ay, az, bx, by, bz;
             if (!project(V(q[0], q[1], q[2]), &ax, &ay, &az)) continue;
             v3 col = mul(V(q[8], q[9], q[10]), q[6]);
-            if (q[11] > 1.5f) {                              // 2 petal, 3 droplet, 4 sparkle, 5 heart: q[3] turn, q[4] squash
+            if (q[11] > 7.5f) {                              // 8 soft glow, added
+                for (int m = 0; m < (MIRROR > 0 ? 2 : 1); m++) {
+                    float gx_ = ax, gy_ = ay, gz_ = az, gain = m ? MIRROR * 0.6f : 1;
+                    if (m && !project(V(q[0], q[1], 2 * FLOOR_Z - q[2]), &gx_, &gy_, &gz_)) continue;
+                    float R = q[7] * (H * 0.5f) / (gz_ * tanfov); if (R < 0.5f || R > 900) continue;
+                    for (int yy = (int)fmaxf(0, gy_ - R); yy <= (int)fminf(H - 1, gy_ + R); yy++)
+                        for (int xx = (int)fmaxf(0, gx_ - R); xx <= (int)fminf(W - 1, gx_ + R); xx++) {
+                            if (m ? !wet[yy * W + xx] : gz_ > zbuf[yy * W + xx]) continue;
+                            float ex = (xx + .5f - gx_) / R, ey = (yy + .5f - gy_) / R, r2 = ex * ex + ey * ey; if (r2 >= 1) continue;
+                            float a = (1 - r2) * (1 - r2) * expf(-3 * r2) * gain; float *o = hdrbuf + 3 * (yy * W + xx);
+                            o[0] += col.x * a; o[1] += col.y * a; o[2] += col.z * a;
+                        }
+                }
+                continue;
+            }
+            if (q[11] > 1.5f) {                              // 2 petal, 3 droplet, 4 sparkle, 5 heart, 6 butterfly, 7 puff: q[3] turn, q[4] squash
                 float R = q[7] * (H * 0.5f) / (az * tanfov); if (R < 0.5f || R > 220) continue;
                 int k = (int)q[11]; float ca = cosf(q[3]), sa = sinf(q[3]), sq = fmaxf(0.12f, q[4]), aa = 1.0f / R, ext = k == 4 ? R * 1.05f : R + 2;
                 v3 base = V(q[8], q[9], q[10]);
@@ -910,6 +1057,23 @@ int main(int argc, char **argv) {
                         if (az > zbuf[yy * W + xx]) continue;
                         float ex = (xx + .5f - ax) / R, ey = (ay - yy - .5f) / R, u = ex * ca + ey * sa, v = (-ex * sa + ey * ca), al, hl = 0;
                         float *o = hdrbuf + 3 * (yy * W + xx);
+                        if (k == 7) {                        // a puff of steam
+                            float r2 = u * u + v * v; if (r2 >= 1) continue; al = (1 - r2) * (1 - r2) * q[6];
+                            o[0] += (base.x - o[0]) * al; o[1] += (base.y - o[1]) * al; o[2] += (base.z - o[2]) * al; continue;
+                        }
+                        if (k == 6) {                        // butterfly: two wings a side, dark rims with pale dots; q[4] how far the wings are open
+                            float x = fabsf(u) / sq, e1, e2, xx1 = x - 0.47f, yy1 = v - 0.33f, xx2 = x - 0.33f, yy2 = v + 0.36f, a1 = aa / sq;
+                            float r1 = (xx1 * 0.83f + yy1 * 0.56f) / 0.52f, r2 = (-xx1 * 0.56f + yy1 * 0.83f) / 0.33f; e1 = sqrtf(r1 * r1 + r2 * r2);
+                            r1 = xx2 / 0.31f; r2 = yy2 / 0.36f; e2 = sqrtf(r1 * r1 + r2 * r2);
+                            float w1 = 1 - smoothstep(1 - 2.2f * a1, 1 + 0.5f * a1, e1), w2 = 1 - smoothstep(1 - 2.6f * a1, 1 + 0.5f * a1, e2), e = w1 > 0.5f ? e1 : e2;
+                            float bd = (1 - smoothstep(0.034f, 0.034f + 1.5f * aa, fabsf(u))) * (1 - smoothstep(0.34f, 0.34f + 2 * aa, fabsf(v - 0.02f)));
+                            al = fmaxf(fmaxf(w1, w2), bd) * q[6]; if (al <= 0) continue;
+                            float an = w1 > 0.5f ? atan2f(yy1, xx1) : atan2f(yy2, xx2), rim = smoothstep(0.80f, 0.90f, e), dot_ = 0.65f * rim * (1 - smoothstep(0.07f, 0.17f, sqrtf((e - 0.94f) * (e - 0.94f) * 9 + powf(fabsf(an * 2.2f - roundf(an * 2.2f)) * 0.5f, 2))));
+                            float ribs = 0.86f + 0.14f * smoothstep(0.02f, 0.10f, fabsf(an * 1.6f - roundf(an * 1.6f)));
+                            v3 cw = mix3(mix3(V(1.0f, 0.93f, 0.75f), base, smoothstep(0.05f, 0.60f, x)), mul(base, 1.0f), 0.35f); cw = mul(cw, ribs * (0.80f + 0.45f * sq));
+                            cw = mix3(cw, add(mul(base, 0.06f), V(0.020f, 0.014f, 0.030f)), rim * 0.88f); cw = mix3(cw, V(1.0f, 0.97f, 0.9f), dot_); cw = mix3(cw, V(0.02f, 0.015f, 0.02f), bd);
+                            o[0] += (cw.x - o[0]) * al; o[1] += (cw.y - o[1]) * al; o[2] += (cw.z - o[2]) * al; continue;
+                        }
                         if (k == 4) {                        // four-pointed glint, added
                             float g = expf(-fabsf(u) * 5) * expf(-v * v * 900 / (1 + 40 * fabsf(u))) + expf(-fabsf(v) * 5) * expf(-u * u * 900 / (1 + 40 * fabsf(v))) + 1.4f * expf(-(u * u + v * v) * 90);
                             g *= q[6] * (1 - smoothstep(0.6f, 1.0f, sqrtf(u * u + v * v)));
@@ -939,8 +1103,11 @@ int main(int argc, char **argv) {
                     }
                 continue;
             }
-            if (!project(V(q[3], q[4], q[5]), &bx, &by, &bz)) continue;
-            float wpx = 0.9f * q[7] * (W / 1080.0f) * clampf(26.0f / az, 0.6f, 3.0f) + 0.35f;
+            for (int m = 0; m < (MIRROR > 0 ? 2 : 1); m++) {
+            if (m && (!project(V(q[0], q[1], 2 * FLOOR_Z - q[2]), &ax, &ay, &az))) continue;
+            if (!project(V(q[3], q[4], m ? 2 * FLOOR_Z - q[5] : q[5]), &bx, &by, &bz)) continue;
+            if (m) { float wob = 0.010f * H * (u01(hash2(i, (int)ay / 6, 5)) - 0.5f); ax += wob; bx += wob; }
+            float wpx = 0.9f * q[7] * (W / 1080.0f) * clampf(26.0f / az, 0.6f, 3.0f) * (m ? 1.7f : 1) + 0.35f;
             int x0 = (int)floorf(fminf(ax, bx) - wpx - 2), x1 = (int)ceilf(fmaxf(ax, bx) + wpx + 2), y0 = (int)floorf(fminf(ay, by) - wpx - 2), y1 = (int)ceilf(fmaxf(ay, by) + wpx + 2);
             if (x1 < 0 || y1 < 0 || x0 >= W || y0 >= H || (float)(x1 - x0) * (y1 - y0) > 400000) continue;
             x0 = x0 < 0 ? 0 : x0; y0 = y0 < 0 ? 0 : y0; x1 = x1 >= W ? W - 1 : x1; y1 = y1 >= H ? H - 1 : y1;
@@ -950,11 +1117,12 @@ int main(int argc, char **argv) {
                     float t = clampf(((xx + 0.5f - ax) * dx + (yy + 0.5f - ay) * dy) / l2, 0, 1);
                     float ex = ax + dx * t - (xx + 0.5f), ey = ay + dy * t - (yy + 0.5f), dd = sqrtf(ex * ex + ey * ey);
                     float a = 1 - smoothstep(wpx * 0.5f, wpx * 0.5f + 1.0f + wpx * 0.3f, dd);
-                    if (a <= 0 || az + (bz - az) * t > zbuf[yy * W + xx]) continue;
-                    a *= (1 - t) * (1 - t) * near;
+                    if (a <= 0 || (m ? !wet[yy * W + xx] : az + (bz - az) * t > zbuf[yy * W + xx])) continue;
+                    a *= (1 - t) * (1 - t) * near * (m ? MIRROR : 1);
                     float *o = hdrbuf + 3 * (yy * W + xx);
                     o[0] += col.x * a; o[1] += col.y * a; o[2] += col.z * a;
                 }
+            }
         }
 
         #pragma omp parallel for

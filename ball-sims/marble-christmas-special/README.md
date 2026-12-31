@@ -71,6 +71,7 @@ cd scenes && python3 course.py 0 16                  # try 16 races; put the one
 - Side cameras need a clear view, so `Zone.keep` leaves trees and crowds out of their way.
 - Stretches of the ski run have 0.8–1.6 million vertices and take 1–4 min to bake. The rooms take 2–20 s.
 - For other scenes (used by `../marble-style-remixes`): `extra=dict(dynkey=14)` traces the sun's shadows per pixel, moving parts included, instead of using the baked ones; texture 19 is a beach and shallow sea in one surface (`uv.x` is the sand's height over the water, `p` is loop seconds and loop metres); `skymode=2` is a summer sky; a marble kind with a pattern and a glow glows in its pattern's colours.
+- Also for other scenes: marble pattern 7 is clear glass that refracts, with a tinted shadow and a bright spot in it, and pattern 6 is rainbow bands; texture 20 is carved beech (`p` is fineness and the length after which it repeats), 21 a colour-banded wall with light rings, 23 a track that lights up bit by bit (both read `tex.f32`), 24 a round rug; a material whose slot 23 is above 0 takes on its vertex colour from the middle outwards, `glow` holding the seconds since the hit; `skymode=3` is a white studio with windows; `focus.f32` (distance in focus, blur beyond, blur in front, per frame) adds depth of field.
 - `render.ispc` is compiled for AVX-512 where the CPU has it, otherwise AVX2 (`ISA=…` overrides).
 
 ## What it can't do

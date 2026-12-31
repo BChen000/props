@@ -1,4 +1,4 @@
-"""Synthesized sounds for the three videos, and a mixer whose output loops: everything is played three times and the third pass is kept."""
+"""Synthesized sounds for the six videos, and a mixer whose output loops: everything is played three times and the third pass is kept."""
 import os
 import sys
 import numpy as np

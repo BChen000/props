@@ -24,7 +24,12 @@
       "thief": 12.0,
       "paint": 12.0,
       "ice": 12.0,
-      "jelly": 12.0
+      "jelly": 12.0,
+      "fireworks": 12.0,
+      "fruit": 12.0,
+      "molten": 12.0,
+      "shatter": 12.0,
+      "butterfly": 12.0
     }
   },
   "worlds": {
@@ -120,6 +125,41 @@
       "path": "winding",
       "tiles": "granite slabs that turn to wobbling jelly",
       "marble": "#ffd21a"
+    },
+    "fireworks": {
+      "song": "Auld Lang Syne (traditional)",
+      "path": "winding",
+      "tiles": "white rounded bars that fill with bright colour; every landing sends up a firework mirrored in the sea",
+      "marble": "#ffc21a",
+      "setting": "night sea at the end of sunset"
+    },
+    "fruit": {
+      "song": "La Cucaracha (traditional)",
+      "path": "winding",
+      "tiles": "white bars turn into slices of watermelon, orange, kiwi, dragon fruit, lemon and grapefruit",
+      "marble": "#1f5bff",
+      "setting": "teal sea, green hills"
+    },
+    "molten": {
+      "song": "Toccata and Fugue in D minor (Bach)",
+      "path": "winding",
+      "tiles": "white stone turns to lava with a drifting crust, embers and steam",
+      "marble": "#12b7ff",
+      "setting": "teal sea under a volcano"
+    },
+    "shatter": {
+      "song": "Summer, presto (Vivaldi)",
+      "path": "winding",
+      "tiles": "rainbow glass bars that break into twelve tumbling pieces",
+      "marble": "chrome",
+      "setting": "teal sea, crystal peaks"
+    },
+    "butterfly": {
+      "song": "Spring, first movement (Vivaldi)",
+      "path": "winding",
+      "tiles": "white bars that dissolve into fifteen butterflies each",
+      "marble": "#ff2f5e",
+      "setting": "teal sea, pink hills"
     }
   },
   "camera": {
@@ -151,7 +191,12 @@
     "thief": "This Marble Steals All The GOLD 🪙",
     "paint": "This Marble Paints Everything It Touches 🎨",
     "ice": "This Marble Freezes The Whole Lake 🥶",
-    "jelly": "Everything It Touches Turns To JELLY 🍬"
+    "jelly": "Everything It Touches Turns To JELLY 🍬",
+    "fireworks": "Every Bounce Sets Off A FIREWORK 🎆",
+    "fruit": "Everything It Touches Turns To FRUIT 🍉",
+    "molten": "Everything It Touches Turns To LAVA 🌋",
+    "shatter": "This Marble SHATTERS Everything 🌈",
+    "butterfly": "Everything It Touches Turns To BUTTERFLIES 🦋"
   },
   "what_worked": {
     "instagram_views_dec_30_2026": {
@@ -168,7 +213,7 @@
       "one marble, the whole path in view",
       "a famous piano piece"
     ],
-    "caution": "six of the seven bright 12 s loops passed 22K; the teal-water, bars and fast-tune idea rests on two videos (gold, ocean) and is what the last five test",
+    "caution": "eleven of the twelve bright 12 s loops passed 19K; what separates the top three (gold, ocean, paint) rests on three videos",
     "instagram_views_dec_31_2026": {
       "gold": 135000,
       "ocean": 76200,
@@ -185,6 +230,28 @@
       "bright teal water",
       "flat rectangular bars",
       "a fast, driving tune in a minor key"
+    ],
+    "instagram_views_dec_31_2026_9am": {
+      "gold": 137000,
+      "ocean": 85700,
+      "paint": 43000,
+      "ice": 29700,
+      "stars": 25300,
+      "diamond": 24500,
+      "thief": 23900,
+      "bloom": 23800,
+      "clouds": 23300,
+      "bubbles": 23300,
+      "jelly": 19400,
+      "hearts": 1934,
+      "aurora": 168,
+      "synthwave": 163,
+      "lava": 151
+    },
+    "top_three_share": [
+      "bright teal water",
+      "flat rectangular bars",
+      "a strong change of colour under every landing"
     ]
   }
 }

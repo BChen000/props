@@ -135,7 +135,8 @@ def chords(name):
             "G": [55, 59, 62], "Bm": [54, 59, 62], "F#m": [54, 57, 61], "Em": [55, 59, 64], "B7": [57, 59, 63],
             "Dm": [57, 62, 65], "D7": [54, 60, 62], "Gm": [55, 58, 62], "Cm": [55, 60, 63], "Adim": [57, 60, 63], "Dm7": [57, 62, 65], "G7": [55, 59, 65],
             "C#m": [56, 61, 64], "D/F#": [57, 62, 66], "G#7": [56, 60, 66], "F#7": [54, 58, 64], "F": [57, 60, 65],
-            "Fm": [56, 60, 65], "C7": [55, 58, 64], "Bbm": [53, 58, 61], "Eb7": [55, 58, 61], "Ab": [56, 60, 63], "Db": [56, 61, 65], "Gdim": [55, 58, 61], "C#7": [56, 59, 65]}[name]
+            "Fm": [56, 60, 65], "C7": [55, 58, 64], "Bbm": [53, 58, 61], "Eb7": [55, 58, 61], "Ab": [56, 60, 63], "Db": [56, 61, 65], "Gdim": [55, 58, 61], "C#7": [56, 59, 65],
+            "Eb": [55, 58, 63], "Bb": [53, 58, 62]}[name]
 
 
 def band_lava():
@@ -370,6 +371,159 @@ def band_jelly():
     return ev
 
 
+def crackle(n=26, dur=0.55):
+    """The glitter at the end of a firework: a scatter of tiny snaps."""
+    y = np.zeros(int((dur + 0.05) * SR))
+    for t in _r.uniform(0, dur, n) ** 1.2 / dur ** 0.2:
+        h = noise_hit(3500, 12000, 0.0022, 0.012)
+        i = int(t * SR)
+        y[i:i + len(h)] += h[:len(y) - i] * _r.uniform(0.3, 1.0) * (1 - 0.6 * t / dur)
+    return y
+
+
+def boom():
+    """A firework far off: a soft low thump with air behind it."""
+    t = np.arange(int(0.55 * SR)) / SR
+    y = np.sin(2 * np.pi * (52 * t + 60 * 0.05 * (1 - np.exp(-t / 0.05)))) * np.exp(-t / 0.13)
+    nz = sig.lfilter(*sig.butter(2, [90 / (SR / 2), 900 / (SR / 2)], btype="band"), _r.standard_normal(len(t))) * np.exp(-t / 0.10)
+    y = y + 0.9 * nz
+    y[:96] *= np.linspace(0, 1, 96)
+    return y
+
+
+def whistle(dur=0.42):
+    """The rocket going up."""
+    t = np.arange(int(dur * SR)) / SR
+    f = 900 + 1500 * (t / dur) ** 0.7
+    return np.sin(2 * np.pi * np.cumsum(f) / SR + 0.6 * np.sin(2 * np.pi * 27 * t)) * np.sin(np.pi * t / dur) ** 1.5
+
+
+def splat(tau=0.030, lo=260, hi=2100):
+    n = int(0.16 * SR)
+    return sig.lfilter(*sig.butter(2, [lo / (SR / 2), hi / (SR / 2)], btype="band"), _r.standard_normal(n)) * np.exp(-np.arange(n) / SR / tau)
+
+
+def glass(f, n=5):
+    """A pane breaking: a click, then a handful of small inharmonic pings scattering."""
+    y = np.zeros(int(0.42 * SR))
+    h = noise_hit(3000, 13000, 0.012, 0.09)
+    y[:len(h)] += 0.55 * h
+    for j in range(n):
+        g = _partials(f * _r.uniform(1.0, 2.3), 0.22, [(1, 1, 0.045), (2.61, 0.5, 0.022), (4.9, 0.2, 0.010)], 0.0006, True)
+        i = int((0.004 + 0.16 * (j / n) ** 1.4 + _r.uniform(0, 0.02)) * SR)
+        y[i:i + len(g)] += g[:len(y) - i] * 0.75 ** j
+    return y
+
+
+def organ(f, dur=1.6):
+    """A church organ pipe chorus, struck rather than held."""
+    k = 0.55 * (440 / f) ** 0.25
+    return _partials(f, min(dur, 4 * k), [(1, 1.0, k), (2, 0.72, k), (3, 0.34, k * 0.9), (4, 0.40, k * 0.9), (6, 0.16, k * 0.7), (8, 0.13, k * 0.6), (0.5, 0.45, k)], 0.006)
+
+
+def band_fireworks():
+    ev = []
+    for u, n, ch, b in ((0, 8, "C", 48), (8, 8, "G7", 43), (16, 8, "C", 48), (24, 8, "F", 41), (32, 8, "C", 48), (40, 8, "G7", 43), (48, 6, "F", 41), (54, 2, "G7", 43), (56, 8, "C", 48)):
+        ev.append((u * U - 0.05, pad([B.mtof(b)] + [B.mtof(m) for m in chords(ch)], n * U + 0.8, 1500), 0.26, 0.0))
+        for k in range(0, n, 4):
+            ev.append(((u + k) * U, pizz(B.mtof(b if k % 8 == 0 else b + 7 - 12 * (b > 45)), 0.34), 0.70, -0.1))
+            ev.append(((u + k) * U, timp(B.mtof(b)), 0.20, 0.1))
+        for k in range(2, n + 1, 4):
+            for j, m in enumerate(chords(ch)):
+                ev.append(((u + k) * U + 0.012 * j, piano(B.mtof(m), 0.6), 0.13, (j - 1) * 0.5))
+    v = C.VO[0]
+    for i in range(v.N):                                    # each landing's rocket: a faint whistle up, a thump, glitter
+        p = float(_r.uniform(-.7, .7))
+        if i % 3 == 0:
+            ev.append((v.t[i] - 0.02, whistle(), 0.020, p))
+        ev.append((v.t[i] + 0.42, boom(), 0.30 if i % 2 == 0 else 0.20, p))
+        ev.append((v.t[i] + 0.62, crackle(), 0.15, p))
+    return ev
+
+
+def band_fruit():
+    ev = []
+    for u, parts in ((3, (("D", 50, 45), ("D", 50, 45))), (11, (("D", 50, 45), ("D", 50, 45))), (19, (("D", 50, 45), ("A7", 45, 40))), (27, (("A7", 45, 40), ("A7", 45, 40))),
+                     (35, (("A7", 45, 40), ("A7", 45, 40))), (43, (("A7", 45, 40), ("A7", 45, 40))), (51, (("A7", 45, 40), ("A7", 40, 45))), (59, (("D", 50, 45), ("D", 50, 45)))):
+        for h, (ch, a, b) in enumerate(parts):
+            t = (u + 4 * h) * U
+            ev.append((t, marimba(B.mtof(a - 12), 0.40), 0.66, -0.1))
+            ev.append((t + 2 * U, marimba(B.mtof(b - 12), 0.34), 0.46, -0.1))
+            for k in (1, 2, 3):                             # a strummed guitar on the off-beats
+                for j, m in enumerate(chords(ch)):
+                    ev.append((t + k * U + 0.006 * j, pizz(B.mtof(m), 0.12), 0.19 if k != 2 else 0.11, (j - 1) * 0.45))
+            ev.append((t - 0.04, pad([B.mtof(m) for m in chords(ch)], 4 * U + 0.4, 1000), 0.08, 0.0))
+    for k in range(64):                                     # maracas
+        ev.append((k * U, noise_hit(4500, 11000, 0.016, 0.07), 0.10 if (k - 3) % 2 == 0 else 0.055, 0.35))
+    v = C.VO[0]
+    for i in range(v.N):                                    # a juicy squish under every landing
+        ev.append((v.t[i], splat(0.026, 380, 2900), 0.40, 0.0))
+        ev.append((v.t[i] + 0.035, drop(_r.uniform(700, 1500)), 0.13, float(_r.uniform(-.5, .5))))
+    return ev
+
+
+def band_molten():
+    ev = []
+    for u, n, ch, b, g in ((2, 8, "A", 45, 0.9), (13, 8, "Dm", 38, 1.0), (22, 6, "A7", 45, 0.8), (29, 6, "Dm", 38, 1.0)):
+        ev.append((u * U, timp(B.mtof(b)), 0.62 * g, 0.0))
+        ev.append((u * U, organ(B.mtof(b)), 0.34 * g, 0.0))
+        ev.append((u * U - 0.03, pad([B.mtof(b)] + [B.mtof(m) for m in chords(ch)], n * U + 0.5, 1500), 0.26 * g, 0.0))
+    for h, (u, n, ch, b) in enumerate(((34, 8, "Dm", 38), (42, 4, "A7", 45), (46, 4, "Dm", 50), (50, 4, "A7", 45), (54, 4, "Dm", 41), (58, 6, "A7", 45))):   # the fugue drives
+        ev.append((u * U - 0.04, pad([B.mtof(b)] + [B.mtof(m) for m in chords(ch)], n * U + 0.4, 1200 + 120 * h), 0.18 + 0.015 * h, 0.0))
+        for k in range(0, n, 2):
+            ev.append(((u + k) * U, pizz(B.mtof(b + (12 if k % 4 else 0)), 0.24), 0.62, -0.15))
+            ev.append(((u + k) * U, timp(B.mtof(b)), 0.16 + 0.04 * h, 0.1))
+    v = C.VO[0]
+    for i in range(v.N):                                    # stone catching fire: a low whoosh and a hiss off the water
+        n = int(0.34 * SR)
+        t = np.arange(n) / SR
+        w = sig.lfilter(*sig.butter(2, [120 / (SR / 2), 1300 / (SR / 2)], btype="band"), _r.standard_normal(n)) * np.minimum(1, t / 0.03) * np.exp(-t / 0.085)
+        ev.append((v.t[i], w, 0.30, 0.0))
+        ev.append((v.t[i] + 0.10, noise_hit(4200, 11000, 0.10, 0.45), 0.050, float(_r.uniform(-.6, .6))))
+    return ev
+
+
+def band_shatter():
+    ev = []
+    for h, (ch, b) in enumerate((("Gm", 43), ("Cm", 48), ("Eb", 39), ("Gm", 43), ("Gm", 43))):
+        u = 16 * h
+        ev.append((u * U, timp(B.mtof(b)), 0.50, 0.0))
+        ev.append((u * U - 0.04, pad([B.mtof(b)] + [B.mtof(m) for m in chords(ch)], 16 * U + 0.5, 1500), 0.20, 0.0))
+        for k in range(0, 16, 2):                           # the storm's repeated strings
+            c, r = ("D7", 38) if h == 4 and k >= 12 else (ch, b)
+            ev.append(((u + k) * U, pizz(B.mtof(r + (12 if k % 4 else 0)), 0.20), 0.58 if k % 4 == 0 else 0.40, -0.15))
+            for j, m in enumerate(chords(c)):
+                ev.append(((u + k + 1) * U + 0.002 * j, pizz(B.mtof(m), 0.10), 0.15, (j - 1) * 0.5))
+        ev.append(((u + 8) * U, timp(B.mtof(b)), 0.24, 0.0))
+    v = C.VO[0]
+    for i in range(v.N):
+        g = 0.17 if v.T[i] < 0.2 else 0.30
+        ev.append((v.t[i], glass(_r.uniform(2400, 3600), 4 if v.T[i] < 0.2 else 7), g, float(_r.uniform(-.4, .4))))
+    return ev
+
+
+def band_butterfly():
+    ev = []
+    prog = [(2, 8, "C", 48, 43), (10, 8, "C", 48, 43), (18, 8, "C", 48, 43), (26, 8, "C", 48, 43), (34, 8, "C", 48, 43), (42, 6, "G", 43, 43), (48, 2, "C", 48, 48),
+            (50, 8, "C", 48, 43), (58, 8, "F", 41, 48), (66, 6, "F", 41, 41), (72, 4, "C", 43, 43), (76, 4, "G", 43, 43)]
+    for u, n, ch, a, b in prog:
+        for k in range(0, n, 4):
+            ev.append(((u + k) * U, pizz(B.mtof(a if k % 8 == 0 else b), 0.28), 0.62, -0.15))
+            for q in (0, 2):
+                if q and k + q < n or not q:
+                    for j, m in enumerate(chords(ch)):
+                        ev.append(((u + k + q) * U + 0.004 * j, pizz(B.mtof(m), 0.13), 0.16 if q else 0.10, (j - 1) * 0.5))
+        ev.append((u * U - 0.05, pad([B.mtof(m) for m in chords(ch)], n * U + 0.5, 1300), 0.12, 0.0))
+    v = C.VO[0]
+    for i in range(v.N):                                    # wings: quick soft flutters, and a little glint
+        t = np.arange(int(0.36 * SR)) / SR
+        w = sig.lfilter(*sig.butter(2, [900 / (SR / 2), 4200 / (SR / 2)], btype="band"), _r.standard_normal(len(t))) * np.maximum(0, np.sin(2 * np.pi * 21 * t)) ** 2 * np.exp(-t / 0.13)
+        ev.append((v.t[i] + 0.04, w, 0.16, float(_r.uniform(-.6, .6))))
+        if v.T[i] > 0.25:
+            ev.append((v.t[i] + 0.05, shimmer(B.mtof(84 + (0, 4, 7)[i % 3]), 4), 0.05, float(_r.uniform(-.6, .6))))
+    return ev
+
+
 LEAD = {   # what plays each landing: (sound, gain) layers over the channel's bell
     "lava": lambda m, T: [(B.bell(B.mtof(m), kind="lead"), 0.62), (pizz(B.mtof(m), 0.30), 0.62), (marimba(B.mtof(m - 12), 0.35), 0.30)],
     "clouds": lambda m, T: [(piano(B.mtof(m), 1.0), 0.80), (B.bell(B.mtof(m + 12), kind="spark"), 0.17), (B.bell(B.mtof(m), kind="lead"), 0.30)],
@@ -386,9 +540,15 @@ LEAD = {   # what plays each landing: (sound, gain) layers over the channel's be
     "paint": lambda m, T: [(piano(B.mtof(m), 1.1), 0.72), (piano(B.mtof(m - 12), 0.9), 0.40), (B.bell(B.mtof(m), kind="lead"), 0.34), (marimba(B.mtof(m), 0.4), 0.26)],
     "ice": lambda m, T: [(B.bell(B.mtof(m), kind="lead"), 0.62), (pizz(B.mtof(m), 0.28), 0.60), (B.bell(B.mtof(m + 12), kind="spark"), 0.12)],
     "jelly": lambda m, T: [(marimba(B.mtof(m), 0.46), 0.72), (B.bell(B.mtof(m), kind="lead"), 0.42), (pizz(B.mtof(m), 0.24), 0.40)],
+    "fireworks": lambda m, T: [(piano(B.mtof(m), 1.0), 0.78), (B.bell(B.mtof(m), kind="lead"), 0.44), (B.bell(B.mtof(m + 12), kind="spark"), 0.12)],
+    "fruit": lambda m, T: [(marimba(B.mtof(m), 0.46), 0.78), (pizz(B.mtof(m), 0.28), 0.46), (B.bell(B.mtof(m), kind="lead"), 0.38)],
+    "molten": lambda m, T: [(organ(B.mtof(m)), 0.52), (piano(B.mtof(m), 1.1), 0.44), (B.bell(B.mtof(m), kind="lead"), 0.30)],
+    "shatter": lambda m, T: [(pizz(B.mtof(m), 0.30), 0.62), (B.bell(B.mtof(m), kind="lead"), 0.52), (piano(B.mtof(m), 1.1), 0.34)],
+    "butterfly": lambda m, T: [(pizz(B.mtof(m), 0.36), 0.70), (piano(B.mtof(m), 0.9), 0.46), (B.bell(B.mtof(m), kind="lead"), 0.40)],
 }
 WET = {"lava": 0.34, "clouds": 0.36, "aurora": 0.42, "synthwave": 0.20, "ocean": 0.34, "bubbles": 0.28, "stars": 0.32, "bloom": 0.38, "gold": 0.32, "hearts": 0.42,
-       "diamond": 0.36, "thief": 0.28, "paint": 0.30, "ice": 0.38, "jelly": 0.24}
+       "diamond": 0.36, "thief": 0.28, "paint": 0.30, "ice": 0.38, "jelly": 0.24,
+       "fireworks": 0.40, "fruit": 0.24, "molten": 0.42, "shatter": 0.30, "butterfly": 0.34}
 
 
 def choke(y, gap, fade=0.018):
@@ -401,7 +561,7 @@ def choke(y, gap, fade=0.018):
     return y
 
 
-OCTAVE_BELOW = {"paint"}   # leads with a layer an octave down
+OCTAVE_BELOW = {"paint", "molten"}   # leads with a layer an octave down
 
 
 def events():

@@ -1,4 +1,4 @@
-"""Shared by the three videos: canvas, the mesh renderer from ../marble-christmas-special, little helpers and the finishing step."""
+"""Shared by the six videos: canvas, the mesh renderer from ../marble-christmas-special, little helpers and the finishing step."""
 import math
 import os
 import subprocess
@@ -63,6 +63,33 @@ def strip(m, A, B, z0, z1, mat, **k):
         for i in range(n - 1):
             q = [np.append(O[i], z0), np.append(O[i + 1], z0), np.append(O[i + 1], z1), np.append(O[i], z1)]
             m.add(q, None, [(0, 1, 2), (0, 2, 3)] if s > 0 else [(0, 2, 1), (0, 3, 2)], mat, **k)
+
+
+def cut_sheet(f, x0, x1, y0, y1, c):
+    """A flat sheet from (x0, y0) to (x1, y1) with everything where f(points) < 0 cut away along the exact edge. Returns 2D points and triangles."""
+    nx, ny = max(1, round((x1 - x0) / c)), max(1, round((y1 - y0) / c))
+    gx, gy = np.meshgrid(np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1), indexing="ij")
+    G = np.stack([gx, gy], -1).reshape(-1, 2)
+    v = f(G)
+    i = np.arange(len(G)).reshape(nx + 1, ny + 1)
+    T = np.concatenate([np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:]], -1).reshape(-1, 3), np.stack([i[:-1, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 3)])
+    inn = v[T] > 0
+    cnt = inn.sum(1)
+    pts, tris, n0 = [G], [T[cnt == 3]], len(G)
+    for want in (1, 2):
+        q = T[cnt == want]
+        odd = np.argmax(inn[cnt == want] if want == 1 else ~inn[cnt == want], 1)
+        r = np.arange(len(q))
+        a, b, d = q[r, odd], q[r, (odd + 1) % 3], q[r, (odd + 2) % 3]
+        pts += [G[a] + (G[b] - G[a]) * (v[a] / (v[a] - v[b]))[:, None], G[a] + (G[d] - G[a]) * (v[a] / (v[a] - v[d]))[:, None]]
+        ia, ib = n0 + r, n0 + len(q) + r
+        n0 += 2 * len(q)
+        tris += [np.stack([a, ia, ib], -1)] if want == 1 else [np.stack([ia, b, d], -1), np.stack([ia, d, ib], -1)]
+    V, T = np.concatenate(pts), np.concatenate(tris)
+    use = np.unique(T)
+    idx = np.zeros(len(V), int)
+    idx[use] = np.arange(len(use))
+    return V[use], idx[T]
 
 
 def loud_gain(wav, target=-13.0, ceiling=-1.0):

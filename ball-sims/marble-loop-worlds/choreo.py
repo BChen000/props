@@ -181,6 +181,10 @@ def tile_record(vi, k, t):
     if a >= 0 and ANIM != "pop":
         dip = S.DIP * a / 0.04 if a < 0.04 else S.DIP * np.exp(-(a - 0.04) / S.DIP_T) * np.cos((a - 0.04) * 18.0)
         c[2] -= dip
+    if ANIM == "shatter":                                   # whole until it is hit; shards() takes over then
+        mode, fill, lum, p1 = 1.0, 99.0, glow, float(n)
+        flash = 0.0
+        return [*c, hx, hy, hz, *M[:, 0], *M[:, 1], *M[:, 2], *col, mode, fill, flash, 0.0, 0.0, lum, 0, 0.0, p1, 0.0]
     if ANIM == "steal":
         mode, fill, lum = 1.0, 99.0, glow
         if a >= 0:
@@ -230,6 +234,195 @@ def tile_record(vi, k, t):
             c[2] -= 11.0 * d * d
             M = M @ rot((0.9285, 0.3714, 0), d * d * 4.2 * _SPIN[vi][n])
     return [*c, hx, hy, hz, *M[:, 0], *M[:, 1], *M[:, 2], *col, mode, fill, flash, 0.0, 0.0, lum, E["shape"], 0.0, p1, E.get("metal", 0.0)]
+
+
+# ---- breaking bars ------------------------------------------------------------------------------------------------
+SHARDS = 12
+
+
+def _hash2(a, b, c):
+    m = 0xffffffff
+    h = (a * 0x8da6b343 & m) ^ (b * 0xd8163841 & m) ^ (c * 0xcb1ab31f & m)
+    h ^= h >> 13
+    h = h * 0x5bd1e995 & m
+    h ^= h >> 15
+    return (h & 0xffffff) / 16777216.0
+
+
+@functools.lru_cache(None)
+def _sites(n):
+    """Where the 12 pieces of tile n sit; the same sum as shard_site in loopworld.c."""
+    hx, hy, _ = E["tile"]
+    return np.array([[(-1 + (j % 4 + 0.5 + 0.75 * (_hash2(n, j, 77) - 0.5)) / 2.0) * hx, (-1 + 2 * (j // 4 + 0.5 + 0.75 * (_hash2(n, j, 78) - 0.5)) / 3.0) * hy] for j in range(SHARDS)])
+
+
+@functools.lru_cache(None)
+def _throw(vi, n):
+    """Speed, spin axis and spin of every piece: pushed down and outward by the marble, harder near the middle."""
+    r, q = np.random.default_rng(700 + n), _sites(n)
+    d = np.linalg.norm(q, axis=1)
+    out = q / np.maximum(d, 0.3)[:, None]
+    v = np.c_[out * (1.6 + 2.6 * r.uniform(0.3, 1, SHARDS))[:, None], -1.0 - 5.0 * np.exp(-d / 0.9) + r.uniform(0, 5.2, SHARDS) * (d > 1.0)]
+    ax = np.c_[-out[:, 1], out[:, 0], r.uniform(-0.6, 0.6, SHARDS)]
+    return v, ax / np.linalg.norm(ax, axis=1)[:, None], -r.uniform(2.5, 9.0, SHARDS)
+
+
+GRAV = 24.0
+
+
+def shards(vi, k, t):
+    v = VO[vi]
+    n, a = k % v.N, t - v.time(k)
+    hx, hy, hz = E["tile"]
+    fl, flt = E["flash"]
+    if a > 1.25:
+        return []
+    M = rot((0, 0, 1), v.yaw[n])
+    c0 = v.tile(k).astype(float) - np.array([0, 0, hz])
+    q, (vel, ax, spin) = _sites(n), _throw(vi, n)
+    b = max(0.0, a - 0.03)                                   # cracks show for a frame, then it comes apart
+    slow = (1 - np.exp(-1.6 * b)) / 1.6
+    fz = E["world"].get("FLOOR_Z", -6.5)
+    out = []
+    for j in range(SHARDS):
+        off = np.array([*q[j], 0.0]) + np.array([*vel[j][:2] * slow, vel[j][2] * b - 0.5 * GRAV * b * b])
+        c = c0 + M @ off
+        if c[2] < fz - 1.0:
+            continue
+        A = M @ rot(ax[j], spin[j] * b)
+        out.append([*c, hx, hy, hz, *A[:, 0], *A[:, 1], *A[:, 2], *v.col[n], 1.0, 99.0, fl * np.exp(-a / flt), q[j][0], q[j][1], 0.0, 8, float(n), float(j), 0.0])
+    return out
+
+
+# ---- fireworks, butterflies, steam and splashes: all depend only on the time since a landing, so they loop ------------
+FX = E.get("fx")
+
+
+def _streaks(p, vel, trail, bright, width, col):
+    o = np.zeros((len(p), 12), np.float32)
+    o[:, 0:3], o[:, 3:6], o[:, 6], o[:, 7], o[:, 8:11] = p, p - vel * trail, bright, width, col
+    return o
+
+
+def extras(t, pos, f):
+    if not FX:
+        return np.zeros((0, 12), np.float32)
+    v, out = VO[0], []
+    i = v.index(t)
+    fz = E["world"].get("FLOOR_Z", -6.5)
+    for k in range(i - 34, i + 1):
+        a, n = t - v.time(k), k % v.N
+        if a > FX["life"]:
+            continue
+        r = np.random.default_rng(5000 + n)
+        base, col = v.tile(k).astype(float), v.col[n]
+        if FX["kind"] == "fireworks":
+            up, side, far = r.uniform(12.0, 17.0), r.uniform(3.0, 10.5) * (1 if n % 2 else -1), r.uniform(48, 60)
+            if n % 5 == 2:
+                side *= 0.2
+                up += 2.0
+            goal, tf = np.array([side * 1.25, base[1] + far, up]), 0.52
+            s0 = np.array([side * 0.75, base[1] + far * 0.8, fz])   # the rocket leaves the water ahead of the bar that was hit
+            if a < tf:                                      # going up: a bright head with a tail of sparks
+                m = 16
+                q = np.clip((a - np.linspace(0, 0.20, m)) / tf, 0, 1)
+                e = 1 - (1 - q) ** 1.8
+                p = s0 + (goal - s0) * e[:, None] + np.c_[0.12 * np.sin(40 * q + n), 0 * q, 0 * q]
+                g = np.linspace(1, 0.05, m) ** 1.5
+                out.append(_streaks(p, np.broadcast_to((goal - s0) * 1.2, p.shape), 0.035, 4.0 * g * (q > 0), 5.0 * g + 1.0, np.array([1.0, 0.66, 0.30])))
+                continue
+            b = a - tf
+            m = 260 if n % 3 else 200
+            u = r.normal(size=(m, 3))
+            u /= np.linalg.norm(u, axis=1)[:, None]
+            R = r.uniform(10.5, 13.0) * (1.15 if n % 5 == 2 else 1.0)
+            if n % 4 == 1:                                  # a ring inside the ball
+                u[: m // 3] = np.c_[np.cos(np.arange(m // 3) * 2.4), 0.25 * np.sin(np.arange(m // 3) * 2.4), np.sin(np.arange(m // 3) * 2.4)]
+                sp = np.where(np.arange(m) < m // 3, 1.0, r.uniform(0.30, 0.66, m))
+            else:
+                sp = r.uniform(0.80, 1.0, m)
+            kd = 2.6
+            grow = 1 - np.exp(-kd * b)
+            p = goal + u * (R * sp * grow)[:, None] - np.array([0, 0, 1.0])[None] * (1.9 * b * b)
+            vel = u * (R * sp * kd * np.exp(-kd * b))[:, None] - np.array([0, 0, 3.8 * b])
+            q = b / (FX["life"] - tf)
+            tw = np.where(q > 0.45, 0.35 + 0.65 * (np.sin(60 * b + r.uniform(0, 6.28, m)) > 0), 1.0)
+            fade = np.clip(1 - q, 0, 1) ** 1.3 * tw
+            c2 = np.where((np.arange(m) < m // 3)[:, None], VO[0].col[(n + 3) % v.N], col) if n % 4 == 1 else np.broadcast_to(col, (m, 3))
+            hot = np.exp(-b / 0.10)
+            c2 = c2 * (1 - 0.75 * hot) + 0.75 * hot
+            out.append(_streaks(p, vel, 0.13, fade * (5.5 + 6.0 * hot) * min(1.0, 0.12 + b / 0.14), 4.2 + 3.4 * fade, c2))      # dim while the sparks are still bunched up, or they flash white
+            g = np.zeros((2, 12), np.float32)               # the light of the burst
+            g[:, 0:3], g[:, 11] = goal, 8
+            g[0, 6:8], g[1, 6:8] = (1.1 * np.exp(-b / 0.07), 4.5), (0.34 * np.exp(-b / 0.45) * min(1.0, b / 0.06), 24.0)
+            g[0, 8:11], g[1, 8:11] = (1.0, 0.95, 0.85), col
+            out.append(g)
+        elif FX["kind"] == "butterflies":
+            if a < 0.05:
+                continue
+            b, m = a - 0.05, FX["n"]
+            hx, hy, _ = E["tile"]
+            M = rot((0, 0, 1), v.yaw[n])
+            for j in range(m):
+                gx, gy = (j % 5 + r.uniform(0.2, 0.8)) / 2.5 - 1, (j // 5 + r.uniform(0.2, 0.8)) / (m / 10) - 1
+                wait = 0.05 + 0.10 * np.hypot(gx, gy) * r.uniform(0.6, 1.4)
+                th, sp, rise, ph, sz = r.uniform(0, 2 * np.pi), r.uniform(1.8, 5.0), r.uniform(3.4, 7.5), r.uniform(0, 6.28), r.uniform(0.75, 1.15)
+                u_ = b - wait
+                if u_ < 0:
+                    continue
+                q = u_ / (FX["life"] - 0.25)
+                if q >= 1:
+                    continue
+                s_ = u_ ** 1.25
+                o = base + M @ np.array([gx * hx * 0.9, gy * hy * 0.9, 0.0]) + np.array([np.cos(th) * sp * s_ + 0.45 * np.sin(5.2 * u_ + ph), np.sin(th) * sp * s_ + 3.0 * s_, 0.15 + rise * s_ + 0.30 * np.sin(8.0 * u_ + ph)])
+                d = (o - pos) @ f
+                if d < 4.5:
+                    continue
+                flap = 0.58 + 0.42 * np.cos(2 * np.pi * 7.0 * u_ + ph)
+                turn = 0.55 * np.sin(2.3 * u_ + ph) - 0.5 * np.cos(th)
+                size = FX["size"] * sz * min(1.0, u_ / 0.10) * np.clip((1 - q) / 0.18, 0, 1) ** 0.5
+                cc = hex_lin(FX["colors"][(n + j * 2) % len(FX["colors"])])
+                out.append(np.array([[*o, turn, flap, 0, min(1.0, (d - 4.5) / 2), size, *cc, 6]], np.float32))
+        elif FX["kind"] == "lava":
+            for j in range(7):                              # embers
+                wait, th, sp, up, sz = r.uniform(0, 0.25), r.uniform(0, 6.28), r.uniform(0.5, 2.6), r.uniform(4.5, 9.5), r.uniform(0.6, 1.0)
+                u_ = a - wait
+                if 0 <= u_ < 0.9:
+                    o = base + np.array([np.cos(th) * (1.2 + sp * u_), np.sin(th) * (0.8 + sp * u_), 0.1 + up * u_ - 5.5 * u_ * u_])
+                    vv = np.array([np.cos(th) * sp, np.sin(th) * sp, up - 11 * u_])
+                    out.append(_streaks(o[None], vv[None], 0.045, 3.4 * (1 - u_ / 0.9), 2.6 * sz, np.array([1.0, 0.20, 0.015])))
+            for j in range(5):                              # drips reach the water: steam
+                wait, dx, dy, sz, dr = 0.22 + r.uniform(0, 0.35), r.uniform(-2.0, 2.0), r.uniform(-1.2, 1.2), r.uniform(0.7, 1.2), r.uniform(-0.5, 0.5)
+                u_ = a - wait
+                if 0 <= u_ < 1.5:
+                    q = u_ / 1.5
+                    o = np.array([base[0] + dx + dr * u_, base[1] + dy, fz + 0.4 + 3.4 * u_ ** 0.8])
+                    al = 0.50 * min(1.0, u_ / 0.15) * (1 - q) ** 1.4
+                    if (o - pos) @ f > 5:
+                        out.append(np.array([[*o, 0, 1, 0, al, (0.9 + 2.2 * q) * sz, 0.92, 0.94, 0.97, 7]], np.float32))
+            for j in range(3):
+                x, y, w0 = r.uniform(-1.9, 1.9), r.uniform(-1.1, 1.1), 0.12 + r.uniform(0, 0.25)
+                u_ = a - w0
+                z = base[2] - 1.0 - 11 * u_ * u_
+                if u_ > 0 and z > fz:
+                    out.append(np.array([[base[0] + x, base[1] + y, z, 0, 1, 0, 1.0, 0.17, 2.4, 0.75, 0.08, 3]], np.float32))
+        elif FX["kind"] == "splash":
+            vel, _, _ = _throw(0, n)
+            q, M = _sites(n), rot((0, 0, 1), v.yaw[n])
+            for j in range(0, SHARDS, 2):
+                h = base[2] - 0.9 - fz
+                tt = (vel[j][2] + np.sqrt(vel[j][2] ** 2 + 2 * GRAV * h)) / GRAV
+                b = a - 0.03 - tt
+                if not 0 <= b < 0.5:
+                    continue
+                slow = (1 - np.exp(-1.6 * tt)) / 1.6
+                p0 = base + M @ np.array([q[j][0] + vel[j][0] * slow, q[j][1] + vel[j][1] * slow, 0])
+                for g_ in range(5):
+                    th, sp, up, sz = r.uniform(0, 6.28), r.uniform(0.6, 2.0), r.uniform(3.0, 6.0), r.uniform(0.7, 1.0)
+                    o = np.array([p0[0] + np.cos(th) * sp * b, p0[1] + np.sin(th) * sp * b, fz + 0.05 + up * b - 9 * b * b])
+                    if o[2] > fz and (o - pos) @ f > 5:
+                        out.append(np.array([[*o, 0, 1, 0, 0.9, 0.12 * sz, 0.75, 0.95, 1.0, 3]], np.float32))
+    return np.concatenate(out).astype(np.float32) if out else np.zeros((0, 12), np.float32)
 
 
 # ---- particles: a box of points that wraps round the camera, whole boxes per loop ----------------------------------
@@ -321,7 +514,7 @@ def particles(t, pos, f):
 
 
 # ---- frame records -------------------------------------------------------------------------------------------------
-HDR, MAX_MARBLES, MF, MAX_SLABS, SF, MAX_PART, PF = 20, 2, 12, 96, 28, 900, 12
+HDR, MAX_MARBLES, MF, MAX_SLABS, SF, MAX_PART, PF = 20, 2, 12, 200, 28, 2600, 12
 REC = HDR + MAX_MARBLES * MF + MAX_SLABS * SF + MAX_PART * PF
 
 
@@ -369,11 +562,14 @@ def frame_record(fr):
         i = v.index(t)
         n0 = len(slabs)
         for k in range(i - E["behind"], i + E["ahead"]):
+            if ANIM == "shatter" and t >= v.time(k):
+                slabs += shards(vi, k, t)
+                continue
             s = tile_record(vi, k, t)
             if s is None:
                 continue
             rel = np.array(s[:3]) - pos
-            if rel @ f < -4 or np.linalg.norm(rel) > 230 or len(slabs) - n0 >= MAX_SLABS // len(VO):
+            if rel @ f < -4 or np.linalg.norm(rel) > 230 or len(slabs) - n0 >= (96 if ANIM != "shatter" else MAX_SLABS) // len(VO):
                 continue
             far = (v.time(k) - t) / (E["ahead"] * PERIOD / v.N)      # new tiles grow in at the far end instead of popping in
             g = np.clip(min((1 - far) / 0.08, (230 - np.linalg.norm(rel)) / 30), 0, 1) if ANIM != "flyin" else 1.0
@@ -383,7 +579,7 @@ def frame_record(fr):
             if len(VO) > 1:
                 s[25] = smooth_clearing(vi, k, fr)
             slabs.append(s)
-    p = np.concatenate([particles(t, pos, f), bursts(t, pos, f)])[:MAX_PART]
+    p = np.concatenate([particles(t, pos, f), bursts(t, pos, f), extras(t, pos, f)])[:MAX_PART]
     rec[0:3], rec[3:6], rec[6:9], rec[9:12] = pos, f, r, u
     rec[12] = np.tan(np.radians(C["fovy"]) / 2)
     rec[13:16] = light(t)

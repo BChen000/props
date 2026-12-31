@@ -320,6 +320,73 @@ JELLY = dict(
     in_phase=True, cam=_cam3, light=(-0.45, -0.35, 0.82), behind=6, ahead=48, particles=dict(_dust, color="#ffe0f0"), sky="candy",
     world=teal(BEFORE=3, AFTER=4, AMB_TOP=(0.20, 0.20, 0.28), FLOOR_COL=(0.002, 0.150, 0.165), FLOOR_LINE=(0.015, 0.36, 0.31), EXPOSURE=1.0))
 
+# ================================================================ round 4 (Dec 31 2026, evening)
+# Three hours after posting, round 3 stood at paint 43K, ice 29.7K, diamond 24.5K, thief 23.9K and jelly 19.4K, while the
+# three style experiments posted beside them stopped at 1.2-1.7K. Gold (137K), ocean (86K) and paint are still the three
+# highest: bright bars that burst into strong colour. So: pale bars, vivid changes, the same teal water and camera.
+
+# ---------------------------------------------------------------- 16. fireworks: every landing launches one (New Year's Eve)
+AULD = [(m + 7, u) for m, u in seq("65*3 65 65*2 69*2  67*3 65 67*2 69*2  65*3 65 69*2 72*2  74*6 74*2  72*3 69 69*2 65*2  67*3 65 67*2 69*2  65*3 62 62*2 60*2  65*6 60*2")]
+FIREWORKS = dict(
+    out="Marble_Where_Does_It_Loop_Fireworks", song_name="Auld Lang Syne (traditional)",
+    unit=0.1875, voices=[dict(song=AULD, path=sway([(1, 3.4, 1.0), (2, 2.2, 0.4), (3, 0.7, 2.0)]), marble=["#ffc21a"], mirror=0.0)],
+    hop=(3.45, 0.78, 1.10, 0.88), rise=0.30, ref=74, shape=7, tile=(2.15, 1.32, 0.42),
+    palette=["#ff2f5e", "#2fb4ff", "#ffc21f", "#b04bff", "#25e39a", "#ff7a1f", "#ff4fc8"], pal_step=2,
+    glow=0.62, flash=(1.5, 0.14), fill_speed=13.0, fx=dict(kind="fireworks", life=2.1),
+    burst=dict(kind=4, n=5, life=0.70, ring=1.4, speed=0, up=0, g=0, size=0.95, color="#fff0c8", pale=0.3),
+    in_phase=True, cam=dict(_cam3, look_up=2.0, up=5.8), light=(-0.45, -0.35, 0.82), behind=6, ahead=40, particles=dict(_dust, color="#ffd9b0"), sky="nye",
+    world=teal(C_UNLIT="#fff0ea", C_EDGE="#ffffff", KEY=(0.86, 0.66, 0.62), AMB_TOP=(0.17, 0.15, 0.30), AMB_BOT=(0.16, 0.10, 0.20), EDGE_GAIN=0.45, EDGE_W=0.06, OPACITY=0.62, LIT_ALB=0.55,
+               FLOOR_COL=(0.004, 0.105, 0.150), FLOOR_LINE=(0.020, 0.26, 0.27), FLOOR_F=0.16, WAVE=1.0, MIRROR=0.6, STAR_GAIN=0.35, EXPOSURE=1.0, BLOOM_T=1.1, BLOOM=0.40, GLOW_K=5))
+
+# ---------------------------------------------------------------- 17. fruit: white bars turn into slices
+CUCARACHA = seq("60 60 60 65*3 69*2 60 60 60 65*3 69*5  65*2 65 64*2 64 62 62 60*5  60 60 60 64*3 67*2 60 60 60 64*3 67*5  72*2 74 72*2 70 69 67 65*5")
+CUCARACHA = [(m + 9, u) for m, u in CUCARACHA]
+FRUIT = dict(
+    out="Marble_Where_Does_It_Loop_Turns_To_Fruit", song_name="La Cucaracha (traditional)",
+    unit=0.1875, voices=[dict(song=CUCARACHA, path=sway([(1, 3.8, 2.8), (2, 2.4, 1.9), (3, 0.8, 0.8)]), marble=["#1f5bff"], mirror=0.0)],
+    hop=(3.45, 0.80, 1.05, 0.92), rise=0.30, ref=74, shape=7, tile=(2.15, 1.36, 0.46),
+    palette=["#ff2436", "#ff8a10", "#7fdc1c", "#ff1f86", "#ffd21a", "#ff5440"], glow=0.10, flash=(0.6, 0.12), fill_speed=17.0,
+    burst=dict(kind=3, n=12, life=0.62, ring=0.9, speed=6.0, up=5.2, g=16.0, size=0.20, color="tile", pale=0.08),
+    in_phase=True, cam=_cam3, light=(-0.45, -0.35, 0.82), behind=6, ahead=48, particles=_dust, sky="orchard",
+    world=teal(BEFORE=4, AFTER=5, C_UNLIT="#f3f1ec", FLOOR_COL=(0.002, 0.140, 0.165), FLOOR_LINE=(0.014, 0.34, 0.30)))
+
+# ---------------------------------------------------------------- 18. molten: white stone turns to lava over the sea
+TOCCATA = seq("81 79 81*6  79 77 76 74 73 74*7  69 67 69*4 64 65 61 62*5  69 67 69 65 69 64 69 62 69 61 69 62 69 64 69 65 69 57 69 59 69 61 69 62 69 61 69 62 69 64")
+MOLTEN = dict(
+    out="Marble_Where_Does_It_Loop_Turns_To_Lava", song_name="Toccata and Fugue in D minor (Bach)",
+    unit=0.1875, voices=[dict(song=TOCCATA, path=sway([(1, 3.8, 3.9), (2, 2.4, 2.8), (3, 0.8, 2.2)]), marble=["#12b7ff"], mirror=0.0)],
+    hop=(3.45, 0.74, 1.05, 0.86), rise=0.17, ref=69, shape=7, tile=(2.15, 1.32, 0.46),
+    palette=["#ff5a0c"], glow=0.55, flash=(1.0, 0.14), fill_speed=13.0, fx=dict(kind="lava", life=2.4),
+    in_phase=True, cam=_cam3, light=(-0.45, -0.35, 0.82), behind=6, ahead=48, particles=dict(_dust, color="#ffd9b0", bright=0.45), sky="volcano",
+    world=teal(BEFORE=4, AFTER=7, C_UNLIT="#f1ece4", KEY=(1.02, 0.90, 0.76), FLOOR_COL=(0.002, 0.125, 0.155), FLOOR_LINE=(0.012, 0.30, 0.28), GLOW_K=5))
+
+# ---------------------------------------------------------------- 19. shatter: rainbow glass breaks under every landing
+SUMMER = seq("86 84 82 81 79 78 76 74 72 70 69 67*5  91 89 87 86 84 82 81 79 77 75 74 72*5  94 93 91 89 87 86 84 82 81 79 77 75*5"
+             "  86 84 82 81 79 78 76 74 72 70 69 67*5  74 67 67 67 74 67 67 67 74 67 67 67 74*4")
+SHATTER = dict(
+    out="Marble_Where_Does_It_Loop_Shatters_Glass", song_name="Summer (Vivaldi)",
+    unit=0.15, voices=[dict(song=SUMMER, path=sway([(1, 3.8, 5.0), (2, 2.4, 0.2), (3, 0.8, 1.6)]), marble=["#f4f7ff"], mirror=0.92)],
+    hop=(3.40, 0.74, 0.95, 0.86), rise=0.17, ref=79, shape=0, tile=(2.15, 1.26, 0.30),
+    palette=["#ff2f6b", "#ff8a1a", "#ffd21a", "#35d95a", "#17c6ff", "#4a62ff", "#b04bff"], pal_step=1, glow=0.10, flash=(1.0, 0.10), fill_speed=0, anim="shatter",
+    fx=dict(kind="splash", life=1.8),
+    burst=dict(kind=4, n=6, life=0.45, ring=1.3, speed=0, up=0, g=0, size=0.9, color="#ffffff", pale=0.4),
+    in_phase=True, cam=_cam3, light=(-0.45, -0.35, 0.82), behind=8, ahead=52, particles=_dust, sky="crystal",
+    world=teal(AFTER=6, BEVEL=0.10, EDGE_W=0.055, FLOOR_COL=(0.002, 0.140, 0.180), FLOOR_LINE=(0.012, 0.33, 0.33)))
+
+# ---------------------------------------------------------------- 20. butterflies: every bar flies away
+# bars 1, 2, 3, 7 and 9 of the first movement (Mutopia's score), moved from E to C major; a unit is a sixteenth
+_a = "76*2 76*2 76*2 74 72 79*6 79 77"
+SPRING4 = seq(f"72*2 {_a} {_a} 76*2 77 79 77*2 76*2 74*2 71*2 67*2 72*2  79*2 77 76 77*2 79*2 81*2 79*4 72*2  81*2 79*4 77*2 76*2 74 72 74*2")
+BUTTERFLY = dict(
+    out="Marble_Where_Does_It_Loop_Butterflies", song_name="Spring (Vivaldi)",
+    unit=0.15, voices=[dict(song=SPRING4, path=sway([(1, 3.8, 0.9), (2, 2.4, 3.4), (3, 0.8, 0.3)]), marble=["#ff2f5e"], mirror=0.0)],
+    hop=(3.45, 0.80, 1.05, 0.92), rise=0.36, ref=75, shape=7, tile=(2.15, 1.32, 0.40),
+    palette=["#ffb43a"], glow=0.10, flash=(0.5, 0.12), fill_speed=7.0, fx=dict(kind="butterflies", life=2.0, n=15, size=0.62,
+        colors=["#ff8a10", "#1f8dff", "#ff3f8e", "#ffd21a", "#8a4bff", "#17c98a", "#ff4a2a"]),
+    in_phase=True, cam=_cam3, light=(-0.45, -0.35, 0.82), behind=6, ahead=48, particles=dict(_dust, color="#fff6d8", bright=0.5), sky="meadow",
+    world=teal(BEFORE=4, AFTER=8, C_UNLIT="#f6f1ea", KEY=(1.04, 0.95, 0.80), FLOOR_COL=(0.002, 0.135, 0.150), FLOOR_LINE=(0.018, 0.33, 0.27)))
+
 EPISODES = {"lava": LAVA, "clouds": CLOUDS, "aurora": AURORA, "synthwave": SYNTHWAVE, "ocean": OCEAN,
             "bubbles": BUBBLES, "stars": STARS, "bloom": BLOOM, "gold": GOLD, "hearts": HEARTS,
-            "diamond": DIAMOND, "thief": THIEF, "paint": PAINT, "ice": ICE, "jelly": JELLY}
+            "diamond": DIAMOND, "thief": THIEF, "paint": PAINT, "ice": ICE, "jelly": JELLY,
+            "fireworks": FIREWORKS, "fruit": FRUIT, "molten": MOLTEN, "shatter": SHATTER, "butterfly": BUTTERFLY}
